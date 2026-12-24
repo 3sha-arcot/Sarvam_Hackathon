@@ -5,6 +5,7 @@ Checked on Dec 25, 2026 against Sarvam's docs and the source of `@sarvam/voice-a
 ## Voice Agents (lane B)
 
 - Install `@sarvam/voice-agents-sdk` and import from `@sarvam/voice-agents-sdk/browser`. Pin version `0.0.42`.
+- The SDK asks for an npm package called `node`, which would put a second Node inside the project, and for `speaker`, which has a known security issue. The browser version uses neither, so `overrides` in `package.json` blocks both. Leave that in place.
 - Start with `new ConversationAgent({ apiKey: "", baseUrl: "/api/sarvam/", config, audioInterface: new BrowserAudioInterface() })`, then `await agent.start()` and `await agent.waitForConnect(10)`. Call it from a click.
 - **`baseUrl` must end with `/`**, because the SDK joins the path directly.
 - Required config: `org_id`, `workspace_id`, `app_id`, `user_identifier`, `user_identifier_type: "custom"`, `interaction_type: InteractionType.CALL`, `input_sample_rate: 16000`, `output_sample_rate: 16000`. Set `version` to pin a committed agent version.

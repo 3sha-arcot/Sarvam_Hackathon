@@ -1,6 +1,6 @@
 # Contracts between lanes
 
-This is what lets four people build at once. Lane A turns it into code in Phase 0. After that, any change needs a small PR and a message to the team.
+This is what lets four people build at once. Any change needs a small PR and a message to the team.
 
 - [1. Types](#1-types)
 - [2. Functions each lane provides](#2-functions-each-lane-provides)
@@ -12,114 +12,9 @@ This is what lets four people build at once. Lane A turns it into code in Phase 
 
 ## 1. Types
 
-Goes in `src/contracts/types.ts`. Dates are always `YYYY-MM-DD` strings in Indian time.
+Dates are always `YYYY-MM-DD` strings in Indian time.
 
-```ts
-export type Tense = "past" | "future" | "unclear";
-export type Reply = "firm" | "vague" | "blocked" | "done" | "refused" | "opt_out";
-export type StuckWith = "contact" | "another_worker" | "supplier" | "customer" | "unclear";
-export type Role = "tailor" | "carpenter" | "ac_mechanic";
-export type CallType = "first" | "reminder" | "follow_up";
-
-export type Action =
-  | "nothing" | "wait" | "wait_for_blocker" | "ask_you_for_input"
-  | "ask_you_if_done" | "remind_them" | "call_them" | "hand_back";
-
-export type Outcome =
-  | "save_new_date" | "ask_who_is_blocking" | "confirm_with_you"
-  | "tell_you" | "try_again_later" | "never_call_again" | "check_with_you";
-
-export interface Task {
-  id: string;
-  title: string;
-  owner: "contact" | "you";
-  contactId: string | null;
-  contactName: string | null;
-  status: "open" | "done" | "stopped";
-  due: string | null;        // null means there is no live promise
-  calls: number;             // reminders count too
-  lastCall: string | null;
-  nudgeOk: boolean;          // they agreed to a reminder
-  blockedBy: string | null;  // id of another task
-  question: string | null;   // for "you" tasks: the one thing they need from you
-  answer: string | null;     // what you said, passed into the next call
-}
-
-export interface PromiseMade {
-  id: string;
-  taskId: string;
-  words: string;
-  saidOn: string;
-  due: string | null;
-  kept: boolean | null;
-}
-
-export interface Turn { who: "agent" | "contact"; text: string }
-
-/** How a day was described. At most one of the first three is set. */
-export interface DayMention {
-  word: string | null;       // aaj, kal, parso, or a weekday from WEEKDAYS
-  inDays: number | null;     // "do din mein" is 2
-  dayOfMonth: number | null; // "28 tarikh" is 28
-  tense: Tense;
-}
-
-/** What lane C returns after reading a conversation. It never contains a date. */
-export interface Understanding {
-  reply: Reply;
-  p: number;                 // Prism's probability for `reply`
-  stuckWith: StuckWith;
-  stuckP: number;
-  day: DayMention;
-  reason: string | null;
-  blockerTitle: string | null;   // "Wiring"
-  blockerContact: string | null; // "Electrician"
-  question: string | null;       // when stuck with the customer
-  nudgeOk: boolean | null;       // null means it wasn't discussed
-  quote: string;                 // their exact words
-}
-
-/** Shown to the user for "Is this right?" before anything is saved. */
-export interface TaskDraft {
-  title: string;
-  contactName: string | null;
-  words: string;
-  saidOn: string;
-  day: DayMention;
-  due: string | null;        // filled in by resolveDate, never by a model
-}
-
-export interface LinkProposal {
-  forTaskId: string;
-  title: string;
-  owner: "contact" | "you";
-  contactName: string | null;
-  question: string | null;
-}
-
-export interface AppState {
-  today: string;
-  kind: "story" | "game";
-  tasks: Task[];
-  promises: PromiseMade[];
-  plan: Record<string, Action>;      // by task id
-  root: Record<string, { kind: "root" | "loop" | "stuck"; id: string }>;
-}
-
-export interface CallStart {
-  callId: string;
-  mode: "voice" | "text";            // "text" when the cap is reached
-  type: CallType;
-  variables: Record<string, string>; // agent_variables
-}
-
-export interface CallResult {
-  understanding: Understanding;
-  outcome: Outcome;
-  proposal: LinkProposal | null;     // needs the user's approval
-  state: AppState;
-}
-```
+The types live in [`src/contracts/types.ts`](../src/contracts/types.ts). That file is the source of truth.
 
 ## 2. Functions each lane provides
 
@@ -293,91 +188,9 @@ export function handleReply(reply: Reply, p: number, date: string | null): Outco
 
 ## 6. Database
 
-Goes in `supabase/schema.sql`. Every row belongs to a visitor's session, so judges never see each other's data. The browser never talks to Supabase. Only the server does, with the service key.
+Every row belongs to a visitor's session, so judges never see each other's data. The browser never talks to Supabase. Only the server does, with the service key.
 
-```sql
-create table sessions (
-  id uuid primary key default gen_random_uuid(),
-  kind text not null default 'story' check (kind in ('story', 'game')),
-  today date not null,
-  created_at timestamptz not null default now()
-);
-
-create table contacts (
-  id uuid primary key default gen_random_uuid(),
-  session_id uuid not null references sessions(id) on delete cascade,
-  name text not null,
-  closed_weekday int check (closed_weekday between 0 and 6),
-  do_not_call boolean not null default false
-);
-
-create table tasks (
-  id uuid primary key default gen_random_uuid(),
-  session_id uuid not null references sessions(id) on delete cascade,
-  title text not null,
-  owner text not null check (owner in ('contact', 'you')),
-  contact_id uuid references contacts(id),
-  status text not null default 'open' check (status in ('open', 'done', 'stopped')),
-  due date,
-  calls int not null default 0 check (calls between 0 and 3),
-  last_call date,
-  nudge_ok boolean not null default false,
-  blocked_by uuid references tasks(id),
-  question text,
-  answer text,
-  created_at timestamptz not null default now(),
-  check (blocked_by is null or blocked_by <> id)
-);
-
-create table promises (
-  id uuid primary key default gen_random_uuid(),
-  task_id uuid not null references tasks(id) on delete cascade,
-  words text not null,
-  said_on date not null,
-  due date,
-  kept boolean,
-  clip_start real,
-  clip_end real,
-  created_at timestamptz not null default now()
-);
-
-create table calls (
-  id uuid primary key default gen_random_uuid(),
-  session_id uuid not null references sessions(id) on delete cascade,
-  task_id uuid not null references tasks(id) on delete cascade,
-  mode text not null check (mode in ('voice', 'text')),
-  type text not null check (type in ('first', 'reminder', 'follow_up')),
-  ip_hash text,
-  url_issued boolean not null default false, -- one signed URL per call
-  minutes int not null default 0,            -- rounded up, for the daily cap
-  interaction_id text,
-  turns jsonb not null default '[]',
-  understanding jsonb,
-  created_at timestamptz not null default now(),
-  ended_at timestamptz
-);
-
-create table bahana (
-  id uuid primary key default gen_random_uuid(),
-  words text not null,
-  label text,
-  consent boolean not null check (consent),
-  created_at timestamptz not null default now()
-);
-
--- No policies on purpose: only the server's service key can read or write.
-alter table sessions enable row level security;
-alter table contacts enable row level security;
-alter table tasks enable row level security;
-alter table promises enable row level security;
-alter table calls enable row level security;
-alter table bahana enable row level security;
-
-create index on contacts (session_id);
-create index on tasks (session_id);
-create index on promises (task_id);
-create index on calls (created_at);
-```
+The tables live in [`supabase/schema.sql`](../supabase/schema.sql). That file is the source of truth.
 
 ## 7. Settings
 

@@ -18,7 +18,7 @@ If the browser call fails, everyone helps lane B. Nothing matters more today.
 - Add Zod, Vitest, `@supabase/supabase-js` and `@sarvam/voice-agents-sdk@0.0.42` now, to avoid lockfile conflicts later.
 - Add `src/contracts/types.ts`, `.env.example`, and `npm run check`.
 - Add a GitHub Action that runs `npm run check` on every PR.
-- Create the Supabase project and load the schema. It loads cleanly on plain Postgres 16, but hasn't been tried on Supabase.
+- Create the Supabase project and load the schema with `npm run db:load`. *(Done. It's in Ireland for now, so moving it to Mumbai would make it faster.)*
 - Connect Vercel. The repo belongs to `3sha-arcot`, so that account must approve the connection and protect `main`.
 
 **Done when:** a fresh clone passes `npm run check` and the live link opens.

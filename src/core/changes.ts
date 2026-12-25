@@ -197,7 +197,7 @@ export function unblockChanges(s: Snapshot, task: Task): Change[] | null {
   if (task.status !== "open" || !blocker) return null;
   const why = blocker.status === "stopped" ? isDone(blocker)
     : waitsFor(s, task, task.id) ? "Pehle aap apna kaam kar dijiye" : null;
-  return why && [{ do: "set_task", id: task.id, set: { blockedBy: null, ...news(task, why) } }];
+  return why === null ? null : [{ do: "set_task", id: task.id, set: { blockedBy: null, ...news(task, why) } }];
 }
 
 /** A promise the user added and checked on screen. `due` is what they agreed to. */

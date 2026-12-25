@@ -32,6 +32,7 @@ export function Conversation({ start, say, onEnd, suggestions = [] }: Props) {
   const [note, setNote] = useState(start.mode === "text" ? "Voice calls are off right now, so please type." : "");
   const [draft, setDraft] = useState("");
   const [waiting, setWaiting] = useState(false);
+  const box = useRef<HTMLElement>(null);
   const live = useRef({ turns, call: null as Call | null, gone: false });
 
   useEffect(() => {
@@ -39,6 +40,11 @@ export function Conversation({ start, say, onEnd, suggestions = [] }: Props) {
     ref.gone = false;
     return () => { ref.gone = true; ref.call?.hangUp(); };
   }, []);
+
+  // Keep the newest line and the buttons under it in view.
+  useEffect(() => {
+    if (turns.length > 1) box.current?.scrollIntoView({ block: "end" });
+  }, [turns, waiting]);
 
   function update(next: Turn[]) {
     live.current.turns = next;
@@ -120,7 +126,7 @@ export function Conversation({ start, say, onEnd, suggestions = [] }: Props) {
   const outline = `${button} border border-foreground/30`;
 
   return (
-    <section aria-label="Call" className="flex flex-col gap-4">
+    <section ref={box} aria-label="Call" className="flex flex-col gap-4">
       <p role="status" className="flex min-h-6 items-center gap-2 text-sm">
         {stage === "voice" && (
           <span aria-hidden className={`size-3 rounded-full ${state === "speaking"

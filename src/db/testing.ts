@@ -3,6 +3,7 @@ import { NextRequest } from "next/server";
 import type { AppState, DayMention, Task, Understanding } from "@/contracts/types";
 import * as answerRoute from "@/app/api/tasks/[id]/answer/route";
 import * as doneRoute from "@/app/api/tasks/[id]/done/route";
+import * as unblockRoute from "@/app/api/tasks/[id]/unblock/route";
 import * as linkRoute from "@/app/api/tasks/link/route";
 import * as sessionRoute from "@/app/api/session/route";
 import * as stateRoute from "@/app/api/state/route";
@@ -38,6 +39,7 @@ export async function visitor() {
     link: (proposal: unknown) => linkRoute.POST(request("tasks/link", proposal)),
     done: (id: string, done: unknown) => doneRoute.POST(request(`tasks/${id}/done`, { done }), about(id)),
     answer: (id: string, text: string) => answerRoute.POST(request(`tasks/${id}/answer`, { text }), about(id)),
+    unblock: (id: string) => unblockRoute.POST(request(`tasks/${id}/unblock`, {}), about(id)),
     now: async (): Promise<AppState> => (await me.state()).json(),
     task: async (title: string): Promise<Task> => (await me.now()).tasks.find((t) => t.title === title)!,
     get id() { return cookie.split("=")[1]; },

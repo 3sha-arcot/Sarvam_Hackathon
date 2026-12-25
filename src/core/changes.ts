@@ -113,11 +113,17 @@ export function replyChanges(s: Snapshot, task: Task, u: Understanding, newId: N
   }
 }
 
-/** The user says whether the work got done. */
+/** What the agent tells someone at the start of their next call. It keeps what we already had to tell them. */
+const news = (task: Task, text: string): TaskEdit => ({ answer: task.answer ? `${task.answer}. ${text}` : text });
+const isDone = (task: Task) => `${task.title} ka kaam ho gaya hai`;
+
+/** The user says whether the work got done. If it did, everyone who was waiting for it hears so. */
 export function doneChanges(s: Snapshot, task: Task, done: boolean): Change[] {
   const promise = livePromise(s, task.id);
+  const waiting = done ? s.tasks.filter((t) => t.blockedBy === task.id && t.status === "open") : [];
   return [
     ...(promise ? [{ do: "judge_promise", id: promise.id, kept: done } as const] : []),
+    ...waiting.map((t): Change => ({ do: "set_task", id: t.id, set: news(t, isDone(task)) })),
     { do: "set_task", id: task.id, set: done ? { status: "done" } : { due: null } },
   ];
 }
@@ -180,6 +186,18 @@ export function linkChanges(s: Snapshot, task: Task, p: LinkProposal, newId: New
     },
     { do: "set_task", id: task.id, set: { blockedBy: id } },
   ];
+}
+
+/**
+ * Two dead ends only the user can open: people who wait for each other, and work we may not call about.
+ * `task` goes ahead: it stops waiting, and hears why. Null when it isn't at a dead end.
+ */
+export function unblockChanges(s: Snapshot, task: Task): Change[] | null {
+  const blocker = s.tasks.find((t) => t.id === task.blockedBy);
+  if (task.status !== "open" || !blocker) return null;
+  const why = blocker.status === "stopped" ? isDone(blocker)
+    : waitsFor(s, task, task.id) ? "Pehle aap apna kaam kar dijiye" : null;
+  return why && [{ do: "set_task", id: task.id, set: { blockedBy: null, ...news(task, why) } }];
 }
 
 /** A promise the user added and checked on screen. `due` is what they agreed to. */

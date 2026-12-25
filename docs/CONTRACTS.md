@@ -49,6 +49,7 @@ Every route finds the visitor from an httpOnly session cookie. All errors look l
 | `POST /api/tasks/link` | `LinkProposal` | `AppState`. This is the user's approval | A |
 | `POST /api/tasks/[id]/done` | `{ done: boolean }` | `AppState`. `false` means the promise was broken | A |
 | `POST /api/tasks/[id]/answer` | `{ text }` | `AppState`. Your answer clears a "you" task | A |
+| `POST /api/tasks/[id]/unblock` | | `AppState`. You decide that this task goes ahead: in a loop, or when we can't call the person it waits for | A |
 | `POST /api/intake` | form: `text` or `audio`, plus `saidOn` | `TaskDraft` | C |
 | `POST /api/bahana` | `{ words, label, consent: true }` | `{ ok: true }` | C |
 | `POST /api/calls` | `{ taskId }` | `CallStart` | B |
@@ -92,6 +93,8 @@ Every route finds the visitor from an httpOnly session cookie. All errors look l
 Also:
 - `done: true` marks the latest promise kept and the task done. `done: false` marks it broken and sets `due` to null.
 - An answer sets the "you" task to done and copies the text to `answer` on every task it was blocking.
+- When a task is done, every task that waited for it gets that in `answer`, such as "Wiring ka kaam ho gaya hai". So the next call starts with the news.
+- `/unblock` works only at a dead end. In a loop, the task you choose stops waiting, and the others still wait for it. If the task it waits for is `stopped`, you're saying that work is finished. It also writes the reason into `answer`. Anywhere else it returns a 409.
 - If the reply is `blocked` and `stuckP` is below 0.75, use `check_with_you`. For other replies `stuckP` isn't used, because nothing is stuck.
 - A day that has already gone isn't a promise. "Kal de diya tha" never sets `due`.
 - `done: true` never turns a broken promise into a kept one.

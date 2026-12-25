@@ -66,6 +66,8 @@ test("the whole kitchen story, up to the Thursday jump", async () => {
   s = await (await me.done(wiring, true)).json();
   expect(planOf(s)).toMatchObject({ "Kitchen cabinets": "call_them", Wiring: "nothing" });
   expect(s.promises.map((p) => p.kept)).toEqual([false, true]);
+  const last = await reserveCall(me.id, cabinets, ""); // and he hears that he can start
+  expect(last).toMatchObject({ type: "follow_up", variables: { customer_answer: "Wiring ka kaam ho gaya hai" } });
 });
 
 test("the carpenter and the electrician blame each other", async () => {
@@ -80,4 +82,27 @@ test("the carpenter and the electrician blame each other", async () => {
   expect(s.tasks).toHaveLength(2);
   expect(s.root[cabinets].kind).toBe("loop");
   expect(planOf(s)).toEqual({ "Kitchen cabinets": "hand_back", Wiring: "hand_back" });
+
+  // Only the user can end it. The electrician goes first, and the carpenter keeps waiting.
+  const after = await (await me.unblock(wiring)).json();
+  expect(planOf(after)).toEqual({ "Kitchen cabinets": "wait_for_blocker", Wiring: "call_them" });
+  expect((await reserveCall(me.id, wiring, "")).variables.customer_answer).toBe("Pehle aap apna kaam kar dijiye");
+  expect((await me.unblock(wiring)).status).toBe(409); // tapped twice
+});
+
+test("the electrician opts out, and the user gets the wiring done another way", async () => {
+  const me = await visitor();
+  const cabinets = (await me.task("Kitchen cabinets")).id;
+  expect((await me.unblock(cabinets)).status).toBe(409); // nothing is in its way yet
+  const a = await applyReply(me.id, cabinets, heard({ ...blocked, blockerTitle: "Wiring", blockerContact: "Electrician" }));
+  await me.link(a.proposal);
+  const wiring = (await me.task("Wiring")).id;
+  expect((await me.unblock(cabinets)).status).toBe(409); // he can still be called
+  expect(planOf((await applyReply(me.id, wiring, heard({ reply: "opt_out" }))).state))
+    .toEqual({ "Kitchen cabinets": "hand_back", Wiring: "nothing" });
+  expect((await (await visitor()).unblock(cabinets)).status).toBe(404); // another visitor can't
+
+  const s = await (await me.unblock(cabinets)).json();
+  expect(planOf(s)).toEqual({ "Kitchen cabinets": "call_them", Wiring: "nothing" });
+  expect((await reserveCall(me.id, cabinets, "")).variables.customer_answer).toBe("Wiring ka kaam ho gaya hai");
 });

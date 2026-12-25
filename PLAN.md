@@ -81,13 +81,22 @@ Step 7 needs its own jump. We call each person at most once a day, so the electr
 
 ## Points (10% of the final score)
 
-| Item | Max | How we get it |
+From the [official page](https://www.sarvam.ai/year-end-hackathon#points), read on Dec 25. There is no maximum, and it replaces an older version with smaller numbers.
+
+| Item | Points | How we get it |
 |---|---|---|
-| Progress | 25 | Started on Dec 25, Building on Dec 26, Shipped on Dec 29 |
-| Sarvam products | 30 | Voice Agents, Saaras and Prism, called from our code |
-| Build streak | 15 | Commits on **all five days**, Dec 25 to 29. Missing one loses 3 points |
-| Social posts | 20 | Two posts tagging @SarvamAI and @SarvamForDevs with #SarvamYearEndHackathon |
-| Product feedback | 10 | Fill in Sarvam's feedback form once |
+| Progress | 10 Started, 30 Building, 50 Shipped | Started on Dec 25, Building on Dec 26, Shipped on Dec 29 |
+| Sarvam products | 10 each for the first 3, then 5 each | Voice Agents, Saaras and Prism, then 105B. Bulbul too, if we build the morning update |
+| Build streak | 5 a day, and 15 more for **all five days** | Commit every day, Dec 25 to 29. Missing one loses 20 points |
+| Project score | up to 50 | Their review, below |
+| Live link | 10 | Vercel |
+| Demo video | 10 | Phase 6 |
+| README with setup steps | 5 | Phases 5 and 6 |
+| Indian languages | 2 for each one that works | Hindi. A second language isn't planned |
+| Social posts | 4 each, up to 5 a day | Two planned, tagging @SarvamAI and @SarvamForDevs with #SarvamYearEndHackathon. More honest progress posts would add up |
+| Product feedback | 10, once | Fill in Sarvam's feedback form |
+
+**The project score is 0 to 10 for each of these:** does the main feature work from start to finish, is Sarvam at the heart of it, does it solve a real problem, is the idea fresh, and is it easy to use with a clear README and demo.
 
 - **Everyone** registers on Luma and uses the same team name in every update.
 - Reviews take about 3 hours, and none happen from 12 to 8 AM. Send the last update and post by **6 PM on Dec 29**.

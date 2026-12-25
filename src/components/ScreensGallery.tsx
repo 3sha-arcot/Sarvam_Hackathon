@@ -1,4 +1,5 @@
 "use client";
+import { useState } from "react";
 import { Board } from "./Board";
 import { CallOutcome } from "./CallOutcome";
 import { CALLED_TASK, KITCHEN, OTHERS, RESULTS } from "./fixtures";
@@ -13,10 +14,15 @@ const NAMES: Record<keyof typeof KITCHEN | keyof typeof OTHERS, string> = {
 };
 
 export function ScreensGallery() {
+  const [plays, setPlays] = useState(0);
   return (
     <main className="mx-auto w-full max-w-6xl px-5 py-8">
       <h1 className="headline text-3xl">Every state of the board</h1>
       <p className="mt-1 text-soft">Sample data, for the team. The buttons do nothing here.</p>
+      <section className="mt-8 max-w-xl">
+        <button className="button mb-6" onClick={() => setPlays(plays + 1)}>Play the “Asli kal: aap” moment</button>
+        {plays > 0 && <Board key={plays} state={KITCHEN.you} onAct={() => {}} fresh={["switches"]} />}
+      </section>
       <div className="mt-8 grid gap-x-14 gap-y-14 lg:grid-cols-2">
         {Object.entries({ ...KITCHEN, ...OTHERS }).map(([key, state]) => (
           <section key={key}>

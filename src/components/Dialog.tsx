@@ -13,6 +13,7 @@ export function Dialog({ title, onClose, careful = false, children }: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
   const id = useId();
   useEffect(() => { dialog.current?.showModal(); }, []);
+  useEffect(() => { dialog.current?.scrollTo(0, 0); }, [title]); // a new title means something new to read
   return (
     <dialog ref={dialog} onClose={onClose} onCancel={(e) => { if (careful) e.preventDefault(); }} aria-labelledby={id}
       className="m-auto w-[min(30rem,calc(100vw-1.5rem))] rounded-2xl bg-background p-5 text-foreground backdrop:bg-[rgb(8_18_24/0.6)]">

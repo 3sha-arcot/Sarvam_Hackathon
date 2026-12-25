@@ -63,7 +63,7 @@ Have a fluent speaker read it aloud, and rewrite any line that sounds like a ban
 
 ### C1: Speech and meaning
 - Build `transcribe`. Split audio over 30 seconds at pauses, then add each piece's start time back to its word times.
-- Build `understand`. Prism gives the reply type and who it's stuck with. 105B gives the day, tense, reason, blocker, question and quote.
+- Build `understand`. Prism gives the reply type, who it's stuck with, the day, the reminder and the quote. 105B writes the reason, blocker and question. (The plan was for 105B to give the day, but its answer changed between runs.)
 - Judge only the contact's **final** answer. Take the quote from the contact's turns, and reject it if it isn't there word for word.
 - Build `draftTask` and `/api/intake`.
 - Start the 120 test replies: 20 of each type, written by at least three people.

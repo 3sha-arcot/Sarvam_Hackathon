@@ -71,8 +71,16 @@ X-API-Key: <voice key>
 | Do hackathon credits pay for Voice Agents? | Yes. Three calls and a little speech cost ₹10.74, and the balance fell from 1,100 to 1,089 |
 | Does the normal API key work for Voice Agents? | No, it gives a 401. Use the key from the Voice Agents settings |
 
-## Still unknown: test in Phase 0
+## Lane C notes (Dec 25, tried with a real key)
 
-| Question | Lane | If the answer is no |
-|---|---|---|
-| Does `sarvam-105b` support `response_format` with a JSON schema on v2? | C | Ask for JSON in the prompt and check it with Zod |
+- **Prism makes every decision about a call:** the kind of reply, who it's stuck with, the day, the reminder and the line to quote. It's one request, and the answers barely change between runs.
+- **Write each Prism option as the case where it applies.** Prism scores every option on its own. "The customer: they have not decided, told, approved…" is far surer than "The customer".
+- `sarvam-105b` only writes short text: the reason, the blocker's name and the question for the customer.
+- **Don't let `sarvam-105b` pick the day.** Even at temperature 0 the answer changed between runs, and "Thursday" once came back as today.
+- It often leaves optional fields empty, or writes the word "null". Small forms with required fields work better, asked only when needed.
+- `sarvam-105b` accepts `response_format` with a JSON schema on v2. Set `strict: true`. The answer is a JSON string in `message.content`.
+- It thinks by default, and thinking uses up `max_tokens`. Send `reasoning_effort: null` to turn that off.
+- The limit of 60 chat requests a minute is real. We hit it by running three checks at once and got a 429.
+- Saaras `translit` turned a synthetic Hindi voice into clean Hinglish in under half a second, from WAV and M4A. A real phone and a real WhatsApp note haven't been tried.
+- Saaras can return `null` for a word's `start` or `end` when it can't time it. In `translit` mode, spoken numbers stay as words.
+- An empty credit balance gives a 402. Trying again won't help.

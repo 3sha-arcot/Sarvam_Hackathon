@@ -1,0 +1,157 @@
+import { afterEach, beforeEach, expect, test, vi } from "vitest";
+import type { Turn } from "@/contracts/types";
+import { DAYS, NO_DAY, NUMBERS } from "./day";
+import { draftTask } from "./draft";
+import { exactQuote } from "./quote";
+import { transcribe } from "./transcribe";
+import { understand } from "./understand";
+import { writeWav } from "./wav";
+
+const upstream = vi.fn();
+const turns: Turn[] = [
+  { who: "agent", text: "Kab tak ho jayega?" }, { who: "contact", text: "Bhaiya, wiring hi nahi hui." },
+  { who: "agent", text: "Yeh kiske paas ruka hai?" }, { who: "contact", text: "Electrician ke paas." },
+];
+const details = { reason: "wiring baaki hai" };
+
+/** Answers each Sarvam address with whatever the test needs. */
+function sarvamSays(form: unknown, { reply = "blocked", stuckWith = "another_worker", day = "none", dayP = 0.9, number = "n1", quote = "line0", blocker = { title: "Wiring", worker: "Electrician" } as object } = {}) {
+  upstream.mockImplementation(async (url: string, init: { body: string }) => Response.json(url.endsWith("systemone")
+    ? { answers: { reply_type: { choice: reply, probabilities: { firm: 0, vague: 0, blocked: 0, done: 0, refused: 0, opt_out: 0, [reply]: 0.9 } },
+        stuck_with: { choice: stuckWith, probabilities: { contact: 0, another_worker: 0, supplier: 0, customer: 0, unclear: 0.2, [stuckWith]: 0.8 } },
+        reminder: { choice: "not_asked", probabilities: { yes: 0, no: 0.1, not_asked: 0.9 } },
+        quote: { choice: quote, probabilities: { line0: 0, line1: 0, line2: 0, [quote]: 0.8 } },
+        day: { choice: day, probabilities: { ...Object.fromEntries(Object.keys(DAYS).map((d) => [d, 0])), [day]: dayP } },
+        number: { choice: number, probabilities: { ...Object.fromEntries(Object.keys(NUMBERS).map((n) => [n, 0])), [number]: 0.9 } } } }
+    : { choices: [{ message: { content: JSON.stringify(/"title".*"(worker|question)"/.test(init.body) ? blocker : form) } }] }));
+}
+const sent = (part: string) => JSON.parse(upstream.mock.calls.find(([url]) => url.includes(part))![1].body);
+
+beforeEach(() => {
+  vi.stubGlobal("fetch", upstream);
+  vi.stubEnv("SARVAM_FAKE", "0");
+  vi.stubEnv("SARVAM_API_KEY", "secret-key");
+  upstream.mockReset();
+});
+afterEach(() => { vi.restoreAllMocks(); vi.unstubAllGlobals(); vi.unstubAllEnvs(); });
+
+test("Prism judges the reply and 105B fills in the details", async () => {
+  sarvamSays(details);
+  expect(await understand({ task: "Kitchen cabinets", lastPromise: "Budhvaar tak", turns })).toEqual({
+    reply: "blocked", p: 0.9, stuckWith: "another_worker", stuckP: 0.8, day: NO_DAY, reason: "wiring baaki hai",
+    blockerTitle: "Wiring", blockerContact: "Electrician", question: null, nudgeOk: null, quote: "Bhaiya, wiring hi nahi hui.",
+  });
+  expect(sent("systemone").state.conversation).toContain("Agent: Yeh kiske paas ruka hai?\nContact: Electrician ke paas.");
+  expect(sent("chat").reasoning_effort).toBeNull();
+});
+
+test("when it's stuck with the customer, there is a question for them and nobody else is named", async () => {
+  sarvamSays(details, { stuckWith: "customer", blocker: { title: "Switch positions", question: "Switch kahan lagane hain?" } });
+  expect(await understand({ task: "Wiring", lastPromise: null, turns })).toMatchObject({
+    stuckWith: "customer", blockerTitle: "Switch positions", blockerContact: null, question: "Switch kahan lagane hain?" });
+});
+
+test("only blocked work is asked about a blocker", async () => {
+  sarvamSays(details, { reply: "vague" });
+  expect(await understand({ task: "Kitchen cabinets", lastPromise: null, turns })).toMatchObject({ blockerTitle: null, blockerContact: null });
+  expect(upstream).toHaveBeenCalledTimes(2);
+});
+
+test("if only the wording model fails, the decision still counts", async () => {
+  sarvamSays(details, { reply: "opt_out" });
+  const answer = upstream.getMockImplementation()!;
+  upstream.mockImplementation(async (url: string, init) => url.includes("chat") ? new Response("", { status: 500 }) : answer(url, init));
+  const log = vi.spyOn(console, "error").mockImplementation(() => {});
+  expect(await understand({ task: "Kitchen cabinets", lastPromise: null, turns }))
+    .toMatchObject({ reply: "opt_out", reason: null, quote: "Bhaiya, wiring hi nahi hui." });
+  expect(log).toHaveBeenCalledOnce();
+});
+
+test("if Prism fails, there is no answer to act on", async () => {
+  upstream.mockImplementation(async () => new Response("", { status: 500 }));
+  vi.spyOn(console, "error").mockImplementation(() => {});
+  await expect(understand({ task: "Kitchen cabinets", lastPromise: null, turns })).rejects.toThrow("returned 500");
+});
+
+test("the quote is always one of the contact's own lines", async () => {
+  sarvamSays(details, { quote: "line1" });
+  expect((await understand({ task: "Kitchen cabinets", lastPromise: null, turns })).quote).toBe("Electrician ke paas.");
+  sarvamSays(details, { quote: "line2" }); // Prism chose "None of these"
+  expect((await understand({ task: "Kitchen cabinets", lastPromise: null, turns })).quote).toBe("Electrician ke paas.");
+  expect(Object.values(sent("systemone").questions.quote.criteria)).not.toContain("Kab tak ho jayega?");
+});
+
+test("someone who says nothing costs nothing", async () => {
+  const said = await understand({ task: "Kitchen cabinets", lastPromise: null, turns: [turns[0]] });
+  expect(said).toMatchObject({ reply: "vague", quote: "" });
+  expect(upstream).not.toHaveBeenCalled();
+});
+
+test("with the fakes on, nothing is sent", async () => {
+  vi.stubEnv("SARVAM_FAKE", "1");
+  expect(await understand({ task: "Kitchen cabinets", lastPromise: null, turns }))
+    .toMatchObject({ reply: "blocked", stuckWith: "another_worker", blockerTitle: "Wiring", blockerContact: "Electrician" });
+  expect((await draftTask("Cabinet budhvaar tak pakka", "2026-12-28")).due).toBe("2026-12-30");
+  expect((await transcribe(new Blob(["x"]))).text).toBeTruthy();
+  expect(upstream).not.toHaveBeenCalled();
+});
+
+test("a quote must be there word for word", () => {
+  const lines = ["Arre, parso pakka ho jayega!", "Haan ji."];
+  expect(exactQuote("parso pakka ho jayega", lines)).toBe("parso pakka ho jayega");
+  expect(exactQuote("Arre parso pakka", lines)).toBe(lines[0]); // only the comma changed, so show their whole line
+  expect(exactQuote("Parso zaroor kar dunga", lines)).toBe(lines[0]); // invented, so dropped
+  expect(exactQuote("", ["Haan ji."])).toBe("Haan ji.");
+  expect(exactQuote("परसों पक्का", ["परसों पक्का हो जाएगा।"])).toBe("परसों पक्का");
+});
+
+const draft = { title: "Blouse stitching", contactName: "Tailor", words: "kal ho jayega" };
+
+test("a draft counts from the day it was said, and code works out the date", async () => {
+  sarvamSays(draft, { day: "kal" });
+  expect(await draftTask("Blouse kal ho jayega", "2026-12-20")).toEqual({
+    title: "Blouse stitching", contactName: "Tailor", words: "kal ho jayega", saidOn: "2026-12-20",
+    day: { ...NO_DAY, word: "kal", tense: "future" }, due: "2026-12-21" });
+});
+
+test.each([["said two days", "two", 0.9], ["isn't sure", "kal", 0.6]])("a draft has no date when Prism %s", async (_, day, dayP) => {
+  sarvamSays({ ...draft, contactName: " " }, { day, dayP });
+  expect(await draftTask("Blouse kal", "2026-12-20")).toMatchObject({ due: null, day: NO_DAY, contactName: null });
+});
+
+test("a number is only used when Prism says there is one", async () => {
+  sarvamSays(details, { reply: "firm", day: "in_days", number: "n2" });
+  expect((await understand({ task: "Blouse", lastPromise: null, turns })).day).toEqual({ ...NO_DAY, inDays: 2, tense: "future" });
+  sarvamSays(details, { reply: "vague", day: "none", number: "n2" });
+  expect((await understand({ task: "Blouse", lastPromise: null, turns })).day).toEqual(NO_DAY);
+});
+
+test("a day that isn't on our list is refused", async () => {
+  sarvamSays(draft, { day: "2026-12-21" });
+  await expect(draftTask("Blouse kal", "2026-12-20")).rejects.toThrow();
+});
+
+test("long sound is sent in pieces, and word times count from the real start", async () => {
+  const rate = 1000;
+  const samples = Int16Array.from({ length: 40 * rate }, (_, i) => (i > 20 * rate && i < 21 * rate ? 0 : i % 2 ? 9000 : -9000));
+  let n = 0;
+  upstream.mockImplementation(async (_url: string, init: { body: FormData }) => {
+    expect(init.body.get("model")).toBe("saaras:v4");
+    expect((init.body.get("file") as File).size).toBeLessThanOrEqual(44 + 29 * rate * 2);
+    n += 1;
+    return Response.json({ transcript: `part${n}`, words: [{ text: `part${n}`, start: 1, end: 2 }, { text: "?", start: null, end: null }] });
+  });
+  const { text, words } = await transcribe(writeWav({ rate, samples }));
+  expect(text).toBe("part1 part2");
+  expect(words[0]).toEqual({ text: "part1", start: 1, end: 2 });
+  expect(words[1]).toEqual({ text: "?", start: 2, end: 2 }); // Saaras couldn't time it
+  expect(words[2].start).toBeGreaterThan(21);
+  expect(words[2].start).toBeLessThan(22.1);
+});
+
+test("other formats go to Saaras untouched", async () => {
+  upstream.mockResolvedValue(Response.json({ transcript: "Kal pakka", words: null }));
+  const note = new File(["OggS..."], "note.opus", { type: "audio/ogg" });
+  expect(await transcribe(note)).toEqual({ text: "Kal pakka", words: [] });
+  expect((upstream.mock.calls[0][1].body.get("file") as File).name).toBe("note.opus");
+});

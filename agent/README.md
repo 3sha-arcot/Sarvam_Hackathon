@@ -44,5 +44,24 @@ The dashboard still lists `call_type`, `today`, `promise_history` and `customer_
 - It repeats dates like "2 tareekh" without a weekday, because it kept naming the wrong one. Our code works out the real date.
 - It misheard the typed word "bara" (12) as 30 in 2 of 3 tries.
 
+- It offers a reminder "one day before" even when the work is due tomorrow (12 of 12 typed tries). Rewording the script either didn't help or broke other days, so in typed chats our code takes the question out. The voice agent can still ask it. Nothing goes wrong if they say yes, because we never call twice in a day.
+- After a date by number, like "5 tareekh", it offered a reminder in only 4 of 10 tries.
+- Now and then it repeats their sentence as if it were them ("shanivaar tak laga dunga").
+
+## Does it remember?
+`agent/memory.ts` holds nine short typed calls and checks what the agent says. It uses real credits, a very small amount. Leave a minute between runs, because Sarvam allows 60 chat requests a minute.
+
+```
+node --conditions=react-server --env-file=.env.local agent/memory.ts
+```
+
+| Check (Dec 25, typed) | Result |
+|---|---|
+| Follow-up calls that repeat the earlier promise exactly, and only once | 5 of 5, in both runs |
+| The customer's answer, and news about someone else's work | 2 of 2, in both runs |
+| Reminder offered only when it makes sense | 1 of 2, then 2 of 2 after the fix above |
+
+These calls were written by Claude. **Follow-up calls by voice haven't been tested yet.**
+
 ## Trying a call
 Run `npm run dev` with `SARVAM_FAKE=0`, then open `/voice-test`. It uses real credits. With `SARVAM_FAKE=1`, only typing works, with fixed replies. The practice call works only in development. On the public site, every call must be booked with `POST /api/calls`.

@@ -2,7 +2,7 @@ import "server-only";
 import { z } from "zod";
 import type { Turn } from "@/contracts/types";
 import { fill, GREETING, INSTRUCTIONS } from "../../agent/prompt.ts";
-import { forAgent } from "./script.ts";
+import { forAgent, weekday } from "./script.ts";
 
 const END = "[end]";
 
@@ -16,6 +16,21 @@ When you end the call, finish that message with ${END}`;
 const Reply = z.object({
   choices: z.array(z.object({ message: z.object({ content: z.string().min(1) }) })).min(1),
 });
+
+// "Kya main ek din pehle aapko yaad dila doon?"
+const OFFER = /[^.?!।]*(yaad dila|याद दिला)[^.?!।]*\?\s*/i;
+
+/**
+ * "Shall I remind you a day before?" makes no sense if the work is due tomorrow, or if we offered it last time.
+ * The script says so, but the model asked anyway, 12 times out of 12. So code takes the question out and ends the chat.
+ */
+export function withoutOddReminder(reply: string, variables: Record<string, string>): string | null {
+  if (!OFFER.test(reply)) return null;
+  const rest = reply.replace(OFFER, "").trim();
+  const dueSoon = new RegExp(`\\b(aaj|kal|${weekday(variables.today, 1)})\\b|आज|कल`, "i").test(rest);
+  if (!dueSoon && forAgent(variables).offer_reminder === "yes") return null;
+  return `${rest.replace(/[\s,?]+$/, ".")} Dhanyavaad.`.replace(/^\.? /, "");
+}
 
 export const openingLine = (variables: Record<string, string>) => fill(GREETING, forAgent(variables));
 
@@ -41,6 +56,8 @@ export async function nextReply(variables: Record<string, string>, turns: Turn[]
   if (!res.ok) throw new Error(`Sarvam chat returned ${res.status}`);
   const text = Reply.parse(await res.json()).choices[0].message.content;
   const reply = text.replaceAll(/\[end\]/gi, "").trim();
+  const kept = withoutOddReminder(reply, variables);
+  if (kept) return { reply: kept, ended: true };
   // A question needs an answer, so it can't be the last message.
   return { reply: reply || "Dhanyavaad.", ended: /\[end\]/i.test(text) && !reply.endsWith("?") };
 }

@@ -2,6 +2,15 @@
 
 `prompt.ts` is the one script. The voice agent and the text version both use it.
 
+`src/voice/script.ts` turns the contract's variables into the five the script reads. Code writes the calendar and the agent's first line. When the model chose its own opening, it made up news about the work.
+
+| The script reads | Made from |
+|---|---|
+| `customer_name`, `task` | the same names |
+| `calendar` | `today`, as `YYYY-MM-DD` |
+| `first_line` | `call_type`, `promise_history` (only the words of the last promise) and `customer_answer` |
+| `offer_reminder` | `yes` on a first call |
+
 The agent itself lives in Sarvam's dashboard, in Jashandeep's workspace: **Voice Agents > Agents > Kal Pakka**.
 
 ## Changing the script
@@ -27,6 +36,13 @@ The agent itself lives in Sarvam's dashboard, in Jashandeep's workspace: **Voice
 |---|---|
 | 1 | First script |
 | 2 | No background sound |
+| 3 | Code writes the first line. Asks for a day twice at most. Ends the call once it knows the blocker |
+
+The dashboard still lists `call_type`, `today`, `promise_history` and `customer_answer`. Version 3 doesn't use them.
+
+## Known limits
+- It repeats dates like "2 tareekh" without a weekday, because it kept naming the wrong one. Our code works out the real date.
+- It misheard the typed word "bara" (12) as 30 in 2 of 3 tries.
 
 ## Trying a call
-Run `npm run dev` with `SARVAM_FAKE=0`, then open `/voice-test`. It uses real credits.
+Run `npm run dev` with `SARVAM_FAKE=0`, then open `/voice-test`. It uses real credits. With `SARVAM_FAKE=1`, only typing works, with fixed replies.

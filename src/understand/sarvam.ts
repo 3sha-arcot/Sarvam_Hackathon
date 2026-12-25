@@ -55,3 +55,6 @@ export function blank(s: string | null): string | null {
   const text = s?.trim() ?? "";
   return !/[\p{L}\p{N}]/u.test(text) || /^(null|none|n\/a)$/i.test(text) ? null : text;
 }
+
+/** A field that must have real words in it. A form that leaves it empty is asked for again. */
+export const filled = z.string().trim().min(1).max(80).refine((s) => blank(s) !== null);

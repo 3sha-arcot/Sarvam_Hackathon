@@ -2,6 +2,7 @@ import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import type { Turn } from "@/contracts/types";
 import { DAYS, NO_DAY, NUMBERS } from "./day";
 import { draftTask } from "./draft";
+import { USUAL_JOB } from "./prism";
 import { exactQuote } from "./quote";
 import { transcribe } from "./transcribe";
 import { understand } from "./understand";
@@ -15,14 +16,17 @@ const turns: Turn[] = [
 const details = { reason: "wiring baaki hai" };
 
 /** Answers each Sarvam address with whatever the test needs. */
-function sarvamSays(form: unknown, { reply = "blocked", stuckWith = "another_worker", day = "none", dayP = 0.9, number = "n1", quote = "line0", blocker = { title: "Wiring", worker: "Electrician" } as object } = {}) {
+function sarvamSays(form: unknown, { reply = "blocked", stuckWith = "another_worker", day = "none", dayP = 0.9, number = "n1", quote = "line0", blocker = { title: "Wiring", worker: "Electrician" } as object, work = "named", person = "named", job = "other", jobP = 0.9 } = {}) {
   upstream.mockImplementation(async (url: string, init: { body: string }) => Response.json(url.endsWith("systemone")
     ? { answers: { reply_type: { choice: reply, probabilities: { firm: 0, vague: 0, blocked: 0, done: 0, refused: 0, opt_out: 0, [reply]: 0.9 } },
         stuck_with: { choice: stuckWith, probabilities: { contact: 0, another_worker: 0, supplier: 0, customer: 0, unclear: 0.2, [stuckWith]: 0.8 } },
         reminder: { choice: "not_asked", probabilities: { yes: 0, no: 0.1, not_asked: 0.9 } },
         quote: { choice: quote, probabilities: { line0: 0, line1: 0, line2: 0, [quote]: 0.8 } },
         day: { choice: day, probabilities: { ...Object.fromEntries(Object.keys(DAYS).map((d) => [d, 0])), [day]: dayP } },
-        number: { choice: number, probabilities: { ...Object.fromEntries(Object.keys(NUMBERS).map((n) => [n, 0])), [number]: 0.9 } } } }
+        number: { choice: number, probabilities: { ...Object.fromEntries(Object.keys(NUMBERS).map((n) => [n, 0])), [number]: 0.9 } },
+        work: { choice: work, probabilities: { named: 0.1, missing: 0.1, [work]: 0.9 } },
+        person: { choice: person, probabilities: { named: 0.1, missing: 0.1, [person]: 0.9 } },
+        job: { choice: job, probabilities: { ...Object.fromEntries(Object.keys(USUAL_JOB).map((j) => [j, 0])), [job]: jobP } } } }
     : { choices: [{ message: { content: JSON.stringify(/"title".*"(worker|question)"/.test(init.body) ? blocker : form) } }] }));
 }
 const sent = (part: string) => JSON.parse(upstream.mock.calls.find(([url]) => url.includes(part))![1].body);
@@ -128,8 +132,26 @@ test("a draft counts from the day it was said, and code works out the date", asy
 });
 
 test.each([["said two days", "two", 0.9], ["isn't sure", "kal", 0.6]])("a draft has no date when Prism %s", async (_, day, dayP) => {
-  sarvamSays({ ...draft, contactName: " " }, { day, dayP });
-  expect(await draftTask("Blouse kal", "2026-12-20")).toMatchObject({ due: null, day: NO_DAY, contactName: null });
+  sarvamSays(draft, { day, dayP });
+  expect(await draftTask("Blouse kal", "2026-12-20")).toMatchObject({ due: null, day: NO_DAY });
+});
+
+test("a draft never names work or people that nobody mentioned", async () => {
+  sarvamSays(draft, { work: "missing", person: "missing", job: "Carpenter" }); // the model would say Blouse and Tailor
+  expect(await draftTask("Haan haan, ho jayega", "2026-12-20")).toMatchObject({ title: "", contactName: null });
+  const asked = JSON.parse(upstream.mock.calls.at(-1)![1].body).response_format.json_schema.schema.required;
+  expect(asked).toEqual(["words"]);
+});
+
+test.each([["Tailor", 0.9, "Tailor"], ["Tailor", 0.6, null], ["other", 0.9, null]])(
+  "with no name given, the usual job is %s at %d", async (job, jobP, contactName) => {
+    sarvamSays({ title: "Blouse", words: "kal" }, { person: "missing", job, jobP });
+    expect(await draftTask("Blouse kal", "2026-12-20")).toMatchObject({ title: "Blouse", contactName });
+  });
+
+test("a field that was mentioned can't come back empty", async () => {
+  sarvamSays({ ...draft, contactName: " " });
+  await expect(draftTask("Tailor: blouse kal", "2026-12-20")).rejects.toThrow("didn't fill in the form");
 });
 
 test("a number is only used when Prism says there is one", async () => {

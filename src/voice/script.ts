@@ -5,6 +5,12 @@ const DAYS = ["ravivaar", "somvaar", "mangalvaar", "budhvaar", "guruvaar", "shuk
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August",
   "September", "October", "November", "December"];
 
+/** The weekday of `today` plus some days, in Hinglish. */
+export function weekday(today: string, after: number): string {
+  const d = new Date(today + "T00:00:00Z");
+  return DAYS[(d.getUTCDay() + after) % 7];
+}
+
 /**
  * Aaj, kal and parso, so the model never works out a weekday itself.
  * A longer list made it worse: it kept picking the wrong weekday for "do tareekh".

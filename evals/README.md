@@ -21,3 +21,5 @@ node --conditions=react-server --env-file=.env.local evals/prism.ts
 ```
 
 It uses real credits, even with `SARVAM_FAKE=1`: 12 short Prism requests and 12 short `sarvam-105b` requests.
+
+`evals/understand.ts` runs the same way. It sends the seven whole conversations in `conversations.ts` through the real `understand`, and prints what it got wrong. Claude wrote those too.

@@ -41,10 +41,16 @@ export interface Judged { reply: Reply; p: number; stuckWith: StuckWith; stuckP:
  * Prism picks the kind of reply and who the work is stuck with.
  * We read `probabilities`, not `confidence`: that one is rescaled, so our 0.75 limit would mean something else.
  */
-export async function askPrism(input: { task: string; lastPromise: string | null; contactWords: string }): Promise<Judged> {
+export async function askPrism(input: {
+  task: string; lastPromise: string | null; contactWords: string;
+  conversation?: string; // both sides, because "haan" means nothing without the question
+}): Promise<Judged> {
   const { answers } = Answer.parse(await sarvam("/v2/systemone", {
     model: "sarvam-prism",
-    state: { task: input.task, last_promise: input.lastPromise ?? "none", contact_words: input.contactWords },
+    state: {
+      task: input.task, last_promise: input.lastPromise ?? "none", contact_words: input.contactWords,
+      ...(input.conversation && { conversation: input.conversation }),
+    },
     questions: QUESTIONS,
   }));
   const { reply_type: r, stuck_with: s } = answers;

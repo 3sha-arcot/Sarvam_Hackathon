@@ -71,8 +71,12 @@ X-API-Key: <voice key>
 | Do hackathon credits pay for Voice Agents? | Yes. Three calls and a little speech cost ₹10.74, and the balance fell from 1,100 to 1,089 |
 | Does the normal API key work for Voice Agents? | No, it gives a 401. Use the key from the Voice Agents settings |
 
-## Still unknown: test in Phase 0
+## Lane C notes (Dec 25)
 
-| Question | Lane | If the answer is no |
-|---|---|---|
-| Does `sarvam-105b` support `response_format` with a JSON schema on v2? | C | Ask for JSON in the prompt and check it with Zod |
+From Sarvam's docs. **Not tested with a real key yet.**
+- `sarvam-105b` supports `response_format` with a JSON schema on v2. Set `strict: true`. The answer is a JSON string in `message.content`.
+- It thinks by default, and thinking uses up `max_tokens`. Send `reasoning_effort: null` to turn that off.
+- Saaras can return `null` for a word's `start` or `end` when it can't time it.
+- In `translit` mode, spoken numbers stay as words.
+- Prism's probabilities can change slightly between identical requests.
+- An empty credit balance gives a 402. Trying again won't help.

@@ -21,7 +21,7 @@ Put your `SARVAM_API_KEY` in `.env.local`, then run any of these with `node --co
 | `evals/prism.ts` | Card C0: 12 single replies, and whether `sarvam-105b` returns valid JSON |
 | `evals/understand.ts` | Nine whole conversations through the real `understand` |
 | `evals/days.ts` | Do we get the right date? A wrong date is much worse than none, because with none we ask |
-| `evals/chains.ts` | Who is the work really stuck with? Each situation has a known culprit |
+| `evals/chains.ts` | Who is the work really stuck with? Checks the reply type and the culprit together |
 | `evals/drafts.ts` | When you add a promise, does the form invent work or people nobody mentioned? |
 
 They use real credits, even with `SARVAM_FAKE=1`, but very little. Leave a minute between runs, because Sarvam allows 60 chat requests a minute.
@@ -35,7 +35,7 @@ They use real credits, even with `SARVAM_FAKE=1`, but very little. Leave a minut
 | **Ten spoken promises on the live site** | 8 right, 2 with no date, **0 wrong dates**. A synthetic voice, not real people. See [phase-2.md](phase-2.md) |
 | **The kitchen story by voice on the live site** | 3 of 3 runs, 9 calls. The same synthetic voice. See [phase-3.md](phase-3.md) |
 | Dates, 20 to report | 18 right, 2 with no date so the app asks, **0 wrong dates** |
-| Stuck with whom, 20 to report | 19 right. 13 of those were sure enough to act on, and 7 would ask the user. **Never wrong and sure** |
+| Stuck with whom, 20 to report | Historical culprit-only score of 19 right, with 13 right and sure. The current check also scores the reply type and has yet to be run live |
 | Whole conversations | 9 of 9 in five of six runs, and 8 of 9 in the other. We tuned on these |
 | Drafts, 18 to report | 18 right. The 30 we tuned on: 28 right |
 | WhatsApp-style voice notes | 4 synthetic Hindi clips in Opus, each as `.ogg` and `.opus`: all 8 gave the right date, or none when none was said. A 31-second one also worked in the browser. No real WhatsApp note yet |

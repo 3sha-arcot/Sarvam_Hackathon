@@ -100,6 +100,7 @@ export interface CallStart {
 }
 
 export interface CallResult {
+  callId: string;                    // the screen needs it for /confirm
   understanding: Understanding;
   outcome: Outcome;
   proposal: LinkProposal | null;     // needs the user's approval

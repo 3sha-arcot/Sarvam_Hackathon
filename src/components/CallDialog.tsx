@@ -5,7 +5,7 @@ import { CallPanel } from "@/voice/CallPanel";
 import { CallOutcome } from "./CallOutcome";
 import { Dialog } from "./Dialog";
 import { whatChanged } from "./outcomes";
-import { linesToTry } from "./story";
+import { scriptsToTry } from "./story";
 import { who } from "./words";
 
 interface Props { task: Task; onState: (state: AppState) => void; onClose: (finished: boolean) => void }
@@ -25,13 +25,7 @@ export function CallDialog({ task: before, onState, onClose }: Props) {
       {result ? <CallOutcome key={result.outcome} task={task} result={result} onState={onState} onResult={show} onClose={() => onClose(true)} /> : (
         <>
           <p className="mb-4">This is a demo, so nobody’s phone rings. <strong>You play {them}</strong> and answer about {task.title.toLowerCase()}.</p>
-          <CallPanel taskId={task.id} onResult={show} />
-          <div className="mt-5 border-t border-foreground/20 pt-3">
-            <h3 className="text-sm font-semibold">Not sure what to say? Try one of these.</h3>
-            <ul className="mt-1.5 flex flex-col gap-1">
-              {linesToTry(task).map((line) => <li key={line} className="text-lg leading-snug">“{line}”</li>)}
-            </ul>
-          </div>
+          <CallPanel taskId={task.id} suggestions={scriptsToTry(task)} onResult={show} />
         </>
       )}
     </Dialog>

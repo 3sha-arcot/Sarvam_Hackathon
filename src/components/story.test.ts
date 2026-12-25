@@ -1,7 +1,7 @@
 import { expect, test } from "vitest";
 import type { AppState } from "@/contracts/types";
 import { KITCHEN, OTHERS } from "./fixtures";
-import { linesToTry, nextDay, nothingToday } from "./story";
+import { nextDay, nothingToday, scriptsToTry } from "./story";
 
 test.each<[string, AppState, string | null, boolean]>([
   ["a promise for Wednesday", KITCHEN.promised, "2026-12-30", true],
@@ -31,10 +31,10 @@ test("the soonest day wins", () => {
   expect(nextDay({ ...KITCHEN.promised, tasks: [later, task], plan: { [task.id]: "wait", later: "wait" } })).toBe("2026-12-30");
 });
 
-test("the first answer to try moves the story on", () => {
+test("the first way a call can go moves the story on", () => {
   const [cabinets, wiring] = KITCHEN.electrician.tasks;
-  expect(linesToTry(cabinets)[0]).toMatch(/wiring/i);
-  expect(linesToTry(wiring)[0]).toMatch(/switch/i);
-  expect(linesToTry(KITCHEN.thursday.tasks[1])[0]).toMatch(/parso/i); // he has your answer now
-  expect(linesToTry({ ...cabinets, title: "Blouse" })).toHaveLength(3);
+  expect(scriptsToTry(cabinets)[0]).toEqual([expect.stringMatching(/wiring/i), "Electrician ke paas."]);
+  expect(scriptsToTry(wiring)[0]).toEqual([expect.stringMatching(/switch/i), "Customer ke paas hi."]);
+  expect(scriptsToTry(KITCHEN.thursday.tasks[1])[0][0]).toMatch(/parso/i); // he has your answer now
+  expect(scriptsToTry({ ...cabinets, title: "Blouse" })).toHaveLength(3);
 });

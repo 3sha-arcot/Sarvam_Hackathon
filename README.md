@@ -4,6 +4,8 @@ An AI agent that chases everyone who said "kal ho jayega", finds out who is *rea
 
 Built for the Sarvam Year-End Hackathon, Stop Procrastinating track. **Work in progress.**
 
+**Try it: https://kal-pakka.vercel.app** (sample data, and calling isn't connected yet)
+
 ## Run it
 
 You need Node 24.

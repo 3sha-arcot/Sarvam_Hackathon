@@ -33,6 +33,7 @@ They use real credits, even with `SARVAM_FAKE=1`, but very little. Leave a minut
 | Check | Result |
 |---|---|
 | **Ten spoken promises on the live site** | 8 right, 2 with no date, **0 wrong dates**. A synthetic voice, not real people. See [phase-2.md](phase-2.md) |
+| **The kitchen story by voice on the live site** | 3 of 3 runs, 9 calls. The same synthetic voice. See [phase-3.md](phase-3.md) |
 | Dates, 20 to report | 18 right, 2 with no date so the app asks, **0 wrong dates** |
 | Stuck with whom, 20 to report | 19 right. 13 of those were sure enough to act on, and 7 would ask the user. **Never wrong and sure** |
 | Whole conversations | 9 of 9 in five of six runs, and 8 of 9 in the other. We tuned on these |

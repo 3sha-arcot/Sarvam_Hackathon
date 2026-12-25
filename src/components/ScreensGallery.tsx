@@ -1,6 +1,8 @@
 "use client";
 import { Board } from "./Board";
-import { KITCHEN, OTHERS } from "./fixtures";
+import { CallOutcome } from "./CallOutcome";
+import { CALLED_TASK, KITCHEN, OTHERS, RESULTS } from "./fixtures";
+import { whatChanged } from "./outcomes";
 import { longDate } from "./words";
 
 const NAMES: Record<keyof typeof KITCHEN | keyof typeof OTHERS, string> = {
@@ -22,6 +24,17 @@ export function ScreensGallery() {
               {NAMES[key as keyof typeof NAMES]} <span className="text-sm">({longDate(state.today)})</span>
             </h2>
             <Board state={state} onAct={() => {}} />
+          </section>
+        ))}
+      </div>
+      <h2 className="headline mt-16 text-3xl">Every way a call can end</h2>
+      <p className="mt-1 text-soft">Sample results. The buttons do nothing useful here.</p>
+      <div className="mt-8 grid gap-x-14 gap-y-14 lg:grid-cols-2">
+        {Object.entries(RESULTS).map(([name, result]) => (
+          <section key={name} className="max-w-md">
+            <h3 className="mb-5 border-b border-foreground/25 pb-1 text-soft">{name}</h3>
+            <p className="headline mb-4 text-3xl leading-none">{whatChanged(result, CALLED_TASK).title}</p>
+            <CallOutcome task={CALLED_TASK} result={result} onState={() => {}} onResult={() => {}} onClose={() => {}} />
           </section>
         ))}
       </div>

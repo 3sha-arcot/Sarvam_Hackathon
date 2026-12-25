@@ -1,0 +1,137 @@
+"use client";
+import { useId, useState, type SubmitEvent } from "react";
+import type { AppState, CallResult, LinkProposal, Task } from "@/contracts/types";
+import { api, problemIn } from "./api";
+import { DateLeaf } from "./Leaf";
+import { corrected, firstGuess, lastDay, MEANINGS, whatChanged, type Meaning } from "./outcomes";
+import { who } from "./words";
+
+interface Props {
+  task: Task; // as it was before the call
+  result: CallResult;
+  /** The board changed. */
+  onState: (state: AppState) => void;
+  /** You corrected what they meant, so there is a new result to show. */
+  onResult: (result: CallResult) => void;
+  onClose: () => void;
+}
+
+/** What they said, in their words, and what happens because of it. */
+export function CallOutcome({ task, result, onState, onResult, onClose }: Props) {
+  const [busy, setBusy] = useState(false);
+  const [problem, setProblem] = useState("");
+  const { understanding: u, outcome, proposal, state } = result;
+  const due = state.tasks.find((t) => t.id === task.id)?.due;
+
+  async function attempt(work: () => Promise<void>) {
+    setBusy(true);
+    setProblem("");
+    try { await work(); } catch (err) { setProblem(problemIn(err)); setBusy(false); }
+  }
+  const change = (path: string, body: unknown) => attempt(async () => { onState(await api(path, body)); onClose(); });
+  const done = (yes: boolean) => change(`/api/tasks/${task.id}/done`, { done: yes });
+  const link = (p: LinkProposal) => change("/api/tasks/link", p);
+
+  return (
+    <div className="flex flex-col gap-5">
+      <div className="flex gap-4">
+        {outcome === "save_new_date" && due && <DateLeaf date={due} />}
+        <div className="pt-1">
+          {u.quote ? <blockquote className="text-xl leading-snug font-bold">“{u.quote}”</blockquote>
+            : <p className="text-xl font-bold">They didn’t say anything.</p>}
+          <p className="mt-2">{whatChanged(result, task).line}</p>
+        </div>
+      </div>
+
+      {outcome === "check_with_you"
+        ? <Check task={task} result={result} busy={busy}
+            save={(fixed) => attempt(async () => onResult(await api<CallResult>(`/api/calls/${result.callId}/confirm`, fixed)))} />
+        : proposal ? <Approve proposal={proposal} busy={busy} link={link} onClose={onClose} />
+        : outcome === "confirm_with_you" ? (
+          <div className="grid grid-cols-2 gap-2">
+            <button className="button-line" disabled={busy} onClick={() => done(false)}>No, not yet</button>
+            <button className="button" disabled={busy} onClick={() => done(true)}>Yes, it’s done</button>
+          </div>
+        ) : <button className="button" onClick={onClose}>Back to the board</button>}
+      <p role="alert" className="text-sm font-semibold empty:hidden">{problem}</p>
+    </div>
+  );
+}
+
+const label = "text-sm font-semibold";
+const field = "field mt-1 font-normal";
+
+/** Nobody new is called, and nothing lands on you, until you say yes. */
+function Approve({ proposal, busy, link, onClose }: {
+  proposal: LinkProposal; busy: boolean; link: (p: LinkProposal) => void; onClose: () => void;
+}) {
+  const id = useId();
+  const [name, setName] = useState(proposal.contactName ?? "");
+  const you = proposal.owner === "you";
+  function submit(e: SubmitEvent) {
+    e.preventDefault();
+    link({ ...proposal, contactName: you ? null : name.trim() });
+  }
+  return (
+    <form onSubmit={submit} className="flex flex-col gap-4">
+      {/* No red here. The board says "Asli kal: aap", and that should be the first time you see it. */}
+      {you ? <p className="border-l-4 border-foreground pl-3 text-lg font-bold">{proposal.question ?? proposal.title}</p> : (
+        <label className={label} htmlFor={id}>Who should we ask?
+          <input id={id} required maxLength={60} value={name} onChange={(e) => setName(e.target.value)} placeholder="Electrician" className={field} />
+        </label>
+      )}
+      <div className="grid grid-cols-2 gap-2">
+        <button type="button" className="button-line" disabled={busy} onClick={onClose}>{you ? "No, it isn’t" : "Not now"}</button>
+        <button className="button" disabled={busy || (!you && !name.trim())}>{you ? "Yes, that’s me" : `Yes, ask ${who(name.trim() || null)}`}</button>
+      </div>
+    </form>
+  );
+}
+
+/** "Is this right?" We guessed, and you know better. */
+function Check({ task, result, busy, save }: {
+  task: Task; result: CallResult; busy: boolean; save: (fixed: CallResult["understanding"]) => void;
+}) {
+  const { understanding, state: { today } } = result;
+  const [c, setC] = useState(() => firstGuess(understanding, today));
+  const id = useId();
+  const edit = (change: Partial<typeof c>) => setC((before) => ({ ...before, ...change }));
+  function submit(e: SubmitEvent) {
+    e.preventDefault();
+    save(corrected(understanding, c, today));
+  }
+  return (
+    <form onSubmit={submit} className="flex flex-col gap-4">
+      <fieldset className="flex flex-col">
+        <legend className={`${label} mb-1`}>What did {who(task.contactName)} mean?</legend>
+        {(Object.keys(MEANINGS) as Meaning[]).map((m) => (
+          <label key={m} className="flex cursor-pointer items-center gap-3 border-b border-foreground/15 py-2.5 last:border-0">
+            <input type="radio" name={`${id}-meaning`} checked={c.meaning === m} onChange={() => edit({ meaning: m })} className="size-5 shrink-0 accent-foreground" />
+            <span className="pt-1">{MEANINGS[m]}</span>
+          </label>
+        ))}
+      </fieldset>
+      {c.meaning === "firm" && (
+        <label className={label} htmlFor={`${id}-due`}>Which day?
+          <input id={`${id}-due`} type="date" required min={today} max={lastDay(today)} value={c.due} onChange={(e) => edit({ due: e.target.value })} className={field} />
+        </label>
+      )}
+      {c.meaning === "worker" && (
+        <>
+          <label className={label} htmlFor={`${id}-title`}>What has to be done first?
+            <input id={`${id}-title`} required maxLength={80} value={c.title} onChange={(e) => edit({ title: e.target.value })} placeholder="Wiring" className={field} />
+          </label>
+          <label className={label} htmlFor={`${id}-name`}>Who has to do it?
+            <input id={`${id}-name`} required maxLength={60} value={c.name} onChange={(e) => edit({ name: e.target.value })} placeholder="Electrician" className={field} />
+          </label>
+        </>
+      )}
+      {c.meaning === "you" && (
+        <label className={label} htmlFor={`${id}-question`}>What do they need from you?
+          <input id={`${id}-question`} required maxLength={300} value={c.question} onChange={(e) => edit({ question: e.target.value })} placeholder="Switch kahan lagane hain?" className={field} />
+        </label>
+      )}
+      <button className="button" disabled={busy}>Yes, that’s what they meant</button>
+    </form>
+  );
+}

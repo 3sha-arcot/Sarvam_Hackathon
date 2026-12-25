@@ -1,5 +1,5 @@
-// Fixed sample data for building screens. Card D2 replaces it with /api/state.
-import type { Action, AppState, Task, TaskDraft } from "@/contracts/types";
+// Fixed sample data for /screens and the tests. The real board uses /api/state.
+import type { Action, AppState, CallResult, LinkProposal, Outcome, Task, Understanding } from "@/contracts/types";
 
 const task = (id: string, title: string, contactName: string | null, edit: Partial<Task> = {}): Task => ({
   id, title, owner: contactName ? "contact" : "you", contactId: contactName && `contact-${contactName}`, contactName,
@@ -62,8 +62,33 @@ export const OTHERS = {
   done: state(WEDNESDAY, [cabinets({ status: "done", due: WEDNESDAY })], ["nothing"]),
 };
 
-/** What reading a promise returns, until card C1 is connected. */
-export const SAMPLE_DRAFT: TaskDraft = {
-  title: "Blouse stitching", contactName: "Tailor", words: "Parso tak pakka de dunga", saidOn: WEDNESDAY,
-  day: { word: "parso", inDays: null, dayOfMonth: null, tense: "future" }, due: "2027-01-01",
+const NO_DAY = { word: null, inDays: null, dayOfMonth: null, tense: "unclear" } as const;
+/** A finished call about the kitchen cabinets, on Wednesday. */
+function result(quote: string, outcome: Outcome, edit: Partial<Understanding> = {}, proposal: LinkProposal | null = null, after: Partial<Task> = {}): CallResult {
+  return {
+    callId: "sample", outcome, proposal, state: state(WEDNESDAY, [cabinets({ ...called, ...after })], ["wait"]),
+    understanding: { reply: "vague", p: 0.95, stuckWith: "contact", stuckP: 0.9, day: NO_DAY, reason: null,
+      blockerTitle: null, blockerContact: null, question: null, nudgeOk: null, quote, ...edit },
+  };
+}
+const link = (edit: Partial<LinkProposal>): LinkProposal =>
+  ({ forTaskId: "cabinets", title: "Wiring", owner: "contact", contactName: "Electrician", question: null, ...edit });
+
+/** Every way a call can end. Lane B and lane A make the real ones. */
+export const RESULTS: Record<string, CallResult> = {
+  "A new date": result("Shukravaar tak pakka", "save_new_date", { reply: "firm" }, null, { due: "2027-01-01" }),
+  "Blames another worker": result("Bhaiya, wiring hi nahi hui", "ask_who_is_blocking", { reply: "blocked", stuckWith: "another_worker" }, link({})),
+  "Another worker, not named": result("Pehle doosra kaam khatam ho", "ask_who_is_blocking", { reply: "blocked", stuckWith: "another_worker" }, link({ title: "Another worker's part", contactName: null })),
+  "Blames you": result("Switch kahan lagane hain, kisi ne bataya hi nahi", "ask_who_is_blocking", { reply: "blocked", stuckWith: "customer" },
+    link({ title: "Switch positions", owner: "you", contactName: null, question: "Switch kahan lagane hain?" })),
+  "A delivery with a day": result("Laminate shukravaar ko aayega", "ask_who_is_blocking", { reply: "blocked", stuckWith: "supplier" }, null, { due: "2027-01-01" }),
+  "A delivery with no day": result("Laminate aaya hi nahi", "try_again_later", { reply: "blocked", stuckWith: "supplier" }),
+  "No clear day": result("Haan haan, ho jayega", "try_again_later"),
+  "Says it’s done": result("Woh toh ho gaya", "confirm_with_you", { reply: "done" }),
+  "Refuses": result("Yeh mujhse nahi hoga", "tell_you", { reply: "refused" }, null, { status: "stopped" }),
+  "Opts out": result("Mujhe phone mat karna", "never_call_again", { reply: "opt_out" }, null, { status: "stopped" }),
+  "Not sure what they meant": result("Dekhte hain, budh ya guru", "check_with_you", { reply: "firm", p: 0.6, day: { ...NO_DAY, inDays: 1, tense: "future" } }),
+  "Said nothing": result("", "try_again_later"),
 };
+/** The task those calls were about. */
+export const CALLED_TASK = cabinets();

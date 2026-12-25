@@ -25,10 +25,10 @@ const results = await Promise.all(lines.map(async (l) => ({
 const count = { right: 0, "no date, so we ask": 0, "WRONG DATE": 0, failed: 0 };
 for (const { l, got } of results) {
   if (got instanceof Error) { count.failed++; console.log(`failed  ${l.id}: ${got.message}`); continue; }
-  const due = resolveDate(toDay(got.day), TODAY);
+  const due = resolveDate(toDay(got.day, TODAY), TODAY);
   const date = due !== null && due >= TODAY ? due : null; // as in src/core/changes.ts
   const kind = date === l.due ? "right" : date === null ? "no date, so we ask" : "WRONG DATE";
   count[kind]++;
-  if (kind !== "right") console.log(`${kind}  ${l.id} "${l.words}" we said ${l.due}, got ${date}  ${JSON.stringify(got.day)}`);
+  if (kind !== "right") console.log(`${kind}  ${l.id} "${l.words}" we said ${l.due}, got ${date}  (${got.day.day} ${got.day.p.toFixed(2)}, ${got.day.number} ${got.day.numberP.toFixed(2)})`);
 }
 console.log(`\n${set}, ${lines.length} replies:`, count);

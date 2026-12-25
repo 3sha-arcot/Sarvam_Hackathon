@@ -29,7 +29,7 @@ afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals(); vi.unstubAllEnvs();
 
 test("reads the probability of the chosen answer, not the rescaled confidence", async () => {
   upstream.mockResolvedValue(prism());
-  expect(await askPrism(input)).toEqual({ reply: "blocked", p: 0.8, stuckWith: "another_worker", stuckP: 0.7, day: { day: "none", p: 0.9, number: "n2", numberP: 0.5 }, nudgeOk: true, quote: "Wiring hi nahi hui" });
+  expect(await askPrism(input)).toEqual({ reply: "blocked", p: 0.8, stuckWith: "another_worker", stuckP: 0.7, day: { day: "none", p: 0.9, number: "n2", numberP: 0.5, days: expect.objectContaining({ none: 0.9, kal: 0.01 }), numbers: expect.objectContaining({ n2: 0.5 }) }, nudgeOk: true, quote: "Wiring hi nahi hui" });
 });
 
 test("sends only the keys Prism allows", async () => {
@@ -65,6 +65,13 @@ test("a form that doesn't fit is asked for once more, then given up", async () =
   expect(upstream).toHaveBeenCalledTimes(2);
 });
 
+/** What Prism says, with its first day and number as its picks. */
+function prismSaid(days: Partial<PickedDay["days"]>, numbers: Record<string, number>): PickedDay {
+  const [[day, p], [number, numberP]] = [Object.entries(days)[0], Object.entries(numbers)[0]];
+  const none = Object.fromEntries(Object.keys(DAYS).map((d) => [d, 0])) as PickedDay["days"];
+  return { day: day as PickedDay["day"], p, number, numberP, days: { ...none, ...days }, numbers };
+}
+
 test.each<[PickedDay["day"], number, string, number, object]>([
   ["guruvaar", 0.75, "n5", 0.1, { word: "guruvaar", tense: "future" }],
   ["kal", 0.9, "n1", 0.9, { word: "kal", tense: "future" }],
@@ -73,7 +80,24 @@ test.each<[PickedDay["day"], number, string, number, object]>([
   ["guruvaar", 0.74, "n5", 0.9, {}], ["in_days", 0.9, "n7", 0.33, {}], ["date", 0.5, "n5", 0.9, {}], // not sure enough
   ["none", 0.99, "n2", 0.9, {}], ["two", 0.99, "n1", 0.9, {}],
 ])("day %s at %d with number %s at %d", (day, p, number, numberP, expected) => {
-  expect(toDay({ day, p, number, numberP })).toEqual({ ...NO_DAY, ...expected });
+  const said = prismSaid({ [day]: p }, { [number]: numberP });
+  expect(toDay(said)).toEqual({ ...NO_DAY, ...expected });
+  expect(toDay(said, "2026-12-30")).toEqual({ ...NO_DAY, ...expected }); // knowing the day never makes it bolder
+});
+
+test("answers that mean the same date count together", () => {
+  // A real call: he said "parso pakka", and the agent said it back as "shukravaar". Prism's own numbers.
+  const parso = prismSaid({ parso: 0.72, in_days: 0.18, shukravaar: 0.05, none: 0.01, guruvaar: 0.01 }, { n2: 0.25, n5: 0.24, n4: 0.19 });
+  expect(toDay(parso)).toEqual(NO_DAY);
+  expect(toDay(parso, "2026-12-30")).toEqual({ ...NO_DAY, word: "parso", tense: "future" }); // Wednesday, so Friday is parso
+  const friday = prismSaid({ parso: 0.6, shukravaar: 0.3 }, { n2: 0.25 });
+  expect(toDay(friday, "2026-12-30").word).toBe("parso");
+  expect(toDay(friday, "2026-12-28")).toEqual(NO_DAY); // on a Monday, those are two different days
+});
+
+test("two different dates never add up", () => {
+  expect(toDay(prismSaid({ kal: 0.45, parso: 0.45 }, { n1: 0.9 }), "2026-12-30")).toEqual(NO_DAY);
+  expect(toDay(prismSaid({ in_days: 0.7, date: 0.2 }, { n5: 0.9 }), "2026-12-30")).toEqual(NO_DAY); // 4 January or 5 January
 });
 
 test.each([["null", null], [" None. ", "None."], ["", null], [null, null], ["...", null], ["वायरिंग", "वायरिंग"], ["Noneya tailor", "Noneya tailor"], [" Wiring ", "Wiring"]])(

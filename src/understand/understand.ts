@@ -51,8 +51,8 @@ async function findBlocker(judged: Judged, call: string, task: string): Promise<
   return NO_BLOCKER;
 }
 
-/** Reads a finished conversation. It says what they meant. It never picks a date or a next step. */
-export async function understand(input: { task: string; lastPromise: string | null; turns: Turn[] }):
+/** Reads a finished conversation. It says what they meant. It never picks a date or a next step. `today` is the day of the call. */
+export async function understand(input: { task: string; lastPromise: string | null; turns: Turn[]; today?: string }):
   Promise<Understanding> {
   const lines = contactLines(input.turns);
   if (lines.length === 0) return SAID_NOTHING;
@@ -71,7 +71,7 @@ export async function understand(input: { task: string; lastPromise: string | nu
     askJson(Why, WHY, call).catch(without({ reason: "" })),
     judging.then((j) => findBlocker(j, call, input.task).catch(without(NO_BLOCKER))),
   ]);
-  return { ...judged, day: toDay(judged.day), ...blocker, reason: blank(why.reason) };
+  return { ...judged, day: toDay(judged.day, input.today), ...blocker, reason: blank(why.reason) };
 }
 
 /** They never spoke, so there is nothing to ask a model about. */

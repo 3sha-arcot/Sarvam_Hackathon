@@ -6,7 +6,7 @@ import { NO_DAY, toDay } from "./day.ts";
 import { fakeUnderstand } from "./fake.ts";
 import { askPrism, type Judged } from "./prism.ts";
 import { contactLines } from "./quote.ts";
-import { askJson, blank } from "./sarvam.ts";
+import { askJson, blank, filled } from "./sarvam.ts";
 
 const Why = z.object({ reason: z.string() });
 
@@ -18,15 +18,14 @@ reason: why the work is late, from what the contact said, in under 10 words of s
 
 // What the work is waiting for. We ask only when Prism says it's blocked, and tell the model who it's waiting for.
 // When these were optional fields in one big form, it often left them empty.
-const short = z.string().trim().min(1).max(80).refine((s) => blank(s) !== null); // a refused form is asked for again
-const Worker = z.object({ title: short, worker: short });
+const Worker = z.object({ title: filled, worker: filled });
 const WORKER = `${INTRO}
 
 The contact can't go on until another worker finishes something first.
 
 title: the other worker's job that must be finished first, as a short name in Roman letters, such as "Wiring" or "Plumbing". Never the contact's own work.
 worker: the job of that other worker, in Roman letters, such as "Electrician" or "Plumber". Not the contact.`;
-const Customer = z.object({ title: short, question: short });
+const Customer = z.object({ title: filled, question: filled });
 const CUSTOMER = `${INTRO}
 
 The contact can't go on until the customer decides or gives something.

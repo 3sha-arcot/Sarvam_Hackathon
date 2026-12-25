@@ -65,6 +65,34 @@ const DAY_IN_MESSAGE = {
   },
 };
 
+// Without these, sarvam-105b fills an empty title with one of the examples from its instructions.
+// evals/drafts.ts measures the wording.
+const NAMES_WORK = {
+  named: "It has a noun for the thing or the job, in Hindi or English, in Roman or Devanagari letters: clothes, furniture, " +
+    "a machine, a fitting, a part of the house, or a job like wiring or paint",
+  missing: "It has no such noun. It only has words for people, days, promises and excuses",
+};
+const NAMES_PERSON = {
+  named: "The message gives the name or the job of the person who promised the work, such as Suresh, tailor or plumber",
+  missing: "The message never says who promised the work. It may greet the customer, with a word like madam, sir, didi or bhaiya",
+};
+/** When only the work was named. Anything else stays empty, because a wrong guess is worse than a question. */
+export const USUAL_JOB = {
+  Tailor: "Clothes: stitching or altering a blouse, suit, kurta, lehenga or uniform",
+  Carpenter: "Things made of wood: cabinets, cupboards, almari, beds, tables, wooden doors",
+  Electrician: "Wiring, switches, lights, fans or a geyser",
+  Plumber: "Taps, pipes, a leak, a sink, a toilet or a water tank",
+  Painter: "Painting or polishing walls, gates or rooms",
+  "AC mechanic": "Repairing or servicing an AC, a fridge or a washing machine",
+  other: "Any other work, such as tiles, metal grills, glass, food, shoes, phones or laptops, or the message does not say what the work is",
+};
+const ABOUT_MESSAGE = {
+  work: { type: "choice", criteria: NAMES_WORK, instructions: "A worker or shop promised this about some work. " +
+    "Does the message say which thing or job it is about?" },
+  person: { type: "choice", criteria: NAMES_PERSON, instructions: "Does the message say who promised the work?" },
+  job: { type: "choice", criteria: USUAL_JOB, instructions: "What kind of work is the message about?" },
+};
+
 const picked = <K extends string>(options: Record<K, string>) => {
   const ids = Object.keys(options) as [K, ...K[]];
   // We read `probabilities`, not `confidence`: that one is rescaled, so our 0.75 limit would mean something else.
@@ -113,7 +141,23 @@ export async function askPrism(input: {
   };
 }
 
-/** The day in one message, for a promise that somebody pasted, typed or said. */
-export async function askPrismDay(message: string): Promise<PickedDay> {
-  return pickedDay(await ask(DayAnswers, { message }, DAY_IN_MESSAGE));
+export interface MessageFacts {
+  day: PickedDay;
+  work: boolean;   // did they say what the work is?
+  person: boolean; // did they say who promised it?
+  job: string | null; // who usually does that work
+}
+
+/** For a promise that somebody pasted, typed or said. */
+export async function askPrismMessage(message: string): Promise<MessageFacts> {
+  const answers = await ask(
+    DayAnswers.extend({ work: picked(NAMES_WORK), person: picked(NAMES_PERSON), job: picked(USUAL_JOB) }),
+    { message }, { ...DAY_IN_MESSAGE, ...ABOUT_MESSAGE });
+  const { job } = answers;
+  // Lower than SURE, because you check the form before anything is saved. Real ones scored 0.66 or more.
+  const named = ({ choice, p }: { choice: "named" | "missing"; p: number }) => choice === "named" && p >= 0.6;
+  return {
+    day: pickedDay(answers), work: named(answers.work), person: named(answers.person),
+    job: job.choice !== "other" && job.p >= SURE ? job.choice : null,
+  };
 }

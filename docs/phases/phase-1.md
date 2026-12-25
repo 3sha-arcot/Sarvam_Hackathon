@@ -15,7 +15,7 @@
 **Done when:** the kitchen story runs from start to finish in a test, using made-up `Understanding` values.
 
 ### B1: Call panel and script
-- Finish `agent/prompt.md` with the script below, and paste it into the dashboard.
+- Improve the script in `agent/prompt.ts`, then paste it into the dashboard as `agent/README.md` explains.
 - Build `CallPanel`: a start button, listening and speaking states, a live transcript, and an end button.
 - Handle a blocked microphone and a dropped call by offering the text version.
 - Build the text version on `sarvam-105b-conversations` with **the same prompt and variables**.
@@ -23,7 +23,7 @@
 
 **Done when:** you can finish the same conversation by voice and by typing, and get a clean list of `Turn`s each time.
 
-<details><summary>The agent's script</summary>
+<details><summary>The first outline of the script (`agent/prompt.ts` has the real one)</summary>
 
 ```
 You are an AI assistant calling on behalf of {customer_name}.
@@ -58,7 +58,7 @@ If asked whether you are a robot: say yes.
 Keep each turn under 15 words. Match their language and politeness.
 ```
 
-Check in the dashboard how variables are written there. The `{name}` style is a placeholder. Have a fluent speaker read it aloud, and rewrite any line that sounds like a bank's call centre.
+Have a fluent speaker read it aloud, and rewrite any line that sounds like a bank's call centre.
 </details>
 
 ### C1: Speech and meaning

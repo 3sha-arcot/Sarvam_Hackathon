@@ -6,11 +6,16 @@ Checked on Dec 25, 2026 against Sarvam's docs and the source of `@sarvam/voice-a
 
 - Install `@sarvam/voice-agents-sdk` and import from `@sarvam/voice-agents-sdk/browser`. Pin version `0.0.42`.
 - The SDK asks for an npm package called `node`, which would put a second Node inside the project, and for `speaker`, which has a known security issue. The browser version uses neither, so `overrides` in `package.json` blocks both. Leave that in place.
-- Start with `new ConversationAgent({ apiKey: "", baseUrl: "/api/sarvam/", config, audioInterface: new BrowserAudioInterface() })`, then `await agent.start()` and `await agent.waitForConnect(10)`. Call it from a click.
-- **`baseUrl` must end with `/`**, because the SDK joins the path directly.
+- `connect()` in `src/voice/connect.ts` starts a call. Call it from a click.
+- `baseUrl` is `/api/sarvam/{callId}/`. It must end with `/`, because the SDK joins the path directly.
+- The SDK uses the org, workspace and app IDs only to build that address. So the browser sends `_`, and our server fills in the real ones.
+- The SDK asks for the microphone only **after** the paid call has started, so `connect()` asks first.
 - Required config: `org_id`, `workspace_id`, `app_id`, `user_identifier`, `user_identifier_type: "custom"`, `interaction_type: InteractionType.CALL`, `input_sample_rate: 16000`, `output_sample_rate: 16000`. Set `version` to pin a committed agent version.
 - Memory goes in `config.agent_variables`, a plain key-value object. The browser sends it over the WebSocket, so a visitor can read and change it. Never put secrets there.
-- `transcriptCallback` gives both sides live, with `role` (`Role.USER` or `Role.BOT`) and `content`.
+- `transcriptCallback` gives both sides live, with `role` (`"user"` or `"bot"`) and `content`. It leaves out the greeting, and repeats lines when someone interrupts. Use it for the screen, not for deciding anything.
+- The words come back in Devanagari ("परसों पक्का हो जाएगा।"), even though the script is in Roman letters.
+- **Don't trust the SDK's `speaking` state.** The server sends silence after each sentence, which often cancels the change to `listening`. `src/voice/speaking.ts` uses the loudness instead.
+- The SDK prints transcripts and the signed address to the browser console.
 - `agent.getInteractionId()` works once connected.
 - There is no reconnect. After a drop, call `stop()` and create a new agent.
 
@@ -22,7 +27,9 @@ X-API-Key: <voice key>
 → { "url": "<signed WebSocket URL>", "reference_id": "…" }
 ```
 
-**Recordings:** `GET https://apps.sarvam.ai/api/analytics/v1/{org}/{workspace}/{app}/recordings/{interaction_id}` with `X-API-Key`. It returns a WAV, or 404 if there isn't one. The ID contains a slash.
+**Transcripts:** `GET https://apps.sarvam.ai/api/analytics/v1/{org}/{workspace}/{app}/transcripts/{interaction_id}` with `X-API-Key`. It was ready within a second or two of hanging up in our tests, and it is cleaner than the live one. **Use this one to decide what was promised**, because the browser can't change it. See `getTranscript` in `src/voice/sarvam.ts`.
+
+**Recordings:** `GET https://apps.sarvam.ai/api/analytics/v1/{org}/{workspace}/{app}/recordings/{interaction_id}` with `X-API-Key`. It returns a WAV, or 404 if it isn't ready. The ID contains a slash. In our tests it wasn't there in the first minute, but it was there when we next looked, nine hours later. So never make the visitor wait for it.
 
 > **Split the channels first.** The user is on the left and the agent on the right, but Saaras merges stereo into mono. Send only the left channel, or the agent's words will be saved as the contact's promise.
 
@@ -56,11 +63,16 @@ X-API-Key: <voice key>
 
 - `bulbul:v4-flash`, ₹2 per 1,000 characters.
 
+## Lane B answers (Dec 25)
+
+| Question | Answer |
+|---|---|
+| Are browser calls recorded? | Yes, with the contact on the left and the agent on the right |
+| Do hackathon credits pay for Voice Agents? | Yes. Three calls and a little speech cost ₹10.74, and the balance fell from 1,100 to 1,089 |
+| Does the normal API key work for Voice Agents? | No, it gives a 401. Use the key from the Voice Agents settings |
+
 ## Still unknown: test in Phase 0
 
 | Question | Lane | If the answer is no |
 |---|---|---|
-| Are browser calls recorded? | B | Use the live transcript. Drop proof clips |
-| Do hackathon credits pay for Voice Agents? | B | Ask on Discord today. Use typed chat until it's fixed |
-| Does the normal API key work for Voice Agents? | B | Create one in the Voice Agents settings, under API Key |
 | Does `sarvam-105b` support `response_format` with a JSON schema on v2? | C | Ask for JSON in the prompt and check it with Zod |

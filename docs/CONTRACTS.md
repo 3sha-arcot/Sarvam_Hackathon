@@ -31,7 +31,7 @@ Without Supabase settings, `npm run dev` and the tests keep data in memory. The 
 | A | `src/db/apply.ts` | `applyReply(sessionId, taskId, u: Understanding): Promise<{ outcome; proposal; state }>` |
 | A | `src/db/limits.ts` | `reserveCall(sessionId, taskId, ip): Promise<CallStart>`. Checks the plan, limits and cap, then counts the call |
 | A | `src/db/calls.ts` | What the call routes need: `getCall`, `getOpenCall`, `saveTurns`, `claimVoice`, `finishCall`, `confirmCall`. See [section 3](#3-api-routes) |
-| B | `src/voice/CallPanel.tsx` | `<CallPanel taskId onResult={(r: CallResult) => void} />`. Covers voice and text |
+| B | `src/voice/CallPanel.tsx` | `<CallPanel taskId suggestions?={string[]} onResult={(r: CallResult) => void} />`. Covers voice and text. `suggestions` are answers to try: you say them on a voice call, or tap them in a typed one |
 | C | `src/understand/transcribe.ts` | `transcribe(audio: Blob): Promise<{ text: string; words: { text; start; end }[] }>` |
 | C | `src/understand/understand.ts` | `understand(input: { task: string; lastPromise: string \| null; turns: Turn[] }): Promise<Understanding>` |
 | C | `src/understand/draft.ts` | `draftTask(text: string, saidOn: string): Promise<TaskDraft>` |

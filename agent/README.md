@@ -36,7 +36,8 @@ The agent itself lives in Sarvam's dashboard, in Jashandeep's workspace: **Voice
 |---|---|
 | 1 | First script |
 | 2 | No background sound |
-| 3 | Code writes the first line. Asks for a day twice at most. Ends the call once it knows the blocker |
+| 3 | Code writes the first line. Asks for a day twice at most. Ends the call once it knows the blocker. **This is the one we use** |
+| 4 | It exists in the dashboard, but nobody has written down here what changed |
 
 The dashboard still lists `call_type`, `today`, `promise_history` and `customer_answer`. Version 3 doesn't use them.
 
@@ -46,6 +47,7 @@ The dashboard still lists `call_type`, `today`, `promise_history` and `customer_
 
 - It offers a reminder "one day before" even when the work is due tomorrow (12 of 12 typed tries). Rewording the script either didn't help or broke other days, so in typed chats our code takes the question out. The voice agent can still ask it. Nothing goes wrong if they say yes, because we never call twice in a day.
 - After a date by number, like "5 tareekh", it offered a reminder in only 4 of 10 tries.
+- It takes a pause as the end of a sentence. "Achha, theek hai… parso tak kar dunga" with a gap in the middle lost the "parso", and no date was saved.
 - Now and then it repeats their sentence as if it were them ("shanivaar tak laga dunga").
 
 ## Does it remember?
@@ -61,7 +63,7 @@ node --conditions=react-server --env-file=.env.local agent/memory.ts
 | The customer's answer, and news about someone else's work | 2 of 2, in both runs |
 | Reminder offered only when it makes sense | 1 of 2, then 2 of 2 after the fix above |
 
-These calls were written by Claude. **Follow-up calls by voice haven't been tested yet.**
+These calls were written by Claude. By voice, with version 3 (Dec 25, a synthetic Hindi voice): the agent repeated the earlier promise in all 12 follow-up calls to the carpenter, 10 on the live site and 2 on a laptop. It passed on the customer's answer in the one call we tried.
 
 ## Trying a call
 Run `npm run dev` with `SARVAM_FAKE=0`, then open `/voice-test`. It uses real credits. With `SARVAM_FAKE=1`, only typing works, with fixed replies. The practice call works only in development. On the public site, every call must be booked with `POST /api/calls`.

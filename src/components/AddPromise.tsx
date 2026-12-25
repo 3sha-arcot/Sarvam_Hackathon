@@ -1,7 +1,9 @@
 "use client";
-import { useEffect, useId, useRef, useState, type SubmitEvent } from "react";
+import { useId, useState, type SubmitEvent } from "react";
 import type { TaskDraft } from "@/contracts/types";
+import { problemIn } from "./api";
 import { toWav } from "./audio";
+import { Dialog } from "./Dialog";
 import { HoldToSpeak } from "./HoldToSpeak";
 import { DateLeaf, Leaf } from "./Leaf";
 import { longDate } from "./words";
@@ -16,11 +18,8 @@ interface Props {
   onClose: () => void;
 }
 
-const message = (err: unknown) => (err instanceof Error && err.message) || "Something went wrong. Please try again.";
-
 /** Speak, type or upload a promise, then check it. Nothing is saved until you say it's right. */
 export function AddPromise({ today, read, save, onClose }: Props) {
-  const dialog = useRef<HTMLDialogElement>(null);
   const id = useId();
   const [text, setText] = useState("");
   const [saidOn, setSaidOn] = useState(today);
@@ -28,12 +27,10 @@ export function AddPromise({ today, read, save, onClose }: Props) {
   const [busy, setBusy] = useState("");
   const [problem, setProblem] = useState("");
 
-  useEffect(() => { dialog.current?.showModal(); }, []);
-
   async function attempt(doing: string, work: () => Promise<void>) {
     setBusy(doing);
     setProblem("");
-    try { await work(); } catch (err) { setProblem(message(err)); } finally { setBusy(""); }
+    try { await work(); } catch (err) { setProblem(problemIn(err)); } finally { setBusy(""); }
   }
 
   const understand = (what: { text: string } | { audio: Blob; name: string }) => attempt("Reading it…", async () => {
@@ -46,7 +43,7 @@ export function AddPromise({ today, read, save, onClose }: Props) {
 
   const upload = (file: File) => attempt("Opening it…", async () => {
     // Some browsers can't open WhatsApp's format. The server can, if the note is short.
-    const wav = await toWav(file).catch((err) => { if (message(err).includes("too long")) throw err; return null; });
+    const wav = await toWav(file).catch((err) => { if (problemIn(err).includes("too long")) throw err; return null; });
     if (!wav && file.size > MAX_BYTES) throw new Error("That recording is too long. Please keep it under 2 minutes.");
     await understand({ audio: wav ?? file, name: wav ? "note.wav" : file.name });
   });
@@ -63,13 +60,7 @@ export function AddPromise({ today, read, save, onClose }: Props) {
 
   const label = "text-sm font-semibold";
   return (
-    <dialog ref={dialog} onClose={onClose} aria-labelledby={`${id}-title`}
-      className="m-auto w-[min(30rem,calc(100vw-1.5rem))] rounded-2xl bg-background p-5 text-foreground backdrop:bg-[rgb(8_18_24/0.6)]">
-      <div className="mb-4 flex items-start justify-between gap-4">
-        <h2 id={`${id}-title`} className="headline text-3xl leading-none">{draft ? "Is this right?" : "Add a promise"}</h2>
-        <button type="button" className="cursor-pointer text-soft underline underline-offset-4" onClick={() => dialog.current?.close()}>Close</button>
-      </div>
-
+    <Dialog title={draft ? "Is this right?" : "Add a promise"} onClose={onClose}>
       {!draft ? (
         <form key="say" onSubmit={submitWords} className="flex flex-col gap-4">
           <label className={label} htmlFor={`${id}-said`}>When did they say it?
@@ -115,6 +106,6 @@ export function AddPromise({ today, read, save, onClose }: Props) {
       )}
       <p role="status" className="mt-3 text-sm empty:hidden">{busy}</p>
       <p role="alert" className="mt-3 text-sm font-semibold empty:hidden">{problem}</p>
-    </dialog>
+    </Dialog>
   );
 }

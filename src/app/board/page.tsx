@@ -1,9 +1,8 @@
 import type { Metadata } from "next";
-import { BoardPreview } from "@/components/BoardPreview";
-import { KITCHEN } from "@/components/fixtures";
+import { LiveBoard } from "@/components/LiveBoard";
 
 export const metadata: Metadata = { title: "Your board | Kal Pakka" };
 
 export default function BoardPage() {
-  return <BoardPreview state={KITCHEN.you} />;
+  return <LiveBoard />;
 }

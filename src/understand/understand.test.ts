@@ -57,6 +57,13 @@ test("work never waits for itself", async () => {
     .toMatchObject({ blockerTitle: null, blockerContact: "Electrician" });
 });
 
+test("a name with no letters in it is asked for again", async () => {
+  sarvamSays(details, { blocker: { title: "...", worker: "..." } });
+  vi.spyOn(console, "error").mockImplementation(() => {});
+  expect(await understand({ task: "Kitchen cabinets", lastPromise: null, turns })).toMatchObject({ reply: "blocked", blockerTitle: null });
+  expect(upstream.mock.calls.filter(([, init]) => init.body.includes('"worker"'))).toHaveLength(2);
+});
+
 test("only blocked work is asked about a blocker", async () => {
   sarvamSays(details, { reply: "vague" });
   expect(await understand({ task: "Kitchen cabinets", lastPromise: null, turns })).toMatchObject({ blockerTitle: null, blockerContact: null });

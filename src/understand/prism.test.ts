@@ -76,5 +76,5 @@ test.each<[PickedDay["day"], number, string, number, object]>([
   expect(toDay({ day, p, number, numberP })).toEqual({ ...NO_DAY, ...expected });
 });
 
-test.each([["null", null], [" None. ", "None."], ["", null], [null, null], ["Noneya tailor", "Noneya tailor"], [" Wiring ", "Wiring"]])(
+test.each([["null", null], [" None. ", "None."], ["", null], [null, null], ["...", null], ["वायरिंग", "वायरिंग"], ["Noneya tailor", "Noneya tailor"], [" Wiring ", "Wiring"]])(
   "blank(%j) is %j", (s, expected) => expect(blank(s)).toBe(expected));

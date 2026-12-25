@@ -9,7 +9,8 @@ import { sarvam } from "./sarvam.ts";
 const REPLIES = {
   firm: "They promised a specific day, date or time when it will be ready",
   vague: "They said they will do it, or that it is not done yet, but gave no specific day and blamed nobody else",
-  blocked: "They cannot go on until somebody else acts first: another worker, a supplier or delivery, or the customer",
+  blocked: "They cannot go on until somebody else acts first: another worker, a supplier or delivery, " +
+    "or the customer, who is the person the agent calls for",
   done: "They said the work is already finished or delivered",
   refused: "They said they will not do this work",
   opt_out: "They asked not to be called again",
@@ -19,7 +20,7 @@ const STUCK_WITH = {
   contact: "The contact themselves: they were busy, forgot, were ill, or simply have not done their own part",
   another_worker: "A different worker, such as an electrician, plumber, painter or carpenter, who must finish their part first",
   supplier: "A shop, company, factory, dealer or courier that must send a part or material, or goods still on the way",
-  customer: "The customer: they have not decided, told, approved, measured, chosen, paid, or been at home",
+  customer: "The customer, who is the person the agent calls for: they have not decided, told, approved, measured, chosen, paid, or been at home",
   unclear: "The contact gave no reason and named nobody",
 } satisfies Record<StuckWith, string>;
 

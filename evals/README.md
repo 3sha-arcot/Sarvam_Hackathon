@@ -32,7 +32,7 @@ They use real credits, even with `SARVAM_FAKE=1`, but very little. Leave a minut
 | Check | Result |
 |---|---|
 | Dates, 20 to report | 18 right, 2 with no date so the app asks, **0 wrong dates** |
-| Stuck with whom, 20 to report | 19 right. 12 of those were sure enough to act on, and 7 would ask the user. **Never wrong and sure** |
+| Stuck with whom, 20 to report | 19 right. 13 of those were sure enough to act on, and 7 would ask the user. **Never wrong and sure** |
 | Whole conversations | 9 of 9, but we tuned on these |
 
-One run each, on examples written by Claude, so treat them as a check that it works and not as proof. Real replies will be messier.
+Scored twice: the second time after a live call showed a wording problem, not because of anything in the 20. Only "stuck with whom" moved, from 12 sure to 13. The examples were written by Claude, so treat them as a check that it works and not as proof. Real replies will be messier.

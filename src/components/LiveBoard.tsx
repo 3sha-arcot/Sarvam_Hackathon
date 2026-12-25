@@ -5,19 +5,29 @@ import { AddPromise } from "./AddPromise";
 import { api, openBoard, problemIn } from "./api";
 import { Board, type OnAct } from "./Board";
 import { CallDialog } from "./CallDialog";
+import { Dialog } from "./Dialog";
 import { DateLeaf, Leaf } from "./Leaf";
 import { taskIn } from "./outcomes";
+import { nextDay, nothingToday } from "./story";
 import { longDate } from "./words";
 
 /** Your own board, saved on the server. */
 export function LiveBoard() {
-  const [state, setState] = useState<AppState | null>(null);
+  const [{ state, fresh }, setBoard] = useState<{ state: AppState | null; fresh: string[] }>({ state: null, fresh: [] });
   const [problem, setProblem] = useState("");
   const [busy, setBusy] = useState(false);
   const [adding, setAdding] = useState(false);
+  const [restarting, setRestarting] = useState(false);
   const [calling, setCalling] = useState<string | null>(null);
 
   useEffect(() => { openBoard().then(setState, (err) => setProblem(problemIn(err))); }, []);
+
+  /** Remembers which tasks are new, so the board can show them arriving. */
+  function setState(next: AppState) {
+    setBoard(({ state: old }) => ({
+      state: next, fresh: old ? next.tasks.filter((t) => !old.tasks.some((o) => o.id === t.id)).map((t) => t.id) : [],
+    }));
+  }
 
   async function change(work: () => Promise<AppState>) {
     setBusy(true);
@@ -38,21 +48,35 @@ export function LiveBoard() {
   };
   const save = async (draft: TaskDraft) => setState(await api("/api/tasks", draft));
   const task = state && calling ? taskIn(state, calling) : undefined;
+  const jump = state && nextDay(state);
 
   return (
     <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-8 px-5 pt-6 pb-10">
       <header className="flex items-center gap-4">
-        {state ? <DateLeaf date={state.today} /> : <Leaf look="none" top="kab?" middle="…" />}
+        {state ? <DateLeaf key={state.today} date={state.today} className="motion-safe:animate-settle" /> : <Leaf look="none" top="kab?" middle="…" />}
         <div>
           <h1 className="headline text-3xl leading-none">Kitchen kab banega?</h1>
           <p className="mt-1.5 text-soft">{state ? `Sample story, set on ${longDate(state.today)}` : "Sample story"}</p>
         </div>
       </header>
 
-      {state ? <Board state={state} onAct={act} busy={busy} />
+      {state ? <Board state={state} onAct={act} busy={busy} fresh={fresh} />
         : !problem && <p role="status" className="text-soft">Opening your board…</p>}
 
-      {state && <button className="button-line mt-auto" onClick={() => setAdding(true)}>Add a promise</button>}
+      {state && jump && (
+        <section aria-label="Skip ahead" className="flex flex-col items-start gap-2 border-t border-foreground/20 pt-4">
+          <p>{nothingToday(state) ? "Nothing more to do today. " : ""}This is a sample story, so you can skip ahead.</p>
+          <button className={nothingToday(state) ? "button" : "button-line"} disabled={busy}
+            onClick={() => void change(() => api("/api/today", { date: jump }))}>Jump to {longDate(jump)}</button>
+        </section>
+      )}
+
+      {state && (
+        <div className="mt-auto flex flex-col gap-4">
+          <button className="button-line" onClick={() => setAdding(true)}>Add a promise</button>
+          <button className="cursor-pointer self-center text-soft underline underline-offset-4" onClick={() => setRestarting(true)}>Start the story again</button>
+        </div>
+      )}
 
       {problem && (
         <div role="alert" className="sticky bottom-3 flex flex-col items-start gap-3 rounded-xl bg-paper p-4 shadow-[0_2px_12px_rgb(20_39_61/0.25)]">
@@ -63,6 +87,15 @@ export function LiveBoard() {
 
       {state && adding && (
         <AddPromise today={state.today} read={(form) => api<TaskDraft>("/api/intake", form)} save={save} onClose={() => setAdding(false)} />
+      )}
+      {restarting && (
+        <Dialog title="Start again?" onClose={() => setRestarting(false)}>
+          <p className="mb-5">Your board goes back to the beginning, and anything you added is gone.</p>
+          <div className="grid grid-cols-2 gap-2">
+            <button className="button-line" onClick={() => setRestarting(false)}>Keep my board</button>
+            <button className="button" onClick={() => { setRestarting(false); void change(() => api("/api/session", { kind: "story" })); }}>Start again</button>
+          </div>
+        </Dialog>
       )}
       {task && (
         <CallDialog key={task.id} task={task} onState={setState}

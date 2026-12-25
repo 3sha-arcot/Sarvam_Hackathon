@@ -21,6 +21,10 @@
   --color-red: var(--red);
   --font-sans: var(--font-anek), system-ui, sans-serif;
   --animate-settle: settle 700ms cubic-bezier(0.2, 0.9, 0.3, 1) both;
+  /* "Asli kal: aap". The line grows, a grey page drops in, it waits a beat, then it turns over. */
+  --animate-grow: grow 450ms ease-out both;
+  --animate-turn: turn 750ms cubic-bezier(0.5, 0, 0.2, 1.25) 1400ms both;
+  --animate-rise: rise 450ms ease-out 2000ms both;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -39,6 +43,10 @@
 @keyframes settle {
   from { opacity: 0; transform: translateY(-28px) rotate(0deg); }
 }
+
+@keyframes grow { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0); } }
+@keyframes turn { from { transform: rotateY(0deg); } to { transform: rotateY(180deg); } }
+@keyframes rise { from { opacity: 0; transform: translateY(14px); } }
 
 @layer base {
   html { color-scheme: light dark; }

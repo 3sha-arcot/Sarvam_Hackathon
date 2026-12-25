@@ -1,7 +1,7 @@
 import "server-only";
 import type { CallResult, Turn, Understanding } from "@/contracts/types";
 import { applyReply } from "./apply";
-import { minutesSince, START_WITHIN_MINUTES } from "./clock";
+import { indianMidnight, minutesSince, START_WITHIN_MINUTES } from "./clock";
 import { UserError } from "./errors";
 import { callVariables, RESERVED_MINUTES } from "./limits";
 import { findTask, getSnapshot, getState } from "./state";
@@ -37,7 +37,8 @@ export async function saveTurns(call: SavedCall, turns: Turn[]): Promise<void> {
 /** Call this just before asking Sarvam for a signed URL. It works once per booked voice call. */
 export async function claimVoice(sessionId: string, callId: string): Promise<void> {
   const call = await store().loadCall(sessionId, callId);
-  const allowed = call?.mode === "voice" && minutesSince(call.createdAt) < START_WITHIN_MINUTES &&
+  const allowed = call?.mode === "voice" && call.createdAt >= indianMidnight() &&
+    minutesSince(call.createdAt) < START_WITHIN_MINUTES &&
     (await store().setCall(callId, { urlIssued: true }, { ended: false, urlIssued: false }));
   if (!allowed) throw new UserError(403, "This call wasn't booked.");
 }

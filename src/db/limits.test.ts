@@ -13,6 +13,7 @@ const book = (task = id) => reserveCall(me.id, task, "203.0.113.7");
 beforeEach(async () => {
   vi.stubEnv("SARVAM_FAKE", "0");
   vi.stubEnv("DAILY_CALL_MINUTES", "100000");
+  vi.stubEnv("DAILY_IP_MINUTES", "100000");
   me = await visitor();
   id = (await me.now()).tasks[0].id;
 });
@@ -99,4 +100,37 @@ test("the day changes at midnight in India, not in UTC", () => {
   const justAfter = new Date("2026-12-25T18:31:00Z");
   expect([indianToday(lateEvening), indianToday(justAfter)]).toEqual(["2026-12-25", "2026-12-26"]);
   expect(indianMidnight(justAfter)).toBe("2026-12-25T18:30:00.000Z");
+});
+
+test("a story jump and a new IP do not reset the visitor's voice budget", async () => {
+  vi.stubEnv("DAILY_SESSION_MINUTES", "2");
+  await me.done(id, false);
+  expect((await book()).mode).toBe("voice");
+  await me.jump("2026-12-29");
+  const next = await reserveCall(me.id, id, "203.0.113.91");
+  expect(next.mode).toBe("text");
+  await expect(claimVoice(me.id, next.callId)).rejects.toThrow("wasn't booked");
+});
+
+test("a restart keeps the IP budget, but a different address has its own", async () => {
+  vi.stubEnv("DAILY_IP_MINUTES", "2");
+  const fresh = async (ip: string) => {
+    await me.start({ kind: "game", role: "tailor" });
+    return (await reserveCall(me.id, (await me.now()).tasks[0].id, ip)).mode;
+  };
+  expect(await fresh("203.0.113.92")).toBe("voice");
+  expect(await fresh("203.0.113.92")).toBe("text");
+  expect(await fresh("203.0.113.93")).toBe("voice");
+});
+
+test("an unclaimed booking cannot cross Indian midnight into a fresh budget", async () => {
+  vi.useFakeTimers({ now: new Date("2026-12-26T18:29:00Z"), toFake: ["Date"] });
+  vi.stubEnv("DAILY_IP_MINUTES", "2");
+  await me.done(id, false);
+  const first = await reserveCall(me.id, id, "203.0.113.94");
+  expect(first.mode).toBe("voice");
+  vi.setSystemTime(new Date("2026-12-26T18:30:00Z"));
+  await expect(claimVoice(me.id, first.callId)).rejects.toThrow("wasn't booked");
+  await me.jump("2026-12-29");
+  expect((await reserveCall(me.id, id, "203.0.113.94")).mode).toBe("voice");
 });

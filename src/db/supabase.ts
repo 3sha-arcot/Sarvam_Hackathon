@@ -68,6 +68,10 @@ interface CallRow {
 
 export const supabaseStore: Store = {
   async createSession(id, kind, today) { await run(db().from("sessions").insert({ id, kind, today })); },
+  async deleteSessionsBefore(cutoff) {
+    // Contacts, tasks, promises and calls cascade from sessions.
+    await run(db().from("sessions").delete().lt("created_at", cutoff));
+  },
   async setToday(id, today) { await run(db().from("sessions").update({ today }).eq("id", id)); },
 
   async load(id) {
@@ -130,9 +134,12 @@ export const supabaseStore: Store = {
     return ((await run(query.select("id"))) ?? []).length === 1;
   },
   async deleteCall(id) { await run(db().from("calls").delete().eq("id", id)); },
-  async minutesSince(isoTime) {
-    const rows = await run(db().from("calls").select("minutes").gte("created_at", isoTime)
-      .gt("minutes", 0).or(`url_issued.eq.true,created_at.gt.${canStillStart()}`).returns<{ minutes: number }[]>());
+  async minutesSince(isoTime, scope) {
+    let query = db().from("calls").select("minutes").gte("created_at", isoTime)
+      .gt("minutes", 0).or(`url_issued.eq.true,created_at.gt.${canStillStart()}`);
+    if (scope) query = "sessionId" in scope
+      ? query.eq("session_id", scope.sessionId) : query.eq("ip_hash", scope.ipHash);
+    const rows = await run(query.returns<{ minutes: number }[]>());
     return (rows ?? []).reduce((sum, r) => sum + r.minutes, 0);
   },
 };

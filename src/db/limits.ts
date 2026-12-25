@@ -29,8 +29,8 @@ export function callVariables(s: Snapshot, task: Task, type: CallType): Record<s
   };
 }
 
-function minutesAllowed(): number {
-  const n = Number(process.env.DAILY_CALL_MINUTES || 0);
+function minutesAllowed(value: string | undefined, fallback = 0): number {
+  const n = Number(value ?? fallback);
   return Number.isFinite(n) ? n : 0; // a typo must never mean "no limit"
 }
 
@@ -52,14 +52,26 @@ export async function reserveCall(sessionId: string, taskId: string, ip: string)
 
   const callId = crypto.randomUUID();
   let mode: CallStart["mode"] = process.env.SARVAM_FAKE === "0" ? "voice" : "text";
+  // Missing addresses share a bucket, so omitting a header never skips the IP limit.
+  const ipHash = hashIp(ip || "unknown");
   await store().addCall({
-    id: callId, sessionId, taskId, mode, type, ipHash: ip ? hashIp(ip) : null,
+    id: callId, sessionId, taskId, mode, type, ipHash,
     minutes: mode === "voice" ? RESERVED_MINUTES : 0,
   });
   // Counting after we reserve means two calls at once can't both slip under the cap.
-  if (mode === "voice" && (await store().minutesSince(indianMidnight())) > minutesAllowed()) {
-    mode = "text";
-    await store().setCall(callId, { mode, minutes: 0 });
+  if (mode === "voice") {
+    const since = indianMidnight();
+    const [all, visitor, address] = await Promise.all([
+      store().minutesSince(since),
+      store().minutesSince(since, { sessionId }),
+      store().minutesSince(since, { ipHash }),
+    ]);
+    if (all > minutesAllowed(process.env.DAILY_CALL_MINUTES) ||
+        visitor > minutesAllowed(process.env.DAILY_SESSION_MINUTES, 6) ||
+        address > minutesAllowed(process.env.DAILY_IP_MINUTES, 12)) {
+      mode = "text";
+      await store().setCall(callId, { mode, minutes: 0 });
+    }
   }
   if (!(await store().countCall(taskId, task.calls, s.today))) {
     await store().deleteCall(callId);

@@ -2,7 +2,7 @@ import type { Snapshot } from "@/core/changes";
 import { canStillStart } from "./clock";
 import type { SavedCall, Store } from "./store";
 
-type Data = { sessions: Map<string, Snapshot>; calls: Map<string, SavedCall> };
+type Data = { sessions: Map<string, Snapshot & { createdAt: string }>; calls: Map<string, SavedCall & { ipHash: string | null }> };
 
 // Kept on globalThis, because Next.js reloads this file whenever the code changes.
 const kept = globalThis as typeof globalThis & { kalPakkaMemory?: Data };
@@ -17,7 +17,15 @@ function must(id: string): Snapshot {
 /** For tests, and for working without a database. It behaves like the Supabase one. */
 export const memoryStore: Store = {
   async createSession(id, kind, today) {
-    data().sessions.set(id, { today, kind, contacts: [], tasks: [], promises: [] });
+    data().sessions.set(id, { createdAt: new Date().toISOString(), today, kind, contacts: [], tasks: [], promises: [] });
+  },
+  async deleteSessionsBefore(cutoff) {
+    for (const [id, session] of data().sessions) {
+      if (session.createdAt < cutoff) data().sessions.delete(id);
+    }
+    for (const [id, call] of data().calls) {
+      if (!data().sessions.has(call.sessionId)) data().calls.delete(id);
+    }
   },
   async setToday(id, today) { must(id).today = today; },
   async load(id) {
@@ -42,9 +50,9 @@ export const memoryStore: Store = {
     task.lastCall = today;
     return true;
   },
-  async addCall({ id, sessionId, taskId, mode, type, minutes }) {
+  async addCall({ id, sessionId, taskId, mode, type, ipHash, minutes }) {
     data().calls.set(id, {
-      id, sessionId, taskId, mode, type, minutes, urlIssued: false, turns: [], interactionId: null,
+      id, sessionId, taskId, mode, type, ipHash, minutes, urlIssued: false, turns: [], interactionId: null,
       result: null, createdAt: new Date().toISOString(), endedAt: null,
     });
   },
@@ -62,8 +70,9 @@ export const memoryStore: Store = {
     return true;
   },
   async deleteCall(id) { data().calls.delete(id); },
-  async minutesSince(isoTime) {
+  async minutesSince(isoTime, scope) {
     return [...data().calls.values()]
+      .filter((c) => !scope || ("sessionId" in scope ? c.sessionId === scope.sessionId : c.ipHash === scope.ipHash))
       .filter((c) => c.createdAt >= isoTime && (c.urlIssued || c.createdAt > canStillStart()))
       .reduce((sum, c) => sum + c.minutes, 0);
   },

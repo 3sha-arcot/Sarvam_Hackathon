@@ -82,3 +82,37 @@ test("a surprise failure never shows its details", async () => {
   expect(await res.text()).not.toContain("hunter2");
   log.mockRestore();
 });
+
+test.each([["tailor", "Tailor"], ["carpenter", "Carpenter"], ["ac_mechanic", "AC mechanic"]])(
+  "a game with the %s starts with one callable task", async (role, contactName) => {
+    const me = await visitor();
+    expect((await me.start({ kind: "game" })).status).toBe(400);
+    await me.start({ kind: "game", role });
+    const state = await me.now();
+    expect(state.kind).toBe("game");
+    expect(state.tasks).toMatchObject([{ contactName, due: null }]);
+    expect(state.plan[state.tasks[0].id]).toBe("call_them");
+    expect(state.promises).toEqual([]);
+  });
+
+test("starting a session clears sessions older than two days and their calls", async () => {
+  vi.useFakeTimers({ now: new Date("2026-12-26T00:00:00Z"), toFake: ["Date"] });
+  try {
+    const { reserveCall } = await import("./limits");
+    const { store } = await import("./store");
+    const old = await visitor();
+    const task = (await old.now()).tasks[0].id;
+    await old.done(task, false);
+    const call = await reserveCall(old.id, task, "");
+    vi.setSystemTime(new Date("2026-12-28T00:00:00Z"));
+    const current = await visitor();
+    expect((await old.state()).status).toBe(200);
+    vi.setSystemTime(new Date("2026-12-28T00:00:01Z"));
+    await visitor();
+    expect((await old.state()).status).toBe(401);
+    expect(await store().loadCall(old.id, call.callId)).toBeNull();
+    expect((await current.state()).status).toBe(200);
+  } finally {
+    vi.useRealTimers();
+  }
+});

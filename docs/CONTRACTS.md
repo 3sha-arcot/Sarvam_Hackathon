@@ -197,6 +197,8 @@ export function handleReply(reply: Reply, p: number, date: string | null): Outco
 
 Every row belongs to a visitor's session, so judges never see each other's data. The browser never talks to Supabase. Only the server does, with the service key.
 
+The database is in Ireland, so `vercel.json` runs the app there too (`dub1`). If one moves, move the other.
+
 The tables live in [`supabase/schema.sql`](../supabase/schema.sql). That file is the source of truth.
 
 ## 7. Settings

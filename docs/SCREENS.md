@@ -64,7 +64,7 @@ The app speaks simple English, and the key moments stay in Hinglish. The Hinglis
 | `nothing`, done | Done. | Ho gaya. |
 | `nothing`, stopped | Stopped. We won't call about this. | Band. Iske liye call nahi karenge. |
 
-Other words: **Today / Aaj**, **Sample story. You move the date. / Sample kahani. Date aap badalte hain.**, **Add a promise / Vaada jodein**.
+Other words: **waiting for / iska intezaar hai**, **was waiting for / iska intezaar tha**, **Promised: / Vaada:**, **Missed: / Vaada toota:**, **Today / Aaj**, **Sample story. You move the date. / Sample kahani. Date aap badalte hain.**, **Add a promise / Vaada jodein**.
 
 ### Add a promise
 

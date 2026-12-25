@@ -12,7 +12,7 @@ async function post<T>(url: string, body: unknown): Promise<T> {
   return data as T;
 }
 
-/** Books a call, holds it, then hands back what it changed. The routes arrive with card B2. */
+/** Books a call, holds it, then hands back what it changed. */
 export function CallPanel({ taskId, onResult }: { taskId: string; onResult: (r: CallResult) => void }) {
   const [start, setStart] = useState<CallStart | null>(null);
   const [finished, setFinished] = useState<Finished | null>(null);
@@ -44,7 +44,7 @@ export function CallPanel({ taskId, onResult }: { taskId: string; onResult: (r: 
       {!start && <button className={button} disabled={busy} onClick={book}>{busy ? "One moment…" : "Call now"}</button>}
       {start && (
         <Conversation start={start} onEnd={(r) => finish(start.callId, r)}
-          say={(text) => post(`/api/calls/${start.callId}/say`, { text })} />
+          say={(text, turns) => post(`/api/calls/${start.callId}/say`, { text, turns: turns.slice(0, -1) })} />
       )}
       {finished && busy && <p role="status">Reading what they said…</p>}
       {error && <p role="alert" className="text-sm">{error}</p>}

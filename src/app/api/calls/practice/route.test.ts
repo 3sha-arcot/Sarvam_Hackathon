@@ -46,6 +46,12 @@ test.each([
   expect(upstream).not.toHaveBeenCalled();
 });
 
+test("doesn't exist on the public site", async () => {
+  vi.stubEnv("NODE_ENV", "production");
+  expect((await post({ turns })).status).toBe(404);
+  expect(upstream).not.toHaveBeenCalled();
+});
+
 test("says something useful when Sarvam is busy", async () => {
   upstream.mockResolvedValue(new Response("slow down", { status: 429 }));
   const res = await post({ turns });

@@ -19,7 +19,7 @@ const FIELDS = {
 type Field = keyof typeof FIELDS;
 
 /** Prism first says what is in the message. Then we ask for exactly that, because sarvam-105b invents or skips optional fields. */
-async function readDraft(text: string) {
+async function readDraft(text: string, saidOn: string) {
   const said = await askPrismMessage(text);
   const wanted = (["words", "title", "contactName"] as Field[])
     .filter((f) => f === "words" || (f === "title" ? said.work : said.person));
@@ -27,14 +27,14 @@ async function readDraft(text: string) {
   const got: Partial<Record<Field, string>> =
     await askJson(form, `${INTRO}\n\n${wanted.map((f) => `${f}: ${FIELDS[f]}`).join("\n")}`, text);
   return {
-    title: got.title ?? "", words: got.words ?? "", day: toDay(said.day),
+    title: got.title ?? "", words: got.words ?? "", day: toDay(said.day, saidOn),
     contactName: got.contactName ?? (said.work ? said.job : null), // "blouse" is enough to know it's a tailor
   };
 }
 
 /** Turns a promise into a draft task. `title` is empty if they never said what the work is. `saidOn` is the day it was said, so "kal" in an old voice note is right. */
 export async function draftTask(text: string, saidOn: string): Promise<TaskDraft> {
-  const form = isLive() ? await readDraft(text) : fakeDraft(text);
+  const form = isLive() ? await readDraft(text, saidOn) : fakeDraft(text);
   const due = resolveDate(form.day, saidOn);
   return {
     title: blank(form.title)?.slice(0, 80) ?? "",

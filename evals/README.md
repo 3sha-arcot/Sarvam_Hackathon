@@ -32,6 +32,7 @@ They use real credits, even with `SARVAM_FAKE=1`, but very little. Leave a minut
 
 | Check | Result |
 |---|---|
+| **Ten spoken promises on the live site** | 8 right, 2 with no date, **0 wrong dates**. A synthetic voice, not real people. See [phase-2.md](phase-2.md) |
 | Dates, 20 to report | 18 right, 2 with no date so the app asks, **0 wrong dates** |
 | Stuck with whom, 20 to report | 19 right. 13 of those were sure enough to act on, and 7 would ask the user. **Never wrong and sure** |
 | Whole conversations | 9 of 9 in five of six runs, and 8 of 9 in the other. We tuned on these |
@@ -40,4 +41,4 @@ They use real credits, even with `SARVAM_FAKE=1`, but very little. Leave a minut
 
 **Drafts:** before the fix, 4 of the first 14 were right. When a message named no work, the form always made some up, usually "Kitchen cabinets" from our own prompt. The first 14 held-back ones were scored three times while we changed how the person is filled in, and got 14 (with an easier check on the person), 11 and 14. In the run that got 11, the model left out names that were there, so now we ask only for what Prism finds. Then a voice note put "Madam" down as the worker, so we fixed that and added four new ones to each set.
 
-**Dates and chains** were scored twice: the second time after a live call showed a wording problem, not because of anything in the 20. Only "stuck with whom" moved, from 12 sure to 13. The examples were written by Claude, so treat them as a check that it works and not as proof. Real replies will be messier.
+**Dates and chains** were scored twice: the second time after a live call showed a wording problem, not because of anything in the 20. Only "stuck with whom" moved, from 12 sure to 13. Dates were scored once more after we started adding up answers that mean the same date, and didn't change. The examples were written by Claude, so treat them as a check that it works and not as proof. Real replies will be messier.

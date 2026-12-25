@@ -97,12 +97,12 @@ const picked = <K extends string>(options: Record<K, string>) => {
   const ids = Object.keys(options) as [K, ...K[]];
   // We read `probabilities`, not `confidence`: that one is rescaled, so our 0.75 limit would mean something else.
   return z.object({ choice: z.enum(ids), probabilities: z.record(z.enum(ids), z.number()) })
-    .transform(({ choice, probabilities }) => ({ choice, p: probabilities[choice] ?? 0 }));
+    .transform(({ choice, probabilities }) => ({ choice, p: probabilities[choice] ?? 0, all: probabilities }));
 };
 const DayAnswers = z.object({ day: picked(DAYS), number: picked(NUMBERS) });
 const Answers = DayAnswers.extend({ reply_type: picked(REPLIES), stuck_with: picked(STUCK_WITH), reminder: picked(REMINDER) });
 const pickedDay = ({ day, number }: z.infer<typeof DayAnswers>): PickedDay =>
-  ({ day: day.choice, p: day.p, number: number.choice, numberP: number.p });
+  ({ day: day.choice, p: day.p, number: number.choice, numberP: number.p, days: day.all, numbers: number.all });
 
 async function ask<T>(form: z.ZodType<T>, state: object, questions: object): Promise<T> {
   return z.object({ answers: form }).parse(await sarvam("/v2/systemone", { model: "sarvam-prism", state, questions })).answers;

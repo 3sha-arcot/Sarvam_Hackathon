@@ -1,4 +1,4 @@
-// Card C1. Runs eight typed conversations through the real `understand`: at least one
+// Card C1. Runs nine typed conversations through the real `understand`: at least one
 // for each kind of reply. Uses real credits, a very small amount.
 // Run: node --conditions=react-server --env-file=.env.local evals/understand.ts
 import type { Understanding } from "../src/contracts/types.ts";

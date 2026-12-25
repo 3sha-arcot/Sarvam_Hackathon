@@ -31,7 +31,13 @@ export const conversations: Conversation[] = [
     name: "blocked by another worker", task: "Kitchen cabinets", lastPromise: "Cabinet budhvaar tak pakka",
     turns: [...HELLO, a("Kitchen cabinets ke liye aapne kaha tha: \"Cabinet budhvaar tak pakka\". Ab kaam kaisa chal raha hai?"), c("Bhaiya wiring hi nahi hui, main kaise lagaun?"),
       a("Yeh kiske paas ruka hai?"), c("Electrician ke paas. Woh aaya hi nahi."), a("Samajh gayi. Main Riya ji ko bata dungi. Dhanyavaad.")],
-    expected: { reply: "blocked", stuckWith: "another_worker", blockerContact: "Electrician", question: null },
+    expected: { reply: "blocked", stuckWith: "another_worker", blockerTitle: "Wiring", blockerContact: "Electrician", question: null },
+  },
+  {
+    name: "blocked, from a live run where it named the carpenter's own work", task: "Kitchen cabinets", lastPromise: "Cabinet budhvaar tak pakka",
+    turns: [...HELLO, a("Kitchen cabinets ke liye aapne kaha tha: \"Cabinet budhvaar tak pakka\". Ab kaam kaisa chal raha hai?"), c("Bhaiya wiring hi nahi hui, main kaise lagaun?"),
+      a("Yeh kiske paas ruka hai?"), c("Electrician ke paas hai, woh aaya hi nahi"), a("Samajh gayi, main Riya ji ko bata deti hoon. Dhanyavaad.")],
+    expected: { reply: "blocked", stuckWith: "another_worker", blockerTitle: "Wiring", blockerContact: "Electrician", quote: "Bhaiya wiring hi nahi hui, main kaise lagaun?" },
   },
   {
     name: "blocked by the customer", task: "Wiring", lastPromise: null,

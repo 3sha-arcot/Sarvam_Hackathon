@@ -1,0 +1,165 @@
+"use client";
+import { useEffect, useRef, useState, type SubmitEvent } from "react";
+import type { CallStart, Turn } from "@/contracts/types";
+import { fill, GREETING } from "../../agent/prompt.ts";
+import { connect, type Call, type CallState } from "./connect";
+import { forAgent } from "./script";
+import { addTurn } from "./turns";
+
+const VOICE_LIMIT_MS = 120_000;
+const TEXT_LIMIT = 12; // messages from the contact
+
+export interface Finished { turns: Turn[]; interactionId: string | null }
+
+interface Props {
+  start: Pick<CallStart, "callId" | "mode" | "variables">;
+  /** Gets the agent's next typed line. `turns` already includes the new message. */
+  say: (text: string, turns: Turn[]) => Promise<{ reply: string; ended: boolean }>;
+  onEnd: (result: Finished) => void;
+}
+
+type Stage = "ready" | "connecting" | "voice" | "text" | "ended";
+
+/** One conversation, by voice or by typing. Both use the same script. */
+export function Conversation({ start, say, onEnd }: Props) {
+  const opening: Turn = { who: "agent", text: fill(GREETING, forAgent(start.variables)) };
+  const [stage, setStage] = useState<Stage>(start.mode === "text" ? "text" : "ready");
+  const [state, setState] = useState<CallState>("listening");
+  const [turns, setTurns] = useState<Turn[]>([opening]);
+  const [note, setNote] = useState(start.mode === "text" ? "Voice calls are off right now, so please type." : "");
+  const [draft, setDraft] = useState("");
+  const [waiting, setWaiting] = useState(false);
+  const live = useRef({ turns, call: null as Call | null, gone: false });
+
+  useEffect(() => {
+    const ref = live.current;
+    ref.gone = false;
+    return () => { ref.gone = true; ref.call?.hangUp(); };
+  }, []);
+
+  function update(next: Turn[]) {
+    live.current.turns = next;
+    setTurns(next);
+  }
+
+  function end(interactionId: string | null) {
+    setStage("ended");
+    onEnd({ turns: live.current.turns, interactionId });
+  }
+
+  function typeInstead(why = "") {
+    setNote(why);
+    setStage("text");
+  }
+
+  async function call() {
+    setNote("");
+    setStage("connecting");
+    let limit: ReturnType<typeof setTimeout> | undefined;
+    try {
+      const active = await connect(start.callId, start.variables, {
+        onState: setState,
+        onTurn: (t) => update(addTurn(live.current.turns, t)),
+        onEnd: ({ interactionId, dropped }) => {
+          clearTimeout(limit);
+          live.current.call = null;
+          if (live.current.gone) return;
+          if (dropped) typeInstead("The call dropped. You can finish it by typing.");
+          else end(interactionId);
+        },
+      });
+      if (live.current.gone) return active.hangUp();
+      live.current.call = active;
+      limit = setTimeout(active.hangUp, VOICE_LIMIT_MS);
+      setStage("voice");
+    } catch (err) {
+      if (live.current.gone) return;
+      const name = err instanceof Error ? err.name : "";
+      typeInstead(name === "NotAllowedError" ? "The microphone is blocked. You can type instead."
+        : name === "NotFoundError" ? "We couldn't find a microphone. You can type instead."
+        : "The call couldn't start. You can type instead.");
+    }
+  }
+
+  async function send(e: SubmitEvent) {
+    e.preventDefault();
+    const text = draft.trim();
+    if (!text || waiting) return;
+    const before = live.current.turns;
+    const after: Turn[] = [...before, { who: "contact", text }];
+    update(after);
+    setDraft("");
+    setNote("");
+    setWaiting(true);
+    try {
+      const { reply, ended } = await say(text, after);
+      if (live.current.gone) return;
+      update([...after, { who: "agent", text: reply }]);
+      if (ended || after.filter((t) => t.who === "contact").length >= TEXT_LIMIT) end(null);
+    } catch {
+      if (live.current.gone) return;
+      update(before); // give the words back so nothing is lost
+      setDraft(text);
+      setNote("That didn't send. Please try again.");
+    } finally {
+      setWaiting(false);
+    }
+  }
+
+  const status = {
+    ready: "", connecting: "Connecting…", ended: "Call ended",
+    voice: state === "speaking" ? "Agent is speaking" : "Listening to you",
+    text: waiting ? "Agent is typing…" : "",
+  }[stage];
+  const button = "rounded-xl px-4 py-3 font-medium disabled:opacity-50";
+  const solid = `${button} bg-foreground text-background`;
+  const outline = `${button} border border-foreground/30`;
+
+  return (
+    <section aria-label="Call" className="flex flex-col gap-4">
+      <p role="status" className="flex min-h-6 items-center gap-2 text-sm">
+        {stage === "voice" && (
+          <span aria-hidden className={`size-3 rounded-full ${state === "speaking"
+            ? "bg-amber-500" : "bg-emerald-500 motion-safe:animate-pulse"}`} />
+        )}
+        {status}
+      </p>
+
+      {stage !== "ready" && stage !== "connecting" && (
+        <ol aria-live="polite" className="flex flex-col gap-2">
+          {turns.map((t, i) => (
+            <li key={i} className={`max-w-[85%] rounded-2xl px-4 py-2 ${t.who === "agent"
+              ? "self-start bg-foreground/10" : "self-end bg-foreground text-background"}`}>
+              <span className="sr-only">{t.who === "agent" ? "Agent: " : "You: "}</span>{t.text}
+            </li>
+          ))}
+        </ol>
+      )}
+
+      {note && <p role="alert" className="text-sm">{note}</p>}
+
+      {(stage === "ready" || stage === "connecting") && (
+        <div className="flex flex-col gap-2">
+          <button className={solid} onClick={call} disabled={stage === "connecting"}>Start call</button>
+          <button className={outline} onClick={() => typeInstead()} disabled={stage === "connecting"}>Type instead</button>
+          <p className="text-sm opacity-70">The call is recorded and lasts up to 2 minutes.</p>
+        </div>
+      )}
+      {stage === "voice" && (
+        <button className={outline} onClick={() => live.current.call?.hangUp()}>End call</button>
+      )}
+      {stage === "text" && (
+        <>
+          <form onSubmit={send} className="flex gap-2">
+            <label className="sr-only" htmlFor="reply">Your reply</label>
+            <input id="reply" autoFocus autoComplete="off" maxLength={300} value={draft}
+              onChange={(e) => setDraft(e.target.value)} placeholder="Parso tak ho jayega…"
+              className="min-w-0 flex-1 rounded-xl border border-foreground/30 bg-transparent px-4 py-3" />
+            <button className={solid} disabled={waiting || !draft.trim()}>Send</button>
+          </form>
+          <button className={outline} disabled={waiting} onClick={() => end(null)}>End chat</button>
+        </>
+      )}
+    </section>
+  );
+}

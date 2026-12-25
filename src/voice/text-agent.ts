@@ -1,0 +1,54 @@
+import "server-only";
+import { z } from "zod";
+import type { Turn } from "@/contracts/types";
+import { fill, GREETING, INSTRUCTIONS } from "../../agent/prompt.ts";
+import { forAgent } from "./script.ts";
+
+const END = "[end]";
+
+/** The voice agent hangs up by itself. In text, the model has to tell us. */
+const TYPING_NOTE = `
+
+# This is a typed chat
+Write in the same letters they use. If they write "kal", don't answer in Devanagari.
+When you end the call, finish that message with ${END}`;
+
+const Reply = z.object({
+  choices: z.array(z.object({ message: z.object({ content: z.string().min(1) }) })).min(1),
+});
+
+export const openingLine = (variables: Record<string, string>) => fill(GREETING, forAgent(variables));
+
+/** The text version of the call. Same script and variables as the voice agent. */
+export async function nextReply(variables: Record<string, string>, turns: Turn[]):
+  Promise<{ reply: string; ended: boolean }> {
+  const key = process.env.SARVAM_API_KEY;
+  if (!key) throw new Error("SARVAM_API_KEY is missing. See .env.example.");
+  const res = await fetch("https://api.sarvam.ai/v2/chat/completions", {
+    method: "POST",
+    headers: { "api-subscription-key": key, "content-type": "application/json" },
+    body: JSON.stringify({
+      model: "sarvam-105b-conversations",
+      temperature: 0.2,
+      max_tokens: 300,
+      messages: [
+        { role: "system", content: fill(INSTRUCTIONS, forAgent(variables)) + TYPING_NOTE },
+        ...turns.map((t) => ({ role: t.who === "agent" ? "assistant" : "user", content: t.text })),
+      ],
+    }),
+    signal: AbortSignal.timeout(20_000),
+  });
+  if (!res.ok) throw new Error(`Sarvam chat returned ${res.status}`);
+  const text = Reply.parse(await res.json()).choices[0].message.content;
+  const reply = text.replaceAll(/\[end\]/gi, "").trim();
+  // A question needs an answer, so it can't be the last message.
+  return { reply: reply || "Dhanyavaad.", ended: /\[end\]/i.test(text) && !reply.endsWith("?") };
+}
+
+const FAKE = ["Kab tak ho jayega?", "Theek hai. Kya main ek din pehle aapko yaad dila doon?"];
+
+/** Used when SARVAM_FAKE is on. Always the same lines, and spends nothing. */
+export function fakeReply(turns: Turn[]): { reply: string; ended: boolean } {
+  const line = FAKE[turns.filter((t) => t.who === "contact").length - 1];
+  return line ? { reply: line, ended: false } : { reply: "Theek hai. Dhanyavaad.", ended: true };
+}

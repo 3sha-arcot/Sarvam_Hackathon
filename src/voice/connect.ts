@@ -1,6 +1,6 @@
 import type { ServerTranscriptMsg } from "@sarvam/voice-agents-sdk/browser";
 import type { Turn } from "@/contracts/types";
-import { withNone } from "./script";
+import { forAgent } from "./script";
 import { speakingMeter } from "./speaking";
 
 export type CallState = "listening" | "speaking";
@@ -51,7 +51,7 @@ export async function connect(callId: string, variables: Record<string, string>,
       interaction_type: sdk.InteractionType.CALL,
       input_sample_rate: 16000,
       output_sample_rate: 16000,
-      agent_variables: withNone(variables),
+      agent_variables: forAgent(variables),
     },
     audioLevelCallback: (level) => {
       if (level.direction === "output") meter.heard(level.rms, performance.now());

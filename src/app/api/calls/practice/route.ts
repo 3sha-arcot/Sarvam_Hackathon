@@ -13,8 +13,9 @@ const Body = z.object({
 
 const fail = (status: number, error: string) => Response.json({ error }, { status });
 
-/** The next typed line for the practice page. It has no memory and saves nothing. */
+/** The next typed line for the practice page, on a developer's computer only. It saves nothing. */
 export async function POST(req: NextRequest) {
+  if (process.env.NODE_ENV === "production") return fail(404, "Not found."); // it costs credits and has no limits
   if (req.headers.get("sec-fetch-site") !== "same-origin") return fail(403, "Not allowed.");
   const body = Body.safeParse(await req.json().catch(() => null));
   if (!body.success) return fail(400, "That message couldn't be read.");

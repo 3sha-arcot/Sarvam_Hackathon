@@ -45,4 +45,4 @@ The dashboard still lists `call_type`, `today`, `promise_history` and `customer_
 - It misheard the typed word "bara" (12) as 30 in 2 of 3 tries.
 
 ## Trying a call
-Run `npm run dev` with `SARVAM_FAKE=0`, then open `/voice-test`. It uses real credits. With `SARVAM_FAKE=1`, only typing works, with fixed replies.
+Run `npm run dev` with `SARVAM_FAKE=0`, then open `/voice-test`. It uses real credits. With `SARVAM_FAKE=1`, only typing works, with fixed replies. The practice call works only in development. On the public site, every call must be booked with `POST /api/calls`.

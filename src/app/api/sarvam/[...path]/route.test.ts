@@ -2,6 +2,7 @@ import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { NextRequest } from "next/server";
 import { GET } from "./route";
 
+// The practice call, which works only in development. Booked calls are tested in src/app/api/calls/route.test.ts.
 const GOOD = "practice/orgs/_/workspaces/_/apps/_/url";
 const call = (path: string, site = "same-origin") =>
   GET(new NextRequest(`http://localhost/api/sarvam/${path}?interaction_type=chat&version=99`,
@@ -27,10 +28,16 @@ test("uses our own settings and ignores what the browser asked for", async () =>
 
 test.each([
   ["another Sarvam path", "practice/orgs/_/workspaces/_/apps/_/recordings", "same-origin", 404],
-  ["a call that wasn't booked", GOOD.replace("practice", "abc"), "same-origin", 403],
+  ["a visitor who hasn't started", GOOD.replace("practice", crypto.randomUUID()), "same-origin", 401],
   ["another website", GOOD, "cross-site", 403],
 ])("refuses %s without contacting Sarvam", async (_, path, site, status) => {
   expect((await call(path, site)).status).toBe(status);
+  expect(upstream).not.toHaveBeenCalled();
+});
+
+test("there are no practice calls on the public site", async () => {
+  vi.stubEnv("NODE_ENV", "production");
+  expect((await call(GOOD)).status).toBe(401);
   expect(upstream).not.toHaveBeenCalled();
 });
 

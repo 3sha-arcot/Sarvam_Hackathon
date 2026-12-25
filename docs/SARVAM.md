@@ -27,7 +27,11 @@ X-API-Key: <voice key>
 → { "url": "<signed WebSocket URL>", "reference_id": "…" }
 ```
 
-**Transcripts:** `GET https://apps.sarvam.ai/api/analytics/v1/{org}/{workspace}/{app}/transcripts/{interaction_id}` with `X-API-Key`. It was ready within a second or two of hanging up in our tests, and it is cleaner than the live one. **Use this one to decide what was promised**, because the browser can't change it. See `getTranscript` in `src/voice/sarvam.ts`.
+**Transcripts:** `GET https://apps.sarvam.ai/api/analytics/v1/{org}/{workspace}/{app}/transcripts/{interaction_id}` with `X-API-Key`. It is cleaner than the live one. **Use this one to decide what was promised**, because the browser can't change it. See `whatWasSaid` in `src/voice/said.ts`.
+
+- **Right after hanging up it can be incomplete.** In one of our first four calls, none of the contact's lines were in it yet, so a real promise was lost. Read it again until it has as many of the contact's lines as the browser heard.
+- For an ID it doesn't know, it returns 200 with no messages, not a 404.
+- It doesn't say whose call it was. `GET …/interactions?start_datetime=…&end_datetime=…` does, in `user_identifier`, which is our call ID. But a new call takes a minute or two to show up there, so `finish` can't wait for it.
 
 **Recordings:** `GET https://apps.sarvam.ai/api/analytics/v1/{org}/{workspace}/{app}/recordings/{interaction_id}` with `X-API-Key`. It returns a WAV, or 404 if it isn't ready. The ID contains a slash. In our tests it wasn't there in the first minute, but it was there when we next looked, nine hours later. So never make the visitor wait for it.
 

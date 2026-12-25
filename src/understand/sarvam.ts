@@ -49,3 +49,9 @@ export async function askJson<T>(form: z.ZodType<T>, system: string, user: strin
     }
   }
 }
+
+/** Empty text becomes null. The model sometimes writes "null", "-" or "..." instead of leaving a field empty. */
+export function blank(s: string | null): string | null {
+  const text = s?.trim() ?? "";
+  return !/[\p{L}\p{N}]/u.test(text) || /^(null|none|n\/a)$/i.test(text) ? null : text;
+}

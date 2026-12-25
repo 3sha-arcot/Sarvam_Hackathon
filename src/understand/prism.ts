@@ -1,55 +1,119 @@
 import "server-only";
 import { z } from "zod";
 import type { Reply, StuckWith } from "../contracts/types.ts";
+import { DAYS, NUMBERS, SURE, type PickedDay } from "./day.ts";
 import { sarvam } from "./sarvam.ts";
 
+// Each option is written as the case where it applies, because Prism scores every option on its own.
+// Short labels like "The customer" got the right answer but left it unsure. evals/chains.ts measures this.
 const REPLIES = {
-  firm: "Gives a specific day or time when it will be ready",
-  vague: "Says it will happen but gives no specific day or time",
-  blocked: "Says the work cannot move until something else happens",
-  done: "Says the work is already finished",
-  refused: "Says they will not do the work",
-  opt_out: "Asks not to be called again",
+  firm: "They promised a specific day, date or time when it will be ready",
+  vague: "They said they will do it, or that it is not done yet, but gave no specific day and blamed nobody else",
+  blocked: "They cannot go on until somebody else acts first: another worker, a supplier or delivery, " +
+    "or the customer, who is the person the agent calls for",
+  done: "They said the work is already finished or delivered",
+  refused: "They said they will not do this work",
+  opt_out: "They asked not to be called again",
 } satisfies Record<Reply, string>;
 
 const STUCK_WITH = {
-  contact: "The person speaking",
-  another_worker: "Another worker or tradesperson",
-  supplier: "A supplier, delivery or missing material",
-  customer: "The customer, who must decide, pay, share or provide something",
-  unclear: "They did not say",
+  contact: "The contact themselves: they were busy, forgot, were ill, or simply have not done their own part",
+  another_worker: "A different worker, such as an electrician, plumber, painter or carpenter, who must finish their part first",
+  supplier: "A shop, company, factory, dealer or courier that must send a part or material, or goods still on the way",
+  customer: "The customer, who is the person the agent calls for: they have not decided, told, approved, measured, chosen, paid, or been at home",
+  unclear: "The contact gave no reason and named nobody",
 } satisfies Record<StuckWith, string>;
+
+const REMINDER = {
+  yes: "The agent offered to remind them, and the contact agreed",
+  no: "The agent offered to remind them, and the contact said no",
+  not_asked: "The agent never offered a reminder, or the contact did not answer",
+};
 
 const QUESTIONS = {
   reply_type: {
     type: "choice", instructions: "What kind of answer did the contact finally give?", criteria: REPLIES,
   },
   stuck_with: {
-    type: "choice", instructions: "Who must act next for this work to move?", criteria: STUCK_WITH,
+    type: "choice",
+    instructions: "The contact is a worker or shop doing a job for a customer, and the job is late. " +
+      "According to the contact, who is the job waiting for right now?",
+    criteria: STUCK_WITH,
+  },
+  reminder: {
+    type: "choice", instructions: "Did the contact agree to get a reminder call?", criteria: REMINDER,
   },
 };
 
-const pick = <K extends string>(options: Record<K, string>) => {
-  const ids = Object.keys(options) as [K, ...K[]];
-  return z.object({ choice: z.enum(ids), probabilities: z.record(z.enum(ids), z.number()) });
+const DAY_IN_CALL = {
+  day: {
+    type: "choice", criteria: DAYS,
+    instructions: "Which day did the contact finally promise the work for? Use the contact's own word for it, not the agent's. " +
+      "If they only said yes to a day the agent asked about, use that day. Do not use an old promise that the agent repeats.",
+  },
+  number: {
+    type: "choice", criteria: NUMBERS,
+    instructions: "In how many days, or on which date of the month, did the contact finally promise the work?",
+  },
 };
-const Answer = z.object({ answers: z.object({ reply_type: pick(REPLIES), stuck_with: pick(STUCK_WITH) }) });
+const DAY_IN_MESSAGE = {
+  day: {
+    type: "choice", criteria: DAYS, instructions: "Which day was the work finally promised for? Use the word in the message.",
+  },
+  number: {
+    type: "choice", criteria: NUMBERS, instructions: "In how many days, or on which date of the month, was the work finally promised?",
+  },
+};
 
-export interface Judged { reply: Reply; p: number; stuckWith: StuckWith; stuckP: number }
+const picked = <K extends string>(options: Record<K, string>) => {
+  const ids = Object.keys(options) as [K, ...K[]];
+  // We read `probabilities`, not `confidence`: that one is rescaled, so our 0.75 limit would mean something else.
+  return z.object({ choice: z.enum(ids), probabilities: z.record(z.enum(ids), z.number()) })
+    .transform(({ choice, probabilities }) => ({ choice, p: probabilities[choice] ?? 0 }));
+};
+const DayAnswers = z.object({ day: picked(DAYS), number: picked(NUMBERS) });
+const Answers = DayAnswers.extend({ reply_type: picked(REPLIES), stuck_with: picked(STUCK_WITH), reminder: picked(REMINDER) });
+const pickedDay = ({ day, number }: z.infer<typeof DayAnswers>): PickedDay =>
+  ({ day: day.choice, p: day.p, number: number.choice, numberP: number.p });
 
-/**
- * Prism picks the kind of reply and who the work is stuck with.
- * We read `probabilities`, not `confidence`: that one is rescaled, so our 0.75 limit would mean something else.
- */
-export async function askPrism(input: { task: string; lastPromise: string | null; contactWords: string }): Promise<Judged> {
-  const { answers } = Answer.parse(await sarvam("/v2/systemone", {
-    model: "sarvam-prism",
-    state: { task: input.task, last_promise: input.lastPromise ?? "none", contact_words: input.contactWords },
-    questions: QUESTIONS,
-  }));
-  const { reply_type: r, stuck_with: s } = answers;
+async function ask<T>(form: z.ZodType<T>, state: object, questions: object): Promise<T> {
+  return z.object({ answers: form }).parse(await sarvam("/v2/systemone", { model: "sarvam-prism", state, questions })).answers;
+}
+
+export interface Judged {
+  reply: Reply; p: number; stuckWith: StuckWith; stuckP: number; day: PickedDay; nudgeOk: boolean | null;
+  quote: string;
+}
+
+/** Every decision about a call comes from Prism: the kind of reply, who it's stuck with, the day, the reminder and the line to quote. */
+export async function askPrism(input: {
+  task: string; lastPromise: string | null;
+  conversation: string; // both sides, because "haan" means nothing without the question
+  lines: string[]; // only what the contact said, to quote from
+}): Promise<Judged> {
+  // Choosing a whole line means the quote is always word for word. A choice needs two options, so add one.
+  const quotes = Object.fromEntries([...input.lines, "None of these"].map((line, i) => [`line${i}`, line]));
+  const answers = await ask(
+    Answers.extend({ quote: picked(quotes) }),
+    { task: input.task, last_promise: input.lastPromise ?? "none", conversation: input.conversation },
+    {
+      ...QUESTIONS, ...DAY_IN_CALL,
+      quote: {
+        type: "choice", criteria: quotes,
+        instructions: "Which line is the contact's main answer about the work: when it will be ready, what it is waiting for, " +
+          "that it is done, or that they refuse? Not a greeting, and not their answer about a reminder.",
+      },
+    },
+  );
+  const { reply_type: r, stuck_with: s, reminder } = answers;
+  const nudgeOk = reminder.p < SURE || reminder.choice === "not_asked" ? null : reminder.choice === "yes";
   return {
-    reply: r.choice, p: r.probabilities[r.choice] ?? 0,
-    stuckWith: s.choice, stuckP: s.probabilities[s.choice] ?? 0,
+    reply: r.choice, p: r.p, stuckWith: s.choice, stuckP: s.p, day: pickedDay(answers), nudgeOk,
+    quote: input.lines[Number(answers.quote.choice.slice(4))] ?? input.lines.at(-1) ?? "",
   };
+}
+
+/** The day in one message, for a promise that somebody pasted, typed or said. */
+export async function askPrismDay(message: string): Promise<PickedDay> {
+  return pickedDay(await ask(DayAnswers, { message }, DAY_IN_MESSAGE));
 }

@@ -13,7 +13,7 @@ If they mention no day, all three are null and tense is unclear. "kal" and "pars
 
 const answers = await Promise.all(replies.map(async (r) => {
   const [got, day] = await Promise.all([
-    askPrism({ task: r.task, lastPromise: null, contactWords: r.words }).catch((err: Error) => err),
+    askPrism({ task: r.task, lastPromise: null, conversation: `Contact: ${r.words}`, lines: [r.words] }).catch((err: Error) => err),
     askJson(Day, ASK, r.words).catch((err: Error) => err),
   ]);
   return { r, got, day };

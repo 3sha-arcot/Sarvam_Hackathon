@@ -1,0 +1,32 @@
+{"id": "tune-1", "set": "tune", "task": "Wiring", "customer": "Riya", "culprit": "customer", "lines": ["Switch kahan lagane hain woh toh bataya hi nahi kisi ne.", "Riya ji ke paas hi."], "by": "claude"}
+{"id": "tune-2", "set": "tune", "task": "Curtains", "customer": "Amit", "culprit": "customer", "lines": ["Kapde ka colour final nahi hua abhi, main kaise silun?", "Amit ji ko batana hai."], "by": "claude"}
+{"id": "tune-3", "set": "tune", "task": "Wedding cards", "customer": "Farah", "culprit": "customer", "lines": ["Proof bheja tha madam ko, unhone okay hi nahi kiya."], "by": "claude"}
+{"id": "tune-4", "set": "tune", "task": "Sofa repair", "customer": "Riya", "culprit": "customer", "lines": ["Ghar pe koi milta hi nahi, do baar aake laut gaya.", "Aap log time batao toh aaun."], "by": "claude"}
+{"id": "tune-5", "set": "tune", "task": "Kitchen cabinets", "customer": "Riya", "culprit": "another_worker", "lines": ["Wiring hi nahi hui, main kaise lagaun?", "Electrician ke paas."], "by": "claude"}
+{"id": "tune-6", "set": "tune", "task": "Wall painting", "customer": "Amit", "culprit": "another_worker", "lines": ["Plumber ne pipe ka kaam poora nahi kiya, deewar geeli hai."], "by": "claude"}
+{"id": "tune-7", "set": "tune", "task": "False ceiling", "customer": "Farah", "culprit": "another_worker", "lines": ["AC waale ne duct nahi daala abhi tak.", "Uske baad hi ceiling band hogi."], "by": "claude"}
+{"id": "tune-8", "set": "tune", "task": "AC repair", "customer": "Riya", "culprit": "supplier", "lines": ["Compressor company se aaya nahi hai.", "Company se, part aate hi laga dunga."], "by": "claude"}
+{"id": "tune-9", "set": "tune", "task": "Lehenga", "customer": "Farah", "culprit": "supplier", "lines": ["Kapda hi nahi aaya Surat se, transport mein atka hai."], "by": "claude"}
+{"id": "tune-10", "set": "tune", "task": "Wardrobe", "customer": "Amit", "culprit": "supplier", "lines": ["Laminate out of stock hai, dealer ne bola agle hafte aayega."], "by": "claude"}
+{"id": "tune-11", "set": "tune", "task": "Blouse stitching", "customer": "Riya", "culprit": "contact", "lines": ["Kaarigar chhutti pe tha, mera hi kaam pending hai.", "Mere paas hi ruka hai, main kar dunga."], "by": "claude"}
+{"id": "tune-12", "set": "tune", "task": "Laptop repair", "customer": "Amit", "culprit": "contact", "lines": ["Time nahi mila bhaiya, shaadi ka season hai, khud hi dekhunga."], "by": "claude"}
+{"id": "report-1", "set": "report", "task": "Modular kitchen", "customer": "Neha", "culprit": "customer", "lines": ["Chimney ka size nahi mila abhi tak.", "Neha ji ne dena tha."], "by": "claude"}
+{"id": "report-2", "set": "report", "task": "Bathroom tiles", "customer": "Imran", "culprit": "customer", "lines": ["Tile pasand karke batao pehle, tabhi order dunga."], "by": "claude"}
+{"id": "report-3", "set": "report", "task": "Suit alteration", "customer": "Sunita", "culprit": "customer", "lines": ["Naap dene aaye hi nahi, bina naap ke kaise kaatun?"], "by": "claude"}
+{"id": "report-4", "set": "report", "task": "Photo album", "customer": "Neha", "culprit": "customer", "lines": ["Photo select karke bhejne the, list hi nahi aayi.", "Aapki madam se."], "by": "claude"}
+{"id": "report-5", "set": "report", "task": "Balcony grill", "customer": "Imran", "culprit": "customer", "lines": ["Society ka permission letter chahiye, woh unko hi lana hai."], "by": "claude"}
+{"id": "report-6", "set": "report", "task": "Study table", "customer": "Sunita", "culprit": "customer", "lines": ["Drawer kitne chahiye yeh confirm nahi kiya kisi ne.", "Unhi ke paas ruka hai na."], "by": "claude"}
+{"id": "report-7", "set": "report", "task": "Kitchen counter", "customer": "Neha", "culprit": "another_worker", "lines": ["Carpenter ne base nahi banaya, granite kis pe rakhun?"], "by": "claude"}
+{"id": "report-8", "set": "report", "task": "Inverter fitting", "customer": "Imran", "culprit": "another_worker", "lines": ["Bijli wale bhaiya ne line nahi kheenchi abhi.", "Usi ke paas ruka hai."], "by": "claude"}
+{"id": "report-9", "set": "report", "task": "Wallpaper", "customer": "Sunita", "culprit": "another_worker", "lines": ["Painter ka putty wala kaam baaki hai.", "Painter khatam kare toh main shuru karun."], "by": "claude"}
+{"id": "report-10", "set": "report", "task": "Geyser installation", "customer": "Neha", "culprit": "another_worker", "lines": ["Mistri ne deewar mein chhed nahi kiya."], "by": "claude"}
+{"id": "report-11", "set": "report", "task": "Glass partition", "customer": "Imran", "culprit": "another_worker", "lines": ["Frame fabricator ne diya nahi hai mujhe.", "Fabricator ke paas."], "by": "claude"}
+{"id": "report-12", "set": "report", "task": "Fridge repair", "customer": "Sunita", "culprit": "supplier", "lines": ["PCB board order kiya hai, delivery nahi aayi."], "by": "claude"}
+{"id": "report-13", "set": "report", "task": "Sherwani", "customer": "Imran", "culprit": "supplier", "lines": ["Button Delhi se mangwaye hain, courier mein hai."], "by": "claude"}
+{"id": "report-14", "set": "report", "task": "Car seat cover", "customer": "Neha", "culprit": "supplier", "lines": ["Material khatam ho gaya, godown se maal nahi aaya.", "Supplier se."], "by": "claude"}
+{"id": "report-15", "set": "report", "task": "Window blinds", "customer": "Sunita", "culprit": "supplier", "lines": ["Factory band thi, wahan se piece nikla nahi."], "by": "claude"}
+{"id": "report-16", "set": "report", "task": "Mobile screen", "customer": "Imran", "culprit": "supplier", "lines": ["Original display market mein mil nahi raha, dealer mangwa raha hai."], "by": "claude"}
+{"id": "report-17", "set": "report", "task": "Shoe repair", "customer": "Neha", "culprit": "contact", "lines": ["Bhool gaya tha main, aaj kal bheed bahut hai."], "by": "claude"}
+{"id": "report-18", "set": "report", "task": "Saree fall", "customer": "Sunita", "culprit": "contact", "lines": ["Meri machine kharab thi, ab theek kar raha hoon.", "Mere hi paas."], "by": "claude"}
+{"id": "report-19", "set": "report", "task": "Cupboard polish", "customer": "Imran", "culprit": "contact", "lines": ["Doosri site pe phansa hoon main, wahan se free hoke aata hoon."], "by": "claude"}
+{"id": "report-20", "set": "report", "task": "Watch repair", "customer": "Neha", "culprit": "contact", "lines": ["Main bimaar tha, dukaan nahi kholi.", "Mujhe hi karna hai."], "by": "claude"}

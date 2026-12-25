@@ -34,7 +34,7 @@ They use real credits, even with `SARVAM_FAKE=1`, but very little. Leave a minut
 |---|---|
 | Dates, 20 to report | 18 right, 2 with no date so the app asks, **0 wrong dates** |
 | Stuck with whom, 20 to report | 19 right. 13 of those were sure enough to act on, and 7 would ask the user. **Never wrong and sure** |
-| Whole conversations | 9 of 9, but we tuned on these |
+| Whole conversations | 9 of 9 in five of six runs, and 8 of 9 in the other. We tuned on these |
 | Drafts, 18 to report | 18 right. The 30 we tuned on: 28 right |
 | WhatsApp-style voice notes | 4 synthetic Hindi clips in Opus, each as `.ogg` and `.opus`: all 8 gave the right date, or none when none was said. A 31-second one also worked in the browser. No real WhatsApp note yet |
 

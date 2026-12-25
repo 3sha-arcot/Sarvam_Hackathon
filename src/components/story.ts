@@ -12,9 +12,9 @@ export function nextDay(s: AppState): string | null {
   return days.length ? days.toSorted()[0] : null;
 }
 
-/** Is there anything you could do today? */
+/** Is there nothing you could do today? A task that comes back to you has something to decide. */
 export const nothingToday = (s: AppState) =>
-  Object.values(s.plan).every((a) => a === "wait" || a === "wait_for_blocker" || a === "nothing" || a === "hand_back");
+  Object.values(s.plan).every((a) => a === "wait" || a === "wait_for_blocker" || a === "nothing");
 
 /** Answers to try, so nobody has to make one up. The first one moves the story on. */
 export function linesToTry(task: Task): string[] {

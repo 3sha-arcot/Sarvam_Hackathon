@@ -87,7 +87,7 @@ export function AddPromise({ today, read, save, onClose }: Props) {
               <span className="text-soft">Said on {longDate(draft.saidOn)}</span></p>
           </div>
           <label className={label} htmlFor={`${id}-work`}>The work
-            <input id={`${id}-work`} required maxLength={80} value={draft.title} onChange={(e) => edit({ title: e.target.value })} className="field mt-1 font-normal" />
+            <input id={`${id}-work`} required maxLength={80} value={draft.title} placeholder="Kitchen cabinets" onChange={(e) => edit({ title: e.target.value })} className="field mt-1 font-normal" />
           </label>
           <label className={label} htmlFor={`${id}-who`}>Who promised it
             <input id={`${id}-who`} required maxLength={60} value={draft.contactName ?? ""} placeholder="Carpenter"

@@ -9,7 +9,7 @@ import { longDate } from "./words";
 const NAMES: Record<keyof typeof KITCHEN | keyof typeof OTHERS, string> = {
   promised: "1. A promise for Wednesday", due: "2. Wednesday comes", broken: "3. It isn't done",
   electrician: "4. The carpenter blames the wiring", you: "5. Asli kal: aap", answered: "6. You answered",
-  thursday: "7. Thursday", reminder: "A reminder they agreed to", loop: "They blame each other",
+  thursday: "7. Thursday", reminder: "A reminder they agreed to", loop: "They blame each other", outside: "Someone waits for those two",
   stuck: "The electrician opted out", outOfCalls: "Three calls and no date", done: "Done",
 };
 

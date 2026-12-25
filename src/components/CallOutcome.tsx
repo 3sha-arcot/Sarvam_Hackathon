@@ -3,7 +3,7 @@ import { useId, useState, type SubmitEvent } from "react";
 import type { AppState, CallResult, LinkProposal, Task } from "@/contracts/types";
 import { api, problemIn } from "./api";
 import { DateLeaf } from "./Leaf";
-import { corrected, firstGuess, lastDay, MEANINGS, whatChanged, type Meaning } from "./outcomes";
+import { blamesBack, corrected, firstGuess, lastDay, MEANINGS, peopleYouKnow, whatChanged, type Meaning } from "./outcomes";
 import { who } from "./words";
 
 interface Props {
@@ -46,7 +46,7 @@ export function CallOutcome({ task, result, onState, onResult, onClose }: Props)
       {outcome === "check_with_you"
         ? <Check task={task} result={result} busy={busy}
             save={(fixed) => attempt(async () => onResult(await api<CallResult>(`/api/calls/${result.callId}/confirm`, fixed)))} />
-        : proposal ? <Approve proposal={proposal} busy={busy} link={link} onClose={onClose} />
+        : proposal ? <Approve task={task} state={state} proposal={proposal} busy={busy} link={link} onClose={onClose} />
         : outcome === "confirm_with_you" ? (
           <div className="grid grid-cols-2 gap-2">
             <button className="button-line" disabled={busy} onClick={() => done(false)}>No, not yet</button>
@@ -62,27 +62,42 @@ const label = "text-sm font-semibold";
 const field = "field mt-1 font-normal";
 
 /** Nobody new is called, and nothing lands on you, until you say yes. */
-function Approve({ proposal, busy, link, onClose }: {
-  proposal: LinkProposal; busy: boolean; link: (p: LinkProposal) => void; onClose: () => void;
+function Approve({ task, state, proposal, busy, link, onClose }: {
+  task: Task; state: AppState; proposal: LinkProposal; busy: boolean; link: (p: LinkProposal) => void; onClose: () => void;
 }) {
   const id = useId();
   const [name, setName] = useState(proposal.contactName ?? "");
+  // Work that is already on the board. Linking to it means nobody new gets called.
+  const [known, setKnown] = useState(() => blamesBack(state, task, proposal.contactName) ?? null);
+  const others = peopleYouKnow(state, task);
   const you = proposal.owner === "you";
   function submit(e: SubmitEvent) {
     e.preventDefault();
-    link({ ...proposal, contactName: you ? null : name.trim() });
+    link({ ...proposal, contactName: you ? null : name.trim(), title: known?.title ?? proposal.title });
   }
   return (
     <form onSubmit={submit} className="flex flex-col gap-4">
       {/* No red here. The board says "Asli kal: aap", and that should be the first time you see it. */}
       {you ? <p className="border-l-4 border-foreground pl-3 text-lg font-bold">{proposal.question ?? proposal.title}</p> : (
         <label className={label} htmlFor={id}>Who should we ask?
-          <input id={id} required maxLength={60} value={name} onChange={(e) => setName(e.target.value)} placeholder="Electrician" className={field} />
+          <input id={id} required maxLength={60} value={name} onChange={(e) => { setName(e.target.value); setKnown(null); }} placeholder="Electrician" className={field} />
         </label>
+      )}
+      {!you && others.length > 0 && (
+        <fieldset className="-mt-1 flex flex-col gap-2">
+          <legend className="mb-1.5 text-sm text-soft">Or do they mean someone on your board?</legend>
+          {others.map((t) => (
+            <button key={t.id} type="button" aria-pressed={known?.id === t.id} disabled={busy}
+              className={`button-line justify-start text-left ${known?.id === t.id ? "bg-foreground/10" : ""}`}
+              onClick={() => { setName(t.contactName!); setKnown(t); }}>{t.contactName}, for {t.title}</button>
+          ))}
+        </fieldset>
       )}
       <div className="grid grid-cols-2 gap-2">
         <button type="button" className="button-line" disabled={busy} onClick={onClose}>{you ? "No, it isn’t" : "Not now"}</button>
-        <button className="button" disabled={busy || (!you && !name.trim())}>{you ? "Yes, that’s me" : `Yes, ask ${who(name.trim() || null)}`}</button>
+        <button className="button" disabled={busy || (!you && !name.trim())}>
+          {you ? "Yes, that’s me" : known ? `Yes, it’s ${who(known.contactName)}` : `Yes, ask ${who(name.trim() || null)}`}
+        </button>
       </div>
     </form>
   );

@@ -3,7 +3,7 @@ import type { Outcome } from "@/contracts/types";
 import { replyChanges, type Snapshot } from "@/core/changes";
 import { resolveDate } from "@/core/dates";
 import { CALLED_TASK, RESULTS } from "./fixtures";
-import { corrected, firstGuess, lastDay, MEANINGS, whatChanged, type Meaning } from "./outcomes";
+import { blamesBack, corrected, firstGuess, lastDay, MEANINGS, peopleYouKnow, whatChanged, type Meaning } from "./outcomes";
 
 const TODAY = "2026-12-30";
 const u = RESULTS["Not sure what they meant"].understanding;
@@ -24,9 +24,20 @@ test("the lines say who and when", () => {
   expect(whatChanged(RESULTS["Blames another worker"], CALLED_TASK)).toEqual({
     title: "Shall we ask the electrician?", line: "The carpenter can’t go on until this is done: Wiring." });
   expect(whatChanged(RESULTS["Another worker, not named"], CALLED_TASK).title).toBe("Someone else is holding this up");
+  expect(whatChanged(RESULTS["Blames someone who waits for them"], CALLED_TASK)).toEqual({
+    title: "They’re waiting for each other", line: "The carpenter says the electrician has to go first." });
   expect(whatChanged(RESULTS["Blames you"], CALLED_TASK).title).toBe("They say it’s waiting for you");
   expect(whatChanged(RESULTS["A delivery with a day"], CALLED_TASK).line).toBe("We’ll check on Friday 1 January.");
   expect(whatChanged(RESULTS["A delivery with no day"], CALLED_TASK).title).toBe("Waiting for a delivery");
+});
+
+test("someone on your board is offered, but only the one waiting for this call is chosen for you", () => {
+  const back = RESULTS["Blames someone who waits for them"].state, maybe = RESULTS["Maybe someone you know"].state;
+  expect(peopleYouKnow(maybe, CALLED_TASK).map((t) => t.title)).toEqual(["Wiring"]);
+  expect(peopleYouKnow(RESULTS["Blames another worker"].state, CALLED_TASK)).toEqual([]);
+  expect(blamesBack(back, CALLED_TASK, " electrician ")?.title).toBe("Wiring");
+  expect(blamesBack(maybe, CALLED_TASK, "Electrician")).toBeUndefined(); // he may have other work too
+  expect(blamesBack(back, CALLED_TASK, null)).toBeUndefined();
 });
 
 test("the first guess is what the models thought, and never a past day", () => {

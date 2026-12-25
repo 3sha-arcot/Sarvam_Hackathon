@@ -1,7 +1,15 @@
 // What a finished call changed, in words, and how to correct it. Lane A already decided the outcome.
 import type { AppState, CallResult, Task, Understanding } from "@/contracts/types";
 import { addDays, resolveDate } from "@/core/dates";
-import { capital, longDate, who } from "./words";
+import { capital, longDate, waitsFor, who } from "./words";
+
+/** Other people you're already chasing. "Badhai" may be the carpenter you know. */
+export const peopleYouKnow = (state: AppState, task: Task) => state.tasks.filter((t) =>
+  t.status === "open" && t.id !== task.id && t.contactName !== null && t.contactId !== task.contactId);
+
+/** They blamed someone who is already waiting for them, so they're waiting for each other. */
+export const blamesBack = (state: AppState, task: Task, name: string | null) => peopleYouKnow(state, task).find((t) =>
+  t.contactName!.toLowerCase() === name?.trim().toLowerCase() && waitsFor(state, t, task.id));
 
 /** The heading and the line below it, for each way a call can end. */
 export function whatChanged({ outcome, proposal, state, understanding: u }: CallResult, task: Task): { title: string; line: string } {
@@ -14,6 +22,9 @@ export function whatChanged({ outcome, proposal, state, understanding: u }: Call
       if (!proposal) return { title: "Waiting for a delivery", line: `We’ll check on ${due ? longDate(due) : "the day it comes"}.` };
       if (proposal.owner === "you") {
         return { title: "They say it’s waiting for you", line: `${capital(them)} can’t go on until you answer this.` };
+      }
+      if (blamesBack(state, task, proposal.contactName)) {
+        return { title: "They’re waiting for each other", line: `${capital(them)} says ${who(proposal.contactName)} has to go first.` };
       }
       return {
         title: proposal.contactName ? `Shall we ask ${who(proposal.contactName)}?` : "Someone else is holding this up",

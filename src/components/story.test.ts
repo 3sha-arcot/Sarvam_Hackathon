@@ -10,7 +10,7 @@ test.each<[string, AppState, string | null, boolean]>([
   ["it's waiting for you", KITCHEN.you, null, false],
   ["you answered, and he was already called today", KITCHEN.answered, "2026-12-31", true],
   ["Thursday, and he can be called again", KITCHEN.thursday, null, false],
-  ["a loop, so another day won't help", OTHERS.loop, null, true],
+  ["a loop: another day won't help, but you can decide", OTHERS.loop, null, false],
   ["done", OTHERS.done, null, true],
 ])("%s", (_, state, day, nothing) => {
   expect(nextDay(state)).toBe(day);

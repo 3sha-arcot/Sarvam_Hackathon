@@ -1,7 +1,7 @@
 // Every line the board can say. The list is in docs/SCREENS.md.
 import type { AppState, Task } from "@/contracts/types";
 
-export type Act = "call" | "remind" | "done" | "not_done" | "answer";
+export type Act = "call" | "remind" | "done" | "not_done" | "answer" | "unblock";
 export interface Step { line: string; acts: { act: Act; label: string }[] }
 
 const at = (iso: string) => new Date(iso + "T00:00:00Z");
@@ -25,18 +25,49 @@ export function who(name: string | null): string {
 }
 export const capital = (s: string) => s[0].toUpperCase() + s.slice(1);
 
+/** "the carpenter, the electrician and the plumber" */
+const list = (names: string[]) => (names.length < 2 ? names.join() : `${names.slice(0, -1).join(", ")} and ${names.at(-1)}`);
+
 const find = (s: AppState, id: string | null) => s.tasks.find((t) => t.id === id);
 
-function handBack(s: AppState, task: Task): string {
-  const root = s.root[task.id];
-  const blocker = find(s, root.id);
-  if (root.kind === "loop") {
-    const other = find(s, task.blockedBy);
-    return `${capital(who(task.contactName))} and ${who(other?.contactName ?? null)} are waiting for each other. ` +
-      "Someone has to go first, and only you can say who.";
+/** This task and everything it waits for. `loops` when that leads back to this task. */
+function waitingLine(s: AppState, start: Task): { tasks: Task[]; loops: boolean } {
+  const tasks: Task[] = [];
+  let task: Task | undefined = start;
+  while (task && !tasks.includes(task)) {
+    tasks.push(task);
+    task = find(s, task.blockedBy);
   }
-  if (root.kind === "stuck") return `We can’t call ${who(blocker?.contactName ?? null)} again, so this one needs you.`;
-  return `We called ${task.calls} times and got no date. This one needs you.`;
+  return { tasks, loops: task === start };
+}
+/** Does `task` wait, directly or not, for the task with this ID? */
+export const waitsFor = (s: AppState, task: Task, id: string) => waitingLine(s, task).tasks.some((t) => t !== task && t.id === id);
+
+/** Nobody but you can move this on, so every line here says what you can do, or where to look. */
+function handBack(s: AppState, task: Task): Step {
+  const root = s.root[task.id];
+  const next = who(find(s, task.blockedBy)?.contactName ?? null);
+  if (root.kind === "loop") {
+    const { tasks, loops } = waitingLine(s, task);
+    if (!loops) return { line: `Waiting for ${next}, who is stuck too.`, acts: [] };
+    const names = [...new Set(tasks.map((t) => who(t.contactName)))];
+    return {
+      line: `${capital(list(names))} are ${names.length > 2 ? "all " : ""}waiting for each other. ` +
+        "Someone has to go first, and only you can say who.",
+      acts: [{ act: "unblock", label: `Let ${who(task.contactName)} go first` }],
+    };
+  }
+  if (root.kind === "stuck") {
+    if (task.blockedBy !== root.id) return { line: `Waiting for ${next}, who is stuck too.`, acts: [] };
+    return {
+      line: `We can’t call ${next} again, so this one needs you. Did someone else do it: ${find(s, root.id)?.title}?`,
+      acts: [{ act: "unblock", label: "Yes, it’s done" }],
+    };
+  }
+  return {
+    line: `We called ${task.calls} times and got no date. This one needs you.`,
+    acts: [{ act: "done", label: "It’s done now" }],
+  };
 }
 
 /** The one thing that happens next for a task. The planner decided it, and this only says it. */
@@ -59,7 +90,7 @@ export function nextStep(s: AppState, task: Task): Step {
       return say("The day has come. Did it get done?",
         { act: "done", label: "Yes, it’s done" }, { act: "not_done", label: "No, not yet" });
     case "ask_you_for_input": return say(waitingForYou(s, task), { act: "answer", label: "Send my answer" });
-    case "hand_back": return say(handBack(s, task));
+    case "hand_back": return handBack(s, task);
     case "nothing": return say(task.status === "done"
       ? task.answer && task.owner === "you" ? `Done. You said: “${task.answer}”` : "Done."
       : "Stopped. We won’t call about this.");
@@ -73,8 +104,7 @@ export function waitingForYou(s: AppState, you: Task): string {
     .map((t) => who(t.contactName)))];
   if (names.length === 0) return "This is waiting for you.";
   if (names.length === 1) return `${capital(names[0])} is waiting for you.`;
-  if (names.length === 2) return `${capital(names[0])} and ${names[1]} are both waiting for you.`;
-  return `${capital(names.slice(0, -1).join(", "))} and ${names.at(-1)} are all waiting for you.`;
+  return `${capital(list(names))} are ${names.length === 2 ? "both" : "all"} waiting for you.`;
 }
 
 export interface Chain {

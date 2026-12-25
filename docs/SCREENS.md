@@ -58,9 +58,10 @@ The app speaks simple English, and the key moments stay in Hinglish. The Hinglis
 | `remind_them` | Due tomorrow, and they said a reminder is fine. **Remind the carpenter** | Kal ka din hai, aur unhone yaad dilane ko kaha tha. **Yaad dilayein** |
 | `ask_you_if_done` | The day has come. Did it get done? **Yes, it's done / No, not yet** | Din aa gaya. Kaam hua? **Haan, ho gaya / Nahi, abhi nahi** |
 | `ask_you_for_input` | Everyone is waiting for you. **Send my answer** | Sab aapka intezaar kar rahe hain. **Jawab bhejein** |
-| `hand_back`, 3 calls | We called 3 times and got no date. This one needs you. | Teen baar call kiya, date nahi mili. Ab aap dekhiye. |
-| `hand_back`, a loop | The carpenter and the electrician are waiting for each other. Someone has to go first, and only you can say who. | Dono ek doosre ka intezaar kar rahe hain. Pehle kaun, yeh aap hi bata sakte hain. |
-| `hand_back`, stuck | We can't call the electrician again, so this one needs you. | Electrician ko ab call nahi kar sakte. Ab aap dekhiye. |
+| `hand_back`, 3 calls | We called 3 times and got no date. This one needs you. **It's done now** | Teen baar call kiya, date nahi mili. Ab aap dekhiye. **Ab ho gaya** |
+| `hand_back`, a loop | The carpenter and the electrician are waiting for each other. Someone has to go first, and only you can say who. **Let the carpenter go first** | Dono ek doosre ka intezaar kar rahe hain. Pehle kaun, yeh aap hi bata sakte hain. **Pehle carpenter** |
+| `hand_back`, waiting for someone in a loop | Waiting for the carpenter, who is stuck too. | Carpenter ka intezaar hai, aur woh bhi ruke hue hain. |
+| `hand_back`, stuck | We can't call the electrician again, so this one needs you. Did someone else do it: Wiring? **Yes, it's done** | Electrician ko ab call nahi kar sakte. Kya yeh kaam kisi aur ne kar diya: Wiring? **Haan, ho gaya** |
 | `nothing`, done | Done. | Ho gaya. |
 | `nothing`, stopped | Stopped. We won't call about this. | Band. Iske liye call nahi karenge. |
 

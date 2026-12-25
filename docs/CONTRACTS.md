@@ -33,7 +33,7 @@ Without Supabase settings, `npm run dev` and the tests keep data in memory. The 
 | A | `src/db/calls.ts` | What the call routes need: `getCall`, `getOpenCall`, `saveTurns`, `claimVoice`, `finishCall`, `confirmCall`. See [section 3](#3-api-routes) |
 | B | `src/voice/CallPanel.tsx` | `<CallPanel taskId suggestions?={string[][]} onResult={(r: CallResult) => void} />`. Covers voice and text. `suggestions` are ways the call can go, line by line. On a voice call you see the first lines, and in a typed one you tap them |
 | C | `src/understand/transcribe.ts` | `transcribe(audio: Blob): Promise<{ text: string; words: { text; start; end }[] }>` |
-| C | `src/understand/understand.ts` | `understand(input: { task: string; lastPromise: string \| null; turns: Turn[] }): Promise<Understanding>` |
+| C | `src/understand/understand.ts` | `understand(input: { task: string; lastPromise: string \| null; turns: Turn[]; today?: string }): Promise<Understanding>`. `today` is the day of the call in the story, so "parso" and "shukravaar" can count as the same date |
 | C | `src/understand/draft.ts` | `draftTask(text: string, saidOn: string): Promise<TaskDraft>` |
 
 ## 3. API routes

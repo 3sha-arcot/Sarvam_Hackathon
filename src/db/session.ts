@@ -1,9 +1,10 @@
 import "server-only";
 import type { NextRequest } from "next/server";
 import { z } from "zod";
-import type { AppState } from "@/contracts/types";
+import type { AppState, Role } from "@/contracts/types";
 import { UserError } from "./errors";
-import { kitchenStory, STORY_START } from "./seed";
+import { indianToday } from "./clock";
+import { gameTask, kitchenStory, STORY_START } from "./seed";
 import { store } from "./store";
 
 const COOKIE = "kal_pakka";
@@ -19,11 +20,12 @@ export async function getSession(req: NextRequest): Promise<Session> {
   return { id: id.data, today: found.today, kind: found.kind };
 }
 
-/** A fresh copy of the sample story. An older copy is left alone, so this also means "start again". */
-export async function startStory(): Promise<string> {
+/** Start a fresh story or role-based game and expire old visitor data. */
+export async function startStory(role?: Role): Promise<string> {
+  await store().deleteSessionsBefore(new Date(Date.now() - TWO_DAYS * 1000).toISOString());
   const id = crypto.randomUUID();
-  await store().createSession(id, "story", STORY_START);
-  await store().apply(id, kitchenStory(() => crypto.randomUUID()));
+  await store().createSession(id, role ? "game" : "story", role ? indianToday() : STORY_START);
+  await store().apply(id, role ? gameTask(role, () => crypto.randomUUID()) : kitchenStory(() => crypto.randomUUID()));
   return id;
 }
 

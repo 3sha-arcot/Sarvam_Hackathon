@@ -227,3 +227,9 @@ The tables live in [`supabase/schema.sql`](../supabase/schema.sql). That file is
 | `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` | Database, server only |
 | `SARVAM_FAKE` | `1` uses fakes and spends nothing |
 | `DAILY_CALL_MINUTES` | Voice cap for all visitors |
+| `DAILY_SESSION_MINUTES` | Voice minutes per visitor session, default 6 |
+| `DAILY_IP_MINUTES` | Voice minutes across sessions at one IP, default 12 |
+
+Voice budgets reset at midnight in India. Each booking reserves two minutes against all three limits. If any limit would be exceeded, the call uses text. Restarting gives a fresh session but the IP limit still applies. Starting a session removes sessions older than 48 hours and their dependent records.
+
+For a game, send `kind: "game"` and a required `role`. The single task starts on today's date in India. Use `gameResult` in `src/core/planner.ts` with the final call outcome, after any correction.

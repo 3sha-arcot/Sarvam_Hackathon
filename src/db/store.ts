@@ -29,6 +29,7 @@ export interface CallCheck { ended?: boolean; urlIssued?: boolean; outcome?: Out
 /** The few things the rest of the server needs from a database. */
 export interface Store {
   createSession(id: string, kind: Snapshot["kind"], today: string): Promise<void>;
+  deleteSessionsBefore(cutoff: string): Promise<void>;
   setToday(sessionId: string, today: string): Promise<void>;
   /** Null when there is no such session. */
   load(sessionId: string): Promise<Snapshot | null>;
@@ -43,7 +44,7 @@ export interface Store {
   setCall(callId: string, edit: CallEdit, onlyIf?: CallCheck): Promise<boolean>;
   deleteCall(callId: string): Promise<void>;
   /** Voice minutes used by all visitors since a moment in real time, plus bookings that can still start. */
-  minutesSince(isoTime: string): Promise<number>;
+  minutesSince(isoTime: string, scope?: { sessionId: string } | { ipHash: string }): Promise<number>;
 }
 
 let warned = false;

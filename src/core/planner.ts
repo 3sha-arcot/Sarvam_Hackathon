@@ -48,3 +48,9 @@ export function handleReply(reply: Reply, p: number, date: string | null): Outco
   if (reply === "refused") return "tell_you";
   return "try_again_later";
 }
+
+/** Only a firm reply with a resolved, non-past date can produce save_new_date. */
+export function gameResult(outcome: Outcome): "pinned_down" | "escaped" | null {
+  if (outcome === "check_with_you") return null;
+  return outcome === "save_new_date" ? "pinned_down" : "escaped";
+}

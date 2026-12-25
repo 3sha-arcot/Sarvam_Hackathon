@@ -18,6 +18,7 @@ beforeEach(async () => {
   vi.useFakeTimers({ now: new Date("2026-12-26T06:00:00Z"), toFake: ["Date"] });
   vi.stubEnv("SARVAM_FAKE", "0");
   vi.stubEnv("DAILY_CALL_MINUTES", "100000");
+  vi.stubEnv("DAILY_IP_MINUTES", "100000");
   me = await visitor();
   task = (await me.now()).tasks[0].id;
   await me.done(task, false);

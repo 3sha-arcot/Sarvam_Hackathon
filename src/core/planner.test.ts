@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 import type { Reply, Task } from "../contracts/types.ts";
-import { handleReply, MAX_CALLS, planToday, rootBlocker } from "./planner.ts";
+import { gameResult, handleReply, MAX_CALLS, planToday, rootBlocker } from "./planner.ts";
 
 const TODAY = "2026-12-30";
 const task = (id: string, edit: Partial<Task> = {}): Task => ({
@@ -69,4 +69,11 @@ test.each([
   ["firm", 0.75, TODAY, "save_new_date"], ["opt_out", 0.1, null, "never_call_again"],
 ] as [Reply, number, string | null, string][])("%s at %d with date %s", (reply, p, date, outcome) => {
   expect(handleReply(reply, p, date)).toBe(outcome);
+});
+
+test("only a firm date pins the player down, and uncertainty waits for confirmation", () => {
+  expect(gameResult(handleReply("firm", 1, TODAY))).toBe("pinned_down");
+  expect(gameResult(handleReply("firm", 1, null))).toBe("escaped");
+  expect(gameResult(handleReply("blocked", 1, TODAY))).toBe("escaped");
+  expect(gameResult(handleReply("firm", 0.5, TODAY))).toBeNull();
 });

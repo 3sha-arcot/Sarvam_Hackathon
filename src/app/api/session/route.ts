@@ -13,9 +13,9 @@ const Body = z.object({
 export async function POST(req: NextRequest) {
   let id = "";
   const res = await answer(async () => {
-    const { kind } = Body.parse(await req.json());
-    if (kind === "game") throw new UserError(501, "The Bahana Challenge isn't ready yet."); // card A4
-    id = await startStory();
+    const { kind, role } = Body.parse(await req.json());
+    if (kind === "game" && !role) throw new UserError(400, "Choose a role first.");
+    id = await startStory(kind === "game" ? role : undefined);
     return getState(id);
   });
   if (res.ok) res.headers.append("set-cookie", sessionCookie(id));

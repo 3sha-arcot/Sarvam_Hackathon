@@ -54,7 +54,7 @@ Every route finds the visitor from an httpOnly session cookie. All errors look l
 | `POST /api/bahana` | `{ words, label, consent: true }` | `{ ok: true }` | C |
 | `POST /api/calls` | `{ taskId }` | `CallStart` | B |
 | `GET /api/sarvam/[...path]` | | Sarvam's signed URL, for one reserved call only | B |
-| `POST /api/calls/[id]/say` | `{ text }` | `{ reply, ended }`, for the text version | B |
+| `POST /api/calls/[id]/say` | `{ text, turns?: Turn[] }` | `{ reply, ended }`, for the text version | B |
 | `POST /api/calls/[id]/finish` | `{ interactionId?, turns: Turn[] }` | `CallResult` | B |
 | `POST /api/calls/[id]/confirm` | `Understanding`, corrected by the user | `CallResult` | B |
 
@@ -62,12 +62,12 @@ Every route finds the visitor from an httpOnly session cookie. All errors look l
 
 | Route | Use |
 |---|---|
-| `/api/sarvam/[...path]` | `claimVoice(sessionId, callId)` just before `requestSignedUrl()`. It works once per booked voice call, within 10 minutes |
+| `/api/sarvam/[...path]` | `claimVoice(sessionId, callId)` just before `requestSignedUrl()`. It works once per booked voice call, within 10 minutes. After that, a call nobody started stops counting towards `DAILY_CALL_MINUTES` |
 | `/say` | `getOpenCall` gives the call, with its `turns` and `variables`. Save all the lines with `saveTurns(call, turns)` |
 | `/finish` | `getCall` first. If it has a `result`, don't call `understand` again. Then `finishCall(sessionId, callId, { turns, interactionId, understanding })` |
 | `/confirm` | `confirmCall(sessionId, callId, understanding)`. It sets `p` and `stuckP` to 1, because a person checked it |
 
-`finishCall` and `confirmCall` return the whole `CallResult`. They call `applyReply` for you, set the real voice minutes, and give the first result again if they're called twice. The saved `turns` start empty, so `/say` adds the greeting (`openingLine`) itself.
+`finishCall` and `confirmCall` return the whole `CallResult`. They call `applyReply` for you, set the real voice minutes, and give the first result again if they're called twice. The saved `turns` start empty, so `/say` adds the greeting (`openingLine`) itself. After a voice call drops, `/say` starts from the browser's `turns` instead, because only the browser heard them. Once lines are saved, it ignores `turns`.
 
 **Call type:** `reminder` when the plan says `remind_them`. Otherwise `follow_up` if there's an earlier promise or call, and `first` if there isn't.
 

@@ -2,6 +2,7 @@ import "server-only";
 import type { PromiseMade, Task } from "@/contracts/types";
 import type { Change, TaskEdit } from "@/core/changes";
 import { db } from "./client";
+import { canStillStart } from "./clock";
 import type { CallEdit, SavedCall, Store } from "./store";
 
 /** Supabase returns errors instead of throwing them, which makes them easy to miss. */
@@ -131,7 +132,7 @@ export const supabaseStore: Store = {
   async deleteCall(id) { await run(db().from("calls").delete().eq("id", id)); },
   async minutesSince(isoTime) {
     const rows = await run(db().from("calls").select("minutes").gte("created_at", isoTime)
-      .gt("minutes", 0).returns<{ minutes: number }[]>());
+      .gt("minutes", 0).or(`url_issued.eq.true,created_at.gt.${canStillStart()}`).returns<{ minutes: number }[]>());
     return (rows ?? []).reduce((sum, r) => sum + r.minutes, 0);
   },
 };

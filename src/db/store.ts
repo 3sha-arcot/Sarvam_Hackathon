@@ -42,7 +42,7 @@ export interface Store {
   /** Checks and saves in one step, so two requests at once can't both win. False if the check failed. */
   setCall(callId: string, edit: CallEdit, onlyIf?: CallCheck): Promise<boolean>;
   deleteCall(callId: string): Promise<void>;
-  /** Voice minutes used or reserved by all visitors since a moment in real time. */
+  /** Voice minutes used by all visitors since a moment in real time, plus bookings that can still start. */
   minutesSince(isoTime: string): Promise<number>;
 }
 

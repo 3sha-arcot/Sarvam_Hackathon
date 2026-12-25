@@ -1,14 +1,12 @@
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import type { Turn } from "@/contracts/types";
 import { claimVoice, confirmCall, finishCall, getCall, getOpenCall, saveTurns } from "./calls";
-import { indianMidnight } from "./clock";
 import { reserveCall } from "./limits";
 import { store } from "./store";
 import { heard, onDay, visitor } from "./testing";
 
 const turns: Turn[] = [{ who: "agent", text: "Kab tak?" }, { who: "contact", text: "Budhvaar tak pakka" }];
 const wednesday = heard({ reply: "firm", day: onDay("budhvaar"), quote: "Budhvaar tak pakka" });
-const spent = () => store().minutesSince(indianMidnight());
 
 let me: Awaited<ReturnType<typeof visitor>>;
 let task: string;
@@ -110,11 +108,10 @@ test("a call can't start late, after it ended, or if it is typed", async () => {
 
 test.each([["typed instead", false, 90, 0], ["40 seconds", true, 40, 1], ["90 seconds", true, 90, 2],
   ["left open for an hour", true, 3600, 2]])("minutes used: %s", async (_, voice, seconds, minutes) => {
-  const before = (await spent()) - 2; // booking set 2 aside
   if (voice) await claimVoice(me.id, callId);
   vi.setSystemTime(new Date(Date.parse("2026-12-26T06:00:00Z") + seconds * 1000));
   await finish();
-  expect(await spent()).toBe(before + minutes);
+  expect((await getCall(me.id, callId)).minutes).toBe(minutes);
 });
 
 test("typed lines are kept, up to a limit, until the call is over", async () => {

@@ -13,7 +13,7 @@ export const POST = (req: NextRequest, ctx: RouteContext<"/api/calls/[id]/finish
   const call = await getCall(id, callId((await ctx.params).id));
   const turns = call.result ? call.turns : await whatWasSaid(call, browser);
   const understanding = call.result?.understanding ?? await understand({
-    task: call.variables.task, lastPromise: call.variables.promise_history || null, turns,
+    task: call.variables.task, lastPromise: call.variables.promise_history || null, turns, today: call.variables.today,
   }).catch((err) => {
     console.error("Understanding a call failed:", err instanceof Error ? err.message : "unknown error");
     throw new UserError(502, "We couldn't work out what they said. Please try again.");

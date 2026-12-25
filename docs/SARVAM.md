@@ -33,6 +33,8 @@ X-API-Key: <voice key>
 - For an ID it doesn't know, it returns 200 with no messages, not a 404.
 - It doesn't say whose call it was. `GET …/interactions?start_datetime=…&end_datetime=…` does, in `user_identifier`, which is our call ID. But a new call takes a minute or two to show up there, so `finish` can't wait for it.
 
+**Limits:** a pay-as-you-go account gets 4 calls at once and can start 20 a minute ([Sarvam's pricing page](https://docs.sarvam.ai/voice-agents/pricing), read on Dec 25). Past the limit, asking for an address gives a 429, and our visitor is offered typing. An address nobody uses seems to count too: after we asked for four at once, calls were refused until about 90 seconds later. So never ask for one just to test the settings.
+
 **Recordings:** `GET https://apps.sarvam.ai/api/analytics/v1/{org}/{workspace}/{app}/recordings/{interaction_id}` with `X-API-Key`. It returns a WAV, or 404 if it isn't ready. The ID contains a slash. In our tests it wasn't there in the first minute, but it was there when we next looked, nine hours later. So never make the visitor wait for it.
 
 > **Split the channels first.** The user is on the left and the agent on the right, but Saaras merges stereo into mono. Send only the left channel, or the agent's words will be saved as the contact's promise.

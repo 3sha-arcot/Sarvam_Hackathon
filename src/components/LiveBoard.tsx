@@ -44,6 +44,7 @@ export function LiveBoard() {
   const act: OnAct = (task, what, text) => {
     if (what === "call" || what === "remind") setCalling(task.id);
     else if (what === "answer") void change(() => api(`/api/tasks/${task.id}/answer`, { text }));
+    else if (what === "unblock") void change(() => api(`/api/tasks/${task.id}/unblock`, {}));
     else void change(() => api(`/api/tasks/${task.id}/done`, { done: what === "done" }));
   };
   const save = async (draft: TaskDraft) => setState(await api("/api/tasks", draft));

@@ -57,6 +57,8 @@ export const KITCHEN = {
 export const OTHERS = {
   reminder: state(TUESDAY, [cabinets({ due: WEDNESDAY, nudgeOk: true })], ["remind_them"]),
   loop: state(WEDNESDAY, [cabinets(waiting), wiring({ ...called, blockedBy: "cabinets" })], ["hand_back", "hand_back"]),
+  outside: state(WEDNESDAY, [task("tiles", "Tiles", "Mason", { ...called, blockedBy: "cabinets" }), cabinets(waiting),
+    wiring({ ...called, blockedBy: "cabinets" })], ["hand_back", "hand_back", "hand_back"]),
   stuck: state(WEDNESDAY, [cabinets(waiting), wiring({ status: "stopped" })], ["hand_back", "nothing"]),
   outOfCalls: state("2027-01-02", [cabinets({ calls: 3, lastCall: "2027-01-01" })], ["hand_back"]),
   done: state(WEDNESDAY, [cabinets({ status: "done", due: WEDNESDAY })], ["nothing"]),
@@ -74,10 +76,18 @@ function result(quote: string, outcome: Outcome, edit: Partial<Understanding> = 
 const link = (edit: Partial<LinkProposal>): LinkProposal =>
   ({ forTaskId: "cabinets", title: "Wiring", owner: "contact", contactName: "Electrician", question: null, ...edit });
 
+/** The same call, when the electrician is on the board too. */
+const withWiring = (r: CallResult, edit: Partial<Task> = {}): CallResult =>
+  ({ ...r, state: state(WEDNESDAY, [cabinets(called), wiring({ ...called, ...edit })], ["wait", "wait"]) });
+
 /** Every way a call can end. Lane B and lane A make the real ones. */
 export const RESULTS: Record<string, CallResult> = {
   "A new date": result("Shukravaar tak pakka", "save_new_date", { reply: "firm" }, null, { due: "2027-01-01" }),
   "Blames another worker": result("Bhaiya, wiring hi nahi hui", "ask_who_is_blocking", { reply: "blocked", stuckWith: "another_worker" }, link({})),
+  "Blames someone who waits for them": withWiring(result("Bhaiya, wiring hi nahi hui", "ask_who_is_blocking",
+    { reply: "blocked", stuckWith: "another_worker" }, link({ title: "Bijli ka kaam" })), { blockedBy: "cabinets" }),
+  "Maybe someone you know": withWiring(result("Bijli wale ne line nahi daali", "ask_who_is_blocking",
+    { reply: "blocked", stuckWith: "another_worker" }, link({ title: "Bijli ka kaam", contactName: "Bijli wala" }))),
   "Another worker, not named": result("Pehle doosra kaam khatam ho", "ask_who_is_blocking", { reply: "blocked", stuckWith: "another_worker" }, link({ title: "Another worker's part", contactName: null })),
   "Blames you": result("Switch kahan lagane hain, kisi ne bataya hi nahi", "ask_who_is_blocking", { reply: "blocked", stuckWith: "customer" },
     link({ title: "Switch positions", owner: "you", contactName: null, question: "Switch kahan lagane hain?" })),

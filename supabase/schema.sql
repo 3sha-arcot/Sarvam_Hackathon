@@ -57,7 +57,7 @@ create table calls (
   minutes int not null default 0,            -- rounded up, for the daily cap
   interaction_id text,
   turns jsonb not null default '[]',
-  understanding jsonb,
+  understanding jsonb,                       -- { understanding, outcome, proposal }
   created_at timestamptz not null default now(),
   ended_at timestamptz
 );

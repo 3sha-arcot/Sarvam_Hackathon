@@ -4,7 +4,7 @@ An AI agent that chases everyone who said "kal ho jayega", finds out who is *rea
 
 Built for the Sarvam Year-End Hackathon, Stop Procrastinating track. **Work in progress.**
 
-**Try it: https://kal-pakka.vercel.app** (sample data. For now you type the call, and the agent gives fixed practice replies)
+**Try it: https://kal-pakka.vercel.app** (sample data. You play the carpenter: talk to the agent in Hindi or Hinglish, or type. Once the day's voice minutes run out, you can still type)
 
 ## Run it
 

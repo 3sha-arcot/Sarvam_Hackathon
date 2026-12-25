@@ -20,6 +20,8 @@ The types live in [`src/contracts/types.ts`](../src/contracts/types.ts). That fi
 
 Each lane merges a **fake** with the right signature in Phase 0 or early in Phase 1, then replaces it. When `SARVAM_FAKE=1`, every Sarvam call uses the fake, so nobody spends credits by accident.
 
+Without Supabase settings, `npm run dev` and the tests keep data in memory. The live site refuses to run without them.
+
 | Lane | File | Function |
 |---|---|---|
 | A | `src/core/dates.ts` | `resolveDate(day: DayMention, anchor: string): string \| null` |
@@ -78,7 +80,12 @@ Every route finds the visitor from an httpOnly session cookie. All errors look l
 Also:
 - `done: true` marks the latest promise kept and the task done. `done: false` marks it broken and sets `due` to null.
 - An answer sets the "you" task to done and copies the text to `answer` on every task it was blocking.
-- If `stuckP` is below 0.75, use `check_with_you`.
+- If the reply is `blocked` and `stuckP` is below 0.75, use `check_with_you`. For other replies `stuckP` isn't used, because nothing is stuck.
+- A day that has already gone isn't a promise. "Kal de diya tha" never sets `due`.
+- `done: true` never turns a broken promise into a kept one.
+- One person gets one call a day, even with two tasks. The other task shows `wait`.
+- If someone blames a person who is already in the chain, the link points at that person's task. That's how a loop is found.
+- Someone who opted out can still be named as the blocker. Their new task starts as `stopped`, so it comes back to the user. Adding a new promise for them is refused.
 - `/confirm` sets `p` and `stuckP` to 1, because a person checked it.
 
 ## 5. Core code

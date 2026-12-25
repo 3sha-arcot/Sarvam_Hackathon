@@ -1,0 +1,69 @@
+import "server-only";
+import { createHmac } from "node:crypto";
+import type { Action, CallStart, CallType, Task } from "@/contracts/types";
+import { lastWords, toAppState, type Snapshot } from "@/core/changes";
+import { MAX_CALLS } from "@/core/planner";
+import { indianMidnight } from "./clock";
+import { UserError } from "./errors";
+import { CUSTOMER } from "./seed";
+import { findTask, getSnapshot } from "./state";
+import { store } from "./store";
+
+/** A voice call can last 2 minutes, so we set aside 2 until we know how long it really was. */
+const RESERVED_MINUTES = 2;
+
+const NOT_NOW: Record<Exclude<Action, "call_them" | "remind_them">, string> = {
+  nothing: "This task is closed, so there's nobody to call.",
+  wait: "It isn't time to call them yet.",
+  wait_for_blocker: "They're waiting for someone else, so calling them won't help.",
+  ask_you_for_input: "This one is waiting for you, not for them.",
+  ask_you_if_done: "First tell us whether this got done.",
+  hand_back: `We've done what we can here (at most ${MAX_CALLS} calls). This one is back with you.`,
+};
+
+/** The agent's variables. All strings, and "" when there is nothing to say. */
+export function callVariables(s: Snapshot, task: Task, type: CallType): Record<string, string> {
+  return {
+    customer_name: CUSTOMER, task: task.title, call_type: type, today: s.today,
+    promise_history: lastWords(s, task.id), customer_answer: task.answer ?? "",
+  };
+}
+
+function minutesAllowed(): number {
+  const n = Number(process.env.DAILY_CALL_MINUTES || 0);
+  return Number.isFinite(n) ? n : 0; // a typo must never mean "no limit"
+}
+
+const hashIp = (ip: string) =>
+  createHmac("sha256", process.env.SUPABASE_SERVICE_ROLE_KEY ?? "local").update(ip).digest("hex");
+
+/** Books one call. Only calls the planner asked for get through, and each one is counted. */
+export async function reserveCall(sessionId: string, taskId: string, ip: string): Promise<CallStart> {
+  const s = await getSnapshot(sessionId);
+  const task = findTask(s, taskId);
+  const action = toAppState(s).plan[taskId];
+  if (action !== "call_them" && action !== "remind_them") throw new UserError(409, NOT_NOW[action]);
+  if (s.contacts.some((c) => c.id === task.contactId && c.doNotCall)) {
+    throw new UserError(409, "They asked us not to call again."); // their tasks are stopped too, so this is a backstop
+  }
+
+  const spokenBefore = task.calls > 0 || s.promises.some((p) => p.taskId === taskId);
+  const type: CallType = action === "remind_them" ? "reminder" : spokenBefore ? "follow_up" : "first";
+
+  const callId = crypto.randomUUID();
+  let mode: CallStart["mode"] = process.env.SARVAM_FAKE === "0" ? "voice" : "text";
+  await store().addCall({
+    id: callId, sessionId, taskId, mode, type, ipHash: ip ? hashIp(ip) : null,
+    minutes: mode === "voice" ? RESERVED_MINUTES : 0,
+  });
+  // Counting after we reserve means two calls at once can't both slip under the cap.
+  if (mode === "voice" && (await store().minutesSince(indianMidnight())) > minutesAllowed()) {
+    mode = "text";
+    await store().setCall(callId, { mode, minutes: 0 });
+  }
+  if (!(await store().countCall(taskId, task.calls, s.today))) {
+    await store().deleteCall(callId);
+    throw new UserError(409, "They've already been called today.");
+  }
+  return { callId, mode, type, variables: callVariables(s, task, type) };
+}

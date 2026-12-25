@@ -1,9 +1,52 @@
-// Placeholder. Lane D replaces this in Phase 1.
+import Link from "next/link";
+import { DateLeaf, Leaf } from "@/components/Leaf";
+
+const HEARD = [
+  { said: "Haan haan, ho jayega", then: "That isn’t a date, so it asks which day." },
+  { said: "Wiring hi nahi hui", then: "It leaves the carpenter alone and asks to call the electrician." },
+  { said: "Switch kahan lagane hain, bataya hi nahi", then: "It stops calling and asks you." },
+];
+
 export default function Home() {
   return (
-    <main className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center gap-3 p-6">
-      <h1 className="text-3xl font-semibold">Kal Pakka</h1>
-      <p>&ldquo;Kal ho jayega&rdquo; isn&rsquo;t a date. We&rsquo;re building an agent that gets one.</p>
+    <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-14 px-5 pt-6 pb-12">
+      <section className="flex flex-col gap-6 md:flex-row-reverse md:items-center md:justify-between md:pt-10">
+        <div aria-hidden className="flex justify-center pt-4 pb-6 md:pr-6">
+          <Leaf big look="none" top="kab?" middle="kal" className="-mr-5 -rotate-6 motion-safe:animate-settle" />
+          <DateLeaf big date="2026-12-30" className="mt-5 rotate-3 [animation-delay:450ms] motion-safe:animate-settle" />
+        </div>
+        <div className="flex max-w-lg flex-col gap-5">
+          <p className="text-lg font-bold">Kal Pakka</p>
+          <h1 className="headline text-[2.9rem] leading-[0.98] md:text-7xl">“Kal ho jayega” isn&rsquo;t a date.</h1>
+          <p className="text-xl leading-snug">
+            Kal Pakka calls the people who said it, finds who is really holding things up, and tells you when it&rsquo;s you.
+          </p>
+          <div className="flex flex-col gap-2 sm:items-start">
+            <Link href="/board" className="button sm:px-8">See the kitchen story</Link>
+            <p className="text-sm text-soft">Sample data. No account needed.</p>
+          </div>
+        </div>
+      </section>
+
+      <section aria-labelledby="heard">
+        <h2 id="heard" className="headline mb-5 text-3xl">What it does with an excuse</h2>
+        <dl className="grid gap-6 md:grid-cols-3 md:gap-10">
+          {HEARD.map(({ said, then }) => (
+            <div key={said} className="border-t-2 border-foreground pt-3">
+              <dt className="text-xl leading-tight font-bold">“{said}”</dt>
+              <dd className="mt-2">{then}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+
+      <section aria-labelledby="fair" className="max-w-2xl">
+        <h2 id="fair" className="headline mb-3 text-3xl">Fair to the person being called</h2>
+        <p>
+          It says it&rsquo;s an AI and that the call is recorded, in its first sentence. It calls at most three times about one job,
+          and once a day. If they ask not to be called again, it never does.
+        </p>
+      </section>
     </main>
   );
 }

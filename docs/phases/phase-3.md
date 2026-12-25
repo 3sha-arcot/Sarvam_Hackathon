@@ -3,8 +3,8 @@
 **Sun Dec 27, until 7 PM.** Goal: the kitchen story, from the first voice note to "Asli kal: aap".
 
 **Gate**
-- [ ] The full kitchen story in `PLAN.md` runs **3 times in a row** on the live link, without a fix
-- [ ] It also runs once by typing only
+- [x] The full kitchen story in `PLAN.md` runs **3 times in a row** on the live link, without a fix. (Passed on Dec 25 with a synthetic voice: [log](../../evals/phase-3.md))
+- [x] It also runs once by typing only
 
 ### A3: Chains and the story
 - Make `/api/tasks/link` and `/answer` work with real replies.

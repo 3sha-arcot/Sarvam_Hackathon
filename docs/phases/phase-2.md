@@ -3,8 +3,8 @@
 **Sat Dec 26, 2 PM to 10 PM.** Goal: swap fakes for real parts and make one promise work from start to finish on the live link.
 
 **Gate**
-- [ ] A spoken promise becomes the right date in **8 of 10 tries** on the live link. Write down all ten
-- [ ] The same path works by typing
+- [x] A spoken promise becomes the right date in **8 of 10 tries** on the live link. Write down all ten. (Passed on Dec 25 with a synthetic voice: [log](../../evals/phase-2.md))
+- [x] The same path works by typing
 
 **Work in this order:** A2 and C2 merge first, then B2, then D2. Then test together.
 

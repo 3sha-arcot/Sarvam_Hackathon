@@ -1,9 +1,9 @@
 // Stand-ins for when SARVAM_FAKE is on. They match a few words and understand nothing,
 // so the app can be built and demoed offline without spending credits. Never report them as results.
 import type { DayMention, Reply, StuckWith, Turn, Understanding } from "../contracts/types.ts";
+import { NO_DAY } from "./day.ts";
 import { contactLines } from "./quote.ts";
 
-const NO_DAY: DayMention = { word: null, inDays: null, dayOfMonth: null, tense: "unclear" };
 const WEEKDAYS: [RegExp, NonNullable<DayMention["word"]>][] = [
   [/parso|day after tomorrow/i, "parso"], [/\bkal\b|tomorrow/i, "kal"], [/\baaj\b|today/i, "aaj"],
   [/ravi?vaar|itvaar|sunday/i, "ravivaar"], [/som ?v?w?aar|monday/i, "somvaar"],

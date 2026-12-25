@@ -1,16 +1,21 @@
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { z } from "zod";
+import { DAYS, NO_DAY, NUMBERS, toDay, type PickedDay } from "./day";
 import { askPrism } from "./prism";
-import { askJson } from "./sarvam";
+import { askJson, blank } from "./sarvam";
 
 const upstream = vi.fn();
-const input = { task: "Kitchen cabinets", lastPromise: null, contactWords: "Wiring hi nahi hui" };
+const input = { task: "Kitchen cabinets", lastPromise: null, conversation: "Contact: Haan ji\nContact: Wiring hi nahi hui", lines: ["Haan ji", "Wiring hi nahi hui"] };
 // `confidence` is deliberately different, because we must not use it.
 const prism = (choice = "blocked") => Response.json({ model: "sarvam-prism", answers: {
   reply_type: { type: "choice", choice, confidence: 0.76, probabilities: {
     firm: 0.05, vague: 0.05, blocked: 0.8, done: 0.04, refused: 0.03, opt_out: 0.03 } },
   stuck_with: { type: "choice", choice: "another_worker", confidence: 0.6, probabilities: {
     contact: 0.1, another_worker: 0.7, supplier: 0.1, customer: 0.05, unclear: 0.05 } },
+  reminder: { type: "choice", choice: "yes", confidence: 0.7, probabilities: { yes: 0.8, no: 0.1, not_asked: 0.1 } },
+  quote: { type: "choice", choice: "line1", confidence: 0.7, probabilities: { line0: 0.1, line1: 0.8, line2: 0.1 } },
+  day: { type: "choice", choice: "none", confidence: 0.8, probabilities: { ...Object.fromEntries(Object.keys(DAYS).map((d) => [d, 0.01])), none: 0.9 } },
+  number: { type: "choice", choice: "n2", confidence: 0.4, probabilities: { ...Object.fromEntries(Object.keys(NUMBERS).map((n) => [n, 0.01])), n2: 0.5 } },
 } });
 const chat = (content: string | null) => Response.json({ choices: [{ message: { content } }] });
 
@@ -24,7 +29,7 @@ afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals(); vi.unstubAllEnvs();
 
 test("reads the probability of the chosen answer, not the rescaled confidence", async () => {
   upstream.mockResolvedValue(prism());
-  expect(await askPrism(input)).toEqual({ reply: "blocked", p: 0.8, stuckWith: "another_worker", stuckP: 0.7 });
+  expect(await askPrism(input)).toEqual({ reply: "blocked", p: 0.8, stuckWith: "another_worker", stuckP: 0.7, day: { day: "none", p: 0.9, number: "n2", numberP: 0.5 }, nudgeOk: true, quote: "Wiring hi nahi hui" });
 });
 
 test("sends only the keys Prism allows", async () => {
@@ -35,7 +40,7 @@ test("sends only the keys Prism allows", async () => {
   expect(init.headers["api-subscription-key"]).toBe("secret-key");
   const body = JSON.parse(init.body);
   expect(Object.keys(body)).toEqual(["model", "state", "questions"]);
-  for (const q of Object.values(body.questions)) expect(Object.keys(q as object)).toEqual(["type", "instructions", "criteria"]);
+  for (const q of Object.values(body.questions)) expect(Object.keys(q as object).sort()).toEqual(["criteria", "instructions", "type"]);
 });
 
 test("refuses an answer that isn't one of ours", async () => {
@@ -59,3 +64,17 @@ test("a form that doesn't fit is asked for once more, then given up", async () =
   await expect(askJson(form, "s", "u")).rejects.toThrow("didn't fill in the form");
   expect(upstream).toHaveBeenCalledTimes(2);
 });
+
+test.each<[PickedDay["day"], number, string, number, object]>([
+  ["guruvaar", 0.75, "n5", 0.1, { word: "guruvaar", tense: "future" }],
+  ["kal", 0.9, "n1", 0.9, { word: "kal", tense: "future" }],
+  ["in_days", 0.9, "n2", 0.75, { inDays: 2, tense: "future" }],
+  ["date", 0.9, "n28", 0.9, { dayOfMonth: 28, tense: "future" }],
+  ["guruvaar", 0.74, "n5", 0.9, {}], ["in_days", 0.9, "n7", 0.33, {}], ["date", 0.5, "n5", 0.9, {}], // not sure enough
+  ["none", 0.99, "n2", 0.9, {}], ["two", 0.99, "n1", 0.9, {}],
+])("day %s at %d with number %s at %d", (day, p, number, numberP, expected) => {
+  expect(toDay({ day, p, number, numberP })).toEqual({ ...NO_DAY, ...expected });
+});
+
+test.each([["null", null], [" None. ", "None."], ["", null], [null, null], ["Noneya tailor", "Noneya tailor"], [" Wiring ", "Wiring"]])(
+  "blank(%j) is %j", (s, expected) => expect(blank(s)).toBe(expected));

@@ -1,5 +1,5 @@
-// Card C1. Runs seven typed conversations through the real `understand`: one for each kind of
-// reply, and two kinds of blocker. Uses real credits, a very small amount.
+// Card C1. Runs eight typed conversations through the real `understand`: at least one
+// for each kind of reply. Uses real credits, a very small amount.
 // Run: node --conditions=react-server --env-file=.env.local evals/understand.ts
 import type { Understanding } from "../src/contracts/types.ts";
 import { understand } from "../src/understand/understand.ts";
@@ -7,9 +7,13 @@ import { conversations } from "./conversations.ts";
 
 process.env.SARVAM_FAKE = "0"; // a score from the stand-ins would mean nothing
 
-let right = 0;
-for (const { name, expected, ...call } of conversations) {
+const results = await Promise.all(conversations.map(async ({ name, expected, ...call }) => {
   const got: Understanding | Error = await understand(call).catch((err: Error) => err);
+  return { name, expected, got };
+}));
+
+let right = 0;
+for (const { name, expected, got } of results) {
   if (got instanceof Error) { console.log(`FAILED  ${name}: ${got.message}`); continue; }
   const wrong = Object.entries(expected).filter(([k, v]) =>
     JSON.stringify(got[k as keyof Understanding]) !== JSON.stringify(v));

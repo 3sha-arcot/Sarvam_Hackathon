@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import type { Turn } from "@/contracts/types";
+import { DAYS, NO_DAY, NUMBERS } from "./day";
 import { draftTask } from "./draft";
 import { exactQuote } from "./quote";
 import { transcribe } from "./transcribe";
@@ -7,20 +8,22 @@ import { understand } from "./understand";
 import { writeWav } from "./wav";
 
 const upstream = vi.fn();
-const NO_DAY = { word: null, inDays: null, dayOfMonth: null, tense: "unclear" };
 const turns: Turn[] = [
   { who: "agent", text: "Kab tak ho jayega?" }, { who: "contact", text: "Bhaiya, wiring hi nahi hui." },
   { who: "agent", text: "Yeh kiske paas ruka hai?" }, { who: "contact", text: "Electrician ke paas." },
 ];
-const details = { day: NO_DAY, reason: "wiring baaki hai", blockerTitle: "Wiring", blockerContact: "Electrician",
-  question: " ", nudgeOk: null, quote: "wiring hi nahi hui" };
+const details = { reason: "wiring baaki hai" };
 
 /** Answers each Sarvam address with whatever the test needs. */
-function sarvamSays(form: unknown, reply = "blocked") {
-  upstream.mockImplementation(async (url: string) => Response.json(url.endsWith("systemone")
+function sarvamSays(form: unknown, { reply = "blocked", stuckWith = "another_worker", day = "none", dayP = 0.9, number = "n1", quote = "line0", blocker = { title: "Wiring", worker: "Electrician" } as object } = {}) {
+  upstream.mockImplementation(async (url: string, init: { body: string }) => Response.json(url.endsWith("systemone")
     ? { answers: { reply_type: { choice: reply, probabilities: { firm: 0, vague: 0, blocked: 0, done: 0, refused: 0, opt_out: 0, [reply]: 0.9 } },
-        stuck_with: { choice: "another_worker", probabilities: { contact: 0, another_worker: 0.8, supplier: 0, customer: 0, unclear: 0.2 } } } }
-    : { choices: [{ message: { content: JSON.stringify(form) } }] }));
+        stuck_with: { choice: stuckWith, probabilities: { contact: 0, another_worker: 0, supplier: 0, customer: 0, unclear: 0.2, [stuckWith]: 0.8 } },
+        reminder: { choice: "not_asked", probabilities: { yes: 0, no: 0.1, not_asked: 0.9 } },
+        quote: { choice: quote, probabilities: { line0: 0, line1: 0, line2: 0, [quote]: 0.8 } },
+        day: { choice: day, probabilities: { ...Object.fromEntries(Object.keys(DAYS).map((d) => [d, 0])), [day]: dayP } },
+        number: { choice: number, probabilities: { ...Object.fromEntries(Object.keys(NUMBERS).map((n) => [n, 0])), [number]: 0.9 } } } }
+    : { choices: [{ message: { content: JSON.stringify(/"title".*"(worker|question)"/.test(init.body) ? blocker : form) } }] }));
 }
 const sent = (part: string) => JSON.parse(upstream.mock.calls.find(([url]) => url.includes(part))![1].body);
 
@@ -30,22 +33,52 @@ beforeEach(() => {
   vi.stubEnv("SARVAM_API_KEY", "secret-key");
   upstream.mockReset();
 });
-afterEach(() => { vi.unstubAllGlobals(); vi.unstubAllEnvs(); });
+afterEach(() => { vi.restoreAllMocks(); vi.unstubAllGlobals(); vi.unstubAllEnvs(); });
 
 test("Prism judges the reply and 105B fills in the details", async () => {
   sarvamSays(details);
   expect(await understand({ task: "Kitchen cabinets", lastPromise: "Budhvaar tak", turns })).toEqual({
     reply: "blocked", p: 0.9, stuckWith: "another_worker", stuckP: 0.8, day: NO_DAY, reason: "wiring baaki hai",
-    blockerTitle: "Wiring", blockerContact: "Electrician", question: null, nudgeOk: null, quote: "wiring hi nahi hui",
+    blockerTitle: "Wiring", blockerContact: "Electrician", question: null, nudgeOk: null, quote: "Bhaiya, wiring hi nahi hui.",
   });
-  expect(sent("systemone").state.contact_words).toBe("Bhaiya, wiring hi nahi hui.\nElectrician ke paas.");
+  expect(sent("systemone").state.conversation).toContain("Agent: Yeh kiske paas ruka hai?\nContact: Electrician ke paas.");
   expect(sent("chat").reasoning_effort).toBeNull();
 });
 
-test("the agent's words are never quoted as the contact's", async () => {
-  sarvamSays({ ...details, quote: "Kab tak ho jayega?" });
-  const { quote } = await understand({ task: "Kitchen cabinets", lastPromise: null, turns });
-  expect(quote).toBe("Electrician ke paas.");
+test("when it's stuck with the customer, there is a question for them and nobody else is named", async () => {
+  sarvamSays(details, { stuckWith: "customer", blocker: { title: "Switch positions", question: "Switch kahan lagane hain?" } });
+  expect(await understand({ task: "Wiring", lastPromise: null, turns })).toMatchObject({
+    stuckWith: "customer", blockerTitle: "Switch positions", blockerContact: null, question: "Switch kahan lagane hain?" });
+});
+
+test("only blocked work is asked about a blocker", async () => {
+  sarvamSays(details, { reply: "vague" });
+  expect(await understand({ task: "Kitchen cabinets", lastPromise: null, turns })).toMatchObject({ blockerTitle: null, blockerContact: null });
+  expect(upstream).toHaveBeenCalledTimes(2);
+});
+
+test("if only the wording model fails, the decision still counts", async () => {
+  sarvamSays(details, { reply: "opt_out" });
+  const answer = upstream.getMockImplementation()!;
+  upstream.mockImplementation(async (url: string, init) => url.includes("chat") ? new Response("", { status: 500 }) : answer(url, init));
+  const log = vi.spyOn(console, "error").mockImplementation(() => {});
+  expect(await understand({ task: "Kitchen cabinets", lastPromise: null, turns }))
+    .toMatchObject({ reply: "opt_out", reason: null, quote: "Bhaiya, wiring hi nahi hui." });
+  expect(log).toHaveBeenCalledOnce();
+});
+
+test("if Prism fails, there is no answer to act on", async () => {
+  upstream.mockImplementation(async () => new Response("", { status: 500 }));
+  vi.spyOn(console, "error").mockImplementation(() => {});
+  await expect(understand({ task: "Kitchen cabinets", lastPromise: null, turns })).rejects.toThrow("returned 500");
+});
+
+test("the quote is always one of the contact's own lines", async () => {
+  sarvamSays(details, { quote: "line1" });
+  expect((await understand({ task: "Kitchen cabinets", lastPromise: null, turns })).quote).toBe("Electrician ke paas.");
+  sarvamSays(details, { quote: "line2" }); // Prism chose "None of these"
+  expect((await understand({ task: "Kitchen cabinets", lastPromise: null, turns })).quote).toBe("Electrician ke paas.");
+  expect(Object.values(sent("systemone").questions.quote.criteria)).not.toContain("Kab tak ho jayega?");
 });
 
 test("someone who says nothing costs nothing", async () => {
@@ -72,23 +105,30 @@ test("a quote must be there word for word", () => {
   expect(exactQuote("परसों पक्का", ["परसों पक्का हो जाएगा।"])).toBe("परसों पक्का");
 });
 
-const kal = { ...NO_DAY, word: "kal", tense: "future" };
+const draft = { title: "Blouse stitching", contactName: "Tailor", words: "kal ho jayega" };
 
 test("a draft counts from the day it was said, and code works out the date", async () => {
-  sarvamSays({ title: "Blouse stitching", contactName: "Tailor", words: "kal ho jayega", day: kal });
+  sarvamSays(draft, { day: "kal" });
   expect(await draftTask("Blouse kal ho jayega", "2026-12-20")).toEqual({
-    title: "Blouse stitching", contactName: "Tailor", words: "kal ho jayega", saidOn: "2026-12-20", day: kal, due: "2026-12-21" });
+    title: "Blouse stitching", contactName: "Tailor", words: "kal ho jayega", saidOn: "2026-12-20",
+    day: { ...NO_DAY, word: "kal", tense: "future" }, due: "2026-12-21" });
 });
 
-test.each([["past", { ...kal, tense: "past" }], ["unclear", { ...kal, tense: "unclear" }]])(
-  "a draft has no date when kal is %s", async (_, day) => {
-    sarvamSays({ title: "Blouse", contactName: " ", words: "kal", day });
-    expect(await draftTask("Blouse kal", "2026-12-20")).toMatchObject({ due: null, contactName: null });
-  });
+test.each([["said two days", "two", 0.9], ["isn't sure", "kal", 0.6]])("a draft has no date when Prism %s", async (_, day, dayP) => {
+  sarvamSays({ ...draft, contactName: " " }, { day, dayP });
+  expect(await draftTask("Blouse kal", "2026-12-20")).toMatchObject({ due: null, day: NO_DAY, contactName: null });
+});
 
-test("a day the model makes up is refused", async () => {
-  sarvamSays({ title: "Blouse", contactName: null, words: "x", day: { ...kal, word: "2026-12-21" } });
-  await expect(draftTask("Blouse kal", "2026-12-20")).rejects.toThrow("didn't fill in the form");
+test("a number is only used when Prism says there is one", async () => {
+  sarvamSays(details, { reply: "firm", day: "in_days", number: "n2" });
+  expect((await understand({ task: "Blouse", lastPromise: null, turns })).day).toEqual({ ...NO_DAY, inDays: 2, tense: "future" });
+  sarvamSays(details, { reply: "vague", day: "none", number: "n2" });
+  expect((await understand({ task: "Blouse", lastPromise: null, turns })).day).toEqual(NO_DAY);
+});
+
+test("a day that isn't on our list is refused", async () => {
+  sarvamSays(draft, { day: "2026-12-21" });
+  await expect(draftTask("Blouse kal", "2026-12-20")).rejects.toThrow();
 });
 
 test("long sound is sent in pieces, and word times count from the real start", async () => {

@@ -51,6 +51,12 @@ test("when it's stuck with the customer, there is a question for them and nobody
     stuckWith: "customer", blockerTitle: "Switch positions", blockerContact: null, question: "Switch kahan lagane hain?" });
 });
 
+test("work never waits for itself", async () => {
+  sarvamSays(details, { blocker: { title: "kitchen cabinets", worker: "Electrician" } });
+  expect(await understand({ task: "Kitchen cabinets", lastPromise: null, turns }))
+    .toMatchObject({ blockerTitle: null, blockerContact: "Electrician" });
+});
+
 test("only blocked work is asked about a blocker", async () => {
   sarvamSays(details, { reply: "vague" });
   expect(await understand({ task: "Kitchen cabinets", lastPromise: null, turns })).toMatchObject({ blockerTitle: null, blockerContact: null });

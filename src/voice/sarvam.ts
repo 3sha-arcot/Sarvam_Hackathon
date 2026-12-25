@@ -1,0 +1,52 @@
+import "server-only";
+import type { Turn } from "@/contracts/types";
+
+const BASE = "https://apps.sarvam.ai/api";
+
+/** Real calls cost credits, so they stay off unless SARVAM_FAKE is exactly "0". */
+export const isLive = () => process.env.SARVAM_FAKE === "0";
+
+function settings() {
+  const { SARVAM_VOICE_KEY: key, SARVAM_ORG_ID: org, SARVAM_WORKSPACE_ID: workspace,
+    SARVAM_APP_ID: app, SARVAM_APP_VERSION: version } = process.env;
+  if (!key || !org || !workspace || !app || !version) {
+    throw new Error("Voice settings are missing. See .env.example.");
+  }
+  return { key, org, workspace, app, version };
+}
+
+const get = (url: string, key: string) =>
+  fetch(url, { headers: { "X-API-Key": key }, cache: "no-store", signal: AbortSignal.timeout(15_000) });
+
+/** Asks Sarvam for the one-time address of a new call. Nothing from the browser is sent on. */
+export function requestSignedUrl(): Promise<Response> {
+  const s = settings();
+  return get(`${BASE}/app-runtime/orgs/${s.org}/workspaces/${s.workspace}/apps/${s.app}/url` +
+    `?interaction_type=call&version=${encodeURIComponent(s.version)}`, s.key);
+}
+
+/** Interaction IDs look like 20261225/40307270-03:05:29-aw17d050. */
+export const isInteractionId = (id: string) => /^\d{8}\/[\w:-]{1,80}$/.test(id);
+
+function analytics(kind: "transcripts" | "recordings", interactionId: string): Promise<Response> {
+  if (!isInteractionId(interactionId)) throw new Error("That call ID doesn't look right.");
+  const s = settings();
+  return get(`${BASE}/analytics/v1/${s.org}/${s.workspace}/${s.app}/${kind}/${interactionId}`, s.key);
+}
+
+/** Sarvam's own transcript of a finished call. Null if it isn't there. */
+export async function getTranscript(interactionId: string): Promise<Turn[] | null> {
+  const res = await analytics("transcripts", interactionId);
+  if (!res.ok) return null;
+  const body = (await res.json()) as { messages?: { role: string; content: string }[] };
+  const turns = (body.messages ?? [])
+    .filter((m) => (m.role === "user" || m.role === "assistant") && m.content?.trim())
+    .map((m): Turn => ({ who: m.role === "user" ? "contact" : "agent", text: m.content.trim() }));
+  return turns.length ? turns : null;
+}
+
+/** WAV with the contact on the left and the agent on the right. Null until it's ready. */
+export async function getRecording(interactionId: string): Promise<ArrayBuffer | null> {
+  const res = await analytics("recordings", interactionId);
+  return res.ok ? res.arrayBuffer() : null;
+}

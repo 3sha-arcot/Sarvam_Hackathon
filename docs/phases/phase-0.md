@@ -25,7 +25,7 @@ If the browser call fails, everyone helps lane B. Nothing matters more today.
 
 ### B0: First browser call
 Start in Sarvam's dashboard, so you don't have to wait for A0.
-- Build the agent in Jashandeep's workspace using `agent/prompt.md`, which you write from the script in card B1. **Commit a version in the dashboard.**
+- Build the agent in Jashandeep's workspace using `agent/prompt.ts`. `agent/README.md` lists the settings. **Commit a version in the dashboard.**
 - Once A0 is in, add `/api/sarvam/[...path]`. Forward only the exact path in `docs/SARVAM.md` for our own org, workspace and app. Allow only the `interaction_type` and `version` query values.
 - Hold one conversation from a bare test page, then try to download its recording.
 - Check whether the call used hackathon credits.

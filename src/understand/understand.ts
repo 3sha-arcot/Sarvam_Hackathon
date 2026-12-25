@@ -18,7 +18,7 @@ reason: why the work is late, from what the contact said, in under 10 words of s
 
 // What the work is waiting for. We ask only when Prism says it's blocked, and tell the model who it's waiting for.
 // When these were optional fields in one big form, it often left them empty.
-const short = z.string().trim().min(1).max(80);
+const short = z.string().trim().min(1).max(80).refine((s) => blank(s) !== null); // a refused form is asked for again
 const Worker = z.object({ title: short, worker: short });
 const WORKER = `${INTRO}
 

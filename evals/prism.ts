@@ -11,18 +11,24 @@ const ASK = `Find the day the speaker mentions, in a Hinglish reply about some w
 Set at most one of these: word (aaj, kal, parso or a weekday), inDays ("do din mein" is 2), dayOfMonth ("28 tarikh" is 28).
 If they mention no day, all three are null and tense is unclear. "kal" and "parso" can be past or future, so read the verb.`;
 
+const answers = await Promise.all(replies.map(async (r) => {
+  const [got, day] = await Promise.all([
+    askPrism({ task: r.task, lastPromise: null, contactWords: r.words }).catch((err: Error) => err),
+    askJson(Day, ASK, r.words).catch((err: Error) => err),
+  ]);
+  return { r, got, day };
+}));
+
 const blocked = replies.filter((r) => r.stuck_with !== null);
 let right = 0, stuckRight = 0, valid = 0, dayRight = 0;
-for (const r of replies) {
-  const got = await askPrism({ task: r.task, lastPromise: null, contactWords: r.words });
+for (const { r, got, day } of answers) {
+  if (day instanceof Error) console.log(`FAILED ${r.id}, day: ${day.message}`);
+  else valid++;
+  const sameDay = JSON.stringify(day) === JSON.stringify(r.day);
+  if (sameDay) dayRight++;
+  if (got instanceof Error) { console.log(`FAILED ${r.id}, Prism: ${got.message}`); continue; }
   if (got.reply === r.reply) right++;
   if (r.stuck_with !== null && got.stuckWith === r.stuck_with) stuckRight++;
-
-  const day = await askJson(Day, ASK, r.words).catch(() => null);
-  const sameDay = JSON.stringify(day) === JSON.stringify(r.day);
-  if (day) valid++;
-  if (sameDay) dayRight++;
-
   console.log([
     got.reply === r.reply ? "right" : "WRONG", r.id.padEnd(9), `${got.reply} ${got.p.toFixed(2)}`,
     r.stuck_with && `stuck with ${got.stuckWith} ${got.stuckP.toFixed(2)} (we said ${r.stuck_with})`,

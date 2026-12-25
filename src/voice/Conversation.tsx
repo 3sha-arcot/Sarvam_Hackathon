@@ -4,6 +4,7 @@ import type { CallStart, Turn } from "@/contracts/types";
 import { fill, GREETING } from "../../agent/prompt.ts";
 import { connect, type Call, type CallState } from "./connect";
 import { forAgent } from "./script";
+import { toTry } from "./to-try";
 import { addTurn } from "./turns";
 
 const VOICE_LIMIT_MS = 120_000;
@@ -16,12 +17,14 @@ interface Props {
   /** Gets the agent's next typed line. `turns` already includes the new message. */
   say: (text: string, turns: Turn[]) => Promise<{ reply: string; ended: boolean }>;
   onEnd: (result: Finished) => void;
+  /** Ways the call can go, line by line, for someone who doesn't know what to say. */
+  suggestions?: string[][];
 }
 
 type Stage = "ready" | "connecting" | "voice" | "text" | "ended";
 
 /** One conversation, by voice or by typing. Both use the same script. */
-export function Conversation({ start, say, onEnd }: Props) {
+export function Conversation({ start, say, onEnd, suggestions = [] }: Props) {
   const opening: Turn = { who: "agent", text: fill(GREETING, forAgent(start.variables)) };
   const [stage, setStage] = useState<Stage>(start.mode === "text" ? "text" : "ready");
   const [state, setState] = useState<CallState>("listening");
@@ -81,9 +84,8 @@ export function Conversation({ start, say, onEnd }: Props) {
     }
   }
 
-  async function send(e: SubmitEvent) {
-    e.preventDefault();
-    const text = draft.trim();
+  async function send(words: string) {
+    const text = words.trim();
     if (!text || waiting) return;
     const before = live.current.turns;
     const after: Turn[] = [...before, { who: "contact", text }];
@@ -105,6 +107,8 @@ export function Conversation({ start, say, onEnd }: Props) {
       setWaiting(false);
     }
   }
+
+  const taps = toTry(suggestions, turns.filter((t) => t.who === "contact").map((t) => t.text));
 
   const status = {
     ready: "", connecting: "Connecting…", ended: "Call ended",
@@ -150,15 +154,31 @@ export function Conversation({ start, say, onEnd }: Props) {
       )}
       {stage === "text" && (
         <>
-          <form onSubmit={send} className="flex gap-2">
+          <form onSubmit={(e: SubmitEvent) => { e.preventDefault(); void send(draft); }} className="flex gap-2">
             <label className="sr-only" htmlFor="reply">Your reply</label>
             <input id="reply" autoFocus autoComplete="off" maxLength={300} value={draft}
               onChange={(e) => setDraft(e.target.value)} placeholder="Parso tak ho jayega…"
               className="min-w-0 flex-1 rounded-xl border border-foreground/30 bg-transparent px-4 py-3" />
             <button className={solid} disabled={waiting || !draft.trim()}>Send</button>
           </form>
+          {taps.length > 0 && (
+            <div className="flex flex-col gap-2">
+              <h3 className="text-sm font-semibold">Not sure what to say? Tap an answer.</h3>
+              {taps.map((line) => (
+                <button key={line} className={`${outline} text-left`} disabled={waiting} onClick={() => send(line)}>{line}</button>
+              ))}
+            </div>
+          )}
           <button className={outline} disabled={waiting} onClick={() => end(null)}>End chat</button>
         </>
+      )}
+      {suggestions.length > 0 && (stage === "ready" || stage === "connecting" || stage === "voice") && (
+        <div>
+          <h3 className="text-sm font-semibold">Not sure what to say? Try one of these.</h3>
+          <ul className="mt-1.5 flex flex-col gap-1">
+            {suggestions.map(([line]) => <li key={line} className="text-lg leading-snug">“{line}”</li>)}
+          </ul>
+        </div>
       )}
     </section>
   );

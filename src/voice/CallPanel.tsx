@@ -13,7 +13,9 @@ async function post<T>(url: string, body: unknown): Promise<T> {
 }
 
 /** Books a call, holds it, then hands back what it changed. */
-export function CallPanel({ taskId, onResult }: { taskId: string; onResult: (r: CallResult) => void }) {
+export function CallPanel({ taskId, suggestions, onResult }: {
+  taskId: string; suggestions?: string[][]; onResult: (r: CallResult) => void;
+}) {
   const [start, setStart] = useState<CallStart | null>(null);
   const [finished, setFinished] = useState<Finished | null>(null);
   const [busy, setBusy] = useState(false);
@@ -43,7 +45,7 @@ export function CallPanel({ taskId, onResult }: { taskId: string; onResult: (r: 
     <div className="flex flex-col gap-4">
       {!start && <button className={button} disabled={busy} onClick={book}>{busy ? "One moment…" : "Call now"}</button>}
       {start && (
-        <Conversation start={start} onEnd={(r) => finish(start.callId, r)}
+        <Conversation start={start} suggestions={suggestions} onEnd={(r) => finish(start.callId, r)}
           say={(text, turns) => post(`/api/calls/${start.callId}/say`, { text, turns: turns.slice(0, -1) })} />
       )}
       {finished && busy && <p role="status">Reading what they said…</p>}

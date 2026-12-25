@@ -1,7 +1,7 @@
 import "server-only";
 import type { AppState, LinkProposal, Outcome, TaskDraft, Understanding } from "@/contracts/types";
 import {
-  answerChanges, doneChanges, draftChanges, linkChanges, replyChanges, type Change,
+  answerChanges, doneChanges, draftChanges, linkChanges, replyChanges, unblockChanges, type Change,
 } from "@/core/changes";
 import { UserError } from "./errors";
 import { findTask, getSnapshot, getState } from "./state";
@@ -40,6 +40,14 @@ export async function answerTask(sessionId: string, taskId: string, text: string
   if (task.owner !== "you") throw new UserError(409, "That task isn't waiting for you.");
   if (task.status !== "open") throw closed();
   return save(sessionId, answerChanges(s, task, text));
+}
+
+/** The user says who goes first in a loop, or that work we can't call about is finished. */
+export async function unblockTask(sessionId: string, taskId: string): Promise<AppState> {
+  const s = await getSnapshot(sessionId);
+  const changes = unblockChanges(s, findTask(s, taskId));
+  if (!changes) throw new UserError(409, "That task doesn't need you to decide anything.");
+  return save(sessionId, changes);
 }
 
 export async function linkTask(sessionId: string, p: LinkProposal): Promise<AppState> {

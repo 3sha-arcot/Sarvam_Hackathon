@@ -28,7 +28,7 @@ export interface Task {
   nudgeOk: boolean;          // they agreed to a reminder
   blockedBy: string | null;  // id of another task
   question: string | null;   // for "you" tasks: the one thing they need from you
-  answer: string | null;     // what you said, passed into the next call
+  answer: string | null;     // what they hear at the start of the next call: what you said, or that they can start
 }
 
 export interface PromiseMade {

@@ -8,6 +8,13 @@ export const indianToday = (now = new Date()) =>
 export const indianMidnight = (now = new Date()) =>
   new Date(`${indianToday(now)}T00:00:00+05:30`).toISOString();
 
+/** Enough time to allow the microphone and tap "Start call". After that, a booked voice call can't start. */
+export const START_WITHIN_MINUTES = 10;
+
+/** A voice call booked after this time can still start, so its minutes stay set aside. */
+export const canStillStart = (now = new Date()) =>
+  new Date(now.getTime() - START_WITHIN_MINUTES * 60_000).toISOString();
+
 /** Real minutes since an ISO time. */
 export const minutesSince = (isoTime: string, now = new Date()) =>
   (now.getTime() - new Date(isoTime).getTime()) / 60_000;

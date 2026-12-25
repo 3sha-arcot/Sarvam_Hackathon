@@ -1,4 +1,5 @@
 import type { Snapshot } from "@/core/changes";
+import { canStillStart } from "./clock";
 import type { SavedCall, Store } from "./store";
 
 type Data = { sessions: Map<string, Snapshot>; calls: Map<string, SavedCall> };
@@ -62,6 +63,8 @@ export const memoryStore: Store = {
   },
   async deleteCall(id) { data().calls.delete(id); },
   async minutesSince(isoTime) {
-    return [...data().calls.values()].filter((c) => c.createdAt >= isoTime).reduce((sum, c) => sum + c.minutes, 0);
+    return [...data().calls.values()]
+      .filter((c) => c.createdAt >= isoTime && (c.urlIssued || c.createdAt > canStillStart()))
+      .reduce((sum, c) => sum + c.minutes, 0);
   },
 };

@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { applyReply } from "./apply";
+import { claimVoice } from "./calls";
 import { indianMidnight, indianToday } from "./clock";
 import { reserveCall } from "./limits";
 import { store } from "./store";
@@ -15,7 +16,7 @@ beforeEach(async () => {
   me = await visitor();
   id = (await me.now()).tasks[0].id;
 });
-afterEach(() => vi.unstubAllEnvs());
+afterEach(() => { vi.useRealTimers(); vi.unstubAllEnvs(); });
 
 test("refuses a call the planner didn't ask for", async () => {
   await expect(book()).rejects.toThrow("It isn't time to call them yet.");
@@ -68,6 +69,21 @@ test("past the daily cap, calls are typed and cost nothing", async () => {
   await me.jump("2026-12-29");
   expect((await book()).mode).toBe("text");
   expect(await store().minutesSince(indianMidnight())).toBe(used + 2);
+});
+
+test("a voice call nobody started gives its minutes back after ten minutes", async () => {
+  vi.useFakeTimers({ now: new Date("2026-12-26T06:00:00Z"), toFake: ["Date"] });
+  const spent = () => store().minutesSince(indianMidnight());
+  const before = await spent();
+  await me.done(id, false);
+  await book();
+  const other = await visitor();
+  const theirs = (await other.now()).tasks[0].id;
+  await other.done(theirs, false);
+  await claimVoice(other.id, (await reserveCall(other.id, theirs, "")).callId);
+  expect(await spent()).toBe(before + 4);
+  vi.setSystemTime(new Date("2026-12-26T06:11:00Z"));
+  expect(await spent()).toBe(before + 2); // the one that started still counts
 });
 
 test.each([["0", "lots"], ["0", ""], ["1", "100000"], ["", "100000"]])(

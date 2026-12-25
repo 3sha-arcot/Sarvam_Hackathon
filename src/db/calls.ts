@@ -1,14 +1,12 @@
 import "server-only";
 import type { CallResult, Turn, Understanding } from "@/contracts/types";
 import { applyReply } from "./apply";
-import { minutesSince } from "./clock";
+import { minutesSince, START_WITHIN_MINUTES } from "./clock";
 import { UserError } from "./errors";
 import { callVariables, RESERVED_MINUTES } from "./limits";
 import { findTask, getSnapshot, getState } from "./state";
 import { store, type CallEdit, type SavedCall } from "./store";
 
-/** Enough time to allow the microphone and tap "Start call". */
-const START_WITHIN_MINUTES = 10;
 const TYPED_MESSAGES = 12;
 
 const over = () => new UserError(409, "That call is already over.");

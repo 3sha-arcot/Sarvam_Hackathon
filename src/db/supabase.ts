@@ -2,7 +2,7 @@ import "server-only";
 import type { PromiseMade, Task } from "@/contracts/types";
 import type { Change, TaskEdit } from "@/core/changes";
 import { db } from "./client";
-import type { Store } from "./store";
+import type { CallEdit, SavedCall, Store } from "./store";
 
 /** Supabase returns errors instead of throwing them, which makes them easy to miss. */
 async function run<T>(query: PromiseLike<{ data: T; error: { message: string } | null }>): Promise<T> {
@@ -13,6 +13,10 @@ async function run<T>(query: PromiseLike<{ data: T; error: { message: string } |
 
 const COLUMN: Record<keyof TaskEdit, string> = {
   status: "status", due: "due", nudgeOk: "nudge_ok", blockedBy: "blocked_by", answer: "answer",
+};
+const CALL_COLUMN: Record<keyof CallEdit, string> = {
+  mode: "mode", minutes: "minutes", urlIssued: "url_issued", turns: "turns",
+  interactionId: "interaction_id", result: "understanding", endedAt: "ended_at",
 };
 
 const change = (sessionId: string, c: Change): PromiseLike<unknown> => {
@@ -54,6 +58,11 @@ interface TaskRow {
 interface PromiseRow {
   id: string; task_id: string; words: string; said_on: string; due: string | null;
   kept: boolean | null; created_at: string;
+}
+interface CallRow {
+  id: string; session_id: string; task_id: string; mode: SavedCall["mode"]; type: SavedCall["type"];
+  minutes: number; url_issued: boolean; turns: SavedCall["turns"]; interaction_id: string | null;
+  understanding: SavedCall["result"]; created_at: string; ended_at: string | null;
 }
 
 export const supabaseStore: Store = {
@@ -102,7 +111,23 @@ export const supabaseStore: Store = {
       ip_hash: c.ipHash, minutes: c.minutes,
     }));
   },
-  async setCall(id, edit) { await run(db().from("calls").update(edit).eq("id", id)); },
+  async loadCall(sessionId, id) {
+    const c = await run(db().from("calls").select("*").eq("id", id).eq("session_id", sessionId)
+      .maybeSingle<CallRow>());
+    return c && {
+      id: c.id, sessionId: c.session_id, taskId: c.task_id, mode: c.mode, type: c.type, minutes: c.minutes,
+      urlIssued: c.url_issued, turns: c.turns, interactionId: c.interaction_id, result: c.understanding,
+      createdAt: c.created_at, endedAt: c.ended_at,
+    };
+  },
+  async setCall(id, edit, { ended, urlIssued, outcome } = {}) {
+    const row = Object.fromEntries(Object.entries(edit).map(([k, v]) => [CALL_COLUMN[k as keyof CallEdit], v]));
+    let query = db().from("calls").update(row).eq("id", id);
+    if (ended !== undefined) query = ended ? query.not("ended_at", "is", null) : query.is("ended_at", null);
+    if (urlIssued !== undefined) query = query.eq("url_issued", urlIssued);
+    if (outcome !== undefined) query = query.eq("understanding->>outcome", outcome);
+    return ((await run(query.select("id"))) ?? []).length === 1;
+  },
   async deleteCall(id) { await run(db().from("calls").delete().eq("id", id)); },
   async minutesSince(isoTime) {
     const rows = await run(db().from("calls").select("minutes").gte("created_at", isoTime)

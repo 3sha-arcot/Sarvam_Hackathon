@@ -7,3 +7,7 @@ export const indianToday = (now = new Date()) =>
 /** When the current day began in India, as an ISO time. The voice cap resets then. */
 export const indianMidnight = (now = new Date()) =>
   new Date(`${indianToday(now)}T00:00:00+05:30`).toISOString();
+
+/** Real minutes since an ISO time. */
+export const minutesSince = (isoTime: string, now = new Date()) =>
+  (now.getTime() - new Date(isoTime).getTime()) / 60_000;

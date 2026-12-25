@@ -30,6 +30,7 @@ Without Supabase settings, `npm run dev` and the tests keep data in memory. The 
 | A | `src/db/state.ts` | `getState(sessionId): Promise<AppState>` |
 | A | `src/db/apply.ts` | `applyReply(sessionId, taskId, u: Understanding): Promise<{ outcome; proposal; state }>` |
 | A | `src/db/limits.ts` | `reserveCall(sessionId, taskId, ip): Promise<CallStart>`. Checks the plan, limits and cap, then counts the call |
+| A | `src/db/calls.ts` | What the call routes need: `getCall`, `getOpenCall`, `saveTurns`, `claimVoice`, `finishCall`, `confirmCall`. See [section 3](#3-api-routes) |
 | B | `src/voice/CallPanel.tsx` | `<CallPanel taskId onResult={(r: CallResult) => void} />`. Covers voice and text |
 | C | `src/understand/transcribe.ts` | `transcribe(audio: Blob): Promise<{ text: string; words: { text; start; end }[] }>` |
 | C | `src/understand/understand.ts` | `understand(input: { task: string; lastPromise: string \| null; turns: Turn[] }): Promise<Understanding>` |
@@ -55,6 +56,17 @@ Every route finds the visitor from an httpOnly session cookie. All errors look l
 | `POST /api/calls/[id]/say` | `{ text }` | `{ reply, ended }`, for the text version | B |
 | `POST /api/calls/[id]/finish` | `{ interactionId?, turns: Turn[] }` | `CallResult` | B |
 | `POST /api/calls/[id]/confirm` | `Understanding`, corrected by the user | `CallResult` | B |
+
+**Inside the call routes** (all from `src/db/calls.ts`, and each one refuses another visitor's call):
+
+| Route | Use |
+|---|---|
+| `/api/sarvam/[...path]` | `claimVoice(sessionId, callId)` just before `requestSignedUrl()`. It works once per booked voice call, within 10 minutes |
+| `/say` | `getOpenCall` gives the call, with its `turns` and `variables`. Save all the lines with `saveTurns(call, turns)` |
+| `/finish` | `getCall` first. If it has a `result`, don't call `understand` again. Then `finishCall(sessionId, callId, { turns, interactionId, understanding })` |
+| `/confirm` | `confirmCall(sessionId, callId, understanding)`. It sets `p` and `stuckP` to 1, because a person checked it |
+
+`finishCall` and `confirmCall` return the whole `CallResult`. They call `applyReply` for you, set the real voice minutes, and give the first result again if they're called twice. The saved `turns` start empty, so `/say` adds the greeting (`openingLine`) itself.
 
 **Call type:** `reminder` when the plan says `remind_them`. Otherwise `follow_up` if there's an earlier promise or call, and `first` if there isn't.
 

@@ -1,7 +1,7 @@
 import type { Snapshot } from "@/core/changes";
-import type { NewCall, Store } from "./store";
+import type { SavedCall, Store } from "./store";
 
-type Data = { sessions: Map<string, Snapshot>; calls: Map<string, NewCall & { at: string }> };
+type Data = { sessions: Map<string, Snapshot>; calls: Map<string, SavedCall> };
 
 // Kept on globalThis, because Next.js reloads this file whenever the code changes.
 const kept = globalThis as typeof globalThis & { kalPakkaMemory?: Data };
@@ -41,10 +41,27 @@ export const memoryStore: Store = {
     task.lastCall = today;
     return true;
   },
-  async addCall(call) { data().calls.set(call.id, { ...call, at: new Date().toISOString() }); },
-  async setCall(id, edit) { Object.assign(data().calls.get(id)!, edit); },
+  async addCall({ id, sessionId, taskId, mode, type, minutes }) {
+    data().calls.set(id, {
+      id, sessionId, taskId, mode, type, minutes, urlIssued: false, turns: [], interactionId: null,
+      result: null, createdAt: new Date().toISOString(), endedAt: null,
+    });
+  },
+  async loadCall(sessionId, id) {
+    const found = data().calls.get(id);
+    return found?.sessionId === sessionId ? structuredClone(found) : null;
+  },
+  async setCall(id, edit, onlyIf = {}) {
+    const call = data().calls.get(id);
+    if (!call) return false;
+    if (onlyIf.ended !== undefined && onlyIf.ended !== (call.endedAt !== null)) return false;
+    if (onlyIf.urlIssued !== undefined && onlyIf.urlIssued !== call.urlIssued) return false;
+    if (onlyIf.outcome !== undefined && onlyIf.outcome !== call.result?.outcome) return false;
+    Object.assign(call, structuredClone(edit));
+    return true;
+  },
   async deleteCall(id) { data().calls.delete(id); },
   async minutesSince(isoTime) {
-    return [...data().calls.values()].filter((c) => c.at >= isoTime).reduce((sum, c) => sum + c.minutes, 0);
+    return [...data().calls.values()].filter((c) => c.createdAt >= isoTime).reduce((sum, c) => sum + c.minutes, 0);
   },
 };

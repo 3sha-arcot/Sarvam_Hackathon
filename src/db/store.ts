@@ -1,5 +1,5 @@
 import "server-only";
-import type { CallType } from "@/contracts/types";
+import type { CallResult, CallType, Outcome, Turn } from "@/contracts/types";
 import type { Change, Snapshot } from "@/core/changes";
 import { memoryStore } from "./memory";
 import { supabaseStore } from "./supabase";
@@ -14,6 +14,18 @@ export interface NewCall {
   minutes: number;
 }
 
+export interface SavedCall extends Omit<NewCall, "ipHash"> {
+  urlIssued: boolean;
+  turns: Turn[];
+  interactionId: string | null;
+  result: Omit<CallResult, "callId" | "state"> | null; // null until the call is finished
+  createdAt: string;
+  endedAt: string | null;
+}
+export type CallEdit = Partial<Omit<SavedCall, "id" | "sessionId" | "taskId" | "type" | "createdAt">>;
+/** What must still be true for a change to a call to be saved. */
+export interface CallCheck { ended?: boolean; urlIssued?: boolean; outcome?: Outcome }
+
 /** The few things the rest of the server needs from a database. */
 export interface Store {
   createSession(id: string, kind: Snapshot["kind"], today: string): Promise<void>;
@@ -25,7 +37,10 @@ export interface Store {
   /** Counts a call, but only if nobody else counted one since `calls` was read. */
   countCall(taskId: string, calls: number, today: string): Promise<boolean>;
   addCall(call: NewCall): Promise<void>;
-  setCall(callId: string, edit: Pick<NewCall, "mode" | "minutes">): Promise<void>;
+  /** Null when this visitor has no such call. */
+  loadCall(sessionId: string, callId: string): Promise<SavedCall | null>;
+  /** Checks and saves in one step, so two requests at once can't both win. False if the check failed. */
+  setCall(callId: string, edit: CallEdit, onlyIf?: CallCheck): Promise<boolean>;
   deleteCall(callId: string): Promise<void>;
   /** Voice minutes used or reserved by all visitors since a moment in real time. */
   minutesSince(isoTime: string): Promise<number>;

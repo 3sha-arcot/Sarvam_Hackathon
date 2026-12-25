@@ -10,7 +10,7 @@ import { findTask, getSnapshot } from "./state";
 import { store } from "./store";
 
 /** A voice call can last 2 minutes, so we set aside 2 until we know how long it really was. */
-const RESERVED_MINUTES = 2;
+export const RESERVED_MINUTES = 2;
 
 const NOT_NOW: Record<Exclude<Action, "call_them" | "remind_them">, string> = {
   nothing: "This task is closed, so there's nobody to call.",

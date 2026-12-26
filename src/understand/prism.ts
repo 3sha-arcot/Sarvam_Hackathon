@@ -1,5 +1,6 @@
 import "server-only";
 import { z } from "zod";
+import type { CandidateKind } from "../contracts/extras.ts";
 import type { Reply, StuckWith } from "../contracts/types.ts";
 import { DAYS, NUMBERS, SURE, type PickedDay } from "./day.ts";
 import { sarvam } from "./sarvam.ts";
@@ -160,4 +161,36 @@ export async function askPrismMessage(message: string): Promise<MessageFacts> {
     day: pickedDay(answers), work: named(answers.work), person: named(answers.person),
     job: job.choice !== "other" && job.p >= SURE ? job.choice : null,
   };
+}
+
+const LINE_KINDS = {
+  firm: "A worker or shop promises to finish or deliver the work on a day, without any condition",
+  estimate: "A worker or shop gives an expected or rough day, or a day that depends on something else happening first",
+  request: "The customer asks for the work, asks when it will be ready, or tells somebody to do it",
+  completed: "It says the work is already finished, delivered or paid for",
+  unclear: "It mentions some work, but nobody promises, expects, asks for or finishes anything",
+} satisfies Record<CandidateKind, string>;
+
+/** For one line of a document, a chat or a meeting. `around` is the text next to it, so "haan, kal" makes sense. */
+export async function askPrismLine(line: string, around: string): Promise<{ kind: CandidateKind; p: number; day: PickedDay }> {
+  const answers = await ask(DayAnswers.extend({ kind: picked(LINE_KINDS) }), { line, around }, {
+    kind: { type: "choice", criteria: LINE_KINDS, instructions: "What does the line say about the work? Judge only the line. The rest is only there to explain it." },
+    day: { type: "choice", criteria: DAYS, instructions: "Which day does the line give for the work? Use the word in the line." },
+    number: { type: "choice", criteria: NUMBERS, instructions: "In how many days, or on which date of the month, does the line say?" },
+  });
+  return { kind: answers.kind.p >= SURE ? answers.kind.choice : "unclear", p: answers.kind.p, day: pickedDay(answers) };
+}
+
+const COMPARE = {
+  same: "Both say the same thing about the same work",
+  moved: "Both are about the same work, and the new one gives a later or different day",
+  conflict: "Both are about the same work, and they can't both be true",
+  different: "They are about different work",
+};
+/** Does a new statement fit with an earlier one? We only point it out. It never changes a task or judges a person. */
+export async function askPrismCompare(before: string, now: string): Promise<keyof typeof COMPARE | null> {
+  const { relation } = await ask(z.object({ relation: picked(COMPARE) }), { before, now }, {
+    relation: { type: "choice", criteria: COMPARE, instructions: "How does the new statement compare with the earlier one?" },
+  });
+  return relation.p >= SURE ? relation.choice : null;
 }

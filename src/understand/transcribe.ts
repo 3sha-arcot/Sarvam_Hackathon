@@ -1,5 +1,6 @@
 import "server-only";
 import { z } from "zod";
+import type { Lang } from "../contracts/extras.ts";
 import { isLive } from "../voice/sarvam.ts";
 import { FAKE_TRANSCRIPT } from "./fake.ts";
 import { sarvam } from "./sarvam.ts";
@@ -16,12 +17,15 @@ const Heard = z.object({
   })).nullish(),
 });
 
-async function piece(audio: Blob, name: string, offset: number): Promise<Transcript> {
+/** Roman letters unless you ask for the language's own. */
+export interface Listen { language?: Lang; ownLetters?: boolean }
+
+async function piece(audio: Blob, name: string, offset: number, { language = "hi-IN", ownLetters }: Listen): Promise<Transcript> {
   const form = new FormData();
   form.set("file", audio, name);
   form.set("model", "saaras:v4");
-  form.set("mode", "translit"); // Roman letters, like the rest of the app
-  form.set("language_code", "hi-IN");
+  form.set("mode", ownLetters ? "transcribe" : "translit"); // Roman letters, like the rest of the app
+  form.set("language_code", language);
   form.set("timestamp_granularity", "word");
   const { transcript, words } = Heard.parse(await sarvam("/speech-to-text", form));
   let last = 0; // Saaras can't always time a word, so give it the time of its neighbour
@@ -39,12 +43,12 @@ async function piece(audio: Blob, name: string, offset: number): Promise<Transcr
  * Turns speech into words. A WAV can be any length. Anything else must be under 30 seconds,
  * because we can't cut it here, so the browser should send WAV.
  */
-export async function transcribe(audio: Blob): Promise<Transcript> {
+export async function transcribe(audio: Blob, how: Listen = {}): Promise<Transcript> {
   if (!isLive()) return FAKE_TRANSCRIPT;
   const sound = readWav(await audio.arrayBuffer());
-  if (!sound) return piece(audio, audio instanceof File ? audio.name : "audio", 0);
+  if (!sound) return piece(audio, audio instanceof File ? audio.name : "audio", 0, how);
   const parts = await Promise.all(cutAtPauses(sound, MAX_SECONDS).map(([from, to]) =>
-    piece(writeWav({ rate: sound.rate, samples: sound.samples.subarray(from, to) }), "audio.wav", from / sound.rate)));
+    piece(writeWav({ rate: sound.rate, samples: sound.samples.subarray(from, to) }), "audio.wav", from / sound.rate, how)));
   return {
     text: parts.map((p) => p.text).filter(Boolean).join(" "),
     words: parts.flatMap((p) => p.words),

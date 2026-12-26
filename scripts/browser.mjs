@@ -345,7 +345,10 @@ const JOURNEYS = {
     await inspect(page, "The game");
     await shot(page, "game");
     await page.getByRole("main").getByRole("button").first().click();
-    await page.getByRole("button", { name: "Start call" }).waitFor();
+    await press(page, "Start call"); // sample mode has no voice, so it says so and you type
+    await sees(page, "Voice calls are off right now, so please type.");
+    await page.getByRole("button", { name: /^Record reply/ }).waitFor();
+    assert.ok(await page.getByLabel("Your reply").evaluate((e) => e === document.activeElement), "You can't type straight away");
   },
 
   async "it can be used with only a keyboard"(visitor) {

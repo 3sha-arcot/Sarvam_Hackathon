@@ -79,6 +79,8 @@ Every visitor gets their own copy, labelled as sample data. It starts on Mon Dec
 
 Step 7 needs its own jump. We call each person at most once a day, so the electrician can't be called again on Wednesday.
 
+**Changed on Dec 26, if the team agrees:** the branch `a/E1-sarvam-expansion` adds more languages and seven more Sarvam products. The product rules in [AGENTS.md](AGENTS.md) stay the same. See [where it stands](docs/enhancements/STATUS.md).
+
 ## Points (10% of the final score)
 
 From the [official page](https://www.sarvam.ai/year-end-hackathon#points), read on Dec 25. There is no maximum, and it replaces an older version with smaller numbers.

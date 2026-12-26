@@ -216,7 +216,30 @@ The database is in Ireland, so `vercel.json` runs the app there too (`dub1`). If
 
 The tables live in [`supabase/schema.sql`](../supabase/schema.sql). That file is the source of truth.
 
-## 7. Settings
+## 7. Inbox, memory, handover and teammate
+
+The types are in [`src/contracts/extras.ts`](../src/contracts/extras.ts). None of them can change a task alone: the screen sends your decision to a route, and `src/core/changes.ts` decides what it does.
+
+| Route | What it does |
+|---|---|
+| `GET, POST /api/workspace` | Languages, and which features are live, sample or off |
+| `POST /api/intake/document`, `/many` | Takes a file or a pasted chat, and finds promises in it |
+| `GET /api/intake/inbox`, `POST /api/intake/candidates/{id}` | What was found. Accept needs the version you saw, so an old tab can't save over a new one |
+| `GET, DELETE /api/intake/sources/{id}` | Your own file. Deleting it also deletes what you didn't accept |
+| `POST /api/intake/dictate` | A draft of your spoken answer. Only `/api/tasks/{id}/answer` saves an answer |
+| `GET /api/jobs`, `GET, DELETE /api/jobs/{id}` | Long work. Asking moves it on. Wait `waitMs` before you ask again |
+| `POST /api/language`, `/api/memory` | Translate, detect or spell out some words. Search this board |
+| `/api/media/briefing`, `/speak`, `/dub`, `/audio/{id}`, `/files/{job}/{type}` | The day's summary, your answer aloud, a dubbed clip, and the files |
+| `POST /api/intake/translate-document` | Your approved answer as a translated page |
+| `GET, POST /api/teammate`, `POST /api/teammate/drafts/{id}` | The hosted teammate's plan, and what you do with its drafts |
+| `GET /api/tasks/{id}/history`, `/calendar`, `GET /api/export` | A task's history, a calendar file, and a summary to keep |
+| `POST /api/calls/{id}/clip`, `POST /api/feedback` | The seconds of a call behind a quote. A line we read wrongly |
+
+- A missing or changed record gives 409 or 404. Someone else's always gives 404, so nobody learns that it exists.
+- These need the new tables. Without `DB_EXTRAS=1` they answer 503, and everything from Phase 4 still works.
+- **Your own board** has `kind: "own"` and follows the real calendar. Starting another board deletes it, so that needs `replace: true`.
+
+## 8. Settings
 
 `.env.example` lists the names only. Real values go in `.env.local` and Vercel.
 
@@ -226,10 +249,15 @@ The tables live in [`supabase/schema.sql`](../supabase/schema.sql). That file is
 | `SARVAM_VOICE_KEY`, `SARVAM_ORG_ID`, `SARVAM_WORKSPACE_ID`, `SARVAM_APP_ID`, `SARVAM_APP_VERSION` | The shared voice agent. The browser gets the last four, but never the key |
 | `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` | Database, server only |
 | `SARVAM_FAKE` | `1` uses fakes and spends nothing |
+| `DB_EXTRAS` | `1` once the new tables are there. Not needed without Supabase |
+| `SARVAM_OFF` | Turns features off at once, such as `dub,teammate`. `all` leaves only Phase 4 |
+| `DAILY_RUPEES` | The most to spend in a day on everything but voice calls, for all visitors. Default 100 |
+| `SARVAM_AGENT_KEY`, `SARVAM_TEAMMATE_ID` | The hosted teammate. `npm run teammate:setup` prints the ID |
+| `SARVAM_AGENT_LOCALES` | Voice agents in other languages, as `kn-IN=app-id@3,ta-IN=app-id@1` |
 | `DAILY_CALL_MINUTES` | Voice cap for all visitors |
 | `DAILY_SESSION_MINUTES` | Voice minutes per visitor session, default 6 |
 | `DAILY_IP_MINUTES` | Voice minutes across sessions at one IP, default 12 |
 
-Voice budgets reset at midnight in India. Each booking reserves two minutes against all three limits. If any limit would be exceeded, the call uses text. Restarting gives a fresh session but the IP limit still applies. Starting a session removes sessions older than 48 hours and their dependent records.
+Voice budgets reset at midnight in India. Each booking reserves two minutes against all three limits. If any limit would be exceeded, the call uses text. Restarting gives a fresh session but the IP limit still applies. Deleting a board doesn't give its minutes back. Starting a session removes sessions older than 48 hours and their dependent records.
 
 For a game, send `kind: "game"` and a required `role`. The single task starts on today's date in India. Use `gameResult` in `src/core/planner.ts` with the final call outcome, after any correction.

@@ -24,9 +24,39 @@ Put your `SARVAM_API_KEY` in `.env.local`, then run any of these with `node --co
 | `evals/chains.ts` | Who is the work really stuck with? Checks the reply type and the culprit together |
 | `evals/drafts.ts` | When you add a promise, does the form invent work or people nobody mentioned? |
 
-They use real credits, even with `SARVAM_FAKE=1`, but very little. Leave a minute between runs, because Sarvam allows 60 chat requests a minute.
+| `evals/products.ts` | One small request to every product we use. About ₹5. **Run this first with a new key** |
+| `evals/languages.ts` | Speaks, hears, reads and translates in 11 languages, and prints the words for a person to check |
+| `evals/alone.ts` | Prism against `sarvam-105b` alone, on the replies above |
+| `evals/memory.ts` | Finding what was said, by words or by meaning. Add `live` for meaning. Without it, it's free |
+| `evals/blockers.ts` | Finding the blocker first against calling everyone who is late. Free, no model runs |
+
+Except where it says free, they use real credits, even with `SARVAM_FAKE=1`, but very little. Leave a minute between runs, because Sarvam allows 60 chat requests a minute.
 
 `days.ts` and `chains.ts` have 12 examples to tune on and 20 to report, and `drafts.ts` has 30 and 18. Add `report` at the end to score the held-back ones. **Never change a prompt because of something you saw in those**, or the score stops meaning anything.
+
+## Results on Dec 26, without a key
+
+Measured at `01e639d`. **No live check of the new features has run yet.**
+
+**Blockers.** On 40 made-up graphs, we put the right blocker first in 30 of 30 and found the loop in 10 of 10. Then we played 200 made-up boards for 30 days, twice:
+
+| 200 boards | Calls | Calls to someone who was stuck | Tasks done | Boards finished |
+|---|---|---|---|---|
+| Call everyone who is late | 2,266 | 1,409 | 968 of 1,208 | 69 of 200 |
+| Find the blocker first | 1,762 | 665 | 1,208 of 1,208 | 200 of 200 |
+
+That is 22.2% fewer calls, and 52.8% fewer to someone who can't do anything yet. It's a simulation: in both, people keep their word, you answer within a day, and we stop after three calls to anyone about one task. Calling everyone fails mostly because it uses up those three calls too early. It doesn't show time saved in real life.
+
+**Search, matching words only.** 24 made-up statements:
+
+| Questions | Right one first | In the first 3 | MRR |
+|---|---|---|---|
+| 20 to tune on | 13 | 17 | 0.74 |
+| 30 to report | 15 | 20 | 0.58 |
+
+It misses questions in other scripts, as you would expect. The aim was 90% in the first 3, so words alone miss it. Meaning hasn't been measured.
+
+**"This may be the same work".** The first rule wrongly joined 20 of 25 different pairs, such as "Kitchen cabinets" and "Kitchen sink". The new one joins 1 of 25, but finds only 9 of 25 that are the same instead of 20. We changed it because of these pairs, so this isn't a held-back score. It's only ever a hint.
 
 ## Results so far (Dec 25)
 

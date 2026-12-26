@@ -2,6 +2,7 @@ import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { NextRequest } from "next/server";
 import type { CallResult, CallStart, Turn } from "@/contracts/types";
 import { getCall } from "@/db/calls";
+import { startStory } from "@/db/session";
 import { store } from "@/db/store";
 import { heard, onDay, visitor } from "@/db/testing";
 import { GET as voiceUrl } from "../sarvam/[...path]/route";
@@ -196,4 +197,53 @@ test("a dropped voice call carries on by typing, and keeps what was said", async
   expect(turns.slice(0, 3)).toEqual([...heardSoFar, said("haan theek hai")]);
   expect(turns).toHaveLength(6);
   expect((await result(await mine.finish(callId, { turns: [HELLO] }))).outcome).toBe("save_new_date");
+});
+
+test("a visitor can't bypass the typed message limit by calling /say directly", async () => {
+  const { callId } = await booked();
+  vi.stubEnv("SARVAM_FAKE", "0");
+  upstream.mockImplementation(async () =>
+    Response.json({ choices: [{ message: { content: "Kaunsa din theek rahega?" } }] }));
+  for (let i = 1; i <= 12; i++) {
+    const res = await mine.say(callId, `line ${i}`);
+    expect(res.status).toBe(200);
+    expect((await res.json()).ended).toBe(i === 12);
+  }
+  const callsBefore = upstream.mock.calls.length;
+  expect((await mine.say(callId, "line 13")).status).toBe(409);
+  expect(upstream.mock.calls.length).toBe(callsBefore);
+});
+
+test("ten games in a row end cleanly and enforce the shorter game turn limit", async () => {
+  for (let i = 0; i < 10; i++) {
+    const gameId = await startStory("tailor");
+    const gameState = await store().load(gameId);
+    const gameTask = gameState!.tasks[0].id;
+    const player = browser(() => gameId);
+    const start: CallStart = await (await player.book(gameTask)).json();
+    expect(start.mode).toBe("text");
+    expect((await player.say(start.callId, "Kapda nahi aaya bhaiya")).status).toBe(200);
+    const r = await result(await player.finish(start.callId, { turns: [HELLO] }));
+    expect(r.state.kind).toBe("game");
+    expect(r.callId).toBe(start.callId);
+    expect((await player.book(gameTask)).status).toBe(409); // can't start a second call the same day
+  }
+});
+
+test("a game call refuses messages past the 6-turn limit without calling Sarvam", async () => {
+  const gameId = await startStory("carpenter");
+  const gameTask = (await store().load(gameId))!.tasks[0].id;
+  const player = browser(() => gameId);
+  const { callId }: CallStart = await (await player.book(gameTask)).json();
+  vi.stubEnv("SARVAM_FAKE", "0");
+  upstream.mockImplementation(async () =>
+    Response.json({ choices: [{ message: { content: "Achha ji, pakka din?" } }] }));
+  for (let i = 1; i <= 6; i++) {
+    const res = await player.say(callId, `bahana ${i}`);
+    expect(res.status).toBe(200);
+    expect((await res.json()).ended).toBe(i === 6);
+  }
+  const callsBefore = upstream.mock.calls.length;
+  expect((await player.say(callId, "bahana 7")).status).toBe(409);
+  expect(upstream.mock.calls.length).toBe(callsBefore);
 });

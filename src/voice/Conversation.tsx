@@ -3,17 +3,17 @@ import { useEffect, useRef, useState, type SubmitEvent } from "react";
 import type { CallStart, Turn } from "@/contracts/types";
 import { fill, GREETING } from "../../agent/prompt.ts";
 import { connect, type Call, type CallState } from "./connect";
+import { textLimit, voiceLimitMs, type CallKind } from "./limits";
 import { forAgent } from "./script";
 import { toTry } from "./to-try";
 import { addTurn } from "./turns";
-
-const VOICE_LIMIT_MS = 120_000;
-const TEXT_LIMIT = 12; // messages from the contact
 
 export interface Finished { turns: Turn[]; interactionId: string | null }
 
 interface Props {
   start: Pick<CallStart, "callId" | "mode" | "variables">;
+  /** Story calls last 2 minutes; Bahana Challenge game calls last 45 seconds. */
+  kind?: CallKind;
   /** Gets the agent's next typed line. `turns` already includes the new message. */
   say: (text: string, turns: Turn[]) => Promise<{ reply: string; ended: boolean }>;
   onEnd: (result: Finished) => void;
@@ -24,10 +24,14 @@ interface Props {
 type Stage = "ready" | "connecting" | "voice" | "text" | "ended";
 
 /** One conversation, by voice or by typing. Both use the same script. */
-export function Conversation({ start, say, onEnd, suggestions = [] }: Props) {
+export function Conversation({ start, kind = "story", say, onEnd, suggestions = [] }: Props) {
+  const maxVoiceMs = voiceLimitMs(kind);
+  const maxVoiceSec = Math.round(maxVoiceMs / 1000);
+  const maxTextTurns = textLimit(kind);
   const opening: Turn = { who: "agent", text: fill(GREETING, forAgent(start.variables)) };
   const [stage, setStage] = useState<Stage>(start.mode === "text" ? "text" : "ready");
   const [state, setState] = useState<CallState>("listening");
+  const [secondsLeft, setSecondsLeft] = useState(maxVoiceSec);
   const [turns, setTurns] = useState<Turn[]>([opening]);
   const [note, setNote] = useState(start.mode === "text" ? "Voice calls are off right now, so please type." : "");
   const [draft, setDraft] = useState("");
@@ -40,6 +44,15 @@ export function Conversation({ start, say, onEnd, suggestions = [] }: Props) {
     ref.gone = false;
     return () => { ref.gone = true; ref.call?.hangUp(); };
   }, []);
+
+  useEffect(() => {
+    if (stage !== "voice") return;
+    const deadline = Date.now() + maxVoiceMs;
+    const tick = setInterval(() => {
+      setSecondsLeft(Math.max(0, Math.ceil((deadline - Date.now()) / 1000)));
+    }, 250);
+    return () => clearInterval(tick);
+  }, [stage, maxVoiceMs]);
 
   // Keep the newest line and the buttons under it in view.
   useEffect(() => {
@@ -79,7 +92,8 @@ export function Conversation({ start, say, onEnd, suggestions = [] }: Props) {
       });
       if (live.current.gone) return active.hangUp();
       live.current.call = active;
-      limit = setTimeout(active.hangUp, VOICE_LIMIT_MS);
+      setSecondsLeft(maxVoiceSec);
+      limit = setTimeout(active.hangUp, maxVoiceMs);
       setStage("voice");
     } catch (err) {
       if (live.current.gone) return;
@@ -103,7 +117,7 @@ export function Conversation({ start, say, onEnd, suggestions = [] }: Props) {
       const { reply, ended } = await say(text, after);
       if (live.current.gone) return;
       update([...after, { who: "agent", text: reply }]);
-      if (ended || after.filter((t) => t.who === "contact").length >= TEXT_LIMIT) end(null);
+      if (ended || after.filter((t) => t.who === "contact").length >= maxTextTurns) end(null);
     } catch {
       if (live.current.gone) return;
       update(before); // give the words back so nothing is lost
@@ -133,6 +147,9 @@ export function Conversation({ start, say, onEnd, suggestions = [] }: Props) {
             ? "bg-amber-500" : "bg-emerald-500 motion-safe:animate-pulse"}`} />
         )}
         {status}
+        {stage === "voice" && kind === "game" && (
+          <span className="ml-auto tabular-nums opacity-70">{secondsLeft}s left</span>
+        )}
       </p>
 
       {stage !== "ready" && stage !== "connecting" && (
@@ -152,7 +169,9 @@ export function Conversation({ start, say, onEnd, suggestions = [] }: Props) {
         <div className="flex flex-col gap-2">
           <button className={solid} onClick={call} disabled={stage === "connecting"}>Start call</button>
           <button className={outline} onClick={() => typeInstead()} disabled={stage === "connecting"}>Type instead</button>
-          <p className="text-sm opacity-70">The call is recorded and lasts up to 2 minutes.</p>
+          <p className="text-sm opacity-70">
+            The call is recorded and lasts up to {kind === "game" ? "45 seconds" : "2 minutes"}.
+          </p>
         </div>
       )}
       {stage === "voice" && (

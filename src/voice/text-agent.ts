@@ -13,6 +13,12 @@ const TYPING_NOTE = `
 Write in the same letters they use. If they write "kal", don't answer in Devanagari.
 When you end the call, finish that message with ${END}`;
 
+/** Extra tone note for the Bahana Challenge game: same agent and rules, brisk and playful. */
+const GAME_NOTE = `
+
+# This is the Bahana Challenge
+The person is playing a shopkeeper trying to dodge giving a date. Stay warm, polite and playful, never rude or pushy. Always use "aap". Keep replies extra crisp so they have a fair shot at escaping or getting pinned down in 45 seconds.`;
+
 const Reply = z.object({
   choices: z.array(z.object({ message: z.object({ content: z.string().min(1) }) })).min(1),
 });
@@ -35,10 +41,11 @@ export function withoutOddReminder(reply: string, variables: Record<string, stri
 export const openingLine = (variables: Record<string, string>) => fill(GREETING, forAgent(variables));
 
 /** The text version of the call. Same script and variables as the voice agent. */
-export async function nextReply(variables: Record<string, string>, turns: Turn[]):
-  Promise<{ reply: string; ended: boolean }> {
+export async function nextReply(variables: Record<string, string>, turns: Turn[],
+  options: { game?: boolean } = {}): Promise<{ reply: string; ended: boolean }> {
   const key = process.env.SARVAM_API_KEY;
   if (!key) throw new Error("SARVAM_API_KEY is missing. See .env.example.");
+  const system = fill(INSTRUCTIONS, forAgent(variables)) + TYPING_NOTE + (options.game ? GAME_NOTE : "");
   const res = await fetch("https://api.sarvam.ai/v2/chat/completions", {
     method: "POST",
     headers: { "api-subscription-key": key, "content-type": "application/json" },
@@ -47,7 +54,7 @@ export async function nextReply(variables: Record<string, string>, turns: Turn[]
       temperature: 0.2,
       max_tokens: 300,
       messages: [
-        { role: "system", content: fill(INSTRUCTIONS, forAgent(variables)) + TYPING_NOTE },
+        { role: "system", content: system },
         ...turns.map((t) => ({ role: t.who === "agent" ? "assistant" : "user", content: t.text })),
       ],
     }),
@@ -63,9 +70,14 @@ export async function nextReply(variables: Record<string, string>, turns: Turn[]
 }
 
 const FAKE = ["Kab tak ho jayega?", "Theek hai. Kya main ek din pehle aapko yaad dila doon?"];
+const GAME_FAKE = [
+  "Arre waah, achha bahana hai! Pakka din kaunsa hai?",
+  "Ek last chance: kaunsa din likh doon?",
+];
 
 /** Used when SARVAM_FAKE is on. Always the same lines, and spends nothing. */
-export function fakeReply(turns: Turn[]): { reply: string; ended: boolean } {
-  const line = FAKE[turns.filter((t) => t.who === "contact").length - 1];
+export function fakeReply(turns: Turn[], options: { game?: boolean } = {}): { reply: string; ended: boolean } {
+  const pool = options.game ? GAME_FAKE : FAKE;
+  const line = pool[turns.filter((t) => t.who === "contact").length - 1];
   return line ? { reply: line, ended: false } : { reply: "Theek hai. Dhanyavaad.", ended: true };
 }

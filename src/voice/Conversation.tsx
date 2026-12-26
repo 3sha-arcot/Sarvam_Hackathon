@@ -11,6 +11,8 @@ import { direction, localeTag, normalizeLocale } from "@/core/languages";
 import { RecordedReply } from "./RecordedReply";
 import { labels } from "./labels";
 import { addTurn } from "./turns";
+import { Icon } from "@/components/icons";
+import { quiet, VoiceRing, type Levels } from "@/components/VoiceRing";
 
 export interface Finished { turns: Turn[]; interactionId: string | null }
 
@@ -46,6 +48,7 @@ export function Conversation({ start, kind = "story", say, onEnd, suggestions = 
   const [draft, setDraft] = useState("");
   const [waiting, setWaiting] = useState(false);
   const box = useRef<HTMLElement>(null);
+  const levels = useRef<Levels>(quiet()); // changes many times a second, so it's not state
   const live = useRef({ turns, call: null as Call | null, dialing: null as AbortController | null, gone: false });
 
   useEffect(() => {
@@ -94,8 +97,10 @@ export function Conversation({ start, kind = "story", say, onEnd, suggestions = 
       const active = await connect(start.callId, start.variables, {
         onState: setState,
         onTurn: (t) => update(addTurn(live.current.turns, t)),
+        onLevel: (who, rms) => { levels.current[who === "agent" ? "agent" : "you"] = rms; },
         onEnd: ({ interactionId, dropped }) => {
           clearTimeout(limit);
+          levels.current = quiet();
           live.current.call = null;
           if (live.current.gone) return;
           if (dropped) typeInstead("The call dropped. You can finish it by typing.");
@@ -150,79 +155,76 @@ export function Conversation({ start, kind = "story", say, onEnd, suggestions = 
     voice: state === "speaking" ? "Agent is speaking" : "Listening to you",
     text: waiting ? "Agent is typing…" : "",
   }[stage];
-  const button = "rounded-xl px-4 py-3 font-medium disabled:opacity-50";
-  const solid = `${button} bg-foreground text-background`;
-  const outline = `${button} border border-foreground/30`;
+  const onCall = stage === "ready" || stage === "connecting" || stage === "voice";
+  const clock = `${Math.floor(secondsLeft / 60)}:${String(secondsLeft % 60).padStart(2, "0")}`;
+  const tips = suggestions.length > 0 && onCall && (
+    <div className="border-t border-line pt-4">
+      <h3 className="text-sm font-semibold">Not sure what to say? Try one of these.</h3>
+      <ul className="mt-1.5 flex flex-col gap-1">
+        {(other ? toAnswer(other) : suggestions).map(([line]) => <li key={line} className="text-lg leading-snug">“{line}”</li>)}
+      </ul>
+    </div>
+  );
 
   return (
     <section lang={tag} dir={direction(locale)} ref={box} aria-label="Call" className="flex flex-col gap-4">
-      <p role="status" className="flex min-h-6 items-center gap-2 text-sm">
-        {stage === "voice" && (
-          <span aria-hidden className={`size-3 rounded-full ${state === "speaking"
-            ? "bg-amber-500" : "bg-emerald-500 motion-safe:animate-pulse"}`} />
-        )}
-        {status}
-        {stage === "voice" && kind === "game" && (
-          <span className="ml-auto tabular-nums opacity-70">{secondsLeft}s left</span>
-        )}
-      </p>
+      {onCall ? (
+        <VoiceRing levels={levels} voice={stage !== "voice" ? "nobody" : state === "speaking" ? "agent" : "you"}>
+          <p role="status" className="headline text-xl leading-tight">{status || "Ready when you are"}</p>
+          {stage === "voice" && <p className="mt-1 text-sm tabular-nums text-soft">{kind === "game" ? `${secondsLeft}s left` : `${clock} left`}</p>}
+        </VoiceRing>
+      ) : <p role="status" className="text-sm text-soft empty:-mb-4">{status}</p>}
 
       {stage !== "ready" && stage !== "connecting" && (
-        <ol lang={tag} aria-live="polite" className="flex flex-col gap-2">
+        <ol lang={tag} aria-live="polite" className="flex flex-col gap-2.5">
           {turns.map((t, i) => (
-            <li dir="auto" key={i} className={`max-w-[85%] rounded-2xl px-4 py-2 ${t.who === "agent"
-              ? "self-start bg-foreground/10" : "self-end bg-foreground text-background"}`}>
+            <li dir="auto" key={i} className={`max-w-[88%] px-4 pt-3 pb-2 leading-snug motion-safe:animate-arrive ${t.who === "agent"
+              ? "self-start rounded-[4px_14px_14px_14px] border-s-[3px] border-thread bg-paper shadow-pinned" : "self-end rounded-[14px_4px_14px_14px] bg-foreground text-on-ink"}`}>
               <span className="sr-only">{t.who === "agent" ? "Agent: " : "You: "}</span>{t.text}
             </li>
           ))}
         </ol>
       )}
 
-      {note && <p role="alert" className="text-sm">{note}</p>}
+      {note && <p role="alert" className="rounded-control border border-dashed border-foreground/40 px-3.5 pt-2.5 pb-1.5 text-sm">{note}</p>}
 
       {(stage === "ready" || stage === "connecting") && (
-        <div className="flex flex-col gap-2">
-          <button className={solid} onClick={call} disabled={stage === "connecting"}>Start call</button>
-          <button className={outline} onClick={() => typeInstead()}>Type instead</button>
-          <p className="text-sm opacity-70">
+        <div className="flex flex-col gap-2.5">
+          <div className="grid gap-2.5 sm:grid-cols-2">
+            <button className="button sm:order-2" onClick={call} disabled={stage === "connecting"}><Icon name="phone" />Start call</button>
+            <button className="button-line" onClick={() => typeInstead()}><Icon name="keyboard" />Type instead</button>
+          </div>
+          <p className="text-center text-sm text-soft">
             The call is recorded and lasts up to {kind === "game" ? "45 seconds" : "2 minutes"}.
           </p>
         </div>
       )}
       {stage === "voice" && (
-        <button className={outline} onClick={() => live.current.call?.hangUp()}>End call</button>
+        <button className="button-line" onClick={() => live.current.call?.hangUp()}><Icon name="hangup" />End call</button>
       )}
       {stage === "text" && (
         <>
           {start.recordingAvailable && start.callId !== "practice" && <RecordedReply callId={start.callId} language={language}
             disabled={waiting || !!draft} onBusy={setRecording}
             onDraft={(text, hint) => { setDraft(text); setNote(hint); }} />}
-          <form onSubmit={(e: SubmitEvent) => { e.preventDefault(); void send(draft); }} className="flex gap-2">
+          <form onSubmit={(e: SubmitEvent) => { e.preventDefault(); void send(draft); }} className="flex gap-2.5">
             <label className="sr-only" htmlFor="reply">{other ? l.type : "Your reply"}</label>
             <input id="reply" dir="auto" disabled={recording || waiting} lang={tag} autoFocus autoComplete="off" maxLength={500} value={draft}
-              onChange={(e) => setDraft(e.target.value)} placeholder={start.language ? l.type : "Parso tak ho jayega…"}
-              className="min-w-0 flex-1 rounded-xl border border-foreground/30 bg-transparent px-4 py-3" />
-            <button className={solid} disabled={waiting || recording || !draft.trim()}>{other ? l.send : "Send"}</button>
+              onChange={(e) => setDraft(e.target.value)} placeholder={start.language ? l.type : "Parso tak ho jayega…"} className="field min-w-0 flex-1" />
+            <button className="button" disabled={waiting || recording || !draft.trim()}>{other ? l.send : "Send"}</button>
           </form>
           {taps.length > 0 && (
             <div className="flex flex-col gap-2">
               <h3 className="text-sm font-semibold">{other ? l.type : "Not sure what to say? Tap an answer."}</h3>
               {taps.map((line) => (
-                <button key={line} lang={tag} className={`${outline} text-start`} disabled={waiting || recording} onClick={() => send(line)}>{line}</button>
+                <button key={line} lang={tag} className="button-line justify-start text-start font-normal" disabled={waiting || recording} onClick={() => send(line)}>{line}</button>
               ))}
             </div>
           )}
-          <button className={outline} disabled={waiting || recording} onClick={() => end(null)}>{other ? l.end : "End chat"}</button>
+          <button className="button-quiet self-center" disabled={waiting || recording} onClick={() => end(null)}>{other ? l.end : "End chat"}</button>
         </>
       )}
-      {suggestions.length > 0 && (stage === "ready" || stage === "connecting" || stage === "voice") && (
-        <div>
-          <h3 className="text-sm font-semibold">Not sure what to say? Try one of these.</h3>
-          <ul className="mt-1.5 flex flex-col gap-1">
-            {(other ? toAnswer(other) : suggestions).map(([line]) => <li key={line} className="text-lg leading-snug">“{line}”</li>)}
-          </ul>
-        </div>
-      )}
+      {tips}
     </section>
   );
 }

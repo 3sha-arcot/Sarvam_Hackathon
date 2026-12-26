@@ -24,6 +24,17 @@ export function useLoaded<T>(path: string) {
   return { data, setData, problem, load };
 }
 
+/** True once something has gone on for a few seconds, so the screen can say that it's still working. */
+export function useSlow(going: boolean, ms = 4000) {
+  const [slow, setSlow] = useState(false);
+  useEffect(() => {
+    if (!going) return;
+    const timer = setTimeout(() => setSlow(true), ms);
+    return () => { clearTimeout(timer); setSlow(false); };
+  }, [going, ms]);
+  return going && slow;
+}
+
 /** Runs one thing at a time, and keeps the sentence to show if it fails. */
 export function useAttempt() {
   const [busy, setBusy] = useState("");

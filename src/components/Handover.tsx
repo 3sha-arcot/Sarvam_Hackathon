@@ -113,7 +113,8 @@ export function Handover({ task, lang: first, workspace }: { task: Task; lang: L
       <JobLine job={doc.job} onStop={() => void doc.stop()} />
       {document_ && <a className="button-line" href={document_.url}>Save the {LANGUAGES[doc.job!.language!].name} page{doc.job!.sample ? " (sample, not translated)" : ""}</a>}
 
-      {dubbing && f.dub.state !== "off" && (
+      {dubbing && f.dub.state === "off" && !dub.job && <p className="border-t border-line pt-3 text-soft">Dubbing: {f.dub.why} {f.dub.instead}</p>}
+      {dubbing && (f.dub.state !== "off" || dub.job) && (
         <details className="border-t border-line pt-3">
           <summary className="py-1.5 font-semibold">Say it yourself, dubbed into {LANGUAGES[lang].name}</summary>
           <div className="mt-3 flex flex-col gap-3">

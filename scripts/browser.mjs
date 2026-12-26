@@ -339,6 +339,31 @@ const JOURNEYS = {
     await page.waitForFunction(() => fetch("/api/state").then((r) => r.json()).then((s) => s.tasks.some((t) => t.status === "done")));
   },
 
+  async "a slow server and a used-up feature both say so"(visitor) {
+    const page = await visitor();
+    await page.goto(`${HOME}/board`);
+    await press(page, /^Jump to/);
+    await page.route("**/api/tasks/*/done", async (r) => { await new Promise((go) => setTimeout(go, 5500)); await r.continue(); });
+    await press(page, NOT_DONE);
+    await sees(page, "Still working. This is taking longer than usual.");
+    await shot(page, "slow");
+    await inspect(page, "The board, still working");
+    await page.getByRole("button", { name: "Call the carpenter" }).waitFor();
+    assert.equal(await page.getByText("Still working.").count(), 0);
+
+    await page.route("**/api/workspace", async (r) => {
+      const got = await r.fetch(), body = await got.json();
+      Object.assign(body.features.document, { state: "off", why: "Kal Pakka has spent its budget for today. It comes back tomorrow." });
+      await r.fulfill({ response: got, json: body });
+    });
+    await page.goto(`${HOME}/inbox`);
+    await sees(page, "Kal Pakka has spent its budget for today.");
+    await page.getByLabel("The chat").waitFor(); // pasting still works
+    await page.waitForTimeout(400); // the chosen one fades in
+    await shot(page, "used-up");
+    await inspect(page, "The inbox, with nothing left for today");
+  },
+
   async "the game opens a call"(visitor) {
     const page = await visitor();
     await page.goto(`${HOME}/game`);

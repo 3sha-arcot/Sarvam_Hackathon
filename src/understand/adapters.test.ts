@@ -8,6 +8,7 @@ import { check, dictate } from "./dictate";
 import { plainText, readExtract, readParse, startParse } from "./document";
 import { embed } from "./embed";
 import { fromQuotation, toFound } from "./multi-draft";
+import { Plan } from "./teammate";
 import { NO_DAY } from "./day";
 import { ask, ProviderError, safeUrl, send } from "./provider";
 import { detect, lost, translate, translateExactly } from "./translate";
@@ -231,4 +232,10 @@ it("goes by what a file is, not what it says it is", () => {
   expect(fileType(b("%PDF-1.7"))).toBe("application/pdf");
   expect(fileType(b("<svg onload=x>"))).toBeNull();
   expect(fileType(b("<!doctype html>"))).toBeNull();
+});
+
+it("cuts a long note from the teammate, but keeps its plan", () => {
+  const plan = Plan.parse({ asOf: "2026-12-26", topActions: [], drafts: [], questions: ["Which day?"], limitations: ["x".repeat(400)] });
+  expect(plan.questions).toEqual(["Which day?"]);
+  expect(plan.limitations[0]).toHaveLength(300);
 });

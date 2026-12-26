@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import type { Artifact, JobView, Proposal, TeammatePlan, Workspace } from "@/contracts/extras";
 import type { AppState } from "@/contracts/types";
@@ -76,6 +76,11 @@ export function Teammate({ state, workspace, onUse }: {
   const { job, follow, stop } = useJob(() => void attempt("", async () => setGot((await api<Latest>("/api/teammate")).latest)));
   const title = (id: string) => state.tasks.find((t) => t.id === id)?.title ?? "A task";
   const { state: works, why, instead } = workspace.features.teammate;
+  useEffect(() => { // the last plan is still there after a reload. If it can't be read, you can ask again
+    let here = true;
+    if (works !== "off") api<Latest>("/api/teammate").then(({ latest }) => { if (here) setGot((g) => g ?? latest); }, () => {});
+    return () => { here = false; };
+  }, [works]);
   const drop = (d: Proposal, approve: boolean) => attempt("Saving…", async () => {
     await api(`/api/teammate/drafts/${d.id}`, { approve });
     setGot((g) => g && { ...g, plan: { ...g.plan, drafts: g.plan.drafts.map((x) => (x.id === d.id ? { ...x, state: approve ? "approved" : "rejected" } : x)) } });

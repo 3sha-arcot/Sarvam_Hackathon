@@ -14,6 +14,7 @@ It builds `mac/build/Pakku.app` and opens it. To keep the app, drag it into Appl
 
 - **Click** it to add a reminder or someone's promise. **Drag** it by its thread. High up it hangs on a nail, and near the bottom it drops to its feet.
 - The strip on its forehead and the menu bar both count down to the next thing.
+- Leave it alone for 3 minutes and it makes a bed and goes to sleep, or press ⌃⌥⌘Z to send it there now. It gets up when you touch it, or when a reminder comes close.
 - Clicks beside the pet go to the window behind it.
 
 | Keys, from any app | What it does |
@@ -22,6 +23,7 @@ It builds `mac/build/Pakku.app` and opens it. To keep the app, drag it into Appl
 | ⌃⌥⌘D | The most urgent one is done. A promise asks you first |
 | ⌃⌥⌘S | 10 more minutes |
 | ⌃⌥⌘P | Tickle it |
+| ⌃⌥⌘Z | Put it to bed, or wake it |
 | ⌃⌥⌘H | Hide it, or call it back |
 
 macOS itself uses none of these. It doesn't tell us when another app does, so if one acts oddly, look there first.

@@ -1,7 +1,7 @@
 // How the pet feels, and when it speaks up. Plain code decides both, from the time that is left.
 import type { AppState } from "@/contracts/types";
 
-export type Mood = "asleep" | "happy" | "alert" | "nervous" | "panic" | "late" | "party" | "loved" | "dizzy" | "hanging";
+export type Mood = "asleep" | "sleepy" | "happy" | "alert" | "nervous" | "panic" | "late" | "party" | "loved" | "dizzy" | "hanging";
 
 /** One thing the pet keeps an eye on. Your own reminders have a time. A promise has a day, so it counts to 6 pm. */
 export interface Item {
@@ -64,6 +64,16 @@ export function leftWords(ms: number): string {
   if (hours < 24) return `${hours} ${hours === 1 ? "ghanta" : "ghante"}`;
   return `${Math.round(left / DAY)} din`;
 }
+
+/** Left alone, it makes its bed and then sleeps in it. At night it doesn't wait long. */
+export type Rest = "making" | "in";
+const MAKING = 3000;
+export function restFor(idle: number, night: boolean): Rest | null {
+  const start = night ? 20_000 : 3 * MIN;
+  return idle < start ? null : bedAfter(idle - start);
+}
+/** The same, from the moment it's sent to bed. */
+export const bedAfter = (ms: number): Rest => (ms < MAKING ? "making" : "in");
 
 /** Deep in the night there is nothing to chase. */
 export const isNight = (now: number) => {

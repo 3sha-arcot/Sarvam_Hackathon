@@ -10,7 +10,7 @@ import { T, useWords } from "../Locale";
 import { useCalm } from "../use-look";
 import { Creature, STRIPS } from "./Creature";
 import { say, type Moment } from "./lines";
-import { byTime, HOUR, isNight, leftWords, MIN, moodFor, popsFor, popsPassed, promisesOn, remindersAsItems, type Item, type Mood } from "./mood";
+import { bedAfter, byTime, HOUR, isNight, leftWords, MIN, moodFor, popsFor, popsPassed, promisesOn, remindersAsItems, restFor, type Item, type Mood } from "./mood";
 import { PetPanel, type View } from "./PetPanel";
 import { FROM_MAC, onMac, tell, type FromMac } from "./shell";
 import { play } from "./sounds";
@@ -46,6 +46,8 @@ function Living({ desk = false, roams = false, board, saved }: Props & { saved: 
   const [scraps, setScraps] = useState(0);
   const [grabbed, setGrabbed] = useState(false);
   const [walking, setWalking] = useState(false);
+  const [touched, setTouched] = useState(now); // when someone last had anything to do with it
+  const [sent, setSent] = useState<number | null>(null); // when you sent it to bed
   const [macPinned, setMacPinned] = useState(false);
   const [adding, setAdding] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -70,16 +72,21 @@ function Living({ desk = false, roams = false, board, saved }: Props & { saved: 
 
   const feeling: Mood = top ? moodFor(top, now) : "happy";
   const base: Mood = feeling !== "happy" ? feeling : waiting ? "alert" : isNight(now) && !view && !bubble ? "asleep" : "happy";
-  const mood: Mood = grabbed ? "hanging" : flash?.mood ?? base;
   const urgent = feeling === "nervous" || feeling === "panic" || feeling === "late";
+  const engaged = !!view || !!bubble || !!flash || grabbed || adding || hidden;
+  // By itself it stays up while something is close or someone waits for you. Sent to bed, it sleeps until it has to speak.
+  const bed = engaged || walking ? null : sent !== null ? bedAfter(now - sent) : urgent || waiting ? null : restFor(now - touched, isNight(now));
+  const mood: Mood = grabbed ? "hanging" : flash?.mood ?? (bed === "making" ? "sleepy" : bed ? "asleep" : base);
   const isYou = !!waiting && !urgent && !flash && !grabbed;
   const today = new Intl.DateTimeFormat("en-IN", { timeZone: "Asia/Kolkata", weekday: "short", day: "numeric" }).format(now);
   const label = grabbed ? "Arre!" : flash?.label || (isYou ? "Aap" : top ? (top.due > now ? leftWords(top.due - now) : "Ho gaya?") : today);
 
   // --- What it says and how it looks for a moment
+  const stir = () => { setTouched(Date.now()); setSent(null); };
   /** A question waits for its answer, unless the board beside it asks the same thing. */
   function speak(next: Bubble | null, ms = !next?.ask ? 5200 : board && next.ask.kind === "promise" ? 12_000 : 0) {
     clearTimeout(timers.current.quiet);
+    stir();
     setBubble(next && { ...next, since: Date.now() });
     if (next && ms) timers.current.quiet = window.setTimeout(() => setBubble(null), ms);
   }
@@ -87,6 +94,7 @@ function Living({ desk = false, roams = false, board, saved }: Props & { saved: 
     { name: saved.name, title: item?.title, left: item && leftWords(left ?? item.due - Date.now()), who: "Kisi ko" }, Math.random, bubble?.text);
   function feel(next: Mood, words: string, ms: number) {
     clearTimeout(timers.current.flash);
+    stir();
     setFlash({ mood: next, label: words });
     timers.current.flash = window.setTimeout(() => setFlash(null), ms);
   }
@@ -94,7 +102,7 @@ function Living({ desk = false, roams = false, board, saved }: Props & { saved: 
   const squish = (deep = 1) => { if (!calm) body.current?.animate({ transform: ["scale(1)", `scale(${1 + 0.14 * deep}, ${1 - 0.17 * deep})`, `scale(${1 - 0.06 * deep}, ${1 + 0.08 * deep})`, "scale(1)"] }, { duration: 420, easing: "ease-out" }); };
 
   function tickle() {
-    const asleep = mood === "asleep";
+    const asleep = mood === "asleep" || mood === "sleepy";
     squish(); sound("boop");
     feel(asleep ? "alert" : "loved", asleep ? "Hmm?" : "Hehe", 1700);
     if (!view) speak({ text: line(asleep ? "wake" : "boop") });
@@ -105,6 +113,14 @@ function Living({ desk = false, roams = false, board, saved }: Props & { saved: 
     squish(); sound("boop"); feel("loved", "Haan ji?", 1200);
     if (!saved.met) save({ met: true });
     speak(null); setProblem(""); setView("home");
+  }
+  /** Off to bed, or up again if it's already there. */
+  function sleep() {
+    if (bed) return tickle();
+    const at = Date.now();
+    if (saved.hidden) save({ hidden: false });
+    clearTimeout(timers.current.flash);
+    setView(null); speak(null); setFlash(null); setNow(at); setSent(at);
   }
   function close() { setView(null); body.current?.focus({ preventScroll: true }); }
   function hide() { setView(null); speak(null); if (mac) tell({ do: "hide" }); else save((x) => ({ hidden: !x.hidden })); }
@@ -182,6 +198,7 @@ function Living({ desk = false, roams = false, board, saved }: Props & { saved: 
   const tick = useEffectEvent(() => {
     const at = Date.now();
     setNow(at);
+    if (engaged || urgent || waiting) setTouched(at);
     if (grabbed || adding || view || document.querySelector("dialog[open]")) return;
     const said = read().said; // another tab may have said it already
     const due = items.filter((i) => popsPassed(i, at) > (said[i.key] ?? 0) && (!saved.hidden || i.kind === "reminder"));
@@ -281,7 +298,7 @@ function Living({ desk = false, roams = false, board, saved }: Props & { saved: 
     const h = hand.current;
     if (!h.down) return;
     h.down = false;
-    setGrabbed(false);
+    setGrabbed(false); stir();
     if (mac) tell({ do: "drop" }); // the app says if it's standing or hanging now
     else {
       h.atX = Math.max(0, Math.min(room.w - width, h.atX));
@@ -314,6 +331,7 @@ function Living({ desk = false, roams = false, board, saved }: Props & { saved: 
     else if (m.do === "done") done(items[0]);
     else if (m.do === "snooze") snooze(items.find((i) => i.kind === "reminder"));
     else if (m.do === "play") tickle();
+    else if (m.do === "sleep") sleep();
     else if (m.do === "tick") tick();
   });
   useEffect(() => {
@@ -347,7 +365,7 @@ function Living({ desk = false, roams = false, board, saved }: Props & { saved: 
   useEffect(() => { tell({ do: "next", at: Number.isFinite(next) ? next : null }); }, [next]);
 
   // --- A walk now and then
-  const free = roams && saved.roam && !calm && !pinned && !hidden && !grabbed && !view && !bubble && !flash && !adding && (base === "happy" || base === "alert");
+  const free = roams && saved.roam && !calm && !pinned && !hidden && !grabbed && !view && !bubble && !flash && !adding && !bed && (base === "happy" || base === "alert");
   const stroll = useEffectEvent(() => {
     const far = (60 + Math.random() * 150) * (Math.random() < 0.5 ? -1 : 1), seconds = Math.abs(far) / 48;
     if (mac) tell({ do: "walk", by: far, seconds });
@@ -371,7 +389,7 @@ function Living({ desk = false, roams = false, board, saved }: Props & { saved: 
   function key(e: KeyboardEvent) {
     if (e.key === "Escape") { if (view) close(); else speak(null); return; }
     if (e.metaKey || e.ctrlKey || e.altKey || e.target !== body.current) return;
-    const what = { n: open, d: () => done(items[0]), s: () => snooze(items.find((i) => i.kind === "reminder")), p: tickle, h: hide, "?": () => { open(); setView("keys"); } }[e.key.toLowerCase()];
+    const what = { n: open, d: () => done(items[0]), s: () => snooze(items.find((i) => i.kind === "reminder")), p: tickle, z: sleep, h: hide, "?": () => { open(); setView("keys"); } }[e.key.toLowerCase()];
     if (what) { e.preventDefault(); what(); }
   }
 
@@ -396,7 +414,7 @@ function Living({ desk = false, roams = false, board, saved }: Props & { saved: 
             className={s.touch} data-held={grabbed || undefined}
             onPointerDown={press} onPointerMove={drag} onPointerUp={letGo} onPointerCancel={letGo}
             onClick={() => { if (hand.current.moved) hand.current.moved = false; else if (view) close(); else open(); }}>
-            <Creature mood={mood} label={label} strip={saved.strip} paper={saved.paper} wear={saved.wear} you={isYou} pinned={pinned && !grabbed} walking={walking} calm={calm} />
+            <Creature mood={mood} label={label} strip={saved.strip} paper={saved.paper} wear={saved.wear} you={isYou} pinned={pinned && !grabbed} walking={walking} bed={bed} calm={calm} />
           </button>
         </div>
         {scraps > 0 && <Scraps many={scraps} strip={STRIPS[saved.strip][1]} />}

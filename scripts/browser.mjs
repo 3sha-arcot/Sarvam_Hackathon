@@ -109,6 +109,47 @@ const JOURNEYS = {
     await page.clock.runFor(1500);
     await page.getByRole("status").filter({ hasText: "Dawai" }).waitFor();
   },
+  async "Pakku makes a bed when it's left alone, and gets up for you and for a reminder"(visitor) {
+    const page = await visitor({ viewport: { width: 1360, height: 860 } });
+    await page.clock.install({ time: new Date("2026-12-26T12:00:00+05:30") });
+    await page.goto(`${HOME}/pet`);
+    await page.clock.runFor(1500);
+    const bedOf = () => petOn(page).locator("[data-mood]").getAttribute("data-bed");
+    await petOn(page).press("p");
+    await page.clock.runFor(170_000);
+    assert.equal(await bedOf(), null);
+    await page.clock.runFor(16_500); // the 3 minutes start when it has stopped talking
+    assert.deepEqual([await bedOf(), await moodOf(page)], ["making", "sleepy"]);
+    await shot(page, "pet-making-bed");
+    await page.clock.runFor(4000);
+    assert.deepEqual([await bedOf(), await moodOf(page)], ["in", "asleep"]); // hanging from its nail
+    await shot(page, "pet-jhoola");
+    await petOn(page).press("p");
+    assert.deepEqual([await bedOf(), await moodOf(page)], [null, "alert"]);
+    await page.evaluate(() => { // on the floor, with something due in 20 minutes
+      const from = Date.now(), pet = JSON.parse(localStorage.getItem("kal-pakka-pet"));
+      localStorage.setItem("kal-pakka-pet", JSON.stringify({ ...pet, spots: { page: { x: 0.8, up: 0 } }, reminders: [{ id: "a", text: "Chai", from, due: from + 20 * 60_000 }] }));
+      dispatchEvent(new Event("kal-pakka-pet-change"));
+    });
+    await page.clock.runFor(200_000);
+    assert.equal(await bedOf(), "in");
+    await inspect(page, "The pet in bed");
+    await shot(page, "pet-bed");
+    await page.clock.runFor(10 * 60_000);
+    assert.deepEqual([await bedOf(), await moodOf(page)], [null, "nervous"]); // it's up before the time comes
+    await page.getByRole("status").filter({ hasText: "Chai" }).waitFor();
+    await petOn(page).press("z"); // sent to bed, although something is close
+    assert.deepEqual([await bedOf(), await moodOf(page)], ["making", "sleepy"]);
+    await page.clock.runFor(4000);
+    assert.deepEqual([await bedOf(), await moodOf(page)], ["in", "asleep"]);
+    await petOn(page).press("z");
+    assert.equal(await bedOf(), null);
+    await page.clock.runFor(2000);
+    await petOn(page).press("z");
+    await page.clock.runFor(8 * 60_000);
+    assert.equal(await bedOf(), null); // the time has come, so it's up and says so
+    await page.getByRole("status").filter({ hasText: "Chai" }).waitFor();
+  },
   async "Pakku's keys never clash with typing, and a promise asks before it closes"(visitor) {
     const page = await visitor();
     await page.goto(`${HOME}/pet`);

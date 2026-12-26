@@ -280,7 +280,8 @@ final class Pakku: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScriptMe
 
     private let keys: [(name: String, key: Int, letter: String, what: String)] = [
         ("Talk to it, add something", kVK_ANSI_K, "k", "add"), ("The most urgent one is done", kVK_ANSI_D, "d", "done"),
-        ("10 more minutes", kVK_ANSI_S, "s", "snooze"), ("Tickle it", kVK_ANSI_P, "p", "play"), ("Hide", kVK_ANSI_H, "h", "hide"),
+        ("10 more minutes", kVK_ANSI_S, "s", "snooze"), ("Tickle it", kVK_ANSI_P, "p", "play"),
+        ("Put it to bed, or wake it", kVK_ANSI_Z, "z", "sleep"), ("Hide", kVK_ANSI_H, "h", "hide"),
     ]
 
     private func makeBar() {
@@ -339,7 +340,7 @@ final class Pakku: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScriptMe
         send(["do": what])
     }
 
-    /// Control, Option and Command together: macOS uses none of these five. No permission is needed for them.
+    /// Control, Option and Command together: macOS uses none of these six. No permission is needed for them.
     private func listenForKeys() {
         var kind = EventTypeSpec(eventClass: OSType(kEventClassKeyboard), eventKind: UInt32(kEventHotKeyPressed))
         InstallEventHandler(GetApplicationEventTarget(), { _, event, me in

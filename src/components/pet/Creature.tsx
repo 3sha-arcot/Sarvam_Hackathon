@@ -1,4 +1,4 @@
-import type { Mood } from "./mood";
+import type { Mood, Rest } from "./mood";
 import s from "./pet.module.css";
 
 // A little tear-off calendar page. Its forehead strip is the countdown, and its thread is its ear.
@@ -10,12 +10,13 @@ export type Paper = keyof typeof PAPERS;
 export type Wear = keyof typeof WEARS;
 
 const INK = "#14273d", GOLD = "#f0a91f", BLUSH = "#f4a07c", TEAR = "#8fd0ee";
-interface Props { mood: Mood; label: string; strip: Strip; paper: Paper; wear: Wear; /** It's waiting for you. The only time it's red. */ you?: boolean; pinned?: boolean; walking?: boolean; calm?: boolean; className?: string }
+interface Props { mood: Mood; label: string; strip: Strip; paper: Paper; wear: Wear; /** It's waiting for you. The only time it's red. */ you?: boolean; pinned?: boolean; walking?: boolean; bed?: Rest | null; calm?: boolean; className?: string }
 
 const line = { fill: "none", stroke: INK, strokeWidth: 4.5, strokeLinecap: "round", strokeLinejoin: "round" } as const;
 
 function Eye({ x, mood }: { x: number; mood: Mood }) {
   if (mood === "asleep") return <path {...line} d={`M${x - 10} 119q10 9 20 0`} />;
+  if (mood === "sleepy") return <path {...line} d={`M${x - 10} 119q10 3 20 0`} />;
   if (mood === "party" || mood === "loved") return <path {...line} strokeWidth={5} d={`M${x - 10} 123q10-14 20 0`} />;
   if (mood === "dizzy") return <path {...line} strokeWidth={3.2} className={s.spiral} style={{ transformOrigin: `${x}px 118px` }} d={`M${x} 118c3-3 6 1 3 4s-9 1-9-4 6-10 12-7 8 11 3 16`} />;
   if (mood === "panic") return <><circle cx={x} cy={118} r={13.5} fill="#fff" stroke={INK} strokeWidth={3.6} /><circle cx={x} cy={118} r={4.2} fill={INK} /></>;
@@ -33,6 +34,7 @@ function Eye({ x, mood }: { x: number; mood: Mood }) {
 function Mouth({ mood }: { mood: Mood }) {
   switch (mood) {
     case "asleep": return <ellipse cx={100} cy={136} rx={4.2} ry={5} fill={INK} />;
+    case "sleepy": return <g className={s.yawn}><ellipse cx={100} cy={138} rx={9} ry={10.5} fill={INK} /><path d="M94 144q6-5 12 0-2.500 4-6 4t-6-4Z" fill={BLUSH} /></g>;
     case "alert": return <path {...line} strokeWidth={4} d="M95 135q5 2.5 10 0" />;
     case "nervous": case "dizzy": return <path {...line} strokeWidth={3.8} d="M88 136q4-5 8 0t8 0 8 0" />;
     case "panic": return <><path d="M89 141q0-10 11-10t11 10-11 10-11-10Z" fill={INK} /><path d="M93 146q7-5 14 0-3 4-7 4t-7-4Z" fill={BLUSH} /></>;
@@ -72,7 +74,7 @@ function OnHead({ mood, wear }: { mood: Mood; wear: Wear }) {
     <g><path d="m66 58-5-32 19 14 20-23 20 23 19-14-5 32q-34-7-68 0Z" fill={GOLD} stroke={INK} strokeWidth={4} strokeLinejoin="round" />
       {[61, 100, 139].map((x) => <circle key={x} cx={x} cy={x === 100 ? 17 : 26} r={4.6} fill="#fffaf0" stroke={INK} strokeWidth={3} />)}<circle cx={100} cy={46} r={4.4} fill="#2f8f83" /></g>
   );
-  if (mood === "asleep") return ( // a nightcap
+  if (mood === "asleep" || mood === "sleepy") return ( // a nightcap
     <g><path d="M60 57C64 20 104 6 134 18c22 9 32 26 34 46-9-14-22-19-30-9l-2 3Z" fill="#7ea6cf" stroke={INK} strokeWidth={4} strokeLinejoin="round" />
       <path d="M92 17q12 10 11 34M122 15q14 10 16 32" fill="none" stroke="#fffaf0" strokeWidth={4} strokeLinecap="round" opacity={0.75} />
       <path d="M56 58q42-9 86 0" fill="none" stroke={INK} strokeWidth={14} strokeLinecap="round" /><path d="M57 58q41-8.5 84 0" fill="none" stroke="#fffaf0" strokeWidth={6.5} strokeLinecap="round" /><circle cx={168} cy={68} r={7.5} fill="#fffaf0" stroke={INK} strokeWidth={3.6} /></g>
@@ -80,14 +82,37 @@ function OnHead({ mood, wear }: { mood: Mood; wear: Wear }) {
   return null;
 }
 
+const WOOD = "#c98a4b", PATCHES = ["#8fd0ee", "#ffe0a3", "#b9dcc0", "#f4c3a8", "#cdbfe6"];
+/** The back of its bed. On a nail there is no floor, so the bed hangs from it like a jhoola. */
+const Bed = ({ hangs }: { hangs: boolean }) => (
+  <g className={s.bed}>
+    {hangs && [[100, 8, 17, 62], [100, 8, 183, 62]].map(([a, b, c, d]) => <g key={c} fill="none" strokeLinecap="round"><path d={`M${a} ${b} ${c} ${d}`} stroke={INK} strokeWidth={9} /><path d={`M${a} ${b} ${c} ${d}`} stroke={GOLD} strokeWidth={4} /></g>)}
+    <path d="M17 196V82q83-52 166 0v114Z" fill={WOOD} stroke={INK} strokeWidth={4.5} strokeLinejoin="round" />
+    <path d="M30 92q70-40 140 0" fill="none" stroke="#fffaf0" strokeOpacity={0.45} strokeWidth={4} strokeLinecap="round" />
+    {[17, 183].map((x) => <g key={x}><path d={`M${x} 74v126`} stroke={INK} strokeWidth={15} strokeLinecap="round" /><path d={`M${x} 74v126`} stroke={WOOD} strokeWidth={7} strokeLinecap="round" /><circle cx={x} cy={66} r={8} fill={GOLD} stroke={INK} strokeWidth={4} /></g>)}
+    <path className={s.pillow} d="M36 92q64-10 128 0 12 2 9 14-4 24 0 46 2 12-9 12H36q-11 0-9-12 4-22 0-46-3-12 9-14Z" fill="#fff" stroke={INK} strokeWidth={4} strokeLinejoin="round" />
+  </g>
+);
+/** A patchwork quilt, pulled up to its chin, with both hands on the edge. */
+const Quilt = ({ page }: { page: string }) => (
+  <g className={s.quilt}>
+    {PATCHES.map((colour, i) => <path key={colour} d={`M${15 + i * 34} 170h34L${46 + i * 36} 200h-36Z`} fill={colour} />)}
+    <path d="M49 170l-3 30M83 170l-1 30M117 170l1 30M151 170l3 30" fill="none" stroke={INK} strokeOpacity={0.4} strokeWidth={2.2} strokeDasharray="4 5" strokeLinecap="round" />
+    <path d="M15 170l-5 30h180l-5-30" fill="none" stroke={INK} strokeWidth={4.5} strokeLinejoin="round" />
+    <path d="M14 171q86-15 172 0" fill="none" stroke={INK} strokeWidth={18} strokeLinecap="round" />
+    <path d="M14 171q86-15 172 0" fill="none" stroke="#fffaf0" strokeWidth={10} strokeLinecap="round" />
+    {[64, 136].map((x) => <ellipse key={x} cx={x} cy={164} rx={9.5} ry={8} fill={page} stroke={INK} strokeWidth={4} />)}
+  </g>
+);
+
 const EAR: Partial<Record<Mood, string>> = {
   alert: "M80 58C72 6 128 6 120 58", late: "M80 58C62 40 34 40 40 58S92 60 112 58", nervous: "M80 58C64 26 100 16 120 58",
   panic: "M80 58C70 4 130 4 120 58", dizzy: "M80 58C62 40 40 52 58 62S96 62 112 58",
 };
 
-export function Creature({ mood, label, strip, paper, wear, you = false, pinned = false, walking = false, calm = false, className = "" }: Props) {
+export function Creature({ mood, label, strip, paper, wear, you = false, pinned = false, walking = false, bed = null, calm = false, className = "" }: Props) {
   const page = PAPERS[paper][1], top = you ? "#c4202f" : STRIPS[strip][1];
-  const up = pinned || mood === "hanging", covered = mood === "party" || mood === "asleep" || wear === "helmet" || wear === "crown";
+  const up = pinned || mood === "hanging", tucked = bed === "in", covered = mood === "party" || mood === "asleep" || mood === "sleepy" || wear === "helmet" || wear === "crown";
   const hold = mood === "nervous" || mood === "loved"; // hands on its face
   const arms = hold ? <>
     <Limb className={s.armL} at="40px 150px" d="M40 152q11-1 17-9" fill={page} />
@@ -97,18 +122,21 @@ export function Creature({ mood, label, strip, paper, wear, you = false, pinned 
     <Limb className={s.armR} at="158px 130px" d="M158 130q15 3 18 20" fill={page} />
   </>;
   return (
-    <svg aria-hidden viewBox="0 0 200 208" className={`${s.pet} ${className}`} data-mood={mood} data-up={up || undefined} data-walking={walking || undefined} data-calm={calm || undefined}>
+    <svg aria-hidden viewBox="0 0 200 208" className={`${s.pet} ${className}`} data-mood={mood} data-up={up || undefined} data-walking={walking || undefined} data-bed={bed ?? undefined} data-calm={calm || undefined}>
       <g className={s.hop}>
         {/* the thread: a taut loop when it hangs, a floppy ear when it stands */}
-        {(up || !covered) && <>
+        {bed && <Bed hangs={pinned} />}
+        {(up ? !tucked : !covered) && <>
           <path d={up ? "M80 58 100 6l20 52" : EAR[mood] ?? "M80 58C70 16 130 16 120 58"} className={s.ear} fill="none" stroke={INK} strokeWidth={10} strokeLinecap="round" strokeLinejoin="round" />
           <path d={up ? "M80 58 100 6l20 52" : EAR[mood] ?? "M80 58C70 16 130 16 120 58"} className={s.ear} fill="none" stroke={GOLD} strokeWidth={4.6} strokeLinecap="round" strokeLinejoin="round" />
         </>}
         {pinned && <g><circle cx={100} cy={8} r={7.5} fill="#c9d2d6" stroke={INK} strokeWidth={3.6} /><circle cx={98} cy={6} r={2.2} fill="#fff" /></g>}
-        <Limb className={s.legL} at="80px 176px" d="M80 174v18" fill={GOLD} />
-        <Limb className={s.legR} at="120px 176px" d="M120 174v18" fill={GOLD} />
+        {!tucked && <>
+          <Limb className={s.legL} at="80px 176px" d="M80 174v18" fill={GOLD} />
+          <Limb className={s.legR} at="120px 176px" d="M120 174v18" fill={GOLD} />
+        </>}
         <g className={s.body}>
-          {!hold && arms}
+          {!hold && !tucked && arms}
           {/* the pages under this one */}
           <path d="M43 78h115l2 94q0 10-10 10H51q-10 0-10-10Z" fill="#cdbf9f" stroke={INK} strokeWidth={4.5} strokeLinejoin="round" />
           <path d="M42 170q58 8 117 0" fill="none" stroke={INK} strokeWidth={2} opacity={0.35} />
@@ -134,6 +162,7 @@ export function Creature({ mood, label, strip, paper, wear, you = false, pinned 
           <OnHead mood={mood} wear={wear} />
           {wear === "genda" && <Genda x={48} y={60} />}
         </g>
+        {tucked && <Quilt page={page} />}
         {(mood === "nervous" || mood === "panic") && <path className={s.sweat} d="M168 84q8 11 0 16-8-5 0-16Z" fill={TEAR} stroke={INK} strokeWidth={3} strokeLinejoin="round" />}
         {mood === "panic" && <path className={`${s.sweat} ${s.second}`} d="M30 90q8 11 0 16-8-5 0-16Z" fill={TEAR} stroke={INK} strokeWidth={3} strokeLinejoin="round" />}
         {mood === "late" && [66, 134].map((x, i) => <path key={x} className={`${s.tear} ${i ? s.second : ""}`} d={`M${x} 128q7 9 0 14-7-5 0-14Z`} fill={TEAR} stroke={INK} strokeWidth={2.6} strokeLinejoin="round" />)}

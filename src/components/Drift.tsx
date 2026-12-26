@@ -43,7 +43,9 @@ export function Drift() {
       last = now;
       if (now - looked > 350) { // where the words are now
         looked = now;
-        words = Array.from(document.querySelectorAll(WORDS), (e) => e.getBoundingClientRect()).filter((r) => r.width && r.bottom > -20 && r.top < h + 20);
+        // Measuring a part the browser has skipped would make it draw that part, and fetch its font.
+        words = Array.from(document.querySelectorAll(WORDS)).filter((e) => e.checkVisibility?.({ contentVisibilityAuto: true }) ?? true)
+          .map((e) => e.getBoundingClientRect()).filter((r) => r.width && r.bottom > -20 && r.top < h + 20);
       }
       pen.clearRect(0, 0, w, h);
       bits.forEach((b, i) => {

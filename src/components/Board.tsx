@@ -54,11 +54,11 @@ export function Board({ state, onAct, busy = false, fresh = [], extras }: {
               const last = i === tasks.length - 1 && !backTo;
               const tone = toneOf(state, task);
               const row: RowProps = { state, task, onAct, busy, fresh: isNew, extras, tone: last ? null : tone };
-              // The pages above the one you point at fade. Their words never do, so they stay readable.
+              // The pages above the one you point at lose their colour, and only their thread fades. Paper never does, so it stays readable.
               const dim = from >= 0 && i < from;
               return (
                 <li key={task.id} id={`task-${task.id}`} style={indent(i)} onPointerEnter={(e) => { if (e.pointerType === "mouse" && tasks.length > 1) setLit(task.id); }}
-                  className={`ms-[calc(var(--i)*var(--step))] [&_.lit]:transition-[opacity,filter] [&_.lit]:duration-300 ${dim ? "[&_.lit]:opacity-78 [&_.lit]:grayscale" : ""}`}>
+                  className={`ms-[calc(var(--i)*var(--step))] [&_.lit]:transition-[filter] [&_.lit]:duration-300 [&_.thread]:transition-opacity [&_.thread]:duration-300 ${dim ? "[&_.lit]:grayscale [&_.thread]:opacity-25" : ""}`}>
                   {task.owner === "you" && task.status === "open"
                     ? <You key={extras?.draft?.taskId === task.id ? extras.draft.id : ""} {...row} /> : <Row {...row} />}
                   {!last && <Between tone={tone} fresh={!!tasks[i + 1] && fresh.includes(tasks[i + 1].id)} straight={i >= 4} />}

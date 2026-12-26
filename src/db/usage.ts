@@ -17,6 +17,7 @@ const PRODUCTS = {
   translate_document: { unit: "page", paise: 500, session: 6, ip: 12, all: 40 },
   translate: { unit: "1,000 letters", paise: 200, session: 60, ip: 120, all: 600 },
   detect: { unit: "text", paise: 4, session: 40, ip: 80, all: 600 },
+  saaras: { unit: "clip, up to 30 seconds", paise: 49, session: 8, ip: 16, all: 100 },
   dictate: { unit: "clip, up to 30 seconds", paise: 25, session: 8, ip: 16, all: 100 },
   tts: { unit: "clip, up to 1,500 letters", paise: 300, session: 8, ip: 16, all: 100 },
   memory: { unit: "search", paise: 5, session: 40, ip: 80, all: 600 },

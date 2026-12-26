@@ -307,6 +307,9 @@ describe("languages", () => {
     const start = await (await me.call(callsRoute.POST, { body: { taskId: task.id } })).json();
     expect(start).toMatchObject({ mode: "text", language: "kn-IN" });
     expect(start.greeting).toMatch(/AI/);
+    await me.call(workspaceRoute.POST, { body: { contactId: task.contactId, lang: "ta-IN" } });
+    const { getCall } = await import("./calls");
+    expect((await getCall(me.id, start.callId)).variables.language).toBe("kn-IN");
     const at = { params: { id: start.callId } };
     const said = await me.call(sayRoute.POST, { ...at, body: { text: "ದಯವಿಟ್ಟು ಇನ್ನು ಮುಂದೆ ಫೋನ್ ಮಾಡಬೇಡಿ" } });
     expect(said.status).toBe(200);

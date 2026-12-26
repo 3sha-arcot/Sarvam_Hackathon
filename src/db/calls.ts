@@ -5,7 +5,7 @@ import { applyReply } from "./apply";
 import { indianMidnight, minutesSince, START_WITHIN_MINUTES } from "./clock";
 import { UserError } from "./errors";
 import { callVariables, RESERVED_MINUTES } from "./limits";
-import { contactLang } from "./preferences";
+import { bookedLanguage } from "./preferences";
 import { findTask, getSnapshot, getState } from "./state";
 import type { Note } from "./timeline";
 import { store, type CallEdit, type SavedCall } from "./store";
@@ -20,7 +20,7 @@ export async function getCall(sessionId: string, callId: string):
   const [s, call] = await Promise.all([getSnapshot(sessionId), store().loadCall(sessionId, callId)]);
   if (!call) throw new UserError(404, "We couldn't find that call.");
   const task = findTask(s, call.taskId);
-  return { ...call, variables: callVariables(s, task, call.type, await contactLang(sessionId, task.contactId)) };
+  return { ...call, variables: callVariables(s, task, call.type, await bookedLanguage(sessionId, callId, task.contactId)) };
 }
 
 /** For the next typed line. Refuses a call that is over, or a chat that has gone on too long. */

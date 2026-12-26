@@ -105,7 +105,7 @@ export interface CallStart {
   variables: Record<string, string>; // agent_variables
   language?: Lang;                   // what the contact speaks. Missing means Hindi, as before
   greeting?: string;                 // the first line, when it isn't the Hindi one
-  note?: string;                     // why this is a typed call, when we have a better reason than the cap
+  note?: string;                     // why this is a typed call, in a sentence to show: a limit that is used up, or a language our agent can't speak
 }
 
 export interface CallResult {

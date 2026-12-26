@@ -1,3 +1,4 @@
+import type { LocaleContext, LocalizedEvidence } from "./locales.ts";
 // Shared types. Only lane A merges changes here. See docs/CONTRACTS.md.
 // Dates are always YYYY-MM-DD strings in Indian time.
 import type { Lang } from "./extras.ts";
@@ -68,6 +69,7 @@ export interface Understanding {
 
 /** Shown to the user for "Is this right?" before anything is saved. */
 export interface TaskDraft {
+  localizedEvidence?: LocalizedEvidence;
   title: string;
   contactName: string | null;
   words: string;
@@ -85,6 +87,7 @@ export interface LinkProposal {
 }
 
 export interface AppState {
+  localeContext?: LocaleContext;
   today: string;
   kind: "story" | "game" | "own"; // "own" starts empty and follows the real date
   tasks: Task[];
@@ -94,6 +97,7 @@ export interface AppState {
 }
 
 export interface CallStart {
+  localeContext?: LocaleContext;
   callId: string;
   mode: "voice" | "text";            // "text" when the cap is reached
   type: CallType;

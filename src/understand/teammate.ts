@@ -53,18 +53,21 @@ export async function giveResults(talk: string, requestId: string, results: { to
   return got.responseId ?? null;
 }
 
+/** Notes for you to read. A long one is cut, because throwing away the whole plan for it helps nobody. */
+const Note = z.string().transform((t) => (t.length > 300 ? `${t.slice(0, 299).trimEnd()}…` : t));
+
 /** What it may send back. Everything in here is only a suggestion until our code has checked it. */
 export const Plan = z.object({
   asOf: z.string(),
   topActions: z.array(z.object({
-    taskRef: z.string(), action: z.string().max(60), reason: z.string().max(300), evidenceRefs: z.array(z.string()).max(8),
+    taskRef: z.string(), action: z.string().max(60), reason: Note, evidenceRefs: z.array(z.string()).max(8),
   })).max(5),
   drafts: z.array(z.object({
     taskRef: z.string(), kind: z.enum(["answer", "handover", "follow_up"]), text: z.string().min(1).max(600),
     evidenceRefs: z.array(z.string()).max(8),
   })).max(5),
-  questions: z.array(z.string().max(300)).max(5),
-  limitations: z.array(z.string().max(300)).max(5),
+  questions: z.array(Note).max(5),
+  limitations: z.array(Note).max(5),
 });
 export type Plan = z.infer<typeof Plan>;
 

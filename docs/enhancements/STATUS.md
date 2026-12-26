@@ -1,16 +1,16 @@
 # Where the expansion stands
 
-**26 December 2026.** The first part is merged and live, in PR #36 and #37. The live site has the new features switched off, because its database doesn't have the new tables. The rest is on `a/E3-finish-the-plan`, not merged.
+**26 December 2026.** The first part is merged and live, in PR #36 and #37. The live site has the new features switched off, because its database doesn't have the new tables. PR #38 is merged too. The live test of the teammate is on `b/E4-teammate-live`.
 
-**Tried with a real key:** Document AI, translation, embeddings, Dictate, Bulbul, dubbing sound and video, Voice Agents, Saaras, Prism and 105B. **Not yet:** the hosted teammate, which needs its own key.
+**Tried with a real key:** Document AI, translation, embeddings, Dictate, Bulbul, dubbing sound and video, Voice Agents, Saaras, Prism, 105B and the hosted teammate on Managed Agents.
 
 | State | Cards | Means |
 |---|---|---|
-| `VERIFIED_LIVE` | 48 | Works with real Sarvam calls |
+| `VERIFIED_LIVE` | 55 | Works with real Sarvam calls |
 | `VERIFIED` | 75 | Done and checked, and it needs nothing live |
-| `TESTED_FAKE` | 7 | Built and tested with made-up answers from Sarvam. Its live test is still to do |
-| `PARTLY` | 32 | Some of it is done. The note says what is missing |
-| `BLOCKED` | 25 | Can't go on without a key, an account, a person or the team |
+| `TESTED_FAKE` | 2 | Built and tested with made-up answers from Sarvam. Its live test is still to do |
+| `PARTLY` | 34 | Some of it is done. The note says what is missing |
+| `BLOCKED` | 21 | Can't go on without a key, an account, a person or the team |
 | `NOT_APPLICABLE` | 4 | We chose not to |
 | `NOT_STARTED` | 0 | Not begun |
 
@@ -18,7 +18,7 @@ Only `VERIFIED` and `VERIFIED_LIVE` cards are ticked in the [master plan](../KAL
 
 ## To carry on
 
-1. Add `SARVAM_AGENT_KEY`, then run `npm run teammate:setup` once, and `evals/products.ts` again.
+1. Ask on Discord whether an agent on Managed Agents counts as Cowork. Until they say yes, don't tick Cowork.
 2. Add the three Supabase settings, run `npm run db:migrate`, set `DB_EXTRAS=1`, and try it on a preview link before the live one.
 3. Have someone who speaks each language read what `evals/languages.ts` prints.
 4. Make one voice call with a person and a phone, and let five people try the app.
@@ -33,7 +33,7 @@ Only `VERIFIED` and `VERIFIED_LIVE` cards are ticked in the [master plan](../KAL
 | G03 | `VERIFIED` | `npm ci` and `npm run check` pass from a clean clone. Live smoke test: no key |
 | G04 | `PARTLY` | Baseline is `acdb194`. No screenshots of it were kept |
 | G05 | `VERIFIED` | Done |
-| G06 | `PARTLY` | Every product but Managed Agents was tried |
+| G06 | `VERIFIED_LIVE` | Every product was tried, Managed Agents on 26 December |
 | G07 | `VERIFIED` | Done |
 | G08 | `VERIFIED` | Tests fail if sample mode touches the network. Every sample is labelled on screen |
 | G09 | `VERIFIED` | Done |
@@ -44,7 +44,7 @@ Only `VERIFIED` and `VERIFIED_LIVE` cards are ticked in the [master plan](../KAL
 | G14 | `PARTLY` | The teammate still needs a real run |
 | P01 | `BLOCKED` | Needs the team's accounts |
 | P02 | `BLOCKED` | Needs the team's accounts |
-| P03 | `PARTLY` | Six of seven are proven live |
+| P03 | `PARTLY` | All seven work live, but the seventh is Managed Agents. Nobody has confirmed that it counts as Cowork |
 | P04 | `VERIFIED` | Settings, "What works here today" |
 | ARC01 | `VERIFIED` | [CONTRACTS.md](../CONTRACTS.md), section 7 |
 | ARC02 | `VERIFIED` | [CONTRACTS.md](../CONTRACTS.md), section 7 |
@@ -112,16 +112,16 @@ Only `VERIFIED` and `VERIFIED_LIVE` cards are ticked in the [master plan](../KAL
 | MED05 | `VERIFIED` | Three things to tick before the link to save appears |
 | MED06 | `PARTLY` | Video, sound and subtitles work live. The cost isn't measured, and nobody who speaks Kannada has checked it |
 | MED07 | `NOT_APPLICABLE` | We never copy a voice |
-| COW01 | `BLOCKED` | Needs a key |
-| COW02 | `BLOCKED` | Needs a key |
-| COW03 | `TESTED_FAKE` | Tests: `jobs.test.ts`. An attempt to change something is refused |
-| COW04 | `TESTED_FAKE` | Tests: `jobs.test.ts`. An attempt to change something is refused |
-| COW05 | `TESTED_FAKE` | Tests: `jobs.test.ts`. An attempt to change something is refused |
-| COW06 | `TESTED_FAKE` | Tests: `jobs.test.ts`. An attempt to change something is refused |
-| COW07 | `PARTLY` | `npm run teammate:setup -- schedule` is written. It has never run |
-| COW08 | `TESTED_FAKE` | Tests: `jobs.test.ts`. An attempt to change something is refused |
-| COW09 | `BLOCKED` | Needs a key |
-| COW10 | `PARTLY` | `npm run teammate:setup -- schedule` is written. It has never run |
+| COW01 | `PARTLY` | The usual Sarvam key works, and the Voice Agents key doesn't. Still to ask: does it count as Cowork, and what does a run cost? |
+| COW02 | `PARTLY` | Made, saved as a version and deployed on Managed Agents. Not made in Cowork itself |
+| COW03 | `VERIFIED_LIVE` | 26 Dec: the deployed agent read three test boards and changed nothing. Its three functions run on our server |
+| COW04 | `VERIFIED_LIVE` | 26 Dec: the deployed agent read three test boards and changed nothing. It has no function that can |
+| COW05 | `VERIFIED_LIVE` | 26 Dec: the deployed agent read three test boards and changed nothing. 12 to 17 seconds each |
+| COW06 | `VERIFIED_LIVE` | The deployed instructions are in `agent/teammate/skill.md` |
+| COW07 | `PARTLY` | `npm run teammate:setup -- schedule` is written, not run, because it costs credits every day |
+| COW08 | `VERIFIED_LIVE` | 26 Dec, in the app: a plan, a reload, and a draft we kept. No task changed |
+| COW09 | `PARTLY` | Real runs on Managed Agents, and orders hidden in a quote were ignored. The cost isn't known, and Cowork isn't confirmed |
+| COW10 | `PARTLY` | Conversations are deleted after each run, and there is no schedule. Remove the agent after the hackathon |
 | VOICE01 | `VERIFIED` | SDK still pinned at 0.0.42 |
 | VOICE02 | `PARTLY` | The setting exists. No agent in another language has been made |
 | VOICE03 | `TESTED_FAKE` | Fixed lines for each language, and typed calls work |
@@ -130,7 +130,7 @@ Only `VERIFIED` and `VERIFIED_LIVE` cards are ticked in the [master plan](../KAL
 | VOICE06 | `VERIFIED_LIVE` | 26 Dec: 5.3 seconds cut from a real call, by the app's own code run alone. The recording took about 100 seconds to appear, and until then the app says so |
 | LLM01 | `VERIFIED` | Phase 4 tests pass |
 | LLM02 | `VERIFIED` | Tests: `adapters.test.ts`, `jobs.test.ts` |
-| LLM03 | `PARTLY` | Live: orders in a photo, a chat and two replies changed nothing. The hosted teammate is only tested with made-up answers |
+| LLM03 | `VERIFIED_LIVE` | Orders in a photo, a chat, two replies and the hosted teammate's own evidence changed nothing |
 | LLM04 | `NOT_APPLICABLE` | Optional. A picture can't prove work is finished, and nothing here needs it |
 | LLM05 | `VERIFIED_LIVE` | 84 replies: Prism 82, 105B alone 78. All written by Claude |
 | IMP01 | `VERIFIED` | Tests: `impact.test.ts`. Numbers: `evals/blockers.ts` |
@@ -195,7 +195,7 @@ Only `VERIFIED` and `VERIFIED_LIVE` cards are ticked in the [master plan](../KAL
 | MILE06 | `VERIFIED_LIVE` | 26 Dec: a person's recording through the real button and recorder, up to a saved answer |
 | MILE07 | `VERIFIED_LIVE` | Summary and answer, in Hindi and Kannada |
 | MILE08 | `VERIFIED_LIVE` | 26 Dec: a 10-second video from Hindi to Kannada |
-| MILE09 | `BLOCKED` | Needs a key |
+| MILE09 | `PARTLY` | Managed Agents works live in the app. Whether it counts as Cowork is still to ask |
 | MILE10 | `VERIFIED_LIVE` | A real voice call, with a computer voice as the contractor |
 | MILE11 | `VERIFIED` | In sample mode, in a browser and in tests |
 | MILE12 | `PARTLY` | No native speakers |

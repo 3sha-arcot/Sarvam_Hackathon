@@ -1,11 +1,11 @@
 # Kal Pakka Expansion Release Report
 
-**26 December 2026. Not finished yet.** Six of the seven new products work with a real key. The hosted teammate needs a key we don't have. The live site has the new code, with the new features switched off until its database is updated.
+**26 December 2026. Not finished yet.** All seven new parts work with a real key. The seventh is on Managed Agents, and nobody has confirmed that it counts as Cowork. The live site has the new code, with the new features switched off until its database is updated.
 
 - **Baseline SHA:** `acdb194`. **On `main` and live:** `68171ee`
 - **Lanes, branches and merged PRs:** one agent did all four lanes. [#36](https://github.com/3sha-arcot/Sarvam_Hackathon/pull/36) and [#37](https://github.com/3sha-arcot/Sarvam_Hackathon/pull/37) are merged. The rest is on `a/E3-finish-the-plan`
-- **Actual products verified live:** 10 of 11. New: Document AI, translation, Token Factory, Dictate, Bulbul and Content Studio. From before: Voice Agents, Saaras, Prism and 105B. Not tried: Managed Agents
-- **Organizer-accepted product categories:** none confirmed. Managed Agents may not count as Cowork
+- **Actual products verified live:** 10 of the 11 on the form, all but Cowork. New: Document AI, translation, Token Factory, Dictate, Bulbul and Content Studio. From before: Voice Agents, Saaras, Prism and 105B. Managed Agents works too, but it isn't on the form by that name
+- **Organizer-accepted product categories:** the form lists the 11 names. Managed Agents may not count as Cowork
 - **Actual tested languages:** 11 live, with one sentence for each check and a computer voice. No native speaker has checked any of the other 10
 - **Features and where to find them:** [PRODUCT_EVIDENCE.md](PRODUCT_EVIDENCE.md)
 - **Database and settings:** one new migration, `001_expansion.sql`, which only adds. New settings: `DB_EXTRAS`, `SARVAM_OFF`, `DAILY_RUPEES`, `SARVAM_AGENT_KEY`, `SARVAM_TEAMMATE_ID`, `SARVAM_AGENT_LOCALES`

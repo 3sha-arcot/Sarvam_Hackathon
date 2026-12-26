@@ -14,7 +14,7 @@ Read in Sarvam's docs and **tried with a real key on 26 December 2026**, except 
 | Bulbul | `POST /text-to-speech`, `bulbul:v4-flash`, MP3 | [tts.ts](../../src/voice/tts.ts) | Really, 26 Dec |
 | Content Studio | `POST /dubbing/jobs`, upload, `/start`, `/live-status`, `/export-status` | [dubbing.ts](../../src/voice/dubbing.ts) | Really, 26 Dec, with sound and with a 10-second video |
 | Saaras, long recordings | Batch jobs with speaker labels | [meeting.ts](../../src/understand/meeting.ts) | Really, 26 Dec, with 37 seconds. Two similar computer voices got one label |
-| Managed Agents | `https://chat.sarvamclaw.sarvam.ai`, `/v1/conversations`, `/v1/responses` | [teammate.ts](../../src/understand/teammate.ts) | **Made-up answers only** |
+| Managed Agents | `https://chat.sarvamclaw.sarvam.ai`, `/v1/conversations`, `/v1/responses` | [teammate.ts](../../src/understand/teammate.ts) | Really, 26 Dec |
 | Voice Agents, Saaras, Prism, 105B | As in [SARVAM.md](../SARVAM.md) | Phase 4 | Really, 26 Dec |
 
 ## What the real calls taught us
@@ -30,7 +30,7 @@ Read in Sarvam's docs and **tried with a real key on 26 December 2026**, except 
 - **A call's recording** took about 100 seconds to appear. Until then it's a 404, so the app says it isn't ready.
 - **Prism reads what you show it.** Asked for the day in a heading, it gave the day of the line below. We now show it only the one line.
 - **Odia** is `od-IN` for speech, Bulbul and translation, but `or-IN` for Dictate, dubbing and Document AI. `forDocs` in `languages.ts` changes it.
-- **Managed Agents** takes `Authorization: Bearer` and `X-Panja-Origin: managed_agents`, not the usual key header.
+- **Managed Agents** takes `Authorization: Bearer` and `X-Panja-Origin: managed_agents`, not the usual key header. The usual `SARVAM_API_KEY` value works. It sometimes writes more than the 300 letters we allow, so we cut long notes.
 - **Dubbing** copies voices when there is more than one speaker, whatever we ask for. So we always say there is one.
 - **Upload addresses** belong to another company. Our key never goes there. Azure also needs `x-ms-blob-type: BlockBlob`.
 - **Redirects:** a request with our key never follows one. If Sarvam ever redirects, the log shows a 307.

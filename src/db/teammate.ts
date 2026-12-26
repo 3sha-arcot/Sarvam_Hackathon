@@ -7,6 +7,7 @@ import { toAppState, type Snapshot } from "@/core/changes";
 import { plainDigits } from "@/core/languages";
 import { impacts } from "@/core/impact";
 import { riskOf } from "@/core/risk";
+import { saidBy } from "@/core/said";
 import { ProviderError } from "@/understand/provider";
 import { lost } from "@/understand/translate";
 import { askTeammate, closeTalk, giveResults, openTalk, Plan, readPlan, turnStatus, type ToolCall } from "@/understand/teammate";
@@ -50,7 +51,7 @@ export async function runTool(sessionId: string, s: Snapshot, call: Pick<ToolCal
     if (!task) return no("There is no such task.");
     const events = await historyOf(sessionId, s, task.id);
     return reply({ taskRef: task.id, evidence: events.filter((e) => e.quote).slice(-8).map((e) =>
-      ({ evidenceRef: e.id, saidBy: e.actor === "you" ? "owner" : "worker", day: e.storyDay, quote: e.quote })) });
+      ({ evidenceRef: e.id, saidBy: saidBy(e) === "you" ? "owner" : "worker", day: e.storyDay, quote: e.quote })) });
   }
   if (call.name === "read_blocker_impact") {
     if (!task) return no("There is no such task.");
@@ -131,9 +132,9 @@ export async function checkTeammate(who: Visitor, job: Of<"job">): Promise<Check
     const next = await giveResults(talk, requestId, results);
     return { state: "processing", step: "Looking at your board", remote: { turn: next ?? turn, rounds: String(Number(rounds) + 1) }, waitMs: 2500 };
   }
+  if (now.status !== "completed") await closeTalk(talk);
   if (now.status !== "completed") return { state: "failed", step: null, problem: "The teammate stopped early. Your board already shows what to do next." };
-  const plan = await readPlan(talk, turn);
-  await closeTalk(talk);
+  const plan = await readPlan(talk, turn).finally(() => closeTalk(talk)); // even if the plan can't be used
   return finish(checkPlan(s, plan, known, false), job);
 }
 

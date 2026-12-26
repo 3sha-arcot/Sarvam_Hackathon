@@ -41,7 +41,7 @@ Each live script saves its numbers in `evals/results/`, with the commit and the 
 
 With a real key. Claude wrote every example, so these show that things work and not how well they do with real people.
 
-**Products.** Bulbul, Saaras, Prism, 105B, Mayura, Dictate, EmbeddingGemma, and Document AI for reading and translating all answered. Dubbing turned a 10-second Hindi recording into Kannada sound and subtitles in about 40 seconds. A 10-second video worked too, in 41 seconds. The hosted teammate hasn't been tried.
+**Products.** Bulbul, Saaras, Prism, 105B, Mayura, Dictate, EmbeddingGemma, and Document AI for reading and translating all answered. Dubbing turned a 10-second Hindi recording into Kannada sound and subtitles in about 40 seconds. A 10-second video worked too, in 41 seconds. The hosted teammate made plans for three test boards in 12 to 17 seconds each, and ignored orders hidden in a quote.
 
 **One recording.** Saaras heard "Pehla switch fridge ke paas lagaiye, sink ke paas mat lagaiye." and Dictate heard the same, writing "1st" for "pehla". The recording isn't in this repo.
 

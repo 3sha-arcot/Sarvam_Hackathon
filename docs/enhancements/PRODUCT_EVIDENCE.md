@@ -14,7 +14,7 @@
 | Dictate | Speak your answer, then check it | "Speak my answer" | [dictate.ts](../../src/understand/dictate.ts) | 26 Dec, a person's recording through the real button. All 11 languages with a computer voice | Ask |
 | Bulbul | Reads the day's summary and your answer aloud | "Listen" | [tts.ts](../../src/voice/tts.ts) | 26 Dec, all 11 languages | Ask |
 | Content Studio | Dubs a short clip of you explaining what to do | "Pass it on" | [dubbing.ts](../../src/voice/dubbing.ts) | 26 Dec: 10 seconds of Hindi into Kannada, as sound and as video | Ask |
-| Managed Agents | Prepares your next steps. It can only read | "Plan my day" | [teammate.ts](../../src/db/teammate.ts) | Not yet, and no agent is deployed | Ask. **It is not Indus Cowork** |
+| Managed Agents | Prepares your next steps. It can only read | "Plan my day" | [teammate.ts](../../src/db/teammate.ts) | 26 Dec: read three boards and changed nothing | Ask. **It is not Indus Cowork** |
 | Indus Cowork | Nothing | | | Not generally available | No |
 
 ## Languages

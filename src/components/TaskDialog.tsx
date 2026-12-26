@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import type { Artifact, EvidenceRef, Lang, TaskEvent, Workspace } from "@/contracts/extras";
 import type { AppState, Task } from "@/contracts/types";
 import { LANGUAGES } from "@/core/languages";
+import { saidBy } from "@/core/said";
 import { riskOf } from "@/core/risk";
 import { api, problemIn } from "./api";
 import { Dialog } from "./Dialog";
@@ -100,7 +101,7 @@ function Event({ e, state, workspace }: { e: TaskEvent; state: AppState; workspa
     <li className="border-l-2 border-foreground/30 pl-3">
       <p className="text-sm text-soft">{longDate(e.storyDay)}{state.kind === "story" && " in the story"}{real && `, saved ${real} IST`}</p>
       {e.quote && <blockquote lang={e.language ?? undefined} className="text-lg leading-snug font-semibold">“{e.quote}”</blockquote>}
-      {e.quote && <p className="text-sm text-soft">{WHO[e.actor]} said this, word for word.</p>}
+      {e.quote && <p className="text-sm text-soft">{WHO[saidBy(e)]} said this, word for word.</p>}
       {e.detail && <p>{e.detail}</p>}
       {reading && <p lang={to} className="mt-1 rounded-lg bg-paper px-3 pt-2 pb-1">{reading.text}
         <span className="block text-sm text-soft">{reading.sample ? "Sample: this isn’t a real translation." : "Translated, only to help you read."} {reading.warnings.join(" ")}</span></p>}

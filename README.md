@@ -93,6 +93,7 @@ Reminder apps assume that **you** are the one procrastinating. Kal Pakka starts 
 - **It knows a promise from a "ho jayega".** A vague answer never becomes a date on your calendar.
 - **It sees loops.** If two people are each waiting for the other, it stops calling and tells you.
 - **It's a game too.** In [Bahana Challenge](https://kal-pakka.vercel.app/game), you make the excuses and try to get past the agent.
+- **It has a pet.** [Pakku](https://kal-pakka.vercel.app/pet) is a little calendar page that watches your reminders and promises. It gets more nervous as the time runs out, and throws torn paper when you finish early. It also [lives on a Mac's desktop](mac/README.md).
 
 ## Easy to use
 

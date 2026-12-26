@@ -28,6 +28,15 @@ export const useAir = () => useSyncExternalStore(listen, () => (document.documen
 /** True when nothing should move just for show: the system asks for less motion, or "Still" was chosen. */
 export const useCalm = () => useSyncExternalStore(listen, () => calmNow().matches || document.documentElement.dataset.air === "still", () => true);
 
+const WIDE = "(min-width: 64rem)";
+function listenWide(notify: () => void) {
+  const query = matchMedia(WIDE);
+  query.addEventListener("change", notify);
+  return () => query.removeEventListener("change", notify);
+}
+/** A screen with room beside the page. */
+export const useWide = () => useSyncExternalStore(listenWide, () => matchMedia(WIDE).matches, () => false);
+
 /** The real colour behind something like "var(--thread)" in this theme, for drawing on a canvas. */
 export function colourOf(el: HTMLElement, value: string): string {
   const before = el.style.color;

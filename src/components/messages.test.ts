@@ -1,10 +1,11 @@
+import { REVIEW } from "./review";
 import { test, expect } from "vitest";
 import { LANGS, LANGUAGES } from "@/core/languages";
 import { calendarDate, htmlLanguage, MESSAGES } from "./messages";
 import { UI } from "./ui-words";
 
 test.each(LANGS)("%s has complete navigation, intake and review labels", (lang) => {
-  for (const map of [UI, MESSAGES]) {
+  for (const map of [UI, MESSAGES, REVIEW]) {
     expect(Object.keys(map[lang])).toEqual(Object.keys(map["en-IN"]));
     for (const message of Object.values(map[lang])) {
       expect(message.trim()).toMatch(LANGUAGES[lang].script);

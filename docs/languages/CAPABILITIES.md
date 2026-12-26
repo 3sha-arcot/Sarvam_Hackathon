@@ -1,8 +1,8 @@
 # Language coverage
 
-All 22 Indian languages and English passed synthetic typed intake, one Wednesday date and cross-language opt-out. These are the only pass fields in [coverage.json](coverage.json). Full live workflows verified here: 0/22. Native speaking verified here: 0/22. English is supplemental. The merge SHA is unset for this pre-merge snapshot.
+All 22 Indian languages and English passed synthetic typed intake, one Wednesday date and cross-language opt-out. See [coverage.json](coverage.json) for the per-language results. Full live workflows verified here: 0/22. Native speaking verified here: 0/22. English is supplemental. The merge SHA is unset for this pre-merge snapshot.
 
-Speech intake and formal translation have documented routes for all rows. Only [formal text translation](API_PROBES.md) was probed live. Native agent eligibility requires separate configuration and testing. Unsupported native voice uses text. The routing source is src/core/languages.ts.
+Speech intake and formal translation have documented routes for all rows. See [live probes](API_PROBES.md) for formal translation and synthetic voice. Speech synthesis followed by transcription preserved Wednesday for 10 Indian languages and English. The syntheticSpeechRoundTrip field requires documented TTS. speechIntake tracks the full upload workflow separately. Native agent eligibility requires separate configuration and testing. Unsupported native voice uses text. The routing source is src/core/languages.ts.
 
 Language | Locale | Understanding | Agent eligibility | TTS
 ---|---|---|---|---

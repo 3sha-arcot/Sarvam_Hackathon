@@ -71,7 +71,97 @@ function tone(seconds) { // a clip to "dub": a plain WAV
   return b;
 }
 
+/** Pakku, the calendar pet. Its name in the page starts with what it's called. */
+const petOn = (page) => page.getByRole("button", { name: /^Pakku\./ });
+const moodOf = (page) => petOn(page).locator("[data-mood]").getAttribute("data-mood");
+const keptBy = (page) => page.evaluate(() => JSON.parse(localStorage.getItem("kal-pakka-pet") ?? "{}"));
+
 const JOURNEYS = {
+  async "Pakku's face follows the time, and it speaks up when the time comes"(visitor) {
+    const page = await visitor();
+    await page.clock.install();
+    await page.goto(`${HOME}/pet`);
+    await page.clock.runFor(1500);
+    await petOn(page).waitFor();
+    await inspect(page, "The pet's page");
+    await press(page, "Try a 1-minute reminder");
+    const seen = [];
+    for (const ms of [3000, 20_000, 20_000, 12_000, 6000]) { await page.clock.runFor(ms); seen.push(await moodOf(page)); }
+    assert.deepEqual(seen, ["happy", "alert", "nervous", "panic", "late"]);
+    await page.getByRole("status").filter({ hasText: "Test reminder" }).waitFor();
+    await shot(page, "pet-late");
+    await press(page, "10 min aur");
+    assert.equal((await keptBy(page)).reminders.length, 1);
+    await page.clock.runFor(1000);
+    await petOn(page).press("d");
+    assert.equal(await moodOf(page), "party");
+    assert.equal((await keptBy(page)).onTime, 1);
+    await press(page, /Wapas karo/);
+    assert.deepEqual([(await keptBy(page)).reminders.length, (await keptBy(page)).onTime], [1, 0]);
+    await page.evaluate(() => { // two at the same moment: both get their turn
+      const from = Date.now(), at = (id, text) => ({ id, text, from, due: from + 5000 });
+      localStorage.setItem("kal-pakka-pet", JSON.stringify({ met: true, reminders: [at("a", "Chai"), at("b", "Dawai")] }));
+      dispatchEvent(new Event("kal-pakka-pet-change"));
+    });
+    await page.clock.runFor(6500);
+    await page.getByRole("status").filter({ hasText: "Chai" }).waitFor();
+    await press(page, "Ho gaya!");
+    await page.clock.runFor(1500);
+    await page.getByRole("status").filter({ hasText: "Dawai" }).waitFor();
+  },
+  async "Pakku's keys never clash with typing, and a promise asks before it closes"(visitor) {
+    const page = await visitor();
+    await page.goto(`${HOME}/pet`);
+    await petOn(page).press("n");
+    await page.keyboard.type("dishes h s p 5 min");
+    await inspect(page, "The pet's box");
+    await page.keyboard.press("Enter");
+    await page.waitForFunction(() => JSON.parse(localStorage.getItem("kal-pakka-pet") ?? "{}").reminders?.[0]?.text === "dishes h s p");
+    await petOn(page).press("d");
+    await petOn(page).press("n");
+    await press(page, "Add someone’s promise");
+    await page.getByPlaceholder(/budhvaar tak pakka/).fill("Tailor: blouse parso tak pakka");
+    await press(page, "Read it");
+    await page.getByLabel("The work").fill("Blouse");
+    await page.getByLabel("Who promised it").fill("Tailor");
+    await press(page, "Yes, save it");
+    await page.getByRole("dialog").waitFor({ state: "hidden" });
+    await page.getByRole("button", { name: /^Pakku\. Blouse: .* left/ }).press("d");
+    await page.getByRole("status").filter({ hasText: "Blouse" }).waitFor(); // it asks, and nothing has changed yet
+    assert.equal(await page.evaluate(() => fetch("/api/state").then((r) => r.json()).then((s) => s.tasks[0].status)), "open");
+    await press(page, "Ho gaya!");
+    await page.waitForFunction(() => fetch("/api/state").then((r) => r.json()).then((s) => s.tasks[0].status === "done"));
+  },
+  async "Pakku can be carried, dressed and hidden, and stays off a phone's board"(visitor) {
+    const page = await visitor({ viewport: { width: 1360, height: 860 } });
+    await page.goto(`${HOME}/board`);
+    await page.getByRole("button", { name: /^Pakku\. Kitchen cabinets: 2 din left/ }).waitFor();
+    const box = await petOn(page).boundingBox();
+    await page.mouse.move(box.x + 60, box.y + 60);
+    await page.mouse.down();
+    await page.mouse.move(700, 300, { steps: 10 });
+    await page.waitForTimeout(500);
+    assert.equal(await moodOf(page), "hanging");
+    await page.mouse.up();
+    const { board } = (await keptBy(page)).spots;
+    assert.ok(board.up > 300 && board.x > 0.4 && board.x < 0.6, `it was left at ${JSON.stringify(board)}`);
+    await petOn(page).click();
+    await press(page, "Dress up");
+    await page.locator("label", { hasText: "Moochh" }).click();
+    await page.getByLabel("Name").fill("Chintu");
+    await inspect(page, "The pet's wardrobe");
+    await shot(page, "pet-dress");
+    await page.keyboard.press("Escape");
+    await page.getByRole("button", { name: /^Chintu\./ }).press("h");
+    assert.deepEqual([(await keptBy(page)).wear, (await keptBy(page)).hidden], ["moochh", true]);
+    const phone = await visitor({ viewport: { width: 390, height: 844 } });
+    await phone.goto(`${HOME}/board`);
+    await phone.getByRole("button", { name: /^Jump to/ }).waitFor();
+    assert.equal(await petOn(phone).count(), 0);
+    await phone.goto(`${HOME}/pet`);
+    await petOn(phone).click();
+    await inspect(phone, "The pet on a phone");
+  },
   async "all locale choices fit a 360px board and preserve direction"(visitor) {
     const page = await visitor({ viewport: { width: 360, height: 850 } });
     await page.goto(HOME + "/board", { waitUntil: "networkidle" });

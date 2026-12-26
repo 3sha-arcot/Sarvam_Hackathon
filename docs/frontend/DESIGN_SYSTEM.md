@@ -67,6 +67,17 @@ Letter spacing is only ever tightened for Latin. Text is never split into letter
 | Problem | What happened, then what you can do. Never a code |
 | Waiting | The real step if we know it. Never a made-up percentage |
 
+## Pakku, the calendar pet
+
+One page of the same calendar, with a face. It lives on the board on wide screens, on `/pet`, and in the Mac app in `mac/`. The code is in `src/components/pet/`.
+
+- **The strip is the countdown, and the thread is its ear.** Its mood comes from the time left, worked out in `mood.ts`, never by a model.
+- **The red rule holds.** Its strip turns red only when someone is waiting for *your* answer. When it's late it cries, in the usual colours.
+- It speaks at most four times about a reminder and twice about a promise, then stays quiet.
+- By itself it only talks. It never calls anyone or changes the board, and before it closes a promise it asks.
+- With less motion, or "Nothing moves", it keeps its faces and loses its movement.
+- What it says is in `lines.ts`, in three voices. Labels are in `copy.ts` like everything else.
+
 ## Words
 
 Same voice as the app already has: short, plain and a little dry. Key moments stay in Hinglish. New lines live in `src/components/copy.ts`, in English and Hindi. For other languages it falls back to English, marked `lang="en"`, so a screen reader reads it properly and the language lane can see what's missing.

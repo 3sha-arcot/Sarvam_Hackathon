@@ -1,12 +1,13 @@
 import {
-  Anek_Bangla, Anek_Devanagari, Anek_Gujarati, Anek_Gurmukhi, Anek_Kannada, Anek_Malayalam, Anek_Odia, Anek_Tamil, Anek_Telugu,
+  Anek_Bangla, Anek_Devanagari, Anek_Gujarati, Anek_Gurmukhi, Anek_Kannada, Anek_Latin, Anek_Malayalam, Anek_Odia, Anek_Tamil, Anek_Telugu,
   Noto_Naskh_Arabic, Noto_Sans_Meetei_Mayek, Noto_Sans_Ol_Chiki,
 } from "next/font/google";
 
 // Every font is built into the app, so visitors never contact Google.
-// Roman and Hindi letters load with the page. The rest are the same family in other scripts (or Noto, where Anek has none),
+// Only Roman letters load with the page. The rest are the same family in other scripts (or Noto, where Anek has none),
 // and a browser only downloads one when its letters are on screen.
-const anek = Anek_Devanagari({ subsets: ["latin", "devanagari"], axes: ["wdth"], variable: "--font-anek" });
+const anek = Anek_Latin({ subsets: ["latin"], axes: ["wdth"], variable: "--font-anek" });
+const devanagari = Anek_Devanagari({ subsets: ["devanagari"], axes: ["wdth"], variable: "--font-devanagari", preload: false, adjustFontFallback: false });
 const bangla = Anek_Bangla({ subsets: ["bengali"], axes: ["wdth"], variable: "--font-bangla", preload: false, adjustFontFallback: false });
 const gujarati = Anek_Gujarati({ subsets: ["gujarati"], axes: ["wdth"], variable: "--font-gujarati", preload: false, adjustFontFallback: false });
 const gurmukhi = Anek_Gurmukhi({ subsets: ["gurmukhi"], axes: ["wdth"], variable: "--font-gurmukhi", preload: false, adjustFontFallback: false });
@@ -19,5 +20,5 @@ const arabic = Noto_Naskh_Arabic({ subsets: ["arabic"], variable: "--font-arabic
 const meetei = Noto_Sans_Meetei_Mayek({ subsets: ["meetei-mayek"], variable: "--font-meetei", preload: false, adjustFontFallback: false });
 const olchiki = Noto_Sans_Ol_Chiki({ subsets: ["ol-chiki"], variable: "--font-olchiki", preload: false, adjustFontFallback: false });
 
-export const fonts = [anek, bangla, gujarati, gurmukhi, kannada, malayalam, odia, tamil, telugu, arabic, meetei, olchiki]
+export const fonts = [anek, devanagari, bangla, gujarati, gurmukhi, kannada, malayalam, odia, tamil, telugu, arabic, meetei, olchiki]
   .map((f) => f.variable).join(" ");

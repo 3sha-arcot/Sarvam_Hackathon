@@ -19,7 +19,7 @@ interface Props { look: Look; top: string; middle: string; bottom?: string; big?
 export function Leaf({ look, top, middle, bottom, big = false, className = "" }: Props) {
   const size = /^\d+$/.test(middle) ? 2.4 : middle.length > 4 ? 1.3 : middle.length > 3 ? 1.6 : 2.05;
   return (
-    <div aria-hidden className={`leaf relative h-fit w-[4em] shrink-0 text-center leading-none ${big ? "text-[2.75rem]" : "text-base"} ${className}`}>
+    <div aria-hidden dir="ltr" className={`leaf relative h-fit w-[4em] shrink-0 text-center leading-none ${big ? "text-[2.75rem]" : "text-base"} ${className}`}>
       {/* the pages under this one */}
       <span className="absolute inset-x-[0.03em] -bottom-[0.1em] top-[0.6em] rounded-[0.07em] bg-paper-2 shadow-hung" />
       <span className="absolute inset-x-[0.015em] -bottom-[0.05em] top-[0.6em] rounded-[0.07em] border-b border-line bg-paper" />

@@ -128,13 +128,13 @@ function Plain({ face }: { face: number }) {
   const { strip, word, foot, look } = FACES[face];
   const [bar, ink] = look === "you" ? ["bg-red", "text-red"] : look === "date" ? ["bg-foreground", "text-foreground"] : ["bg-blank", "text-faint"];
   return (
-    <div className="leaf absolute inset-0 text-center leading-none text-[length:var(--page)]">
+    <div dir="ltr" lang="hi-Latn" className="leaf absolute inset-0 text-center leading-none text-[length:var(--page)]">
       <svg viewBox="0 0 100 40" className="absolute bottom-[calc(100%+0.33em)] left-1/2 w-[0.68em] -translate-x-1/2 overflow-visible">
         <path d="M0 42 50 2 100 42" fill="none" stroke="#d9920a" strokeWidth="1.5" /><circle cx="50" cy="2" r="3.6" fill="#5c6166" />
       </svg>
       <div className="absolute top-[-0.35em] left-[-0.06em] h-[1.68em] w-[1.12em] bg-[#1f5048] shadow-held">
         <span className="absolute inset-[0.026em] border-[0.011em] border-[#d9920a]" />
-        <p className="headline absolute inset-x-0 top-[1.2em] text-[0.158em] leading-none text-[#f3e9cf]">KAL PAKKA</p>
+        <p lang="en" className="headline absolute inset-x-0 top-[1.2em] text-[0.158em] leading-none text-[#f3e9cf]">KAL PAKKA</p>
       </div>
       <div className="absolute inset-0 overflow-hidden rounded-[2px] bg-paper shadow-[0_3px_0_var(--paper-2),0_4px_0_var(--line)]">
         <p className={`flex h-[16%] items-center justify-center pt-[0.012em] text-on-ink ${bar}`}><span className="text-[0.11em] font-bold">{strip}</span></p>

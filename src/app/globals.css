@@ -67,7 +67,7 @@
   --radius-page: 4px;
   --radius-sheet: 6px;
   --radius-control: 10px;
-  --font-sans: var(--font-anek), var(--font-bangla), var(--font-gujarati), var(--font-gurmukhi), var(--font-kannada),
+  --font-sans: var(--font-anek), var(--font-devanagari), var(--font-bangla), var(--font-gujarati), var(--font-gurmukhi), var(--font-kannada),
     var(--font-malayalam), var(--font-odia), var(--font-tamil), var(--font-telugu), var(--font-olchiki), var(--font-meetei),
     var(--font-arabic), system-ui, sans-serif;
 
@@ -162,9 +162,12 @@
 }
 
 /* Mixed-script evidence and narrow screens. */
-:lang(ur), :lang(ks), :lang(sd) { font-family: var(--font-arabic), "Geeza Pro", system-ui, sans-serif; line-height: 1.8; }
-:lang(mni) { font-family: var(--font-meetei), system-ui, sans-serif; }
-:lang(sat) { font-family: var(--font-olchiki), system-ui, sans-serif; }
+/* A list of languages, each in its own script, would fetch eleven fonts just to be read once. The computer's own will do. */
+.names, .names :is(option, label, :lang(en)) { font-family: "Anek Latin", system-ui, sans-serif; }
+/* Latin words keep our own letters. It's named without its fallback, because Arial has Arabic letters too and would win. */
+:lang(ur), :lang(ks), :lang(sd) { font-family: "Anek Latin", var(--font-arabic), "Geeza Pro", system-ui, sans-serif; line-height: 1.8; }
+:lang(mni) { font-family: "Anek Latin", var(--font-meetei), system-ui, sans-serif; }
+:lang(sat) { font-family: "Anek Latin", var(--font-olchiki), system-ui, sans-serif; }
 :lang(en) { font-family: var(--font-sans); }
 html:not([lang^="en"]) :is(.headline, .poster, .title, .button, .button-line, .button-quiet, .tag):not(:lang(en)) { line-height: 1.35; letter-spacing: normal; }
 html:not([lang^="en"]) .poster:not(:lang(en)) { font-size: clamp(2.7rem, 6.4vw, 6rem); line-height: 1.14; }

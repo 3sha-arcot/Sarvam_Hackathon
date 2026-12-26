@@ -38,9 +38,10 @@ export function KitchenStory() {
       <h2 id="story" className="title max-w-3xl"><T k="storyTitle" /></h2>
       <p className="mt-3 text-soft"><T k="storyNote" /></p>
       <div className="grid gap-x-16 lg:grid-cols-[minmax(0,25rem)_minmax(0,1fr)] xl:grid-cols-[minmax(0,32rem)_minmax(0,1fr)] xl:gap-x-24">
-        <ol ref={list} className="max-lg:flex max-lg:flex-col max-lg:gap-16 max-lg:pt-12">
+        <ol ref={list} className="motion-reduce:lg:col-span-2 max-lg:flex max-lg:flex-col max-lg:gap-16 max-lg:pt-12">
           {STEPS.map((s, i) => (
-            <li key={s.title} data-step={i} className="lg:flex lg:min-h-[66vh] lg:flex-col lg:justify-center motion-reduce:lg:min-h-0 motion-reduce:lg:py-14">
+            <li key={s.title} data-step={i} className="lg:flex lg:min-h-[66vh] lg:flex-col lg:justify-center motion-reduce:lg:grid motion-reduce:lg:min-h-0 motion-reduce:lg:grid-cols-[minmax(0,32rem)_minmax(0,1fr)] motion-reduce:lg:items-center motion-reduce:lg:gap-x-24 motion-reduce:lg:border-b motion-reduce:lg:border-line motion-reduce:lg:py-16">
+              <div>
               <h3 className="headline text-3xl leading-[1.02] sm:text-4xl xl:text-5xl xl:leading-[0.98]"><T k={s.title} /></h3>
               <p className="mt-3 text-lg leading-snug xl:mt-5 xl:text-xl xl:leading-snug"><T k={s.text} /></p>
               {s.said && (
@@ -49,7 +50,8 @@ export function KitchenStory() {
                   <figcaption className="mt-1 text-sm text-soft"><T k={s.said.by} /></figcaption>
                 </figure>
               )}
-              <div className="mt-8 lg:motion-safe:hidden"><Picture step={s} /></div>
+              </div>
+              <div className="mt-8 lg:mt-0 lg:motion-safe:hidden"><Picture step={s} /></div>
             </li>
           ))}
         </ol>

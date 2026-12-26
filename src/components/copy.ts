@@ -53,7 +53,7 @@ const COPY = {
   tear: ["Tear off a page", "एक पन्ना फाड़ें"],
   tearHint: ["Pull a corner, or press the button.", "कोना खींचें, या बटन दबाएँ।"],
   tearStop: ["Stop the pages", "पन्ने रोकें"],
-  face1: ["“Kal,” says the carpenter. Which day is that?", "मिस्त्री कहता है, “कल”। यानी कौन सा दिन?"],
+  face1: ["“Kal,” says the carpenter. Which day is that?", "बढ़ई कहता है, “कल”। यानी कौन सा दिन?"],
   face2: ["“Jaldi” isn’t a day either. So it asks again.", "“जल्दी” भी कोई दिन नहीं है। इसलिए फिर पूछता है।"],
   face3: ["He’s stuck, because the wiring isn’t done. So it asks if it may call the electrician.", "वह अटका है, क्योंकि वायरिंग नहीं हुई। तो यह बिजली वाले को कॉल करने की इजाज़त माँगता है।"],
   face4: ["The electrician is waiting too. Nobody told him where the switches go. That’s you.", "बिजली वाला भी रुका है। किसी ने बताया ही नहीं कि स्विच कहाँ लगेंगे। यानी आप।"],

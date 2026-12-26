@@ -65,9 +65,10 @@ function Says() {
   return (
     <div className="flex flex-col gap-10">
       <Words id="says" title="sayTitle" text="sayText" note="sayNote" />
-      <div>
+      {/* Drawn only when it's near, so a language's font isn't fetched by someone who never scrolls here. */}
+      <div className="[contain-intrinsic-size:auto_24rem] [content-visibility:auto]">
         <p lang={htmlLanguage(lang)} dir={direction(locale)} aria-live="polite" className="flex min-h-[4.2em] items-end text-[clamp(1.7rem,4.6vw,4rem)] leading-[1.28] font-bold sm:min-h-[2.7em]"><span key={lang} className="motion-safe:animate-arrive">{RECORDED[lang]}</span></p>
-        <div role="radiogroup" aria-labelledby="says" className="mt-7 flex flex-wrap gap-2 border-t-[3px] border-thread pt-5">
+        <div role="radiogroup" aria-labelledby="says" className="names mt-7 flex flex-wrap gap-2 border-t-[3px] border-thread pt-5">
           {(Object.keys(RECORDED) as Lang[]).map((l) => (
             <label key={l} lang={htmlLanguage(l)} className={`flex min-h-11 cursor-pointer items-center rounded-control px-4 pt-1 font-semibold transition-colors has-focus-visible:outline-3 has-focus-visible:outline-offset-2 ${l === lang ? "bg-foreground text-on-ink" : "bg-paper/70 hover:bg-paper"}`}>
               <input type="radio" name={id} className="sr-only" checked={l === lang} onChange={() => setLang(l)} />{LANGUAGES[l].own}

@@ -125,7 +125,7 @@ function fakeMany(lines: Line[], saidOn: string | null, today: string): Found[] 
     const kind: CandidateKind = /ho gaya|delivered|done/i.test(line.text) ? "completed" : /\?|please|kar dena/i.test(line.text) ? "request"
       : /wiring/i.test(line.text) && !/cabinet/i.test(line.text) && d.day === NO_DAY ? "unclear" : "firm";
     return toFound({
-      quote: line.text, exact: true, title: /wiring/i.test(line.text) && !/cabinet/i.test(line.text) ? "Wiring" : d.title,
+      quote: line.text, exact: true, title: /wiring/i.test(line.text) && !/cabinet/i.test(line.text) ? "Wiring" : d.title === "New work" ? "" : d.title,
       who: /electrician/i.test(line.text) ? "Electrician" : d.contactName, kind, day: d.day, line, warnings: [],
     }, saidOn, today);
   });

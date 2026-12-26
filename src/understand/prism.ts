@@ -7,7 +7,7 @@ import { sarvam } from "./sarvam.ts";
 
 // Each option is written as the case where it applies, because Prism scores every option on its own.
 // Short labels like "The customer" got the right answer but left it unsure. evals/chains.ts measures this.
-const REPLIES = {
+export const REPLIES = {
   firm: "They promised a specific day, date or time when it will be ready",
   vague: "They said they will do it, or that it is not done yet, but gave no specific day and blamed nobody else",
   blocked: "They cannot go on until somebody else acts first: another worker, a supplier or delivery, " +

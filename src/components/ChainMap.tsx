@@ -108,8 +108,8 @@ export function ChainMap({ state, onGo, onOpen }: {
               <button key={t.id} id={`map-${t.id}`} tabIndex={on ? 0 : -1} aria-pressed={on} onClick={() => setPicked(t.id)} onFocus={() => setPicked(t.id)} onKeyDown={(e) => key(e, t.id)}
                 onPointerEnter={(e) => { if (e.pointerType === "mouse") setOver(t.id); }} onPointerLeave={() => setOver(null)}
                 style={{ left: x - 32, top: y, width: CELL.w - 28 }}
-                className={`absolute flex cursor-pointer items-center gap-3 rounded-control text-start transition-opacity duration-300 ${bright.has(t.id) ? "" : "opacity-40"}`}>
-                <TaskLeaf task={t} className={on ? "outline-3 outline-offset-4 outline-foreground" : ""} />
+                className="absolute flex cursor-pointer items-center gap-3 rounded-control text-start">
+                <TaskLeaf task={t} className={`transition-opacity duration-300 ${bright.has(t.id) ? "" : "opacity-35"} ${on ? "outline-3 outline-offset-4 outline-foreground" : ""}`} />
                 <span className="min-w-0 pt-1 leading-tight font-bold"><bdi className="line-clamp-2">{t.title}</bdi>
                   <span className="mt-0.5 block text-sm font-normal text-soft"><bdi>{t.contactName ?? "You"}</bdi></span></span>
               </button>

@@ -54,11 +54,11 @@ export function Board({ state, onAct, busy = false, fresh = [], extras }: {
               const last = i === tasks.length - 1 && !backTo;
               const tone = toneOf(state, task);
               const row: RowProps = { state, task, onAct, busy, fresh: isNew, extras, tone: last ? null : tone };
-              // Everything between the page you point at and the one at the end stays bright.
+              // The pages above the one you point at fade. Their words never do, so they stay readable.
               const dim = from >= 0 && i < from;
               return (
                 <li key={task.id} id={`task-${task.id}`} style={indent(i)} onPointerEnter={(e) => { if (e.pointerType === "mouse" && tasks.length > 1) setLit(task.id); }}
-                  className={`ms-[calc(var(--i)*var(--step))] transition-opacity duration-300 ${dim ? "opacity-45" : ""}`}>
+                  className={`ms-[calc(var(--i)*var(--step))] [&_.lit]:transition-opacity [&_.lit]:duration-300 ${dim ? "[&_.lit]:opacity-40" : ""}`}>
                   {task.owner === "you" && task.status === "open"
                     ? <You key={extras?.draft?.taskId === task.id ? extras.draft.id : ""} {...row} /> : <Row {...row} />}
                   {!last && <Between tone={tone} fresh={!!tasks[i + 1] && fresh.includes(tasks[i + 1].id)} straight={i >= 4} />}
@@ -75,8 +75,8 @@ export function Board({ state, onAct, busy = false, fresh = [], extras }: {
 
 /** The thread from one page to the next, and what it means. */
 const Between = ({ tone, fresh, straight }: { tone: Tone; fresh: boolean; straight: boolean }) => (
-  <div className={`lit relative h-15 ps-8 ${straight ? "[--step:0px]" : ""}`}>
-    <Turn tone={tone} className={fresh ? "motion-safe:animate-grow" : ""} />
+  <div className={`relative h-15 ps-8 ${straight ? "[--step:0px]" : ""}`}>
+    <Turn tone={tone} className={`lit relative ${fresh ? "motion-safe:animate-grow" : ""}`} />
     <p className="absolute start-14 bottom-2 text-sm text-soft md:start-[calc(var(--step)+3.25rem)]">{tone === "past" ? "was waiting for" : "waiting for"}</p>
   </div>
 );

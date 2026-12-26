@@ -3,7 +3,11 @@ import { z } from "zod";
 import type { TaskDraft } from "../contracts/types.ts";
 import { resolveDate } from "../core/dates.ts";
 import { isLive } from "../voice/sarvam.ts";
-import { toDay } from "./day.ts";
+import type { Lang } from "../contracts/extras.ts";
+import { normalizeLocale } from "../core/languages.ts";
+import { conflicts, needsBridge } from "./bridge.ts";
+import { translate } from "./translate.ts";
+import { NO_DAY, toDay } from "./day.ts";
 import { fakeDraft } from "./fake.ts";
 import { askPrismMessage } from "./prism.ts";
 import { exactQuote } from "./quote.ts";
@@ -33,15 +37,25 @@ async function readDraft(text: string, saidOn: string) {
 }
 
 /** Turns a promise into a draft task. `title` is empty if they never said what the work is. `saidOn` is the day it was said, so "kal" in an old voice note is right. */
-export async function draftTask(text: string, saidOn: string): Promise<TaskDraft> {
-  const form = isLive() ? await readDraft(text, saidOn) : fakeDraft(text);
-  const due = resolveDate(form.day, saidOn);
+export async function draftTask(text: string, saidOn: string, language?: Lang): Promise<TaskDraft> {
+  const bridge = language && needsBridge(language) && isLive() ? await translate(text, language, "en-IN") : null;
+  const canonical = bridge?.text ?? text;
+  const form = isLive() ? await readDraft(canonical, saidOn) : fakeDraft(text);
+  const review = !!bridge && (bridge.warnings.length > 0 || conflicts(text, canonical, form.day, saidOn));
+  const day = review ? NO_DAY : form.day;
+  const due = resolveDate(day, saidOn);
+  const evidence = language && {
+    sourceId: crypto.randomUUID(), originalText: text, originalLocale: normalizeLocale(language),
+    translationState: review ? "needs_review" as const : bridge ? "translated" as const : "none" as const,
+    ...(bridge && { canonicalText: canonical, canonicalLocale: "en" as const, translationModel: "sarvam-translate:v1" }),
+  };
   return {
     title: blank(form.title)?.slice(0, 80) ?? "",
     contactName: blank(form.contactName)?.slice(0, 60) ?? null,
-    words: exactQuote(form.words, [text.trim()]),
+    words: (bridge ? text : exactQuote(form.words, [text.trim()])).slice(0, 500),
+    ...(evidence && { localizedEvidence: evidence }),
     saidOn,
-    day: form.day,
+    day,
     due: due !== null && due >= saidOn ? due : null, // "kal de diya tha" isn't a promise
   };
 }

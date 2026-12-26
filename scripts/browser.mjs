@@ -72,6 +72,33 @@ function tone(seconds) { // a clip to "dub": a plain WAV
 }
 
 const JOURNEYS = {
+  async "all locale choices fit a 360px board and preserve direction"(visitor) {
+    const page = await visitor({ viewport: { width: 360, height: 850 } });
+    await page.goto(HOME + "/board", { waitUntil: "networkidle" });
+    await sees(page, "Kitchen cabinets");
+    const picker = page.getByRole("combobox").first();
+    const values = await picker.locator("option").evaluateAll((os) => os.map((o) => o.value));
+    assert.equal(new Set(values).size, 23);
+    const paid = [];
+    page.on("request", (req) => { if (req.method() === "POST" && req.url().includes("/api/")) paid.push(req.url()); });
+    for (const lang of values) {
+      const tag = lang === "od-IN" ? "or-IN" : lang;
+      const dir = ["ur-IN","ks-IN","sd-IN"].includes(lang) ? "rtl" : "ltr";
+      await picker.selectOption(lang);
+      await page.waitForFunction(([tag, dir]) => document.documentElement.lang === tag &&
+        document.documentElement.dir === dir, [tag, dir], { timeout: 5000 });
+      const wide = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+      assert.equal(wide, 0, lang);
+      if (dir === "rtl" || ["sat-IN","mni-IN","or-IN"].includes(tag)) {
+        await inspect(page, tag);
+        await shot(page, "board-" + tag);
+      }
+    }
+    assert.deepEqual(paid, []);
+    await page.reload({ waitUntil: "networkidle" });
+    assert.equal(await picker.inputValue(), values.at(-1));
+  },
+
   async "the kitchen story ends with you, and your answer can be passed on"(visitor) {
     const page = await visitor();
     await dayOfTheCabinets(page);
@@ -224,14 +251,18 @@ try {
   }
   browser = await chromium.launch({ channel: "chrome", args: ["--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream"] });
   const only = process.env.ONLY;
-  await Promise.all(Object.entries(JOURNEYS).filter(([name]) => !only || name.includes(only)).map(async ([name, walk]) => {
+  // Bound concurrent tabs so cold Next.js compilation cannot starve microphone and navigation checks.
+  const journeys = Object.entries(JOURNEYS).filter(([name]) => !only || name.includes(only));
+  async function run([name, walk]) {
     const started = Date.now();
     const pages = [];
     const error = await walk(async (o) => { const p = await visitor(o); pages.push(p); return p; }).then(() => null, (err) => err);
     if (error && pages[0]) error.message += `\nOn screen: ${(await pages[0].locator("body").innerText().catch(() => "")).replace(/\s+/g, " ").slice(-700)}`;
     if (error) failed++;
     console.log(`${error ? "FAIL" : "PASS"}  ${name} (${((Date.now() - started) / 1000).toFixed(1)}s)${error ? `\n      ${error.message.split("\n").filter((l) => !/Call log/.test(l)).slice(0, 9).join("\n      ")}` : ""}`);
-  }));
+    await Promise.all(pages.map((p) => p.context().close()));
+  }
+  while (journeys.length) await Promise.all(journeys.splice(0, 3).map(run));
 } finally {
   await browser?.close();
   try { process.kill(-server.pid); } catch { /* it had already stopped */ }

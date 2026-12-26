@@ -1,0 +1,46 @@
+import { afterEach, expect, test, vi } from "vitest";
+import { POST as intake } from "@/app/api/intake/route";
+import { POST as preferences } from "@/app/api/workspace/route";
+import { POST as book } from "@/app/api/calls/route";
+import { POST as say } from "@/app/api/calls/[id]/say/route";
+import { POST as finish } from "@/app/api/calls/[id]/finish/route";
+import { CALL_WORDS } from "@/core/call-words";
+import { LANGS, normalizeLocale } from "@/core/languages";
+import { visitor } from "./testing";
+import { historyOf } from "./timeline";
+import { getSnapshot } from "./state";
+
+afterEach(() => { vi.unstubAllGlobals(); vi.unstubAllEnvs(); });
+
+test.each(LANGS)("%s sample intake, evidence, approval and cross-language opt-out", async (lang) => {
+  vi.stubEnv("SARVAM_FAKE", "1");
+  const net = vi.fn(() => { throw Error("No network expected"); });
+  vi.stubGlobal("fetch", net);
+  const me = await visitor();
+  const { day, stop } = lang === "hi-IN" ? { day: "बुधवार तक पक्का", stop: "फोन मत करना" } : CALL_WORDS[lang];
+  const body = new FormData();
+  body.set("saidOn", "2026-12-28");
+  body.set("text", day);
+  body.set("language", lang);
+  const draft = await (await me.call(intake, { body })).json();
+  expect(draft).toMatchObject({ due: "2026-12-30", localizedEvidence: { originalText: day, originalLocale: normalizeLocale(lang) } });
+  expect((await me.now()).tasks).toHaveLength(1);
+  expect((await me.add({ ...draft, title: "Sample", contactName: "Workshop" })).ok).toBe(true);
+  const task = await me.task("Sample");
+  const history = await historyOf(me.id, await getSnapshot(me.id), task.id);
+  expect(history.at(-1)).toMatchObject({ quote: day, language: lang, localizedEvidence: { originalText: day } });
+  await me.jump("2026-12-30");
+  await me.done(task.id, false);
+  await me.call(preferences, { body: { contactId: task.contactId, lang } });
+  const { callId, mode } = await (await me.call(book, { body: { taskId: task.id } })).json();
+  expect(mode).toBe("text");
+  const params = { id: callId };
+  await me.call(preferences, { body: { uiLang: "ur-IN" } });
+  expect((await me.call(say, { params, body: { text: stop } })).ok).toBe(true);
+  const done = await (await me.call(finish, { params, body: { turns: [] } })).json();
+  expect(done).toMatchObject({ outcome: "never_call_again", understanding: { quote: stop } });
+  await me.call(preferences, { body: { contactId: task.contactId, lang: "en-IN" } });
+  expect((await me.task("Sample")).status).toBe("stopped");
+  expect((await me.call(book, { body: { taskId: task.id } })).status).toBe(409);
+  expect(net).not.toHaveBeenCalled();
+});

@@ -6,6 +6,7 @@ import { CallPanel } from "@/voice/CallPanel";
 import { api, problemIn } from "./api";
 import { CallOutcome } from "./CallOutcome";
 import { bahanaPayload, buildGameCard, ROLES, roleOption, type GameCard } from "./game";
+import { DisplayLanguage, Label } from "./Locale";
 import { Leaf } from "./Leaf";
 
 type Stage = "pick" | "call" | "check" | "result";
@@ -157,6 +158,7 @@ export function GameView() {
 
   return (
     <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-8 px-5 pt-6 pb-10">
+      <DisplayLanguage />
       <header className="flex items-center gap-4">
         <Leaf look={card?.verdict === "pinned_down" ? "you" : "none"}
           top={card ? card.hinglish : "kab?"}
@@ -178,10 +180,10 @@ export function GameView() {
           <div className="grid gap-3">
             {ROLES.map((item) => (
               <button key={item.role} disabled={busy}
-                className="flex cursor-pointer flex-col items-start rounded-xl border-2 border-foreground bg-paper px-5 py-4 text-left disabled:opacity-50"
+                className="flex cursor-pointer flex-col items-start rounded-xl border-2 border-foreground bg-paper px-5 py-4 text-start disabled:opacity-50"
                 onClick={() => void startRole(item.role)}>
                 <span className="headline text-2xl">{item.label}</span>
-                <span className="text-sm text-soft">Job: {item.taskHint}</span>
+                <span className="text-sm text-soft"><Label name="work" /> · <bdi>{item.taskHint}</bdi></span>
               </button>
             ))}
           </div>

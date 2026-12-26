@@ -16,6 +16,7 @@ export function readWav(file: ArrayBuffer): Sound | null {
     const [name, size] = [tag(at), v.getUint32(at + 4, true)];
     const body = at + 8;
     if (name === "fmt ") {
+      if (size < 16 || body + 16 > file.byteLength) return null;
       const [format, bits] = [v.getUint16(body, true), v.getUint16(body + 14, true)];
       if ((format !== 1 && format !== 0xfffe) || bits !== 16) return null;
       channels = v.getUint16(body + 2, true);

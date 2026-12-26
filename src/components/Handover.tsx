@@ -2,7 +2,8 @@
 import { useEffect, useState } from "react";
 import type { Artifact, JobView, Lang, Workspace } from "@/contracts/extras";
 import type { Task } from "@/contracts/types";
-import { LANGUAGES } from "@/core/languages";
+import { htmlLanguage, MESSAGES } from "./messages";
+import { LANGUAGES, capability, normalizeLocale } from "@/core/languages";
 import { api } from "./api";
 import { useAttempt, useJob } from "./hooks";
 import { JobLine } from "./JobLine";
@@ -50,8 +51,10 @@ export function Handover({ task, lang: first, workspace }: { task: Task; lang: L
   const dub = useJob(() => {});
   const words = `${task.title}: ${task.answer}`;
   const f = workspace.features;
+  const tts = capability(normalizeLocale(lang)!, "tts").documented;
+  const dubbing = capability(normalizeLocale(lang)!, "dubbing").documented;
   const shown = text?.text ?? words;
-  const pick = (l: Lang) => { setLang(l); setText(null); setAudio(null); setCopied(false); };
+  const pick = (l: Lang) => { setLang(l); setText(null); setAudio(null); setCopied(false); setClip(null); setAgreed(false); };
 
   const send = (file: File) => attempt("Sending your clip…", async () => {
     if (file.size > 4_000_000) throw new Error("That clip is too big. Please keep it under 4 MB.");
@@ -73,7 +76,7 @@ export function Handover({ task, lang: first, workspace }: { task: Task; lang: L
     <div className="flex flex-col gap-4">
       <LangPicker label="Their language" value={lang} onPick={pick} disabled={!!busy} />
       <div className="rounded-xl bg-paper p-4">
-        <p lang={text ? lang : undefined} className="text-lg">{shown}</p>
+        <p dir="auto" lang={text ? htmlLanguage(lang) : undefined} className="text-lg">{shown}</p>
         <p className="mt-1 text-sm text-soft">{!text ? "Your approved words." : text.sample ? "Sample: this isn’t a real translation." : `Translated into ${LANGUAGES[lang].name} by Sarvam. Your words were: ${words}`}</p>
         {text?.back && <p className="mt-1 text-sm font-semibold">Turned back into your language, it says: {text.back} If that isn’t what you meant, change your words.</p>}
         {text?.warnings.map((w) => <p key={w} className="mt-1 text-sm font-semibold">{w}</p>)}
@@ -83,7 +86,8 @@ export function Handover({ task, lang: first, workspace }: { task: Task; lang: L
           <button className="button" disabled={!!busy} onClick={() => void attempt("Translating…", async () => setText(await api("/api/language", { taskId: task.id, to: lang })))}>Translate</button>
         )}
         <button className="button-line" onClick={() => void navigator.clipboard.writeText(shown).then(() => setCopied(true), () => {})}>{copied ? "Copied" : "Copy the words"}</button>
-        {f.speech.state !== "off" && !audio && (
+        {!tts && <p className="text-sm text-soft">{MESSAGES[workspace.uiLang].textOnly} · {LANGUAGES[lang].own}</p>}
+        {tts && f.speech.state !== "off" && !audio && (
           <button className="button-line" disabled={!!busy} onClick={() => void attempt("Making the sound…", async () => {
             const made = await api<{ audio: Artifact; back: string; warnings: string[] }>("/api/media/speak", { taskId: task.id, lang });
             setAudio(made.audio);
@@ -98,19 +102,19 @@ export function Handover({ task, lang: first, workspace }: { task: Task; lang: L
       {audio && (
         <div>
           <audio controls src={audio.url} className="w-full" />
-          <p lang={audio.language} className="mt-1 text-sm text-soft">{audio.sample ? "Sample: a beep, not a real voice." : audio.text}</p>
+          <p lang={htmlLanguage(audio.language)} className="mt-1 text-sm text-soft">{audio.sample ? "Sample: a beep, not a real voice." : audio.text}</p>
           <a href={audio.url} download={`handover-${audio.language}`} className="underline underline-offset-4">Save the sound</a>
         </div>
       )}
       <JobLine job={doc.job} onStop={() => void doc.stop()} />
       {document_ && <a className="button-line" href={document_.url}>Save the {LANGUAGES[doc.job!.language!].name} page{doc.job!.sample ? " (sample, not translated)" : ""}</a>}
 
-      {f.dub.state !== "off" && (
+      {dubbing && f.dub.state !== "off" && (
         <details className="border-t border-foreground/20 pt-3">
           <summary className="cursor-pointer font-semibold">Say it yourself, dubbed into {LANGUAGES[lang].name}</summary>
           <div className="mt-3 flex flex-col gap-3">
             <p className="text-soft">Record one person explaining what to do, as a video or just sound. Up to 30 seconds and 4 MB. Sarvam dubs it with a ready-made voice. We never copy yours.</p>
-            <LangPicker label="Spoken in the clip" value={from} onPick={setFrom} disabled={!!busy} />
+            <LangPicker operation="dubbing" label="Spoken in the clip" value={from} onPick={(next) => { setFrom(next); setClip(null); setAgreed(false); }} disabled={!!busy} />
             <label className="flex items-start gap-3"><input type="checkbox" className="mt-0.5 size-5 shrink-0 accent-foreground" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} />
               <span>Whoever speaks or can be seen agrees to this, and to the clip going to Sarvam.</span></label>
             <label className={`button-line has-focus-visible:outline-3 ${!agreed || busy || from === lang ? "pointer-events-none opacity-50" : ""}`}>Record or choose a clip
@@ -125,7 +129,7 @@ export function Handover({ task, lang: first, workspace }: { task: Task; lang: L
                 {sound && <audio controls src={sound.url} className="w-full" />}
                 {sound && subtitles && <a href={subtitles.url} download={`subtitles-${dub.job!.language}.vtt`} className="underline underline-offset-4">Save what it says</a>}
                 {video && <video controls playsInline src={video.url} className="w-full rounded-xl bg-black">
-                  {subtitles && <track default kind="subtitles" srcLang={dub.job!.language!} src={subtitles.url} label={LANGUAGES[dub.job!.language!].name} />}
+                  {subtitles && <track default kind="subtitles" srcLang={htmlLanguage(dub.job!.language!)} src={subtitles.url} label={LANGUAGES[dub.job!.language!].name} />}
                 </video>}
                 <figcaption className="mt-1 text-sm text-soft">{dub.job!.sample ? "Sample: your own clip, not dubbed." : `Dubbed by Sarvam with a ready-made voice.`} Your approved words are what counts.</figcaption>
                 {!dub.job!.sample && (

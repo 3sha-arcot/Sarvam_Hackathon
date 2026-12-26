@@ -1,7 +1,7 @@
 import "server-only";
 import { z } from "zod";
 import type { Lang } from "../contracts/extras.ts";
-import { forDocs } from "../core/languages.ts";
+import { forDocs, normalizeLocale, providerCode } from "../core/languages.ts";
 import { ask, BASE, modelKey, ProviderError } from "../understand/provider.ts";
 import { upload } from "../understand/upload.ts";
 
@@ -14,11 +14,14 @@ const data = <T>(form: z.ZodType<T>) => z.object({ data: form });
  * We tell Sarvam there is one speaker, because with more it copies their voices whatever we ask for.
  */
 export async function createDub(from: Lang, to: Lang): Promise<{ id: string; address: string }> {
+  const target = normalizeLocale(to);
+  const code = target && providerCode(target, "dubbing");
+  if (!code) throw new ProviderError("bad_request", "dubbing");
   const { data: job } = await ask("dubbing", JOBS, data(z.object({
     job_id: z.string().min(1), upload_url: z.string(), voice_cloning: z.boolean(),
   })), {
     headers: modelKey(), body: {
-      src_lang: forDocs(from), target_langs: [forDocs(to)], export_options: ["video", "srt"],
+      src_lang: forDocs(from), target_langs: [code], export_options: ["video", "srt"],
       voice_cloning: false, voice_id: "ishita", num_speakers: 1, editor_flow: false, job_name: "handover",
     },
   });

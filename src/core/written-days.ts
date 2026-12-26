@@ -1,4 +1,4 @@
-// Finds days that people write or say, in eleven languages. It only recognises words. dates.ts still decides the date.
+// Finds days that people write or say, in multiple scripts. It only recognises words. dates.ts still decides the date.
 import type { DayMention } from "../contracts/types.ts";
 import { WEEKDAYS } from "./dates.ts";
 import { plainDigits } from "./languages.ts";
@@ -29,10 +29,26 @@ const YESTERDAY = ["काल ", "ನಿನ್ನೆ", "நேற்று", "�
 const has = (text: string, word: string) =>
   new RegExp(`(?<![\\p{L}\\p{M}])${word}`, "iu").test(text) && (!/^[a-z]/i.test(word) || new RegExp(`\\b${word}\\b`, "i").test(text));
 
+// Long weekday names from Node 24 ICU, Sunday first. Only match whole words.
+const localWeek = [
+  /(?<![\p{L}\p{M}])(?:आर्त|रविवार|রবিবার|રવિવાર|ಭಾನುವಾರ|ഞായറാഴ്‌ച|ରବିବାର|ਐਤਵਾਰ|ஞாயிறு|ఆదివారం|দেওবাৰ|اتوار|आइतबार|आयतार|اَتھوار|آچر|रविवासरः|ᱥᱤᱸᱜᱮ|নোংমাইজিং|रबिबार|रवि दिन|ऐतबार)(?![\p{L}\p{M}])/u,
+  /(?<![\p{L}\p{M}])(?:सू|सोमवार|সোমবার|સોમવાર|ಸೋಮವಾರ|തിങ്കളാഴ്‌ച|ସୋମବାର|ਸੋਮਵਾਰ|திங்கள்|సోమవారం|সোমবাৰ|پیر|सोमबार|सोमार|ژٔندرٕروار|سومر|सोमवासरः|ᱚᱛᱮ|নিংথৌকাবা|समबार|सोम दिन)(?![\p{L}\p{M}])/u,
+  /(?<![\p{L}\p{M}])(?:मं|मंगलवार|মঙ্গলবার|મંગળવાર|ಮಂಗಳವಾರ|ചൊവ്വാഴ്‌ച|मंगळवार|ମଙ୍ଗଳବାର|ਮੰਗਲਵਾਰ|செவ்வாய்|మంగళవారం|মঙ্গলবাৰ|منگل|मङ्गलबार|मंगळार|بۆموار|اڱارو|मंगलवासरः|ᱵᱟᱞᱮ|লৈবাকপোকপা|मंगलबार|मंगल दिन)(?![\p{L}\p{M}])/u,
+  /(?<![\p{L}\p{M}])(?:बु॒ध|बुधवार|বুধবার|બુધવાર|ಬುಧವಾರ|ബുധനാഴ്‌ച|ବୁଧବାର|ਬੁੱਧਵਾਰ|புதன்|బుధవారం|বুধবাৰ|بدھ|बुधबार|بودوار|اربع|बुधवासरः|ᱥᱟᱹᱜᱩᱱ|য়ুমশকৈশা|बुध दिन)(?![\p{L}\p{M}])/u,
+  /(?<![\p{L}\p{M}])(?:विस|गुरुवार|বৃহস্পতিবার|ગુરુવાર|ಗುರುವಾರ|വ്യാഴാഴ്‌ച|ଗୁରୁବାର|ਵੀਰਵਾਰ|வியாழன்|గురువారం|বৃহস্পতিবাৰ|جمعرات|बिहिबार|बिरेस्तार|برؠسوار|خميس|गुरुवासर:|ᱥᱟᱹᱨᱫᱤ|শগোলশেন|बिस्थिबार|बृहस्पति दिन|बीरबार)(?![\p{L}\p{M}])/u,
+  /(?<![\p{L}\p{M}])(?:जुम|शुक्रवार|শুক্রবার|શુક્રવાર|ಶುಕ್ರವಾರ|വെള്ളിയാഴ്‌ച|ଶୁକ୍ରବାର|ਸ਼ੁੱਕਰਵਾਰ|வெள்ளி|శుక్రవారం|শুক্ৰবাৰ|جمعہ|शुक्रबार|शुक्रार|جُمہ|جمعو|शुक्रवासरः|ᱡᱟᱹᱨᱩᱢ|ইরাই|सुुखुरबार|शुक्र दिन)(?![\p{L}\p{M}])/u,
+  /(?<![\p{L}\p{M}])(?:छंछ|शनिवार|শনিবার|શનિવાર|ಶನಿವಾರ|ശനിയാഴ്‌ച|ଶନିବାର|ਸ਼ਨੀਵਾਰ|சனி|శనివారం|শনিবাৰ|ہفتہ|शनिबार|शेनवार|بٹوار|ڇنڇر|शनिवासरः|ᱧᱩᱦᱩᱢ|থাংজ|सनिबार|शनि दिन)(?![\p{L}\p{M}])/u,
+];
+// Inflected forms in the conversation suggestions.
+const regionalWednesday = /(?<![\p{L}\p{M}])(?:বুধবাৰে|بدھ|बुधबारसम्म|बुधवारा|بُدوار|اربع|बुधवासरपर्यन्तं|ᱥᱟᱹᱜᱩᱱ ᱢᱟᱦᱟᱸ|ꯌꯨꯝꯁꯀꯩꯁ|बुधबारसिम|बुध दिन|बुधवार|बुधबार|বুধবাৰ|بودوار|বুধবার|बुधवासरः|ᱥᱟᱹᱜᱩᱱ|য়ুমশকৈশা)(?![\p{L}\p{M}])/u;
+
 /** Every day word in the text. More than one means the text doesn't name one clear day. */
 export function dayWords(text: string): { word: Word; tense: DayMention["tense"] }[] {
   const found = new Map<Word, DayMention["tense"]>();
   for (const word of WEEKDAYS as Word[]) if (WEEK[word].some((w) => has(text, /^[a-z]/.test(w) ? w : w + DAY))) found.set(word, "future");
+  const normalized = text.normalize("NFC");
+  localWeek.forEach((pattern, i) => { if (pattern.test(normalized)) found.set(WEEKDAYS[i] as Word, "future"); });
+  if (regionalWednesday.test(text)) found.set("budhvaar", "future");
   let rest = text;
   for (const { word, clear, unclear } of NEAR.toReversed()) { // longest first: "நாளை மறுநாள்" holds "நாளை"
     const sure = clear.find((w) => has(rest, w));
@@ -59,7 +75,7 @@ export function writtenDates(text: string): string[] {
   const t = plainDigits(text);
   const dates = [
     ...[...t.matchAll(/\b(20\d\d)-(\d\d)-(\d\d)\b/g)].map((m) => real(+m[1], +m[2], +m[3])),
-    ...[...t.matchAll(/\b(\d{1,2})[/.-](\d{1,2})[/.-](20\d\d)\b/g)].map((m) => real(+m[3], +m[2], +m[1])),
+    ...[...t.matchAll(/\b(\d{1,2})[/.-](\d{1,2})[/.-](20\d\d)\b/g)].map((m) => +m[1] <= 12 && +m[2] <= 12 && +m[1] !== +m[2] ? null : real(+m[3], +m[2], +m[1])),
     ...[...t.matchAll(/\b(\d{1,2})(?:st|nd|rd|th)?\s+([a-z]{3,9}|[\u0900-\u097F]+),?\s+(20\d\d)\b/gi)].map((m) => {
       const month = Math.max(MONTHS.indexOf(m[2].slice(0, 3).toLowerCase()), HINDI_MONTHS.indexOf(m[2]));
       return month < 0 ? null : real(+m[3], month + 1, +m[1]);
@@ -76,7 +92,7 @@ export function agreedDay(picked: DayMention, text: string): DayMention {
   const none: DayMention = { word: null, inDays: null, dayOfMonth: null, tense: "unclear" };
   const words = dayWords(text);
   if (words.length === 0) return picked;
-  if (words.length > 1) return picked.word !== null && words.some((w) => w.word === picked.word && w.tense !== "past") ? picked : none;
+  if (words.length > 1) return none;
   const [{ word, tense }] = words;
   if (tense === "past") return none;
   if (picked.word !== null) return picked.word === word ? picked : none;

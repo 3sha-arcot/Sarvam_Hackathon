@@ -97,6 +97,7 @@ export interface AppState {
 }
 
 export interface CallStart {
+  recordingAvailable?: boolean;
   localeContext?: LocaleContext;
   callId: string;
   mode: "voice" | "text";            // "text" when the cap is reached

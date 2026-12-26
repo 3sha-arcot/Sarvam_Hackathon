@@ -6,6 +6,7 @@ import { CallOutcome } from "./CallOutcome";
 import { Dialog } from "./Dialog";
 import { whatChanged } from "./outcomes";
 import { scriptsToTry } from "./story";
+import { useWords } from "./Locale";
 import { who } from "./words";
 
 interface Props { task: Task; onState: (state: AppState) => void; onClose: (finished: boolean) => void }
@@ -14,6 +15,7 @@ interface Props { task: Task; onState: (state: AppState) => void; onClose: (fini
 export function CallDialog({ task: before, onState, onClose }: Props) {
   const [task] = useState(before); // the board moves on while this is open
   const [result, setResult] = useState<CallResult | null>(null);
+  const { lang, msg } = useWords();
   const them = who(task.contactName);
 
   function show(r: CallResult) {
@@ -21,10 +23,10 @@ export function CallDialog({ task: before, onState, onClose }: Props) {
     setResult(r);
   }
   return (
-    <Dialog title={result ? whatChanged(result, task).title : `Call ${them}`} careful={!result} onClose={() => onClose(result !== null)}>
+    <Dialog title={result ? whatChanged(result, task).title : `${msg.call} ${lang === "en-IN" ? them : task.contactName ?? ""}`} careful={!result} onClose={() => onClose(result !== null)}>
       {result ? <CallOutcome key={result.outcome} task={task} result={result} onState={onState} onResult={show} onClose={() => onClose(true)} /> : (
         <>
-          <p className="mb-4">This is a demo, so nobody’s phone rings. <strong>You play {them}</strong> and answer about {task.title.toLowerCase()}.</p>
+          <p lang="en" dir="ltr" className="mb-4">This is a demo, so nobody’s phone rings. <strong>You play <bdi>{them}</bdi></strong> and answer about <bdi>{task.title}</bdi>.</p>
           <CallPanel taskId={task.id} suggestions={scriptsToTry(task)} onResult={show} />
         </>
       )}

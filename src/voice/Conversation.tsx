@@ -7,12 +7,15 @@ import { connect, type Call, type CallState } from "./connect";
 import { textLimit, voiceLimitMs, type CallKind } from "./limits";
 import { forAgent } from "./script";
 import { toTry } from "./to-try";
+import { direction, localeTag, normalizeLocale } from "@/core/languages";
+import { RecordedReply } from "./RecordedReply";
+import { labels } from "./labels";
 import { addTurn } from "./turns";
 
 export interface Finished { turns: Turn[]; interactionId: string | null }
 
 interface Props {
-  start: Pick<CallStart, "callId" | "mode" | "variables" | "language" | "greeting" | "note">;
+  start: Pick<CallStart, "callId" | "mode" | "variables" | "language" | "greeting" | "note" | "recordingAvailable">;
   /** Story calls last 2 minutes; Bahana Challenge game calls last 45 seconds. */
   kind?: CallKind;
   /** Gets the agent's next typed line. `turns` already includes the new message. */
@@ -26,6 +29,11 @@ type Stage = "ready" | "connecting" | "voice" | "text" | "ended";
 
 /** One conversation, by voice or by typing. Both use the same script. */
 export function Conversation({ start, kind = "story", say, onEnd, suggestions = [] }: Props) {
+  const language = start.language ?? "hi-IN";
+  const locale = normalizeLocale(language)!;
+  const tag = localeTag(locale);
+  const l = labels[language];
+  const [recording, setRecording] = useState(false);
   const maxVoiceMs = voiceLimitMs(kind);
   const maxVoiceSec = Math.round(maxVoiceMs / 1000);
   const maxTextTurns = textLimit(kind);
@@ -107,7 +115,7 @@ export function Conversation({ start, kind = "story", say, onEnd, suggestions = 
 
   async function send(words: string) {
     const text = words.trim();
-    if (!text || waiting) return;
+    if (!text || waiting || recording) return;
     const before = live.current.turns;
     const after: Turn[] = [...before, { who: "contact", text }];
     update(after);
@@ -123,7 +131,7 @@ export function Conversation({ start, kind = "story", say, onEnd, suggestions = 
       if (live.current.gone) return;
       update(before); // give the words back so nothing is lost
       setDraft(text);
-      setNote("That didn't send. Please try again.");
+      setNote(l.error);
     } finally {
       setWaiting(false);
     }
@@ -144,7 +152,7 @@ export function Conversation({ start, kind = "story", say, onEnd, suggestions = 
   const outline = `${button} border border-foreground/30`;
 
   return (
-    <section ref={box} aria-label="Call" className="flex flex-col gap-4">
+    <section lang={tag} dir={direction(locale)} ref={box} aria-label="Call" className="flex flex-col gap-4">
       <p role="status" className="flex min-h-6 items-center gap-2 text-sm">
         {stage === "voice" && (
           <span aria-hidden className={`size-3 rounded-full ${state === "speaking"
@@ -157,9 +165,9 @@ export function Conversation({ start, kind = "story", say, onEnd, suggestions = 
       </p>
 
       {stage !== "ready" && stage !== "connecting" && (
-        <ol lang={start.language} aria-live="polite" className="flex flex-col gap-2">
+        <ol lang={tag} aria-live="polite" className="flex flex-col gap-2">
           {turns.map((t, i) => (
-            <li key={i} className={`max-w-[85%] rounded-2xl px-4 py-2 ${t.who === "agent"
+            <li dir="auto" key={i} className={`max-w-[85%] rounded-2xl px-4 py-2 ${t.who === "agent"
               ? "self-start bg-foreground/10" : "self-end bg-foreground text-background"}`}>
               <span className="sr-only">{t.who === "agent" ? "Agent: " : "You: "}</span>{t.text}
             </li>
@@ -183,29 +191,32 @@ export function Conversation({ start, kind = "story", say, onEnd, suggestions = 
       )}
       {stage === "text" && (
         <>
+          {start.recordingAvailable && start.callId !== "practice" && <RecordedReply callId={start.callId} language={language}
+            disabled={waiting || !!draft} onBusy={setRecording}
+            onDraft={(text, hint) => { setDraft(text); setNote(hint); }} />}
           <form onSubmit={(e: SubmitEvent) => { e.preventDefault(); void send(draft); }} className="flex gap-2">
-            <label className="sr-only" htmlFor="reply">Your reply</label>
-            <input id="reply" lang={start.language} autoFocus autoComplete="off" maxLength={300} value={draft}
-              onChange={(e) => setDraft(e.target.value)} placeholder={start.language ? "" : "Parso tak ho jayega…"}
+            <label className="sr-only" htmlFor="reply">{other ? l.type : "Your reply"}</label>
+            <input id="reply" dir="auto" disabled={recording || waiting} lang={tag} autoFocus autoComplete="off" maxLength={500} value={draft}
+              onChange={(e) => setDraft(e.target.value)} placeholder={start.language ? l.type : "Parso tak ho jayega…"}
               className="min-w-0 flex-1 rounded-xl border border-foreground/30 bg-transparent px-4 py-3" />
-            <button className={solid} disabled={waiting || !draft.trim()}>Send</button>
+            <button className={solid} disabled={waiting || recording || !draft.trim()}>{other ? l.send : "Send"}</button>
           </form>
           {taps.length > 0 && (
             <div className="flex flex-col gap-2">
-              <h3 className="text-sm font-semibold">Not sure what to say? Tap an answer.</h3>
+              <h3 className="text-sm font-semibold">{other ? l.type : "Not sure what to say? Tap an answer."}</h3>
               {taps.map((line) => (
-                <button key={line} lang={start.language} className={`${outline} text-left`} disabled={waiting} onClick={() => send(line)}>{line}</button>
+                <button key={line} lang={tag} className={`${outline} text-start`} disabled={waiting || recording} onClick={() => send(line)}>{line}</button>
               ))}
             </div>
           )}
-          <button className={outline} disabled={waiting} onClick={() => end(null)}>End chat</button>
+          <button className={outline} disabled={waiting || recording} onClick={() => end(null)}>{other ? l.end : "End chat"}</button>
         </>
       )}
       {suggestions.length > 0 && (stage === "ready" || stage === "connecting" || stage === "voice") && (
         <div>
           <h3 className="text-sm font-semibold">Not sure what to say? Try one of these.</h3>
           <ul className="mt-1.5 flex flex-col gap-1">
-            {suggestions.map(([line]) => <li key={line} className="text-lg leading-snug">“{line}”</li>)}
+            {(other ? toAnswer(other) : suggestions).map(([line]) => <li key={line} className="text-lg leading-snug">“{line}”</li>)}
           </ul>
         </div>
       )}

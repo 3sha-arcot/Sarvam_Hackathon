@@ -10,6 +10,7 @@ import { fakeUnderstand } from "./fake.ts";
 import { askPrism, type Judged } from "./prism.ts";
 import { contactLines } from "./quote.ts";
 import { askJson, blank, filled } from "./sarvam.ts";
+import { conflicts, needsBridge } from "./bridge.ts";
 import { translate } from "./translate.ts";
 
 const Why = z.object({ reason: z.string() });
@@ -61,8 +62,10 @@ interface Input { task: string; lastPromise: string | null; turns: Turn[]; today
 export async function understand(input: Input): Promise<Understanding> {
   const lines = contactLines(input.turns);
   if (lines.length === 0) return SAID_NOTHING;
+  const stop = lines.findLast(asksToStop);
+  if (stop) return { ...SAID_NOTHING, reply: "opt_out", quote: stop };
   if (!isLive()) return fakeUnderstand(input.turns);
-  if (input.language && input.language !== "hi-IN") return understandBoth(input, input.language, lines);
+  if (input.language && input.language !== "hi-IN" && input.language !== "en-IN") return understandBoth(input, input.language, lines);
 
   const conversation = input.turns.map((t) => `${t.who === "agent" ? "Agent" : "Contact"}: ${t.text}`).join("\n");
   const call = `The contact's own work: ${input.task}\nTheir last promise: ${input.lastPromise ?? "none"}\n\n${conversation}`;
@@ -80,38 +83,55 @@ export async function understand(input: Input): Promise<Understanding> {
   return { ...judged, day: toDay(judged.day, input.today), ...blocker, reason: blank(why.reason) };
 }
 
-/**
- * Another language is read twice: as it was said, and translated into Hindi. If the two don't agree, we ask you.
- * "Don't call me" in either one counts. The quote is always their own words.
- */
-async function understandBoth({ language, ...input }: Input, lang: Lang, lines: string[]): Promise<Understanding> {
-  const inHindi = Promise.all(input.turns.map(async (t) => ({ ...t, text: (await translate(t.text, lang, "hi-IN")).text })));
-  const [own, hindi] = await Promise.all([
-    understand(input),
-    inHindi.then((turns) => understand({ ...input, turns })).catch((err: Error) => {
-      console.error("Reading a call in translation failed:", err.message);
-      return null;
-    }),
-  ]);
-  return agree(own, hindi, lines);
+/** Translate each turn separately so only contact lines can be used as evidence.
+ * Direct languages get a second reading. A bridge never asks Prism to read unsupported scripts. */
+async function understandBoth(input: Input, lang: Lang, lines: string[]): Promise<Understanding> {
+  const { task, lastPromise, today } = input;
+  const review = { ...SAID_NOTHING, p: 0, quote: lines.at(-1)! };
+  const turns: Turn[] = [];
+  let warning = false;
+  const bridge = needsBridge(lang);
+  const own = bridge ? null : await understand({ task, lastPromise, today, turns: input.turns }).catch(() => null);
+  if (own?.reply === "opt_out") return own;
+  for (const t of input.turns) {
+    if (!t.text.trim()) continue;
+    const result = await translate(t.text, lang, "en-IN").catch(() => null);
+    if (!result) return review;
+    if (t.who === "contact") {
+      if (asksToStop(result.text)) return { ...SAID_NOTHING, reply: "opt_out", quote: t.text };
+      warning ||= result.warnings.length > 0;
+    }
+    turns.push({ who: t.who, text: result.text });
+  }
+  const english = await understand({ task, lastPromise: bridge ? null : lastPromise, today, turns }).catch(() => null);
+  if (!english) return review;
+  const translated = contactLines(turns);
+  const index = translated.lastIndexOf(english.quote);
+  if (english.reply === "opt_out") return { ...english, quote: lines[index] ?? review.quote };
+  if (warning || index < 0 || (bridge && translated.indexOf(english.quote) !== index)) return review;
+  if (!bridge) return own ? agree(own, english, lines) : review;
+  const quote = lines[index];
+  if (conflicts(quote, english.quote, english.day, today)) return { ...review, quote };
+  // A translated reminder offer alone cannot create permission to nudge someone.
+  return { ...english, quote, nudgeOk: english.nudgeOk === true ? null : english.nudgeOk };
 }
 
-export function agree(own: Understanding, hindi: Understanding | null, lines: string[]): Understanding {
-  if (own.reply === "opt_out" || hindi?.reply === "opt_out" || lines.some(asksToStop)) {
+export function agree(own: Understanding, translated: Understanding | null, lines: string[]): Understanding {
+  if (own.reply === "opt_out" || translated?.reply === "opt_out" || lines.some(asksToStop)) {
     return { ...own, reply: "opt_out", quote: lines.findLast(asksToStop) ?? own.quote };
   }
-  if (!hindi) return { ...own, p: 0 }; // read only once, so you check it
-  const same = JSON.stringify(own.day) === JSON.stringify(hindi.day);
+  if (!translated) return { ...own, p: 0 }; // read only once, so you check it
+  const same = JSON.stringify(own.day) === JSON.stringify(translated.day);
   const none = (d: DayMention) => d.word === null && d.inDays === null && d.dayOfMonth === null;
-  const day = same || none(hindi.day) ? own.day : none(own.day) ? hindi.day : NO_DAY;
+  const day = same || none(translated.day) ? own.day : none(own.day) ? translated.day : NO_DAY;
   return {
     ...own,
-    p: own.reply === hindi.reply ? Math.min(own.p, hindi.p) : 0,
-    stuckP: own.stuckWith === hindi.stuckWith ? Math.min(own.stuckP, hindi.stuckP) : 0,
+    p: own.reply === translated.reply ? Math.min(own.p, translated.p) : 0,
+    stuckP: own.stuckWith === translated.stuckWith ? Math.min(own.stuckP, translated.stuckP) : 0,
     day: agreedDay(day, lines.findLast((l) => dayWords(l).length > 0) ?? ""),
-    // These are names and a question for you, so the Hindi reading is the easier one to use.
-    reason: hindi.reason ?? own.reason, blockerTitle: hindi.blockerTitle ?? own.blockerTitle,
-    blockerContact: hindi.blockerContact ?? own.blockerContact, question: hindi.question ?? own.question,
+    // These are names and a question for you, so the English reading is the easier one to use.
+    reason: translated.reason ?? own.reason, blockerTitle: translated.blockerTitle ?? own.blockerTitle,
+    blockerContact: translated.blockerContact ?? own.blockerContact, question: translated.question ?? own.question,
   };
 }
 

@@ -16,7 +16,8 @@ async function transcript(interactionId: string, heard: number, lang?: string): 
   while (true) {
     const turns = await getTranscript(interactionId, lang).catch(() => null);
     if (turns && spoken(turns) >= heard) return turns;
-    if (Date.now() >= deadline) return turns && spoken(turns) > 0 ? turns : null;
+    // Never replace a complete browser conversation with a partial provider response.
+    if (Date.now() >= deadline) return null;
     await pause(500);
   }
 }

@@ -1,0 +1,577 @@
+[
+  {
+    "locale": "hi",
+    "dictionary": "blocked",
+    "textIntake": "pass",
+    "speechIntake": "not_run",
+    "date": "pass",
+    "optOut": "pass",
+    "blocker": "not_run",
+    "ownerAction": "not_run",
+    "localizedReply": "not_run",
+    "voiceMode": "native",
+    "voiceLive": "not_run",
+    "productInterop": "not_run",
+    "nativeReviewed": "blocked",
+    "mergedSha": null,
+    "evidenceRefs": [
+      "src/db/locale-flow.test.ts",
+      "API_PROBES.md",
+      "EVAL_REPORT.md"
+    ],
+    "blockers": [
+      "Partial UI copy",
+      "Native review and consented recordings pending"
+    ]
+  },
+  {
+    "locale": "en",
+    "dictionary": "blocked",
+    "textIntake": "pass",
+    "speechIntake": "not_run",
+    "date": "pass",
+    "optOut": "pass",
+    "blocker": "not_run",
+    "ownerAction": "not_run",
+    "localizedReply": "not_run",
+    "voiceMode": "native",
+    "voiceLive": "not_run",
+    "productInterop": "not_run",
+    "nativeReviewed": "blocked",
+    "mergedSha": null,
+    "evidenceRefs": [
+      "src/db/locale-flow.test.ts",
+      "API_PROBES.md",
+      "EVAL_REPORT.md"
+    ],
+    "blockers": [
+      "Partial UI copy",
+      "Native review and consented recordings pending"
+    ]
+  },
+  {
+    "locale": "kn",
+    "dictionary": "blocked",
+    "textIntake": "pass",
+    "speechIntake": "not_run",
+    "date": "pass",
+    "optOut": "pass",
+    "blocker": "not_run",
+    "ownerAction": "not_run",
+    "localizedReply": "not_run",
+    "voiceMode": "native",
+    "voiceLive": "not_run",
+    "productInterop": "not_run",
+    "nativeReviewed": "blocked",
+    "mergedSha": null,
+    "evidenceRefs": [
+      "src/db/locale-flow.test.ts",
+      "API_PROBES.md",
+      "EVAL_REPORT.md"
+    ],
+    "blockers": [
+      "Partial UI copy",
+      "Native review and consented recordings pending"
+    ]
+  },
+  {
+    "locale": "ta",
+    "dictionary": "blocked",
+    "textIntake": "pass",
+    "speechIntake": "not_run",
+    "date": "pass",
+    "optOut": "pass",
+    "blocker": "not_run",
+    "ownerAction": "not_run",
+    "localizedReply": "not_run",
+    "voiceMode": "native",
+    "voiceLive": "not_run",
+    "productInterop": "not_run",
+    "nativeReviewed": "blocked",
+    "mergedSha": null,
+    "evidenceRefs": [
+      "src/db/locale-flow.test.ts",
+      "API_PROBES.md",
+      "EVAL_REPORT.md"
+    ],
+    "blockers": [
+      "Partial UI copy",
+      "Native review and consented recordings pending"
+    ]
+  },
+  {
+    "locale": "te",
+    "dictionary": "blocked",
+    "textIntake": "pass",
+    "speechIntake": "not_run",
+    "date": "pass",
+    "optOut": "pass",
+    "blocker": "not_run",
+    "ownerAction": "not_run",
+    "localizedReply": "not_run",
+    "voiceMode": "native",
+    "voiceLive": "not_run",
+    "productInterop": "not_run",
+    "nativeReviewed": "blocked",
+    "mergedSha": null,
+    "evidenceRefs": [
+      "src/db/locale-flow.test.ts",
+      "API_PROBES.md",
+      "EVAL_REPORT.md"
+    ],
+    "blockers": [
+      "Partial UI copy",
+      "Native review and consented recordings pending"
+    ]
+  },
+  {
+    "locale": "mr",
+    "dictionary": "blocked",
+    "textIntake": "pass",
+    "speechIntake": "not_run",
+    "date": "pass",
+    "optOut": "pass",
+    "blocker": "not_run",
+    "ownerAction": "not_run",
+    "localizedReply": "not_run",
+    "voiceMode": "native",
+    "voiceLive": "not_run",
+    "productInterop": "not_run",
+    "nativeReviewed": "blocked",
+    "mergedSha": null,
+    "evidenceRefs": [
+      "src/db/locale-flow.test.ts",
+      "API_PROBES.md",
+      "EVAL_REPORT.md"
+    ],
+    "blockers": [
+      "Partial UI copy",
+      "Native review and consented recordings pending"
+    ]
+  },
+  {
+    "locale": "pa",
+    "dictionary": "blocked",
+    "textIntake": "pass",
+    "speechIntake": "not_run",
+    "date": "pass",
+    "optOut": "pass",
+    "blocker": "not_run",
+    "ownerAction": "not_run",
+    "localizedReply": "not_run",
+    "voiceMode": "native",
+    "voiceLive": "not_run",
+    "productInterop": "not_run",
+    "nativeReviewed": "blocked",
+    "mergedSha": null,
+    "evidenceRefs": [
+      "src/db/locale-flow.test.ts",
+      "API_PROBES.md",
+      "EVAL_REPORT.md"
+    ],
+    "blockers": [
+      "Partial UI copy",
+      "Native review and consented recordings pending"
+    ]
+  },
+  {
+    "locale": "bn",
+    "dictionary": "blocked",
+    "textIntake": "pass",
+    "speechIntake": "not_run",
+    "date": "pass",
+    "optOut": "pass",
+    "blocker": "not_run",
+    "ownerAction": "not_run",
+    "localizedReply": "not_run",
+    "voiceMode": "native",
+    "voiceLive": "not_run",
+    "productInterop": "not_run",
+    "nativeReviewed": "blocked",
+    "mergedSha": null,
+    "evidenceRefs": [
+      "src/db/locale-flow.test.ts",
+      "API_PROBES.md",
+      "EVAL_REPORT.md"
+    ],
+    "blockers": [
+      "Partial UI copy",
+      "Native review and consented recordings pending"
+    ]
+  },
+  {
+    "locale": "gu",
+    "dictionary": "blocked",
+    "textIntake": "pass",
+    "speechIntake": "not_run",
+    "date": "pass",
+    "optOut": "pass",
+    "blocker": "not_run",
+    "ownerAction": "not_run",
+    "localizedReply": "not_run",
+    "voiceMode": "native",
+    "voiceLive": "not_run",
+    "productInterop": "not_run",
+    "nativeReviewed": "blocked",
+    "mergedSha": null,
+    "evidenceRefs": [
+      "src/db/locale-flow.test.ts",
+      "API_PROBES.md",
+      "EVAL_REPORT.md"
+    ],
+    "blockers": [
+      "Partial UI copy",
+      "Native review and consented recordings pending"
+    ]
+  },
+  {
+    "locale": "ml",
+    "dictionary": "blocked",
+    "textIntake": "pass",
+    "speechIntake": "not_run",
+    "date": "pass",
+    "optOut": "pass",
+    "blocker": "not_run",
+    "ownerAction": "not_run",
+    "localizedReply": "not_run",
+    "voiceMode": "native",
+    "voiceLive": "not_run",
+    "productInterop": "not_run",
+    "nativeReviewed": "blocked",
+    "mergedSha": null,
+    "evidenceRefs": [
+      "src/db/locale-flow.test.ts",
+      "API_PROBES.md",
+      "EVAL_REPORT.md"
+    ],
+    "blockers": [
+      "Partial UI copy",
+      "Native review and consented recordings pending"
+    ]
+  },
+  {
+    "locale": "or",
+    "dictionary": "blocked",
+    "textIntake": "pass",
+    "speechIntake": "not_run",
+    "date": "pass",
+    "optOut": "pass",
+    "blocker": "not_run",
+    "ownerAction": "not_run",
+    "localizedReply": "not_run",
+    "voiceMode": "native",
+    "voiceLive": "not_run",
+    "productInterop": "not_run",
+    "nativeReviewed": "blocked",
+    "mergedSha": null,
+    "evidenceRefs": [
+      "src/db/locale-flow.test.ts",
+      "API_PROBES.md",
+      "EVAL_REPORT.md"
+    ],
+    "blockers": [
+      "Partial UI copy",
+      "Native review and consented recordings pending"
+    ]
+  },
+  {
+    "locale": "as",
+    "dictionary": "blocked",
+    "textIntake": "pass",
+    "speechIntake": "not_run",
+    "date": "pass",
+    "optOut": "pass",
+    "blocker": "not_run",
+    "ownerAction": "not_run",
+    "localizedReply": "not_run",
+    "voiceMode": "native",
+    "voiceLive": "not_run",
+    "productInterop": "not_run",
+    "nativeReviewed": "blocked",
+    "mergedSha": null,
+    "evidenceRefs": [
+      "src/db/locale-flow.test.ts",
+      "API_PROBES.md",
+      "EVAL_REPORT.md"
+    ],
+    "blockers": [
+      "Partial UI copy",
+      "Native review and consented recordings pending"
+    ]
+  },
+  {
+    "locale": "ur",
+    "dictionary": "blocked",
+    "textIntake": "pass",
+    "speechIntake": "not_run",
+    "date": "pass",
+    "optOut": "pass",
+    "blocker": "not_run",
+    "ownerAction": "not_run",
+    "localizedReply": "not_run",
+    "voiceMode": "text_fallback",
+    "voiceLive": "not_supported",
+    "productInterop": "not_run",
+    "nativeReviewed": "blocked",
+    "mergedSha": null,
+    "evidenceRefs": [
+      "src/db/locale-flow.test.ts",
+      "API_PROBES.md",
+      "EVAL_REPORT.md"
+    ],
+    "blockers": [
+      "Partial UI copy",
+      "Native review and consented recordings pending"
+    ]
+  },
+  {
+    "locale": "ne",
+    "dictionary": "blocked",
+    "textIntake": "pass",
+    "speechIntake": "not_run",
+    "date": "pass",
+    "optOut": "pass",
+    "blocker": "not_run",
+    "ownerAction": "not_run",
+    "localizedReply": "not_run",
+    "voiceMode": "text_fallback",
+    "voiceLive": "not_supported",
+    "productInterop": "not_run",
+    "nativeReviewed": "blocked",
+    "mergedSha": null,
+    "evidenceRefs": [
+      "src/db/locale-flow.test.ts",
+      "API_PROBES.md",
+      "EVAL_REPORT.md"
+    ],
+    "blockers": [
+      "Partial UI copy",
+      "Native review and consented recordings pending"
+    ]
+  },
+  {
+    "locale": "kok",
+    "dictionary": "blocked",
+    "textIntake": "pass",
+    "speechIntake": "not_run",
+    "date": "pass",
+    "optOut": "pass",
+    "blocker": "not_run",
+    "ownerAction": "not_run",
+    "localizedReply": "not_run",
+    "voiceMode": "text_fallback",
+    "voiceLive": "not_supported",
+    "productInterop": "not_run",
+    "nativeReviewed": "blocked",
+    "mergedSha": null,
+    "evidenceRefs": [
+      "src/db/locale-flow.test.ts",
+      "API_PROBES.md",
+      "EVAL_REPORT.md"
+    ],
+    "blockers": [
+      "Partial UI copy",
+      "Native review and consented recordings pending"
+    ]
+  },
+  {
+    "locale": "ks",
+    "dictionary": "blocked",
+    "textIntake": "pass",
+    "speechIntake": "not_run",
+    "date": "pass",
+    "optOut": "pass",
+    "blocker": "not_run",
+    "ownerAction": "not_run",
+    "localizedReply": "not_run",
+    "voiceMode": "text_fallback",
+    "voiceLive": "not_supported",
+    "productInterop": "not_run",
+    "nativeReviewed": "blocked",
+    "mergedSha": null,
+    "evidenceRefs": [
+      "src/db/locale-flow.test.ts",
+      "API_PROBES.md",
+      "EVAL_REPORT.md"
+    ],
+    "blockers": [
+      "Partial UI copy",
+      "Native review and consented recordings pending"
+    ]
+  },
+  {
+    "locale": "sd",
+    "dictionary": "blocked",
+    "textIntake": "pass",
+    "speechIntake": "not_run",
+    "date": "pass",
+    "optOut": "pass",
+    "blocker": "not_run",
+    "ownerAction": "not_run",
+    "localizedReply": "not_run",
+    "voiceMode": "text_fallback",
+    "voiceLive": "not_supported",
+    "productInterop": "not_run",
+    "nativeReviewed": "blocked",
+    "mergedSha": null,
+    "evidenceRefs": [
+      "src/db/locale-flow.test.ts",
+      "API_PROBES.md",
+      "EVAL_REPORT.md"
+    ],
+    "blockers": [
+      "Partial UI copy",
+      "Native review and consented recordings pending"
+    ]
+  },
+  {
+    "locale": "sa",
+    "dictionary": "blocked",
+    "textIntake": "pass",
+    "speechIntake": "not_run",
+    "date": "pass",
+    "optOut": "pass",
+    "blocker": "not_run",
+    "ownerAction": "not_run",
+    "localizedReply": "not_run",
+    "voiceMode": "text_fallback",
+    "voiceLive": "not_supported",
+    "productInterop": "not_run",
+    "nativeReviewed": "blocked",
+    "mergedSha": null,
+    "evidenceRefs": [
+      "src/db/locale-flow.test.ts",
+      "API_PROBES.md",
+      "EVAL_REPORT.md"
+    ],
+    "blockers": [
+      "Partial UI copy",
+      "Native review and consented recordings pending"
+    ]
+  },
+  {
+    "locale": "sat",
+    "dictionary": "blocked",
+    "textIntake": "pass",
+    "speechIntake": "not_run",
+    "date": "pass",
+    "optOut": "pass",
+    "blocker": "not_run",
+    "ownerAction": "not_run",
+    "localizedReply": "not_run",
+    "voiceMode": "text_fallback",
+    "voiceLive": "not_supported",
+    "productInterop": "not_run",
+    "nativeReviewed": "blocked",
+    "mergedSha": null,
+    "evidenceRefs": [
+      "src/db/locale-flow.test.ts",
+      "API_PROBES.md",
+      "EVAL_REPORT.md"
+    ],
+    "blockers": [
+      "Partial UI copy",
+      "Native review and consented recordings pending"
+    ]
+  },
+  {
+    "locale": "mni",
+    "dictionary": "blocked",
+    "textIntake": "pass",
+    "speechIntake": "not_run",
+    "date": "pass",
+    "optOut": "pass",
+    "blocker": "not_run",
+    "ownerAction": "not_run",
+    "localizedReply": "not_run",
+    "voiceMode": "text_fallback",
+    "voiceLive": "not_supported",
+    "productInterop": "not_run",
+    "nativeReviewed": "blocked",
+    "mergedSha": null,
+    "evidenceRefs": [
+      "src/db/locale-flow.test.ts",
+      "API_PROBES.md",
+      "EVAL_REPORT.md"
+    ],
+    "blockers": [
+      "Partial UI copy",
+      "Native review and consented recordings pending"
+    ]
+  },
+  {
+    "locale": "brx",
+    "dictionary": "blocked",
+    "textIntake": "pass",
+    "speechIntake": "not_run",
+    "date": "pass",
+    "optOut": "pass",
+    "blocker": "not_run",
+    "ownerAction": "not_run",
+    "localizedReply": "not_run",
+    "voiceMode": "text_fallback",
+    "voiceLive": "not_supported",
+    "productInterop": "not_run",
+    "nativeReviewed": "blocked",
+    "mergedSha": null,
+    "evidenceRefs": [
+      "src/db/locale-flow.test.ts",
+      "API_PROBES.md",
+      "EVAL_REPORT.md"
+    ],
+    "blockers": [
+      "Partial UI copy",
+      "Native review and consented recordings pending"
+    ]
+  },
+  {
+    "locale": "mai",
+    "dictionary": "blocked",
+    "textIntake": "pass",
+    "speechIntake": "not_run",
+    "date": "pass",
+    "optOut": "pass",
+    "blocker": "not_run",
+    "ownerAction": "not_run",
+    "localizedReply": "not_run",
+    "voiceMode": "text_fallback",
+    "voiceLive": "not_supported",
+    "productInterop": "not_run",
+    "nativeReviewed": "blocked",
+    "mergedSha": null,
+    "evidenceRefs": [
+      "src/db/locale-flow.test.ts",
+      "API_PROBES.md",
+      "EVAL_REPORT.md"
+    ],
+    "blockers": [
+      "Partial UI copy",
+      "Native review and consented recordings pending"
+    ]
+  },
+  {
+    "locale": "doi",
+    "dictionary": "blocked",
+    "textIntake": "pass",
+    "speechIntake": "not_run",
+    "date": "pass",
+    "optOut": "pass",
+    "blocker": "not_run",
+    "ownerAction": "not_run",
+    "localizedReply": "not_run",
+    "voiceMode": "text_fallback",
+    "voiceLive": "not_supported",
+    "productInterop": "not_run",
+    "nativeReviewed": "blocked",
+    "mergedSha": null,
+    "evidenceRefs": [
+      "src/db/locale-flow.test.ts",
+      "API_PROBES.md",
+      "EVAL_REPORT.md"
+    ],
+    "blockers": [
+      "Partial UI copy",
+      "Native review and consented recordings pending"
+    ]
+  }
+]

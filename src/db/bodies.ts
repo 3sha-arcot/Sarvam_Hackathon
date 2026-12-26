@@ -2,6 +2,7 @@
 import { z } from "zod";
 import type { LinkProposal, TaskDraft } from "@/contracts/types";
 import { WEEKDAYS } from "@/core/dates";
+import { LOCALES } from "@/contracts/locales";
 import { LANGS } from "@/core/languages";
 
 const line = (max: number) => z.string().trim().min(1).max(max);
@@ -12,6 +13,13 @@ export const DoneBody = z.object({ done: z.boolean() });
 export const AnswerBody = z.object({ text: line(300), draftId: z.uuid().optional() });
 
 export const DraftBody = z.object({
+  localizedEvidence: z.object({
+    sourceId: z.uuid(), originalText: z.string().min(1).max(1000), originalLocale: z.enum(LOCALES).nullable(),
+    detectedLocale: z.enum(LOCALES).optional(), detectedConfidence: z.number().min(0).max(1).optional(),
+    canonicalText: z.string().max(4000).optional(), canonicalLocale: z.literal("en").optional(),
+    translationState: z.enum(["none", "pending", "translated", "needs_review", "failed"]),
+    translationModel: z.literal("sarvam-translate:v1").optional(),
+  }).optional(),
   title: line(80),
   contactName: line(60).nullable(),
   words: z.string().trim().max(500),

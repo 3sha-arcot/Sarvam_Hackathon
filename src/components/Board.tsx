@@ -5,6 +5,8 @@ import type { AppState, Task } from "@/contracts/types";
 import { riskOf } from "@/core/risk";
 import { Leaf, TaskLeaf } from "./Leaf";
 import { SpeakAnswer } from "./SpeakAnswer";
+import { useWords } from "./Locale";
+import { calendarDate } from "./messages";
 import type { Words } from "./ui-words";
 import { chains, nextStep, waitingForYou, who, type Act } from "./words";
 
@@ -55,7 +57,7 @@ export function Board({ state, onAct, busy = false, fresh = [], extras }: {
 }
 
 const Link = ({ past = false, fresh = false }: { past?: boolean; fresh?: boolean }) => (
-  <p className={`ml-[1.95rem] border-l-2 border-dashed border-soft/70 pt-2.5 pb-1.5 pl-[2.95rem] text-sm text-soft ${fresh ? "motion-safe:animate-grow" : ""}`}>
+  <p className={`ms-[1.95rem] border-s-2 border-dashed border-soft/70 pt-2.5 pb-1.5 ps-[2.95rem] text-sm text-soft ${fresh ? "motion-safe:animate-grow" : ""}`}>
     {past ? "was waiting for" : "waiting for"}
   </p>
 );
@@ -78,28 +80,35 @@ const More = ({ task, extras }: { task: Task; extras?: Extras }) => extras && (
 
 function Row({ state, task, onAct, busy, last, fresh, extras }: RowProps) {
   const ref = useArrival(fresh);
+  const { lang, msg } = useWords();
   const step = nextStep(state, task);
   const said = state.promises.findLast((p) => p.taskId === task.id);
   return (
     <div ref={ref} className={`flex gap-4 ${fresh ? "[animation-delay:250ms] motion-safe:animate-settle" : ""}`}>
       <div className="flex flex-col">
         <TaskLeaf task={task} />
-        {!last && <span aria-hidden className="mt-1 ml-[1.95rem] flex-1 border-l-2 border-dashed border-soft/70" />}
+        {!last && <span aria-hidden className="mt-1 ms-[1.95rem] flex-1 border-s-2 border-dashed border-soft/70" />}
       </div>
       <div className="flex min-w-0 flex-1 flex-col gap-1 pt-1">
-        <h2 className="text-xl leading-tight font-bold">{task.title}</h2>
-        {task.contactName && <p className="text-soft">{task.contactName}</p>}
+        <h2 className="text-xl leading-tight font-bold"><bdi>{task.title}</bdi></h2>
+        {task.contactName && <p className="text-soft"><bdi>{task.contactName}</bdi></p>}
         {said && task.status === "open" && (
-          <p className="text-soft">{said.kept === false ? "Missed: " : "Promised: "}“{said.words}”</p>
+          <p dir="ltr" lang="en" className="text-soft">{said.kept === false ? "Missed: " : "Promised: "}<bdi>“{said.words}”</bdi></p>
         )}
-        <p>{step.line}</p>
+        <p>{lang === "en-IN" ? step.line :
+          state.plan[task.id] === "call_them" ? msg.noDate :
+          state.plan[task.id] === "wait" && task.due && task.due > state.today
+            ? <>{msg.due} <bdi>{calendarDate(task.due, lang)}</bdi></>
+            : <span lang="en" dir="ltr">{step.line}</span>}</p>
         {extras && inTrouble(state, task) && (
-          <p className="border-l-4 border-foreground/60 pl-2 font-semibold">Needs a look: {riskOf(state.tasks, state.promises, task.id, state.today).reasons[0].line}</p>
+          <p className="border-s-4 border-foreground/60 ps-2 font-semibold">Needs a look: {riskOf(state.tasks, state.promises, task.id, state.today).reasons[0].line}</p>
         )}
         {step.acts.length > 0 && (
           <div className="mt-2 flex flex-wrap gap-2">
             {step.acts.map(({ act, label }, i) => (
-              <button key={act} disabled={busy} className={i === 0 ? "button" : "button-line"} onClick={() => onAct(task, act)}>{label}</button>
+              <button key={act} disabled={busy} className={i === 0 ? "button" : "button-line"} onClick={() => onAct(task, act)}>{lang === "en-IN" ? label :
+                act === "call" ? <>{msg.call} <bdi>{task.contactName}</bdi></> :
+                act === "done" ? msg.done : act === "not_done" ? msg.pending : label}</button>
             ))}
           </div>
         )}
@@ -112,6 +121,7 @@ function Row({ state, task, onAct, busy, last, fresh, extras }: RowProps) {
 /** "Asli kal: aap". The only red thing on the board. */
 function You({ state, task, onAct, busy, fresh, extras }: RowProps) {
   const ref = useArrival(fresh);
+  const { words } = useWords();
   const suggested = extras?.draft?.taskId === task.id ? extras.draft : null;
   const [draft, setDraft] = useState(suggested);
   const kept = `answer:${task.id}`; // an answer you haven't sent stays in this tab, even if you leave the page
@@ -141,9 +151,9 @@ function You({ state, task, onAct, busy, fresh, extras }: RowProps) {
         {extras?.canSpeak && <SpeakAnswer taskId={task.id} label={extras.words.speak} disabled={busy}
           onDraft={(d) => { setDraft(d); write(d.text); }} />}
         {draft && <DraftNote draft={draft} />}
-        <input id={id} className="field" autoComplete="off" maxLength={300} value={text}
+        <input dir="auto" id={id} className="field" autoComplete="off" maxLength={300} value={text}
           onChange={(e) => write(e.target.value)} placeholder="Fridge ke paas, do switch" />
-        <button className="button" disabled={busy || !text.trim()}>{extras?.words.send ?? "Send my answer"}</button>
+        <button className="button" disabled={busy || !text.trim()}>{words.send}</button>
         {nextPerson && <p className="text-sm text-soft">We&rsquo;ll tell {who(nextPerson)} on the next call.</p>}
         <More task={task} extras={extras} />
       </form>

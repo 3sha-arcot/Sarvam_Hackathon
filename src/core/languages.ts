@@ -3,7 +3,7 @@
 import type { Lang } from "../contracts/extras.ts";
 import { LOCALES, type LocaleId, type LanguageCapability, type LocaleContext } from "../contracts/locales.ts";
 
-interface Language { name: string; own: string; script: RegExp; voice: string }
+interface Language { name: string; own: string; script: RegExp; voice: string | null }
 
 /** `voice` is a Bulbul v4 Flash speaker made for that language. */
 export const LANGUAGES: Record<Lang, Language> = {
@@ -18,33 +18,47 @@ export const LANGUAGES: Record<Lang, Language> = {
   "gu-IN": { name: "Gujarati", own: "ગુજરાતી", script: /\p{Script=Gujarati}/u, voice: "pooja_gu_conversational" },
   "ml-IN": { name: "Malayalam", own: "മലയാളം", script: /\p{Script=Malayalam}/u, voice: "anagha_ml_companion" },
   "od-IN": { name: "Odia", own: "ଓଡ଼ିଆ", script: /\p{Script=Oriya}/u, voice: "snigdha_or_customer" },
+  "as-IN": { name: "Assamese", own: "অসমীয়া", script: /\p{Script=Bengali}/u, voice: null },
+  "ur-IN": { name: "Urdu", own: "اردو", script: /\p{Script=Arabic}/u, voice: null },
+  "ne-IN": { name: "Nepali", own: "नेपाली", script: /\p{Script=Devanagari}/u, voice: null },
+  "kok-IN": { name: "Konkani", own: "कोंकणी", script: /\p{Script=Devanagari}/u, voice: null },
+  "ks-IN": { name: "Kashmiri", own: "کٲشُر", script: /\p{Script=Arabic}/u, voice: null },
+  "sd-IN": { name: "Sindhi", own: "سنڌي", script: /\p{Script=Arabic}/u, voice: null },
+  "sa-IN": { name: "Sanskrit", own: "संस्कृतम्", script: /\p{Script=Devanagari}/u, voice: null },
+  "sat-IN": { name: "Santali", own: "ᱥᱟᱱᱛᱟᱲᱤ", script: /\p{Script=Ol_Chiki}/u, voice: null },
+  "mni-IN": { name: "Manipuri", own: "ꯃꯤꯇꯩꯂꯣꯟ", script: /\p{Script=Meetei_Mayek}/u, voice: null },
+  "brx-IN": { name: "Bodo", own: "बड़ो", script: /\p{Script=Devanagari}/u, voice: null },
+  "mai-IN": { name: "Maithili", own: "मैथिली", script: /\p{Script=Devanagari}/u, voice: null },
+  "doi-IN": { name: "Dogri", own: "डोगरी", script: /\p{Script=Devanagari}/u, voice: null },
 };
 export const LANGS = Object.keys(LANGUAGES) as [Lang, ...Lang[]];
-export const isLang = (s: unknown): s is Lang => typeof s === "string" && s in LANGUAGES;
+export const isLang = (s: unknown): s is Lang => typeof s === "string" && Object.hasOwn(LANGUAGES, s);
 
 /** Odia is "od-IN" for speech, voices and text translation, and "or-IN" for these three. */
 export const forDocs = (lang: Lang) => (lang === "od-IN" ? "or-IN" : lang);
 /** Reads either spelling. Anything we don't support is null, never a guess. */
 export function toLang(code: string | null | undefined): Lang | null {
-  const fixed = code === "or-IN" ? "od-IN" : code;
+  const id = normalizeLocale(code);
+  const fixed = id && legacyTag(id);
   return isLang(fixed) ? fixed : null;
 }
 
 /** The language of some text, only when its letters leave one choice. Hindi and Marathi share theirs. */
 export function langByScript(text: string): Lang | null {
-  const found = LANGS.filter((l) => l !== "en-IN" && l !== "mr-IN" && LANGUAGES[l].script.test(text));
-  return found.length === 1 && found[0] !== "hi-IN" ? found[0] : null;
+  // Script variants also overlap: Meitei can use Bengali, Sindhi and Kashmiri can use Devanagari.
+  const found = LANGS.filter((l) => l !== "en-IN" && LANGUAGES[l].script.test(text));
+  return found.length === 1 ? found[0] : null;
 }
 
-/** 0 to 9, whichever digits were used. "२८" becomes "28". */
-export const plainDigits = (text: string) => text.replace(/\p{Nd}/gu, (d) => {
-  const code = d.codePointAt(0)!;
-  if (code < 128) return d;
-  // Every script keeps its ten digits together, and each of ours starts at a multiple of 16, plus 6.
-  return String((code - 6) % 16);
+// Unicode decimal zeroes for the supported scripts. Leave unrelated digits intact.
+const zeroes = [0x0660, 0x06f0, 0x0966, 0x09e6, 0x0a66, 0x0ae6, 0x0b66, 0x0be6,
+  0x0c66, 0x0ce6, 0x0d66, 0x1c50, 0xabf0, 0x114d0, 0xff10];
+export const plainDigits = (text: string) => text.replace(/\p{Nd}/gu, (digit) => {
+  const point = digit.codePointAt(0)!;
+  const zero = zeroes.find((start) => point >= start && point < start + 10);
+  return zero === undefined ? digit : String(point - zero);
 });
 
-/** The old picker and product adapters keep their existing subset until they can consume the wider contract. */
 export function normalizeLocale(value: unknown): LocaleId | null {
   if (typeof value !== "string") return null;
   const match = /^([a-z]{2,3})(?:[-_]in)?$/i.exec(value.trim());
@@ -83,7 +97,7 @@ export const OPERATIONS = Object.keys(routing) as LanguageOperation[];
 export function capability(id: LocaleId, op: LanguageOperation): LanguageCapability {
   const valid = LOCALES.includes(id) && Object.hasOwn(routing, op);
   const group = valid ? routing[op] : "unknown";
-  const common = valid && Object.hasOwn(LANGUAGES, legacyTag(id));
+  const common = valid && LANGUAGES[legacyTag(id) as Lang].voice !== null;
   const documented = group === "all" || (group === "common" && common) ||
     (group === "extended" && (common || id === "as"));
   if (documented) return { documented, availability: "unverified", mode: "native",

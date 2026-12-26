@@ -7,7 +7,7 @@ import { CallBody } from "@/voice/bodies";
 /** Books one call. The planner must have asked for it. */
 export const POST = (req: NextRequest) => answer(async () => {
   const { id } = await getSession(req);
-  const { taskId } = CallBody.parse(await req.json());
+  const { taskId, typed } = CallBody.parse(await req.json());
   const ip = req.headers.get("x-forwarded-for")?.split(",")[0].trim() ?? ""; // Vercel sets this, so it can't be faked
-  return reserveCall(id, taskId, ip);
+  return reserveCall(id, taskId, ip, { typed });
 });

@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState, type SubmitEvent } from "react";
 import type { CallStart, Turn } from "@/contracts/types";
 import { fill, GREETING } from "../../agent/prompt.ts";
+import { toAnswer } from "@/core/call-words";
 import { connect, type Call, type CallState } from "./connect";
 import { textLimit, voiceLimitMs, type CallKind } from "./limits";
 import { forAgent } from "./script";
@@ -128,7 +129,10 @@ export function Conversation({ start, kind = "story", say, onEnd, suggestions = 
     }
   }
 
-  const taps = toTry(suggestions, turns.filter((t) => t.who === "contact").map((t) => t.text));
+  // The ready answers are in Hindi, so a call in another language has its own.
+  const other = start.language && start.language !== "hi-IN" ? start.language : null;
+  const said = turns.filter((t) => t.who === "contact").length;
+  const taps = other ? (said < 2 ? toAnswer(other).flat() : []) : toTry(suggestions, turns.filter((t) => t.who === "contact").map((t) => t.text));
 
   const status = {
     ready: "", connecting: "Connecting…", ended: "Call ended",
@@ -190,7 +194,7 @@ export function Conversation({ start, kind = "story", say, onEnd, suggestions = 
             <div className="flex flex-col gap-2">
               <h3 className="text-sm font-semibold">Not sure what to say? Tap an answer.</h3>
               {taps.map((line) => (
-                <button key={line} className={`${outline} text-left`} disabled={waiting} onClick={() => send(line)}>{line}</button>
+                <button key={line} lang={start.language} className={`${outline} text-left`} disabled={waiting} onClick={() => send(line)}>{line}</button>
               ))}
             </div>
           )}

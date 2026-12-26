@@ -6,8 +6,14 @@ export type ProviderCode =
 
 /** Something went wrong at Sarvam. It never holds what was sent or what came back. */
 export class ProviderError extends Error {
-  constructor(readonly code: ProviderCode, readonly product: string, readonly status = 0) {
+  readonly code: ProviderCode; // written out, because Node runs our scripts without compiling them
+  readonly product: string;
+  readonly status: number;
+  constructor(code: ProviderCode, product: string, status = 0) {
     super(`Sarvam ${product} ${status ? `returned ${status}` : code}`);
+    this.code = code;
+    this.product = product;
+    this.status = status;
   }
 }
 

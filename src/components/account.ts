@@ -6,6 +6,8 @@ import { api } from "./api";
 export interface AccountView {
   /** False where signing in isn't set up. Then nothing about accounts is shown. */
   enabled: boolean;
+  /** The Telegram bot is set up. */
+  bot?: boolean;
   user: { id: string; name: string; telegram: boolean; pet: PetCopy | null } | null;
 }
 

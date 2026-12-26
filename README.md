@@ -2,7 +2,7 @@
 
 ### Everyone says "kal ho jayega". Kal Pakka finds out who is *really* holding things up, and tells you when it's you.
 
-**[Try it now](https://kal-pakka.vercel.app)**, no account needed · **[Watch the 79-second demo](docs/screens/demo.mp4)** · Sarvam Year-End Hackathon, Stop Procrastinating track
+**[Try it now](https://kal-pakka.vercel.app)**, no account needed (sign in only to keep your board) · **[Watch the 79-second demo](docs/screens/demo.mp4)** · Sarvam Year-End Hackathon, Stop Procrastinating track
 
 [![The big reveal: the carpenter and the electrician are both waiting for you](docs/screens/demo.png)](docs/screens/demo.mp4)
 
@@ -81,6 +81,12 @@ The New Year resolution is "this year I'll get it done". But the kitchen, the bl
 - **It speaks their language.** Answer in yours, and pass it on in theirs as text, a page, sound or a dubbed clip. [What works in which language](docs/languages/CAPABILITIES.md).
 - **It's kind to the people it calls.** It says it's an AI, never calls more than once a day or three times for a task, and "don't call me again" is permanent.
 
+## Beyond the board
+
+- **Ask by link.** Send the person a link instead. They answer on their own phone, by typing or speaking, with no account. Nothing changes until you check what they meant.
+- **Telegram.** Sign in, connect [@KalPakka_bot](https://t.me/KalPakka_bot), and add a promise by sending a message. It asks before saving anything.
+- **Sign in with Google, if you want to.** Your board and Pakku are then saved, and follow you to another device.
+
 ## What's new about it
 
 Reminder apps assume that **you** are the one procrastinating. Kal Pakka starts from a very Indian truth: "kal" is a chain, and nobody in it knows where it starts.
@@ -103,7 +109,7 @@ Reminder apps assume that **you** are the one procrastinating. Kal Pakka starts 
 
 We'd rather tell you than have you find out:
 
-- Calls happen in the browser, and you play the other person. No real phone rings.
+- Calls happen in the browser, and you play the other person. No real phone rings. A reply link reaches the real person, but you send it yourself.
 - We haven't tested it with enough real people.
 - Voice calls are in Hindi and Hinglish. No native speaker has checked the other languages yet, and some screens are only in English.
 - Voice, photos, dubbing and the rest share small daily limits, for all visitors together. When one runs out, the app says so and tells you what still works. It comes back the next day.
@@ -137,7 +143,7 @@ Open http://localhost:3000. Before a pull request, run `npm run check`.
 
 ## Your data
 
-- You can delete your board at once in Settings. If you don't, it goes after two days, when the next visitor starts.
+- You can delete your board at once in Settings. If you haven't signed in, it goes after two days anyway, when the next visitor starts. If you have, it stays until you delete it or your account. [Privacy](https://kal-pakka.vercel.app/privacy).
 - Files, sound and words go to Sarvam only when you ask. We can delete our copy, but not what Sarvam keeps. Hidden details in a photo, such as where it was taken, are removed first. A PDF keeps its own, so please don't add private papers.
 - Every call says it's an AI and that it's recorded. "Don't call me again" covers all of that person's work.
 

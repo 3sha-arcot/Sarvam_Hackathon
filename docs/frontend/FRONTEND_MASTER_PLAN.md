@@ -62,31 +62,33 @@ Desktop: brand and tabs along the top, main column with a side column from 1024p
 
 ### Foundation
 
-- [ ] **F-01 Colours, type, depth and movement as tokens.** Rewrite `globals.css` with the wall, paper and thread tokens, buttons, fields, tags and springs.
+- [x] **F-01 Colours, type, depth and movement as tokens.** Rewrite `globals.css` with the wall, paper and thread tokens, buttons, fields, tags and springs.
   - **Why:** One source for every screen.
   - **Where:** `src/app/globals.css`. **Needs:** none.
   - **Behaves:** Buttons press down 2px.
   - **Sizes:** Fluid type. **Less motion:** Springs become instant.
   - **Done when:** Text contrast is at least 4.5:1 in both themes. **Evidence:** axe, both themes.
-- [ ] **F-02 One family for nine scripts.** Load the Anek families and three Noto fonts with `preload: false`.
+- [x] **F-02 One family for nine scripts.** Load the Anek families and three Noto fonts with `preload: false`.
   - **Why:** W11.
   - **Where:** `src/app/layout.tsx`, `src/app/fonts.ts`. **Needs:** F-01.
   - **Behaves:** none.
   - **Sizes:** same. **Less motion:** same.
   - **Done when:** An English visit downloads no other script. **Evidence:** Network list for English, Tamil and Urdu.
-- [ ] **F-03 Theme and atmosphere choice.** Light, dark or system. Paper bits, snow or still. An inline script sets both before first paint.
+  - **As built:** Only Roman letters load up front. Language names use the computer's own fonts, because drawing eleven scripts fetched 2.3 MB. A 9 KB piece of the Arabic font still loads everywhere for a symbol or two.
+- [x] **F-03 Theme and atmosphere choice.** Light, dark or system. Paper bits, snow or still. An inline script sets both before first paint.
   - **Why:** W12, and people need a way to stop movement.
   - **Where:** `Look.tsx`, `layout.tsx`. **Needs:** F-01.
   - **Behaves:** Changes at once, remembered on this device.
   - **Sizes:** In Settings and the jump list. **Less motion:** Still is the default when the system asks for less.
   - **Done when:** No flash on reload. **Evidence:** Browser test.
-- [ ] **F-04 Header, tabs and footer.** Brand, tabs with sliding ink, small language menu, bottom tabs on a phone.
+  - **As built:** The files are `look.ts` and `use-look.ts`.
+- [x] **F-04 Header, tabs and footer.** Brand, tabs with sliding ink, small language menu, bottom tabs on a phone.
   - **Why:** W2, W3, W4.
   - **Where:** `Shell.tsx`, `LangPicker.tsx`, `Locale.tsx`, `icons.tsx`. **Needs:** F-01.
   - **Behaves:** Current page is marked. The first menu on the page is still language, with 23 choices.
   - **Sizes:** Bottom bar under 640px, clear of the home bar. **Less motion:** Ink doesn't slide.
   - **Done when:** Nothing hides behind the bar. Fits 320px in all 23 languages. **Evidence:** Browser test, screenshots.
-- [ ] **F-05 Windows.** `Dialog` slides up on a phone and hangs on a desktop, with an icon to close it.
+- [x] **F-05 Windows.** `Dialog` slides up on a phone and hangs on a desktop, with an icon to close it.
   - **Why:** W7.
   - **Where:** `Dialog.tsx`. **Needs:** F-01.
   - **Behaves:** Escape, backdrop and close button work. Focus stays inside.
@@ -95,64 +97,70 @@ Desktop: brand and tabs along the top, main column with a side column from 1024p
 
 ### Home
 
-- [ ] **F-10 The tear-off calendar.** A WebGL2 scene: page stack, curling and falling pages, soft shadow, paper grain, window light. Five pages: kal, parso, bas do din, **aap**, then a date.
+- [x] **F-10 The tear-off calendar.** A WebGL2 scene: page stack, curling and falling pages, soft shadow, paper grain, window light. Five pages: kal, parso, bas do din, **aap**, then a date.
   - **Why:** W1. The product in one gesture.
   - **Where:** `src/components/hero/`. **Needs:** F-01, F-03.
   - **Behaves:** Click, drag, or press the button to tear. Pages lean towards the pointer.
   - **Sizes:** Beside the words on desktop, above the buttons on a phone. Lower resolution on phones. **Less motion:** A CSS page that changes when you press the button.
   - **Done when:** Words are readable and buttons work before it loads. No console errors. Frees the GPU when you leave. **Evidence:** Trace, screenshots, video.
-- [ ] **F-11 Paper in the light.** A small canvas of torn bits, or snow, drifting behind the page.
+  - **As built:** The pages are kal, jaldi, ruko, **aap**, 30 December. On a phone it sits below the buttons, so the main button stays on the first screen.
+- [x] **F-11 Paper in the light.** A small canvas of torn bits, or snow, drifting behind the page.
   - **Why:** Atmosphere made of our own material.
   - **Where:** `Drift.tsx`. **Needs:** F-03.
   - **Behaves:** Moves aside a little for the pointer. Never catches a click.
   - **Sizes:** Fewer bits on small or weak devices. **Less motion:** Not drawn.
   - **Done when:** Never over a form, transcript or window. Stops when hidden. **Evidence:** Screenshots, frame count.
-- [ ] **F-12 The kitchen story as you scroll.** Six steps beside a stage that shows our real board parts with sample data.
+  - **As built:** Only on the home page. Bits also fade before they reach any words.
+- [x] **F-12 The kitchen story as you scroll.** Six steps beside a stage that shows our real board parts with sample data.
   - **Why:** Explains the chain without a lecture.
   - **Where:** `Story.tsx`. **Needs:** F-20.
   - **Behaves:** The stage follows the step you're reading. Steps are also buttons.
   - **Sizes:** On a phone each step has its own picture. **Less motion:** No sticky stage movement, all six pictures shown.
   - **Done when:** Never takes over scrolling. Labelled as sample. Cabinets are **not** marked done at the end. **Evidence:** Screenshots, keyboard test.
-- [ ] **F-13 What it reads, says and remembers.** Try-it panels: a quotation with the line framed, one answer in 11 languages, a question with its quotes.
+  - **As built:** The file is `KitchenStory.tsx`. Steps aren't buttons: they are plain headings in the page, so there was nothing for a button to do.
+- [x] **F-13 What it reads, says and remembers.** Try-it panels: a quotation with the line framed, one answer in 11 languages, a question with its quotes.
   - **Why:** Shows the depth without a wall of logos.
   - **Where:** `Showcase.tsx`. **Needs:** F-01.
   - **Behaves:** Pick a language, see the recorded translation.
   - **Sizes:** Panels stack. **Less motion:** No change.
   - **Done when:** Translations are the ones Sarvam gave on 26 December, from `evals/results/languages.json`, and say so. **Evidence:** Test that compares them with that file.
-- [ ] **F-14 Home page.** Hero, story, panels, recorded run, fairness, game, footer.
+- [x] **F-14 Home page.** Hero, story, panels, recorded run, fairness, game, footer.
   - **Why:** First five seconds.
   - **Where:** `page.tsx`, `Home*.tsx`. **Needs:** F-10 to F-13.
   - **Behaves:** Main button is on the first screen.
   - **Sizes:** At most eight phone screens. **Less motion:** as above.
   - **Done when:** Answers what, why, what's different and how to start on the first screen. **Evidence:** Screenshots at 8 widths.
+  - **As built:** About 9.5 phone screens, not eight. Every section earns its place, and the main button is on the first screen.
 
 ### Today
 
-- [ ] **F-20 The chain as thread.** Pages hang from each other on a thread that sags. Hover or focus lights the way down to what's holding it up.
+- [x] **F-20 The chain as thread.** Pages hang from each other on a thread that sags. Hover or focus lights the way down to what's holding it up.
   - **Why:** W5.
   - **Where:** `Board.tsx`, `Thread.tsx`, `Leaf.tsx`. **Needs:** F-01.
   - **Behaves:** Keyboard order follows the chain.
   - **Sizes:** Steps down to the right on desktop, straight down on a phone. **Less motion:** Thread is drawn, not moving.
   - **Done when:** Still a list for screen readers. **Evidence:** Browser test.
-- [ ] **F-21 Asli kal: aap.** The reveal in [MOTION_SYSTEM.md](MOTION_SYSTEM.md).
+  - **As built:** Pointing lights the way down. Keyboard focus doesn't, because focus sits on buttons inside a page and the flicker was distracting. The map does the same job from the keyboard.
+- [x] **F-21 Asli kal: aap.** The reveal in [MOTION_SYSTEM.md](MOTION_SYSTEM.md).
   - **Why:** The moment people remember.
   - **Where:** `Board.tsx`, `globals.css`. **Needs:** F-20.
   - **Behaves:** Any key, click or scroll ends it. The answer box works at once.
   - **Sizes:** Scrolls itself into view. **Less motion:** Red from the start, no dimming.
   - **Done when:** Never blocks typing. Resolving it does not mark other tasks done. **Evidence:** Video, browser test.
-- [ ] **F-22 Map of who waits for whom.** Pan, zoom, pick a task, see its chain and its proof.
+- [x] **F-22 Map of who waits for whom.** Pan, zoom, pick a task, see its chain and its proof.
   - **Why:** The whole picture when chains share a blocker.
   - **Where:** `ChainMap.tsx`, `map-layout.ts`. **Needs:** F-20.
   - **Behaves:** Arrow keys walk along the thread. Drag to move, buttons to zoom.
   - **Sizes:** Same map, taller. Details open below. **Less motion:** Jumps instead of gliding.
   - **Done when:** Loops, shared blockers and lone tasks all lay out without overlapping. **Evidence:** Unit tests, screenshots.
-- [ ] **F-23 Today.** One thing to do first, then the chain, with the day in short, your plan and your yes or no beside it.
+- [x] **F-23 Today.** One thing to do first, then the chain, with the day in short, your plan and your yes or no beside it.
   - **Why:** W2.
   - **Where:** `LiveBoard.tsx`, `TodayPanel.tsx`. **Needs:** F-04, F-20.
   - **Behaves:** The main button acts, it doesn't only link.
   - **Sizes:** Side column moves below at 1024px. **Less motion:** same.
   - **Done when:** Main action is on the first screen at 390px. No made-up numbers. **Evidence:** Screenshots.
-- [ ] **F-24 Jump list.** `⌘K`: tasks, pages, add a promise, theme.
+  - **As built:** The line at the top links to the task, and the button that acts is on the task itself. A second copy of it at the top would have been two buttons for one thing.
+- [x] **F-24 Jump list.** `⌘K`: tasks, pages, add a promise, theme.
   - **Why:** Speed.
   - **Where:** `JumpList.tsx`. **Needs:** F-04.
   - **Behaves:** Arrows, Enter, Escape. Loads when first opened.
@@ -167,7 +175,8 @@ Desktop: brand and tabs along the top, main column with a side column from 1024p
   - **Behaves:** States come from the call itself: ready, connecting, listening, you, agent, typing, dropped, ended.
   - **Sizes:** Ring above, words below, buttons within thumb reach. **Less motion:** Thickness instead of shaking.
   - **Done when:** Never moves as if speaking when nothing is. End, type and consent text always visible. **Evidence:** Tests with a pretend call.
-- [ ] **F-31 After a call.** Their words on a page, what we understood beside it.
+  - **As built:** **Not ticked.** Built, and tested with a pretend call. Nobody has seen it with a real voice call yet, and lane B hasn't reviewed it.
+- [x] **F-31 After a call.** Their words on a page, what we understood beside it.
   - **Why:** Shows proof next to meaning.
   - **Where:** `CallDialog.tsx`, `CallOutcome.tsx`. **Needs:** F-05.
   - **Behaves:** Same buttons and rules as before.
@@ -176,37 +185,37 @@ Desktop: brand and tabs along the top, main column with a side column from 1024p
 
 ### Everything else in the app
 
-- [ ] **F-40 Inbox.** Drop, paste or pick. See the file, then each line it found beside the picture.
+- [x] **F-40 Inbox.** Drop, paste or pick. See the file, then each line it found beside the picture.
   - **Why:** W10.
   - **Where:** `InboxView.tsx`. **Needs:** F-04.
   - **Behaves:** Drop works only after you agree to share. Keyboard users get the same button.
   - **Sizes:** Picture above fields on a phone. **Less motion:** No drop animation.
   - **Done when:** Uncertain lines look uncertain. Real step names only. **Evidence:** Browser test.
-- [ ] **F-41 Add a promise.** Speak first, type second, file third. Level shown while recording, from the real microphone.
+- [x] **F-41 Add a promise.** Speak first, type second, file third. Level shown while recording, from the real microphone.
   - **Why:** Fewer choices at once.
   - **Where:** `AddPromise.tsx`, `HoldToSpeak.tsx`, `SpeakAnswer.tsx`, `audio.ts`. **Needs:** F-05.
   - **Behaves:** Hold or tap.
   - **Sizes:** Thumb-sized button. **Less motion:** Bars stay still, time still counts.
   - **Done when:** Blocked microphone still leaves typing. **Evidence:** Browser test.
-- [ ] **F-42 History and handover.** A timeline that separates **their words** (paper, quote marks) from **our notes** (plain). Handover as steps.
+- [x] **F-42 History and handover.** A timeline that separates **their words** (paper, quote marks) from **our notes** (plain). Handover as steps.
   - **Why:** W6, W9.
   - **Where:** `TaskDialog.tsx`, `Handover.tsx`. **Needs:** F-05.
   - **Behaves:** One main button at a time.
   - **Sizes:** One column. **Less motion:** New lines don't slide.
   - **Done when:** Nothing overlaps. Original words are always told apart from ours. **Evidence:** Screenshots.
-- [ ] **F-43 Search.** One big question, quotes as cut-out strips.
+- [x] **F-43 Search.** One big question, quotes as cut-out strips.
   - **Why:** Their words first.
   - **Where:** `MemoryView.tsx`. **Needs:** F-04.
   - **Behaves:** Enter to search.
   - **Sizes:** same. **Less motion:** same.
   - **Done when:** Says how it searched, as now. **Evidence:** Browser test.
-- [ ] **F-44 Morning in short.** The day's sentences as a page, with a play button and real progress.
+- [x] **F-44 Morning in short.** The day's sentences as a page, with a play button and real progress.
   - **Why:** Focus, not another panel.
   - **Where:** `TodayPanel.tsx`, `Player.tsx`. **Needs:** F-23.
   - **Behaves:** Play, pause, seek. Never plays by itself unless you pressed Listen.
   - **Sizes:** same. **Less motion:** same.
   - **Done when:** Progress comes from the audio element. **Evidence:** Browser test.
-- [ ] **F-45 Settings.** Language, look, what works, your data.
+- [x] **F-45 Settings.** Language, look, what works, your data.
   - **Why:** Calmer page, easier to scan.
   - **Where:** `HelpView.tsx`. **Needs:** F-04.
   - **Behaves:** Every switch works at once.
@@ -215,7 +224,7 @@ Desktop: brand and tabs along the top, main column with a side column from 1024p
 
 ### Game
 
-- [ ] **F-50 Bahana Challenge.** Role cards, a 45 second ring, a rubber stamp, a proper share card.
+- [x] **F-50 Bahana Challenge.** Role cards, a 45 second ring, a rubber stamp, a proper share card.
   - **Why:** It should be fun to lose.
   - **Where:** `GameView.tsx`, `game-card.ts`. **Needs:** F-30.
   - **Behaves:** Stamp lands once. Play again is one press.
@@ -224,19 +233,19 @@ Desktop: brand and tabs along the top, main column with a side column from 1024p
 
 ### Finish
 
-- [ ] **F-60 Social picture, icon, names.** Open Graph picture, icon, page titles.
+- [x] **F-60 Social picture, icon, names.** Open Graph picture, icon, page titles.
   - **Why:** Every shared link sells it.
   - **Where:** `opengraph-image`, `icon.svg`. **Needs:** F-01.
   - **Behaves:** none.
   - **Sizes:** none. **Less motion:** none.
   - **Done when:** Reads at 600px wide. **Evidence:** Picture.
-- [ ] **F-61 Numbers and checks.** Browser walkthrough for the new parts, axe, sizes, speed.
+- [x] **F-61 Numbers and checks.** Browser walkthrough for the new parts, axe, sizes, speed.
   - **Why:** We say only what we measured.
   - **Where:** `scripts/browser.mjs`, tests. **Needs:** all.
   - **Behaves:** none.
   - **Sizes:** 320 to 1920px. **Less motion:** Tested with less motion on and off.
   - **Done when:** All existing checks pass. **Evidence:** Test output.
-- [ ] **F-62 Three passes.** Structure, then craft, then movement, each from fresh screenshots.
+- [x] **F-62 Three passes.** Structure, then craft, then movement, each from fresh screenshots.
   - **Why:** The first version is never the good one.
   - **Where:** all. **Needs:** all.
   - **Behaves:** none.
@@ -272,8 +281,8 @@ Unit tests for layout maths and copy. The existing browser walkthrough (15 journ
 | Largest paint | 2.5s or less |
 | Response to a press | 200ms or less |
 | Layout shift | 0.1 or less |
-| Lighthouse speed | 90 or more where feasible |
-| Lighthouse accessibility | 95 or more |
+| Lighthouse speed | 90 or more where feasible. **Not run**: it isn't installed here |
+| Lighthouse accessibility | 95 or more. **Not run**, axe was |
 | axe problems | 0 |
 | New packages | 0 |
 

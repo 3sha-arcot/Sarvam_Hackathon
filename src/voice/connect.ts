@@ -22,14 +22,16 @@ export interface Call { hangUp: () => void }
 /**
  * Starts a voice call. Call it from a click, or the browser may block the sound.
  * Throws a NotAllowedError if the microphone is blocked.
+ * Abort `cancel` to give up while it is still connecting. It throws, and no call goes on.
  */
 export async function connect(callId: string, variables: Record<string, string>,
-  events: CallEvents): Promise<Call> {
+  events: CallEvents, cancel?: AbortSignal): Promise<Call> {
   // Ask for the microphone first. The SDK asks only after the paid call has started.
   const mic = await navigator.mediaDevices.getUserMedia({ audio: true });
   mic.getTracks().forEach((t) => t.stop());
 
   const sdk = await import("@sarvam/voice-agents-sdk/browser");
+  cancel?.throwIfAborted(); // they chose to type while the browser was still asking
   const meter = speakingMeter();
   let last: CallState | null = null;
   let connected = false;
@@ -77,9 +79,15 @@ export async function connect(callId: string, variables: Record<string, string>,
     events.onEnd({ interactionId, dropped });
   }
 
+  const quit = () => void agent.stop().catch(() => {});
   try {
-    await agent.start();
-    if (!(await agent.waitForConnect(10))) throw new Error("The call couldn't connect.");
+    await agent.start(); // asks our server for the call's address, with no time limit of its own
+    cancel?.throwIfAborted();
+    cancel?.addEventListener("abort", quit, { once: true });
+    const up = await agent.waitForConnect(10);
+    cancel?.removeEventListener("abort", quit);
+    cancel?.throwIfAborted();
+    if (!up) throw new Error("The call couldn't connect.");
   } catch (err) {
     over = true;
     clearInterval(timer);

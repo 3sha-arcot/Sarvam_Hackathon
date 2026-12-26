@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { withoutOddReminder } from "./text-agent";
+import { fakeReply, withoutOddReminder } from "./text-agent";
 
 const OFFER = "Kya main ek din pehle aapko yaad dila doon?";
 const wednesday = { task: "Curtains", today: "2026-12-30", call_type: "first" };
@@ -22,4 +22,13 @@ test("a later call doesn't offer one again", () => {
 test.each([`Shanivaar. ${OFFER}`, `Parso, yaani shukravaar. ${OFFER}`, `5 tareekh tak pakka. ${OFFER}`,
   "Theek hai, kal tak. Dhanyavaad.", "Theek hai, main yaad dila doongi. Dhanyavaad."])("leaves this alone: %s", (reply) => {
   expect(withoutOddReminder(reply, wednesday)).toBeNull();
+});
+
+test("fake game replies stay playful and finish after two excuses", () => {
+  const one = [{ who: "contact" as const, text: "Kapda nahi aaya" }];
+  const two = [...one, { who: "contact" as const, text: "Kal dekhte hain" }];
+  const three = [...two, { who: "contact" as const, text: "Agle hafte" }];
+  expect(fakeReply(one, { game: true })).toMatchObject({ reply: expect.stringMatching(/bahana/i), ended: false });
+  expect(fakeReply(two, { game: true }).ended).toBe(false);
+  expect(fakeReply(three, { game: true })).toEqual({ reply: "Theek hai. Dhanyavaad.", ended: true });
 });

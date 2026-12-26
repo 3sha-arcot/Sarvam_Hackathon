@@ -45,6 +45,20 @@ export default function Home() {
         </div>
       </section>
 
+      {/* A recorded run, in case a live call doesn't work for someone. */}
+      <section aria-labelledby="recorded" className="max-w-3xl">
+        <h2 id="recorded" className="headline mb-3 text-3xl">Watch a recorded run</h2>
+        <p className="mb-5">
+          79 seconds, with sound. It was recorded on 26 December with sample data: the replies are typed, the waiting is cut out,
+          and the narrator is an AI voice.
+        </p>
+        <video controls playsInline preload="none" poster="/demo.png" width={1280} height={720} className="h-auto w-full rounded-xl bg-black">
+          <source src="/demo.mp4" type="video/mp4" />
+          <track kind="captions" src="/demo.vtt" srcLang="en" label="English" />
+          <a href="/demo.mp4">Download the video</a>
+        </video>
+      </section>
+
       <section aria-labelledby="heard">
         <h2 id="heard" className="headline mb-5 text-3xl">What it does with an excuse</h2>
         <dl className="grid gap-6 md:grid-cols-3 md:gap-10">

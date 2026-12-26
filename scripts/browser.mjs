@@ -53,7 +53,7 @@ async function inspect(page, name) {
 /** Types a whole call: opens it, says each line, and waits for what it changed. */
 async function talk(page, button, lines) {
   await press(page, button);
-  await press(page, "Call now");
+  await press(page, "Type instead");
   for (const line of lines) {
     const reply = page.getByLabel("Your reply");
     await reply.fill(line);
@@ -345,7 +345,7 @@ const JOURNEYS = {
     await inspect(page, "The game");
     await shot(page, "game");
     await page.getByRole("main").getByRole("button").first().click();
-    await page.getByRole("button", { name: "Call now" }).waitFor();
+    await page.getByRole("button", { name: "Start call" }).waitFor();
   },
 
   async "it can be used with only a keyboard"(visitor) {

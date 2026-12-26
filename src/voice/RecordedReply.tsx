@@ -4,15 +4,15 @@ import { record, toWav } from "@/components/audio";
 import { Icon } from "@/components/icons";
 import { Level, useLevel } from "@/components/Level";
 import type { Lang } from "@/contracts/extras";
-import { labels } from "./labels";
+import { LANGUAGES, toLang } from "@/core/languages";
+import type { labels } from "./labels";
 
 type Stage = "idle" | "permission" | "recording" | "encoding" | "review" | "sending";
-type Props = { callId: string; language: Lang; disabled: boolean; onBusy: (value: boolean) => void;
+type Props = { callId: string; language: Lang; words: (typeof labels)[Lang]; disabled: boolean; onBusy: (value: boolean) => void;
   onDraft: (text: string, note: string) => void };
 
 /** Nothing leaves the browser until the user explicitly approves transcription. */
-export function RecordedReply({ callId, language, disabled, onBusy, onDraft }: Props) {
-  const l = labels[language];
+export function RecordedReply({ callId, language, words: l, disabled, onBusy, onDraft }: Props) {
   const [stage, setStage] = useState<Stage>("idle");
   const [error, setError] = useState("");
   const { heard, push, clear } = useLevel();
@@ -78,9 +78,10 @@ export function RecordedReply({ callId, language, disabled, onBusy, onDraft }: P
       if (!res.ok) throw new Error();
       const result = await res.json();
       if (pending !== current.current) return;
-      const mismatch = result.detectedLanguage && result.detectedLanguage !== language;
+      const heard = toLang(result.detectedLanguage);
+      const mismatch = heard && heard !== language;
       reset();
-      onDraft(result.text, [result.sample && l.sample, mismatch && `${result.detectedLanguage} ≠ ${language}`, l.review].filter(Boolean).join(" · "));
+      onDraft(result.text, [result.sample && l.sample, mismatch && `${LANGUAGES[heard].name} ≠ ${LANGUAGES[language].name}`, l.review].filter(Boolean).join(" · "));
     } catch { if (pending === current.current) reset(l.error); }
   }
 

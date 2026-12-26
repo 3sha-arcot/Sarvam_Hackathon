@@ -75,9 +75,11 @@ export const supabaseStore: Store = {
   async createSession(id, kind, today) { await run(db().from("sessions").insert({ id, kind, today })); },
   async deleteSessionsBefore(cutoff) {
     // Contacts, tasks, promises and calls cascade from sessions.
-    await run(db().from("sessions").delete().lt("created_at", cutoff));
+    const old = db().from("sessions").delete().lt("created_at", cutoff);
+    await run(process.env.ACCOUNTS === "1" ? old.eq("keep", false) : old); // the column comes with migration 002
     if (process.env.DB_EXTRAS === "1") await run(db().from("usage").delete().lt("created_at", cutoff));
   },
+  async keepSession(id) { await run(db().from("sessions").update({ keep: true }).eq("id", id)); },
   async setToday(id, today) { await run(db().from("sessions").update({ today }).eq("id", id)); },
 
   async load(id) {

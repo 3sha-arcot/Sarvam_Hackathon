@@ -2,6 +2,7 @@ import "server-only";
 import type { NextRequest } from "next/server";
 import { z } from "zod";
 import type { AppState, Role } from "@/contracts/types";
+import { accounts, getAccount, savedBoard, type Account } from "./accounts";
 import { UserError } from "./errors";
 import { indianToday, TWO_DAYS } from "./clock";
 import { gameTask, kitchenStory, STORY_START } from "./seed";
@@ -13,15 +14,21 @@ export interface Session { id: string; today: string; kind: AppState["kind"] }
 
 /** Finds the visitor from their cookie. Throws a 401 if they haven't started yet. */
 export async function getSession(req: NextRequest): Promise<Session> {
-  const id = z.uuid().safeParse(req.cookies.get(COOKIE)?.value);
-  const found = id.success ? await store().load(id.data) : null;
-  if (!id.success || !found) throw new UserError(401, "Please start the story first.");
+  const cookie = z.uuid().safeParse(req.cookies.get(COOKIE)?.value);
+  let id = cookie.success ? cookie.data : null;
+  let found = id ? await store().load(id) : null;
+  if (!found) { // signed in, but the board's cookie is gone
+    const account = await getAccount(req);
+    id = account && await savedBoard(account);
+    found = id ? await store().load(id) : null;
+  }
+  if (!id || !found) throw new UserError(401, "Please start the story first.");
   const real = indianToday();
   if (found.kind === "own" && found.today < real) { // your own board follows the real calendar
-    await store().setToday(id.data, real);
-    return { id: id.data, today: real, kind: found.kind };
+    await store().setToday(id, real);
+    return { id, today: real, kind: found.kind };
   }
-  return { id: id.data, today: found.today, kind: found.kind };
+  return { id, today: found.today, kind: found.kind };
 }
 
 /** Vercel sets this header itself, so a visitor can't fake it. */
@@ -48,6 +55,23 @@ export async function startStory(role?: Role, own = false): Promise<string> {
   if (!own) await store().apply(id, role ? gameTask(role, () => crypto.randomUUID()) : kitchenStory(() => crypto.randomUUID()));
   return id;
 }
+
+/**
+ * The account's board, made if it has none. `from` is the board in this browser before signing in:
+ * your own board comes with you. The sample story doesn't, because its dates aren't real.
+ */
+export async function accountBoard(account: Account, from?: string | null): Promise<string> {
+  const saved = await savedBoard(account);
+  if (saved) return saved;
+  const mine = from && z.uuid().safeParse(from).success ? await store().load(from) : null;
+  const id = mine?.kind === "own" ? from! : await startStory(undefined, true);
+  await store().keepSession(id);
+  await accounts().update(account.id, { sessionId: id });
+  return id;
+}
+
+/** The board's session in this browser's cookie, whether or not it still exists. */
+export const boardCookie = (req: NextRequest) => req.cookies.get(COOKIE)?.value ?? null;
 
 /** The browser can send this cookie back, but no script on the page can read it. */
 export const sessionCookie = (id: string, seconds = TWO_DAYS) =>

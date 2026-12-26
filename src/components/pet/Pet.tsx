@@ -14,6 +14,7 @@ import { bedAfter, byTime, HOUR, isNight, leftWords, MIN, moodFor, popsFor, pops
 import { PetPanel, type View } from "./PetPanel";
 import { FROM_MAC, onMac, tell, type FromMac } from "./shell";
 import { play } from "./sounds";
+import { usePetSync } from "./sync";
 import { CROWN_AT, FIRST, read, save, SIZES, useSaved, type Place, type Saved, type Spot } from "./store";
 import s from "./pet.module.css";
 
@@ -37,6 +38,7 @@ function Living({ desk = false, roams = false, board, saved }: Props & { saved: 
   const { t } = useWords();
   const router = useRouter();
   const calm = useCalm();
+  usePetSync();
   const [mac] = useState(onMac);
   const [now, setNow] = useState(() => Date.now());
   const [mine, setMine] = useState<AppState | null>(null);

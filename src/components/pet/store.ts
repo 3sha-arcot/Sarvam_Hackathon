@@ -1,9 +1,10 @@
 import { useSyncExternalStore } from "react";
 import { PAPERS, STRIPS, WEARS, type Paper, type Strip, type Wear } from "./Creature";
+import type { PetCopy } from "@/core/pet-copy";
 import { VOICES, type Voice } from "./lines";
 import type { Reminder } from "./mood";
 
-// What the pet remembers. It stays in this browser and never reaches the server.
+// What the pet remembers. It stays in this browser, unless you sign in: then `sync.ts` shares some of it with your account.
 export const SIZES = { small: 100, medium: 136, large: 184 } as const;
 export const CROWN_AT = 5;
 /** `x`: 0 is the left edge and 1 the right. `up`: how high it hangs in pixels, and 0 means it's standing. */
@@ -19,11 +20,21 @@ export interface Saved {
   /** How often it has already spoken about each thing. */
   said: Record<string, number>;
   onTime: number;
+  /** When something your account keeps was last changed. */
+  at: number;
+  /** The account this pet belongs to, and the `at` of the account's copy we last saw. */
+  owner: string | null;
+  base: number;
 }
 const FRESH: Saved = {
   name: "Pakku", strip: "ink", paper: "cream", wear: "none", size: "medium", voice: "sweet",
   sound: true, roam: true, hidden: false, met: false, spots: {}, reminders: [], said: {}, onTime: 0,
+  at: 0, owner: null, base: 0,
 };
+/** What your account keeps. */
+const SHARED = ["name", "strip", "paper", "wear", "size", "voice", "sound", "roam", "reminders", "onTime"] as const;
+export const copyOf = (s: Saved): PetCopy => ({ at: s.at, ...Object.fromEntries(SHARED.map((k) => [k, s[k]])) } as PetCopy);
+export const FRESH_COPY = copyOf(FRESH);
 const KEY = "kal-pakka-pet", CHANGED = "kal-pakka-pet-change";
 
 let raw: string | null = null, now: Saved = FRESH;
@@ -49,7 +60,9 @@ export function read(): Saved {
 }
 export function save(change: Partial<Saved> | ((s: Saved) => Partial<Saved>)) {
   const before = read();
-  now = { ...before, ...(typeof change === "function" ? change(before) : change) };
+  const given = typeof change === "function" ? change(before) : change;
+  now = { ...before, ...given };
+  if (given.at === undefined && SHARED.some((k) => JSON.stringify(before[k]) !== JSON.stringify(now[k]))) now.at = Date.now();
   try { raw = JSON.stringify(now); localStorage.setItem(KEY, raw); } catch { /* Keep it for this tab. */ }
   window.dispatchEvent(new Event(CHANGED));
 }
@@ -59,3 +72,7 @@ function listen(notify: () => void) {
   return () => { window.removeEventListener(CHANGED, notify); window.removeEventListener("storage", notify); };
 }
 export const useSaved = () => useSyncExternalStore(listen, read, () => null);
+/** For code that isn't drawing anything. Returns how to stop. */
+export const watch = listen;
+/** Back to a new pet, such as after signing out. */
+export const forgetPet = () => save(FRESH);

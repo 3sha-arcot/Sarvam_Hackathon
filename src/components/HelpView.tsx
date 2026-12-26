@@ -2,6 +2,8 @@
 import { useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import type { Feature, Workspace } from "@/contracts/extras";
+import { useAccount } from "./account";
+import { AccountPart } from "./AccountPart";
 import { api } from "./api";
 import { Dialog } from "./Dialog";
 import { useAttempt, useLoaded } from "./hooks";
@@ -26,6 +28,8 @@ export function HelpView() {
   const { busy, problem, attempt } = useAttempt();
   const [asking, setAsking] = useState<"own" | "delete" | null>(null);
   const router = useRouter();
+  const account = useAccount();
+  const signedIn = !!account?.user;
   const save = (body: object) => attempt("Saving…", async () => setData(await api<Workspace>("/api/workspace", body)));
   const sure = () => attempt("One moment…", async () => {
     if (asking === "delete") { await api("/api/session", undefined, "DELETE"); router.push("/"); }
@@ -66,13 +70,15 @@ export function HelpView() {
                 })}
               </ul>
             </Part>
+            {account && <AccountPart account={account} part={(body) => <Part id="account" name={<T k="accountTitle" />}>{body}</Part>} />}
             <Part id="mine" name="Your data">
-              <p>There is no account. Your board lives behind a cookie in this browser, and everything on it is deleted after {until}.
-                What you add is sent to Sarvam only when you use a feature that needs it. We keep a count of what was used, with no words in it.</p>
+              <p>{signedIn ? "Your board is saved to your account, and stays until you delete it."
+                : <>{account?.enabled ? "You’re not signed in." : "There is no account."} Your board lives behind a cookie in this browser, and everything on it is deleted after {until}.</>}
+                {" "}What you add is sent to Sarvam only when you use a feature that needs it. We keep a count of what was used, with no words in it.</p>
               <div className="flex flex-wrap gap-2.5">
                 <a className="button-line" href="/api/export">Save a summary</a>
-                {ready && <button className="button-line" onClick={() => setAsking("own")}>Start my own board</button>}
-                {ready && <button className="button-line" onClick={() => setAsking("delete")}>Delete everything now</button>}
+                {ready && !signedIn && <button className="button-line" onClick={() => setAsking("own")}>Start my own board</button>}
+                {ready && !signedIn && <button className="button-line" onClick={() => setAsking("delete")}>Delete everything now</button>}
               </div>
             </Part>
             <Part id="rules" name="What it will never do">

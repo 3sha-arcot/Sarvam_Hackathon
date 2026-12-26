@@ -128,9 +128,22 @@ try {
     assert.deepEqual([await count("items", s), await count("files", s), await count("tasks", s)], [0, 0, 0]);
     assert.ok(Number((await db.query("select count(*) from usage")).rows[0].count) > 0);
   });
+  await test("a kept board survives the clearing of old ones", async () => {
+    const [saved, old] = [await board(), await board()];
+    await db.query("update sessions set keep = true, created_at = now() - interval '3 days' where id = $1", [saved]);
+    await db.query("update sessions set created_at = now() - interval '3 days' where id = $1", [old]);
+    await db.query("delete from sessions where created_at < now() - interval '2 days' and keep = false");
+    assert.equal((await db.query("select 1 from sessions where id in ($1, $2)", [saved, old])).rowCount, 1);
+  });
+  await test("deleting a saved board leaves the account without one", async () => {
+    const [saved, account] = [await board(), id()];
+    await db.query("insert into accounts (id, sign_in_id, session_id) values ($1, 'g', $2)", [account, saved]);
+    await db.query("select delete_board($1)", [saved]);
+    assert.equal((await db.query("select session_id from accounts where id = $1", [account])).rows[0].session_id, null);
+  });
   await test("the public key can read and run nothing", async () => {
     await db.query("reset role"); await db.query("set role anon");
-    for (const sql of ["select * from items", "select * from files", "select * from usage",
+    for (const sql of ["select * from accounts", "select * from items", "select * from files", "select * from usage",
       `select commit_changes('${id()}', '[]', '[]', '[]')`]) await assert.rejects(db.query(sql), /permission denied/);
   });
   await db.end();

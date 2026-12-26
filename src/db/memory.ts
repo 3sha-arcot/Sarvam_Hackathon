@@ -4,7 +4,7 @@ import type { Item, SavedCall, Store, StoredFile, UsageRow } from "./store";
 
 interface Used extends UsageRow { state: string; createdAt: string }
 type Data = {
-  sessions: Map<string, Snapshot & { createdAt: string }>; calls: Map<string, SavedCall & { ipHash: string | null }>;
+  sessions: Map<string, Snapshot & { createdAt: string; keep?: boolean }>; calls: Map<string, SavedCall & { ipHash: string | null }>;
   items: Map<string, Item[]>; files: Map<string, StoredFile[]>; usage: Used[]; // items and files by session
 };
 
@@ -44,10 +44,11 @@ export const memoryStore: Store = {
   },
   async deleteSessionsBefore(cutoff) {
     for (const [id, session] of data().sessions) {
-      if (session.createdAt < cutoff) data().sessions.delete(id);
+      if (session.createdAt < cutoff && !session.keep) data().sessions.delete(id);
     }
     sweep();
   },
+  async keepSession(id) { const found = data().sessions.get(id); if (found) found.keep = true; },
   async setToday(id, today) { must(id).today = today; },
   async load(id) {
     const found = data().sessions.get(id);

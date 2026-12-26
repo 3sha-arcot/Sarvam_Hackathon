@@ -262,3 +262,15 @@ The types are in [`src/contracts/extras.ts`](../src/contracts/extras.ts). None o
 Voice budgets reset at midnight in India. Each booking reserves two minutes against all three limits. If any limit would be exceeded, the call uses text. Restarting gives a fresh session but the IP limit still applies. Deleting a board doesn't give its minutes back. Starting a session removes sessions older than 48 hours and their dependent records.
 
 For a game, send `kind: "game"` and a required `role`. The single task starts on today's date in India. Use `gameResult` in `src/core/planner.ts` with the final call outcome, after any correction.
+
+## Accounts
+
+Sign-in is optional and off unless `ACCOUNTS=1`. An account keeps one board (a session marked `keep`, so it isn't cleared after two days) and one pet. Visitors without an account are unchanged.
+
+| Route | What it does |
+|---|---|
+| `GET /api/auth/google`, `GET /api/auth/callback` | Google sign-in through Supabase Auth, with PKCE. The callback sets the account and board cookies |
+| `POST /api/auth/signout` | Forgets you on this device |
+| `GET /api/account` | `{ enabled, user: { id, name, telegram, pet } \| null }` |
+| `DELETE /api/account` | Deletes the account, its board and pet, and the sign-in record |
+| `PUT /api/account/pet` | `{ base, pet }`. Refused with the newer copy if it changed since `base` |

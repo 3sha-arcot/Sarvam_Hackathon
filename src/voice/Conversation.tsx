@@ -46,12 +46,12 @@ export function Conversation({ start, kind = "story", say, onEnd, suggestions = 
   const [draft, setDraft] = useState("");
   const [waiting, setWaiting] = useState(false);
   const box = useRef<HTMLElement>(null);
-  const live = useRef({ turns, call: null as Call | null, gone: false });
+  const live = useRef({ turns, call: null as Call | null, dialing: null as AbortController | null, gone: false });
 
   useEffect(() => {
     const ref = live.current;
     ref.gone = false;
-    return () => { ref.gone = true; ref.call?.hangUp(); };
+    return () => { ref.gone = true; ref.dialing?.abort(); ref.call?.hangUp(); };
   }, []);
 
   useEffect(() => {
@@ -79,6 +79,7 @@ export function Conversation({ start, kind = "story", say, onEnd, suggestions = 
   }
 
   function typeInstead(why = "") {
+    live.current.dialing?.abort(); // if the call is still connecting, it must not start later
     setNote(why);
     setStage("text");
   }
@@ -86,6 +87,8 @@ export function Conversation({ start, kind = "story", say, onEnd, suggestions = 
   async function call() {
     setNote("");
     setStage("connecting");
+    const dialing = new AbortController();
+    live.current.dialing = dialing;
     let limit: ReturnType<typeof setTimeout> | undefined;
     try {
       const active = await connect(start.callId, start.variables, {
@@ -98,14 +101,14 @@ export function Conversation({ start, kind = "story", say, onEnd, suggestions = 
           if (dropped) typeInstead("The call dropped. You can finish it by typing.");
           else end(interactionId);
         },
-      });
+      }, dialing.signal);
       if (live.current.gone) return active.hangUp();
       live.current.call = active;
       setSecondsLeft(maxVoiceSec);
       limit = setTimeout(active.hangUp, maxVoiceMs);
       setStage("voice");
     } catch (err) {
-      if (live.current.gone) return;
+      if (live.current.gone || dialing.signal.aborted) return; // they already chose to type
       const name = err instanceof Error ? err.name : "";
       typeInstead(name === "NotAllowedError" ? "The microphone is blocked. You can type instead."
         : name === "NotFoundError" ? "We couldn't find a microphone. You can type instead."
@@ -180,7 +183,7 @@ export function Conversation({ start, kind = "story", say, onEnd, suggestions = 
       {(stage === "ready" || stage === "connecting") && (
         <div className="flex flex-col gap-2">
           <button className={solid} onClick={call} disabled={stage === "connecting"}>Start call</button>
-          <button className={outline} onClick={() => typeInstead()} disabled={stage === "connecting"}>Type instead</button>
+          <button className={outline} onClick={() => typeInstead()}>Type instead</button>
           <p className="text-sm opacity-70">
             The call is recorded and lasts up to {kind === "game" ? "45 seconds" : "2 minutes"}.
           </p>

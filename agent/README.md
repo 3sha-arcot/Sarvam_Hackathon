@@ -65,5 +65,21 @@ node --conditions=react-server --env-file=.env.local agent/memory.ts
 
 These calls were written by Claude. By voice, with version 3 (Dec 25, a synthetic Hindi voice): the agent repeated the earlier promise in all 12 follow-up calls to the carpenter, 10 on the live site and 2 on a laptop. It passed on the customer's answer in the one call we tried.
 
+## How fast it replies
+
+Measured on Dec 26 over 20 voice calls with a synthetic Hindi voice (Bulbul) in Chrome on a laptop, on one home connection. From the last sound of the caller's line to the agent's first sound, read from the audio messages on the call:
+
+| | Result |
+|---|---|
+| Replies timed | 48 |
+| Middle wait | 1.0 s |
+| 9 in 10 were within | 1.1 s |
+| Longest | 1.3 s |
+| Press "Start call" to the agent's first sound, live site, 11 calls | 2.8 s in the middle, 3.2 s at most |
+
+Six of the 48 came out under 0.6 s, three of them under 0.1 s. That is too quick to be a reply, so the agent had most likely started on a pause in our line. Without those three, the numbers above don't change. A real person in a noisy room may wait longer.
+
+The same calls: 9 games on the live site and 1 on a laptop all ended by themselves with a result card. The 9 story calls where the contact said "parso" all saved Friday 1 January, which is right. One more story call said nothing, because our test script had a bug. After 2 story and 9 game calls, the live site's limit of 12 voice minutes per address switched the next call to typing, as it should.
+
 ## Trying a call
 Run `npm run dev` with `SARVAM_FAKE=0`, then open `/voice-test`. It uses real credits. With `SARVAM_FAKE=1`, only typing works, with fixed replies. The practice call works only in development. On the public site, every call must be booked with `POST /api/calls`.

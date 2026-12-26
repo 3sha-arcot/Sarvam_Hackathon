@@ -7,8 +7,11 @@ import { AddPromise } from "./AddPromise";
 import { api, openBoard, problemIn } from "./api";
 import { Board, inTrouble, type OnAct } from "./Board";
 import { CallDialog } from "./CallDialog";
+import { ChainMap } from "./ChainMap";
 import { Dialog } from "./Dialog";
 import { DateLeaf, Leaf } from "./Leaf";
+import { Icon } from "./icons";
+import { ADD } from "./JumpList";
 import { taskIn } from "./outcomes";
 import { useWorkspace } from "./hooks";
 import { Shell } from "./Shell";
@@ -31,6 +34,7 @@ export function LiveBoard() {
   const [draft, setDraft] = useState<Proposal | null>(null);
   const [inbox, setInbox] = useState(0);
   const [onlyTrouble, setOnlyTrouble] = useState(false);
+  const [map, setMap] = useState(false);
   const [workspace, setWorkspace] = useWorkspace(state !== null);
   const lang = useChoice() ?? workspace?.uiLang ?? "en-IN";
   const msg = MESSAGES[lang];
@@ -42,6 +46,12 @@ export function LiveBoard() {
     if (boardOpen) api<{ candidates: Candidate[] }>("/api/intake/inbox").then(({ candidates }) =>
       setInbox(candidates.filter((c) => c.state === "pending").length), () => {});
   }, [boardOpen]);
+  useEffect(() => { // the jump list can open "Add a promise" from anywhere
+    const add = () => setAdding(true);
+    window.addEventListener(ADD, add);
+    if (location.hash === "#add") { add(); history.replaceState(null, "", "/board"); }
+    return () => window.removeEventListener(ADD, add);
+  }, []);
   useEffect(() => { // a link from another page can point at a task, which wasn't there when the page opened
     if (boardOpen && location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
   }, [boardOpen]);
@@ -78,54 +88,71 @@ export function LiveBoard() {
   const trouble = state && extras ? state.tasks.filter((t) => inTrouble(state, t)).length : 0;
   const jump = state && !own && nextDay(state);
 
+  const mine = state && extras && state.tasks.length > 0;
+  const story = state && jump && (
+    <section aria-label="Skip ahead" className={`flex flex-col items-start gap-2.5 ${nothingToday(state) ? "sheet torn max-w-xl px-5 pt-6 pb-4" : "border-t border-line pt-5"}`}>
+      <p lang="en" dir="ltr">{nothingToday(state) ? "Nothing more to do today. " : ""}This is a sample story, so you can skip ahead.</p>
+      <button className={nothingToday(state) ? "button" : "button-line"} disabled={busy}
+        onClick={() => void change(() => api("/api/today", { date: jump }))}><Icon name="calendar" /><span>{msg.jump} <bdi>{calendarDate(jump, lang)}</bdi></span></button>
+    </section>
+  );
+
   return (
     <Shell here="today" workspace={workspace}>
-    <main className="flex flex-1 flex-col gap-8">
-      <header className="flex items-center gap-4">
-        {state ? <DateLeaf key={state.today} date={state.today} className="motion-safe:animate-settle" /> : <Leaf look="none" top="kab?" middle="…" />}
-        <div>
-          <h1 dir="auto" className="headline text-3xl leading-none">{own ? "Who said kal?" : "Kitchen kab banega?"}</h1>
-          <p className="mt-1.5 text-soft">{!state ? "One moment…" : own ? calendarDate(state.today, lang) : `${lang === "en-IN" ? "Sample story, set on" : msg.sample} ${calendarDate(state.today, lang)}`}</p>
+    <main className="flex flex-1 flex-col gap-8 lg:gap-11">
+      <header className="flex flex-wrap items-center gap-x-6 gap-y-5">
+        <div className="flex min-w-0 flex-1 basis-72 items-center gap-4 sm:gap-6">
+          {state ? <DateLeaf key={state.today} date={state.today} className="origin-top motion-safe:animate-settle" />
+            : <Leaf look="none" top="kab?" middle="…" />}
+          <div className="min-w-0">
+            <h1 dir="auto" className="headline text-3xl leading-none">{own ? "Who said kal?" : "Kitchen kab banega?"}</h1>
+            <p className="mt-1 text-soft">{!state ? "One moment…" : own ? calendarDate(state.today, lang) : `${lang === "en-IN" ? "Sample story, set on" : msg.sample} ${calendarDate(state.today, lang)}`}</p>
+          </div>
         </div>
+        {state && <button className={`${own && state.tasks.length === 0 ? "button" : "button-line"} max-sm:hidden`} lang={htmlLanguage(lang)} onClick={() => setAdding(true)}><Icon name="plus" />{UI[lang].add}</button>}
       </header>
 
-      {state && extras && <TopBlocker state={state} />}
-      {trouble > 0 && trouble < state!.tasks.length && (
-        <label className="-my-3 flex items-center gap-3"><input type="checkbox" className="size-5 accent-foreground" checked={onlyTrouble} onChange={(e) => setOnlyTrouble(e.target.checked)} />
-          Show only what needs a look ({trouble})</label>
-      )}
-      {state ? <Board state={state} onAct={act} busy={busy} fresh={fresh} extras={extras ? {
-        words: UI[lang], canSpeak: extras.features.dictate.state !== "off", onOpen: (t) => setOpen(t.id), draft, onlyTrouble: onlyTrouble && trouble > 0,
-      } : undefined} />
-        : !problem && <p role="status" className="text-soft">Opening your board…</p>}
-
-      {state && jump && (
-        <section aria-label="Skip ahead" className="flex flex-col items-start gap-2 border-t border-foreground/20 pt-4">
-          <p lang="en" dir="ltr">{nothingToday(state) ? "Nothing more to do today. " : ""}This is a sample story, so you can skip ahead.</p>
-          <button className={nothingToday(state) ? "button" : "button-line"} disabled={busy}
-            onClick={() => void change(() => api("/api/today", { date: jump }))}>{msg.jump} <bdi>{calendarDate(jump, lang)}</bdi></button>
-        </section>
-      )}
-
-      {state && extras && state.tasks.length > 0 && (
-        <div className="flex flex-col gap-7 border-t border-foreground/20 pt-5">
-          <ToCheck state={state} inbox={inbox} />
-          <Briefing state={state} workspace={extras} />
-          <Teammate state={state} workspace={extras} onUse={(d) => { setDraft(d); document.getElementById(`task-${d.taskId}`)?.scrollIntoView({ block: "center" }); }} />
+      <div className={mine ? "grid items-start gap-x-14 gap-y-12 lg:grid-cols-[minmax(0,1fr)_21rem] xl:gap-x-20 xl:grid-cols-[minmax(0,1fr)_23rem]" : "flex flex-col gap-10"}>
+        <div className="flex min-w-0 flex-col gap-9">
+          {state && extras && <TopBlocker state={state} />}
+          {state && (trouble > 0 && trouble < state.tasks.length || state.tasks.length > 1) && (
+            <div className="-my-1 flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
+              {state.tasks.length > 1 && <Views map={map} onPick={setMap} />}
+              {trouble > 0 && trouble < state.tasks.length && !map && (
+                <label className="flex min-h-11 cursor-pointer items-center gap-3"><input type="checkbox" className="check" checked={onlyTrouble} onChange={(e) => setOnlyTrouble(e.target.checked)} />
+                  <span className="pt-1">Show only what needs a look ({trouble})</span></label>
+              )}
+            </div>
+          )}
+          {state && map && state.tasks.length > 1 ? <ChainMap state={state} onOpen={extras ? (t) => setOpen(t.id) : undefined}
+              onGo={(t) => { setMap(false); setTimeout(() => document.getElementById(`task-${t.id}`)?.scrollIntoView({ block: "center" })); }} />
+            : state ? <Board state={state} onAct={act} busy={busy} fresh={fresh} extras={extras ? {
+              words: UI[lang], canSpeak: extras.features.dictate.state !== "off", onOpen: (t) => setOpen(t.id), draft, onlyTrouble: onlyTrouble && trouble > 0,
+            } : undefined} />
+            : !problem && <Opening />}
+          {story}
+          {state && <button className={`${own && state.tasks.length === 0 ? "button" : "button-line"} sm:hidden`} lang={htmlLanguage(lang)} onClick={() => setAdding(true)}><Icon name="plus" />{UI[lang].add}</button>}
         </div>
-      )}
+
+        {mine && (
+          <aside aria-label="Your day" className="flex flex-col gap-9 lg:sticky lg:top-24">
+            <ToCheck state={state} inbox={inbox} />
+            <Briefing state={state} workspace={extras} />
+            <Teammate state={state} workspace={extras} onUse={(d) => { setMap(false); setDraft(d); setTimeout(() => document.getElementById(`task-${d.taskId}`)?.scrollIntoView({ block: "center" })); }} />
+          </aside>
+        )}
+      </div>
 
       {state && (
-        <div className="mt-auto flex flex-col gap-4">
-          <button className={own && state.tasks.length === 0 ? "button" : "button-line"} lang={htmlLanguage(lang)} onClick={() => setAdding(true)}>{UI[lang].add}</button>
-          {extras && <Link href="/inbox" className="self-center underline underline-offset-4">Add from a photo, PDF or chat</Link>}
-          <button className="cursor-pointer self-center text-soft underline underline-offset-4" onClick={() => setRestarting(true)}>{own ? "Go to the sample story" : "Start the story again"}</button>
+        <div className="mt-auto flex flex-wrap items-center gap-x-7 gap-y-1 border-t border-line pt-4">
+          {extras && <Link href="/inbox" className="link flex min-h-11 items-center gap-2"><Icon name="photo" size={19} className="-mt-1" />Add from a photo, PDF or chat</Link>}
+          <button className="link min-h-11 text-soft hover:text-foreground" onClick={() => setRestarting(true)}>{own ? "Go to the sample story" : "Start the story again"}</button>
         </div>
       )}
 
       {problem && (
-        <div role="alert" className="sticky bottom-3 flex flex-col items-start gap-3 rounded-xl bg-paper p-4 shadow-[0_2px_12px_rgb(20_39_61/0.25)]">
-          <p className="font-semibold">{problem}</p>
+        <div role="alert" className="sheet sticky bottom-[calc(var(--bar)+0.75rem)] z-10 flex flex-wrap items-center justify-between gap-3 p-4 shadow-held">
+          <p className="pt-1 font-semibold">{problem}</p>
           <button className="button-line" disabled={busy} onClick={() => void change(openBoard)}>{state ? "Reload the board" : "Try again"}</button>
         </div>
       )}
@@ -136,7 +163,7 @@ export function LiveBoard() {
       {restarting && (
         <Dialog title="Start again?" onClose={() => setRestarting(false)}>
           <p className="mb-5">{own ? "The sample story replaces your board, and everything on it is deleted." : "Your board goes back to the beginning, and anything you added is gone."}</p>
-          <div className="grid grid-cols-2 gap-2">
+          <div className="grid gap-2.5 sm:grid-cols-2">
             <button className="button-line" onClick={() => setRestarting(false)}>Keep my board</button>
             <button className="button" onClick={() => { setRestarting(false); void change(() => api("/api/session", { kind: "story", replace: true })); }}>Start again</button>
           </div>
@@ -153,3 +180,27 @@ export function LiveBoard() {
     </Shell>
   );
 }
+
+/** Two ways to see the same tasks. */
+const Views = ({ map, onPick }: { map: boolean; onPick: (map: boolean) => void }) => (
+  <div role="group" aria-label="How to see it" className="flex rounded-control border-[1.5px] border-line p-0.5">
+    {([[false, "list", "Pages"], [true, "map", "Map"]] as const).map(([is, icon, name]) => (
+      <button key={name} aria-pressed={map === is} onClick={() => onPick(is)}
+        className={`flex min-h-10 cursor-pointer items-center gap-2 rounded-[7px] px-3.5 font-semibold ${map === is ? "bg-paper shadow-pinned" : "text-soft hover:text-foreground"}`}>
+        <Icon name={icon} size={18} /><span className="pt-1">{name}</span></button>
+    ))}
+  </div>
+);
+
+/** The shape of a chain while the board loads. */
+const Opening = () => (
+  <div role="status" className="[--step:0px] md:[--step:4.75rem]">
+    <span className="sr-only">Opening your board…</span>
+    {[0, 1].map((i) => (
+      <div key={i} aria-hidden className="mb-14 flex gap-6" style={{ marginInlineStart: `calc(${i} * var(--step))` }}>
+        <Leaf look="none" top=" " middle=" " className="opacity-70" />
+        <div className="flex flex-1 flex-col gap-3 pt-2"><span className="skeleton h-7 w-56 max-w-full" /><span className="skeleton h-4 w-36" /></div>
+      </div>
+    ))}
+  </div>
+);

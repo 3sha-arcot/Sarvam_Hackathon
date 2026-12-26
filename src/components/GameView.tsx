@@ -5,59 +5,14 @@ import type { AppState, CallResult, Role, Task } from "@/contracts/types";
 import { CallPanel } from "@/voice/CallPanel";
 import { api, problemIn } from "./api";
 import { CallOutcome } from "./CallOutcome";
-import { bahanaPayload, buildGameCard, ROLES, roleOption, type GameCard } from "./game";
-import { DisplayLanguage, Label } from "./Locale";
+import { Icon } from "./icons";
+import { bahanaPayload, buildGameCard, ROLES, roleOption } from "./game";
+import { renderCardPng } from "./game-card";
+import { Label, T } from "./Locale";
 import { Leaf } from "./Leaf";
+import { Shell } from "./Shell";
 
 type Stage = "pick" | "call" | "check" | "result";
-
-/** Renders the shareable PNG result card in the tear-off calendar look. */
-async function renderCardPng(card: GameCard, roleLabel: string): Promise<Blob | null> {
-  const canvas = document.createElement("canvas");
-  canvas.width = 1080;
-  canvas.height = 1080;
-  const ctx = canvas.getContext("2d");
-  if (!ctx) return null;
-
-  ctx.fillStyle = "#d5e4de";
-  ctx.fillRect(0, 0, 1080, 1080);
-
-  // Paper card
-  ctx.fillStyle = "#ffffff";
-  ctx.fillRect(100, 120, 880, 840);
-  // Top strip
-  ctx.fillStyle = card.verdict === "pinned_down" ? "#c4202f" : "#14273d";
-  ctx.fillRect(100, 120, 880, 120);
-
-  ctx.fillStyle = "#ffffff";
-  ctx.font = "700 44px system-ui, sans-serif";
-  ctx.textAlign = "center";
-  ctx.fillText(card.hinglish.toUpperCase(), 540, 196);
-
-  ctx.fillStyle = "#14273d";
-  ctx.font = "800 84px system-ui, sans-serif";
-  ctx.fillText(card.heading, 540, 390);
-
-  ctx.fillStyle = card.verdict === "pinned_down" ? "#c4202f" : "#14273d";
-  ctx.font = "700 50px system-ui, sans-serif";
-  ctx.fillText(card.title, 540, 490);
-
-  if (card.quote) {
-    ctx.fillStyle = "#4c6072";
-    ctx.font = "500 38px system-ui, sans-serif";
-    const line = `“${card.quote.slice(0, 72)}${card.quote.length > 72 ? "…" : ""}”`;
-    ctx.fillText(line, 540, 640);
-  }
-
-  ctx.fillStyle = "#4c6072";
-  ctx.font = "600 32px system-ui, sans-serif";
-  ctx.fillText(`Bahana Challenge · ${roleLabel}`, 540, 820);
-  ctx.fillStyle = "#14273d";
-  ctx.font = "700 34px system-ui, sans-serif";
-  ctx.fillText("Kal Pakka", 540, 880);
-
-  return new Promise((resolve) => canvas.toBlob(resolve, "image/png"));
-}
 
 /** Bahana Challenge: pick a role, dodge for 45 seconds, see your card, and optionally share your words. */
 export function GameView() {
@@ -128,7 +83,7 @@ export function GameView() {
     if (navigator.canShare?.({ files: [file] })) {
       try {
         await navigator.share({
-          title: `${card.heading} — Kal Pakka`,
+          title: `${card.heading} | Kal Pakka`,
           text: `${card.title} (${card.hinglish})`,
           files: [file],
         });
@@ -156,50 +111,46 @@ export function GameView() {
     setProblem("");
   }
 
+  const caught = card?.verdict === "pinned_down";
   return (
-    <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-8 px-5 pt-6 pb-10">
-      <DisplayLanguage />
-      <header className="flex items-center gap-4">
-        <Leaf look={card?.verdict === "pinned_down" ? "you" : "none"}
-          top={card ? card.hinglish : "kab?"}
-          middle={card ? (card.verdict === "pinned_down" ? "!" : "✓") : "aap"} />
-        <div>
-          <h1 className="headline text-3xl leading-none">Bahana Challenge</h1>
-          <p className="mt-1.5 text-soft">
-            {stage === "pick" ? "Pick a role and try not to give a date."
-              : `You play the ${meta.label.toLowerCase()}.`}
-          </p>
-        </div>
-      </header>
-
-      {stage === "pick" && (
-        <section className="flex flex-col gap-4">
-          <p className="text-lg">
-            Kal Pakka will call you and ask for one firm day. You have <strong>45 seconds</strong> to dodge politely.
-          </p>
-          <div className="grid gap-3">
-            {ROLES.map((item) => (
-              <button key={item.role} disabled={busy}
-                className="flex cursor-pointer flex-col items-start rounded-xl border-2 border-foreground bg-paper px-5 py-4 text-start disabled:opacity-50"
-                onClick={() => void startRole(item.role)}>
-                <span className="headline text-2xl">{item.label}</span>
-                <span className="text-sm text-soft"><Label name="work" /> · <bdi>{item.taskHint}</bdi></span>
+    <Shell workspace={null}>
+    <main className={`mx-auto flex w-full flex-1 flex-col gap-8 ${stage === "pick" ? "max-w-5xl lg:pt-8" : "max-w-xl"}`}>
+      {stage === "pick" ? (
+        <>
+          <header className="max-w-2xl">
+            <h1 className="poster">Bahana Challenge</h1>
+            <p className="mt-5 text-xl leading-snug"><T k="gameRule" /></p>
+          </header>
+          <div className="grid gap-5 pt-2 sm:grid-cols-3 lg:gap-8">
+            {ROLES.map((item, i) => (
+              <button key={item.role} disabled={busy} onClick={() => void startRole(item.role)}
+                className={`group sheet flex min-h-36 cursor-pointer flex-col justify-between gap-4 overflow-hidden text-start transition-transform duration-200 ease-(--ease-paper) hover:-translate-y-1 active:translate-y-0 disabled:opacity-50 sm:min-h-60 ${["sm:-rotate-1", "sm:rotate-[0.6deg]", "sm:-rotate-[0.5deg]"][i]}`}>
+                <span className="w-full bg-foreground px-5 pt-2.5 pb-1.5 font-bold text-on-ink"><bdi>{item.taskHint}</bdi></span>
+                <span lang="hi-Latn" className="px-5 text-lg leading-snug text-soft">“{item.suggestions[0][0]}”</span>
+                <span className="flex w-full items-end justify-between gap-3 px-5 pb-4">
+                  <span className="headline text-4xl leading-[0.95]">{item.label}</span>
+                  <Icon name="phone" size={26} className="mb-1 shrink-0 text-soft transition-transform group-hover:-rotate-12 group-hover:text-foreground" />
+                </span>
               </button>
             ))}
           </div>
-          <Link href="/board" className="self-start text-soft underline underline-offset-4">
-            Back to the kitchen story
-          </Link>
-        </section>
+          <Link href="/board" className="link self-start py-1 text-soft">Back to the kitchen story</Link>
+        </>
+      ) : (
+        <header className="flex items-center gap-5">
+          <Leaf look={caught ? "you" : "none"} top={card ? card.hinglish : "kab?"} middle={card ? (caught ? "!" : "✓") : "aap"} />
+          <div>
+            <h1 className="headline text-3xl leading-none">Bahana Challenge</h1>
+            <p className="mt-1.5 text-soft">You play the {meta.label.toLowerCase()}.</p>
+          </div>
+        </header>
       )}
 
       {stage === "call" && task && (
         <section className="flex flex-col gap-4">
-          <p className="text-sm text-soft">Job: {task.title}. Try to dodge without hanging up on them.</p>
+          <p className="text-soft"><Label name="work" />: <bdi>{task.title}</bdi>. Try to dodge without hanging up on them.</p>
           <CallPanel taskId={task.id} kind="game" suggestions={meta.suggestions} onResult={handleResult} />
-          <button className="self-start cursor-pointer text-soft underline underline-offset-4" onClick={playAgain}>
-            Pick another role
-          </button>
+          <button className="link self-start py-1 text-soft" onClick={playAgain}>Pick another role</button>
         </section>
       )}
 
@@ -208,55 +159,43 @@ export function GameView() {
       )}
 
       {stage === "result" && card && result && (
-        <section className="flex flex-col gap-6">
-          <div className="overflow-hidden rounded-xl bg-paper shadow-[0_2px_0_rgb(20_39_61/0.2),0_5px_0_-1px_var(--paper),0_7px_0_-1px_rgb(20_39_61/0.2)]">
-            <div className={`px-5 py-3 text-center text-lg font-bold text-white ${card.verdict === "pinned_down" ? "bg-red" : "bg-foreground"}`}>
-              {card.hinglish}
-            </div>
-            <div className="flex flex-col items-center gap-3 px-6 py-8 text-center">
-              <h2 className="headline text-5xl leading-none">{card.heading}</h2>
-              <p className={`text-2xl font-bold ${card.verdict === "pinned_down" ? "text-red" : "text-foreground"}`}>
-                {card.title}
-              </p>
-              {card.quote && (
-                <blockquote className="mt-2 max-w-md text-lg text-soft">“{card.quote}”</blockquote>
-              )}
+        <section className="flex flex-col gap-7">
+          <div className="sheet leaf relative origin-top overflow-hidden motion-safe:animate-settle">
+            <div className={`px-5 pt-3.5 pb-2 text-center text-lg font-bold text-white ${caught ? "bg-red" : "bg-foreground"}`}>{meta.label}: {task?.title}</div>
+            <div className="flex flex-col items-center gap-4 px-6 pt-12 pb-9 text-center">
+              {/* The stamp lands once. Its words are also the page's heading. */}
+              <p className={`headline -rotate-6 rounded-lg border-[5px] px-5 pt-3.5 pb-1 text-[clamp(2.4rem,11vw,4.2rem)] leading-none uppercase [animation-delay:500ms] motion-safe:animate-stamp ${caught ? "border-red text-red" : "border-done text-done"}`}>{card.hinglish}</p>
+              <h2 className="headline mt-3 text-4xl leading-none">{card.heading}</h2>
+              <p className="text-xl font-bold">{card.title}</p>
+              {card.quote && <blockquote dir="auto" className="max-w-md text-lg text-soft">“{card.quote}”</blockquote>}
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
-            <button className="button" onClick={() => void shareCard()}>Share my card</button>
+          <div className="grid gap-2.5 min-[22rem]:grid-cols-2">
+            <button className="button" onClick={() => void shareCard()}><Icon name="share" />Share my card</button>
             <button className="button-line" onClick={playAgain}>Play again</button>
           </div>
           {shareNote && <p role="status" className="text-sm text-soft">{shareNote}</p>}
 
           {result.understanding.quote.trim() && (
-            <div className="flex flex-col gap-3 rounded-xl border border-foreground/20 bg-paper p-4">
-              {saved ? (
-                <p role="status" className="font-semibold">Saved without your name. Thank you!</p>
-              ) : (
+            <div className="flex flex-col gap-3 border-t border-line pt-5">
+              {saved ? <p role="status" className="font-semibold">Saved without your name. Thank you!</p> : (
                 <>
                   <label className="flex cursor-pointer items-start gap-3">
-                    <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)}
-                      className="mt-1 size-5 shrink-0 accent-foreground" />
+                    <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} className="check mt-0.5" />
                     <span>Share my words, without my name, to help test Hinglish AI</span>
                   </label>
-                  <button className="button-line self-start" disabled={!consent || busy}
-                    onClick={() => void submitConsent()}>
-                    {busy ? "Saving…" : "Save my excuse"}
-                  </button>
+                  <button className="button-line self-start" disabled={!consent || busy} onClick={() => void submitConsent()}>{busy ? "Saving…" : "Save my excuse"}</button>
                 </>
               )}
             </div>
           )}
-
-          <Link href="/board" className="self-start text-soft underline underline-offset-4">
-            Try the kitchen story
-          </Link>
+          <Link href="/board" className="link self-start py-1 text-soft">Try the kitchen story</Link>
         </section>
       )}
 
       {problem && <p role="alert" className="text-sm font-semibold">{problem}</p>}
     </main>
+    </Shell>
   );
 }

@@ -26,7 +26,7 @@ export function CallDialog({ task: before, onState, onClose }: Props) {
     <Dialog title={result ? whatChanged(result, task).title : `${msg.call} ${lang === "en-IN" ? them : task.contactName ?? ""}`} careful={!result} onClose={() => onClose(result !== null)}>
       {result ? <CallOutcome key={result.outcome} task={task} result={result} onState={onState} onResult={show} onClose={() => onClose(true)} /> : (
         <>
-          <p lang="en" dir="ltr" className="mb-4">This is a demo, so nobody’s phone rings. <strong>You play <bdi>{them}</bdi></strong> and answer about <bdi>{task.title}</bdi>.</p>
+          <p lang="en" dir="ltr" className="mb-5">This is a demo, so nobody’s phone rings. <strong>You play <bdi>{them}</bdi></strong> and answer about <bdi>{task.title}</bdi>.</p>
           <CallPanel taskId={task.id} suggestions={scriptsToTry(task)} onResult={show} />
         </>
       )}

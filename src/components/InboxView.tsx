@@ -1,16 +1,17 @@
 "use client";
-import { useEffect, useId, useState, type SubmitEvent } from "react";
+import { useEffect, useId, useState, type DragEvent, type SubmitEvent } from "react";
 import Link from "next/link";
 import type { Candidate, JobView, Source } from "@/contracts/extras";
 import type { AppState } from "@/contracts/types";
 import { resolveDate } from "@/core/dates";
 import { api, openBoard } from "./api";
 import { useAttempt, useJob, useLoaded, useWorkspace } from "./hooks";
+import { Icon, type IconName } from "./icons";
 import { JobLine } from "./JobLine";
 import { DateLeaf, Leaf } from "./Leaf";
 import { Shell } from "./Shell";
 import { htmlLanguage } from "./messages";
-import { Label } from "./Locale";
+import { Label, T } from "./Locale";
 import { Proof } from "./TaskDialog";
 import { longDate } from "./words";
 
@@ -22,6 +23,7 @@ const WHAT: Record<What, { name: string; help: string; accept?: string }> = {
   quotation: { name: "Quotation or bill", help: "Reads the seller, the work and the delivery days as fields.", accept: "image/png,image/jpeg,application/pdf" },
   meeting: { name: "Long recording", help: "Several people talking. We’ll mark them Speaker 1, Speaker 2.", accept: "audio/wav,audio/mpeg,audio/mp4,audio/ogg" },
 };
+const ICON: Record<What, IconName> = { text: "chat", document: "photo", quotation: "bill", meeting: "wave" };
 const KIND = {
   firm: "A clear promise", estimate: "An estimate", request: "A request", completed: "Already done?", unclear: "Not clear",
 };
@@ -33,6 +35,7 @@ export function InboxView() {
   const [board, setBoard] = useState<AppState | null>(null);
   const { busy, problem, attempt } = useAttempt();
   const { job, follow, stop } = useJob(() => void load());
+  const [given, setGiven] = useState<{ url: string; name: string } | null>(null); // what you just added, shown while it's being read
   useEffect(() => { openBoard().then(setBoard, () => {}); }, []);
   useEffect(() => { // pick up a job that was still going when the page was closed
     api<JobView[]>("/api/jobs").then((jobs) => {
@@ -46,21 +49,41 @@ export function InboxView() {
   const going = !!job && job.waitMs > 0;
   return (
     <Shell here="inbox" workspace={workspace}>
-      <main className="flex flex-col gap-8">
+      <main className="grid items-start gap-x-14 gap-y-10 lg:grid-cols-[24rem_minmax(0,1fr)] xl:gap-x-20 xl:grid-cols-[27rem_minmax(0,1fr)]">
+        <div className="flex min-w-0 flex-col gap-7">
         <header>
-          <h1 className="headline text-3xl leading-none">What did they promise?</h1>
-          <p className="mt-1.5 text-soft">Add a photo, a PDF, a chat or a recording. You check every promise before it goes on your board.</p>
+          <h1 className="title text-[clamp(2.1rem,4vw,3.2rem)]!">What did they promise?</h1>
+          <p className="mt-3 text-soft">Add a photo, a PDF, a chat or a recording. You check every promise before it goes on your board.</p>
         </header>
         {inbox && board && <AddSource today={board.today} busy={!!busy || going} allowed={workspace?.features.document.state !== "off"}
           onText={(text, saidOn) => attempt("Reading it…", async () => setData(await api<Inbox>("/api/intake/many", { text, saidOn })))}
-          onFile={(form) => attempt("Uploading…", async () => follow(await api<JobView>("/api/intake/document", form)))} />}
-        <p role="status" className="empty:hidden">{busy}</p>
-        <p role="alert" className="font-semibold empty:hidden">{problem || broken}</p>
-        {job && <JobLine job={job} onStop={() => void stop()} />}
+          onFile={(form) => attempt("Uploading…", async () => {
+            const file = form.get("file") as File;
+            if (given) URL.revokeObjectURL(given.url);
+            setGiven(file.type.startsWith("image/") ? { url: URL.createObjectURL(file), name: file.name } : null);
+            follow(await api<JobView>("/api/intake/document", form));
+          })} />}
+        </div>
+        <div className="flex min-w-0 flex-col gap-8">
+        <div className="flex flex-col gap-3 empty:hidden">
+          {busy && <p role="status" className="headline text-2xl">{busy}</p>}
+          {(problem || broken) && <p role="alert" className="font-semibold">{problem || broken}</p>}
+          {(going || busy) && given && ( // straight from this device, so there's nothing to download
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={given.url} alt={given.name} onError={(e) => { e.currentTarget.hidden = true; }} className="max-h-72 w-fit max-w-full rounded-control shadow-hung" />
+          )}
+          {job && <JobLine job={job} onStop={() => void stop()} />}
+        </div>
+        {inbox && inbox.candidates.length === 0 && !going && !busy && !problem && (
+          <section aria-labelledby="none" className="rounded-sheet border-[1.5px] border-dashed border-foreground/30 px-6 pt-8 pb-7 lg:mt-2">
+            <h2 id="none" className="headline text-2xl"><T k="found" /></h2>
+            <p className="mt-1.5 max-w-md text-soft"><T k="foundNone" /></p>
+          </section>
+        )}
 
         {pending.length > 0 && board && (
-          <section aria-labelledby="found" className="flex flex-col gap-4">
-            <h2 id="found" className="headline text-2xl">Check {pending.length === 1 ? "this one" : `these ${pending.length}`}</h2>
+          <section aria-labelledby="found" className="flex flex-col gap-5">
+            <h2 id="found" className="title text-[clamp(1.9rem,3vw,2.6rem)]!">Check {pending.length === 1 ? "this one" : `these ${pending.length}`}</h2>
             {workspace?.features.document.state === "sample" && inbox!.sources.some((s) => s.hasFile) && (
               <p className="-mt-2 font-semibold">Sample: Sarvam didn’t read your file. These lines are made up.</p>
             )}
@@ -72,23 +95,24 @@ export function InboxView() {
           </section>
         )}
         {inbox && pending.length === 0 && inbox.candidates.length > 0 && !going && (
-          <p>Everything here is checked. <Link href="/board" className="font-semibold underline underline-offset-4">Go to today</Link></p>
+          <p>Everything here is checked. <Link href="/board" className="link font-semibold">Go to today</Link></p>
         )}
         {inbox && inbox.sources.length > 0 && (
           <section aria-labelledby="files">
-            <h2 id="files" className="mb-1 text-lg font-bold">What you added</h2>
-            <ul className="flex flex-col gap-1">
+            <h2 id="files" className="headline mb-2 text-2xl">What you added</h2>
+            <ul className="divide-y divide-line border-y border-line">
               {inbox.sources.map((s) => (
-                <li key={s.id} className="flex items-baseline justify-between gap-3">
-                  <span className="min-w-0 truncate">{s.hasFile ? <a className="underline underline-offset-4" target="_blank" rel="noreferrer" href={`/api/intake/sources/${s.id}`}>{s.name}</a> : s.name}</span>
-                  <button className="cursor-pointer text-soft underline underline-offset-4" disabled={!!busy || going} aria-label={`Remove ${s.name}`}
+                <li key={s.id} className="flex min-h-12 items-center justify-between gap-3 pt-1">
+                  <span className="min-w-0 truncate">{s.hasFile ? <a className="link" target="_blank" rel="noreferrer" href={`/api/intake/sources/${s.id}`}>{s.name}</a> : s.name}</span>
+                  <button className="button-quiet min-h-11 text-soft" disabled={!!busy || going} aria-label={`Remove ${s.name}`}
                     onClick={() => void attempt("Removing…", async () => setData(await api<Inbox>(`/api/intake/sources/${s.id}`, undefined, "DELETE")))}>Remove</button>
                 </li>
               ))}
             </ul>
-            <p className="mt-1 text-sm text-soft">Removing a file also removes what we found in it, unless you already saved it as a task.</p>
+            <p className="mt-2 text-sm text-soft">Removing a file also removes what we found in it, unless you already saved it as a task.</p>
           </section>
         )}
+        </div>
       </main>
     </Shell>
   );
@@ -112,12 +136,12 @@ function Together({ list, onSaved }: { list: Candidate[]; onSaved: (state: AppSt
     } finally { if (state) onSaved(state); } // if one fails, the ones before it are saved
   });
   return (
-    <fieldset className="flex flex-col gap-3 rounded-2xl bg-paper p-4">
+    <fieldset className="sheet torn flex flex-col gap-3.5 px-5 pt-7 pb-5">
       <legend className="sr-only">Clear promises</legend>
-      <p className="text-lg font-bold">{list.length} of these are clear. Tick the ones that are right.</p>
+      <p className="headline text-2xl">{list.length} of these are clear. Tick the ones that are right.</p>
       {list.map((c) => (
         <label key={c.id} className="flex items-start gap-3">
-          <input type="checkbox" className="mt-0.5 size-5 shrink-0 accent-foreground" checked={picked.includes(c.id)} disabled={!!busy}
+          <input type="checkbox" className="check mt-0.5" checked={picked.includes(c.id)} disabled={!!busy}
             onChange={(e) => setPicked(e.target.checked ? [...picked, c.id] : picked.filter((id) => id !== c.id))} />
           <span><span className="font-semibold">{c.draft.title}, {c.draft.contactName}, {longDate(c.draft.due!)}</span>
             <span className="block text-sm text-soft">“{c.draft.words}”</span></span>
@@ -152,29 +176,39 @@ function AddSource({ today, busy, allowed, onText, onFile }: {
     void onFile(form);
   }
   const off = busy || !agreed;
+  const [over, setOver] = useState(false);
+  const [held, setHeld] = useState<File | null>(null); // dropped before you agreed to share it
+  function drop(e: DragEvent) {
+    e.preventDefault();
+    setOver(false);
+    const file = e.dataTransfer.files[0];
+    if (!file || busy) return;
+    if (agreed) send(file); else setHeld(file);
+  }
   return (
-    <form onSubmit={submit} className="flex flex-col gap-4">
+    <form onSubmit={submit} className="flex flex-col gap-5">
       <fieldset>
-        <legend className="mb-1.5 text-sm font-semibold">What do you have?</legend>
-        <div className="grid grid-cols-2 gap-2">
+        <legend className="mb-2 text-sm font-semibold">What do you have?</legend>
+        <div className="grid grid-cols-2 gap-2.5">
           {(Object.keys(WHAT) as What[]).filter((w) => w === "text" || allowed).map((w) => (
-            <label key={w} className={`cursor-pointer rounded-xl border-[1.5px] px-4 pt-3 pb-2 text-center font-semibold has-focus-visible:outline-3 ${what === w
-              ? "border-foreground bg-foreground text-background" : "border-foreground/30"}`}>
-              <input type="radio" name={`${id}-what`} className="sr-only" checked={what === w} onChange={() => setWhat(w)} />{WHAT[w].name}
+            <label key={w} className={`flex min-h-14 cursor-pointer items-center gap-2.5 rounded-control border-[1.5px] px-3.5 pt-1 leading-tight font-semibold transition-colors has-focus-visible:outline-3 has-focus-visible:outline-offset-3 ${what === w
+              ? "border-foreground bg-foreground text-on-ink" : "border-line bg-paper hover:border-foreground"}`}>
+              <input type="radio" name={`${id}-what`} className="sr-only" checked={what === w} onChange={() => { setWhat(w); setHeld(null); }} />
+              <Icon name={ICON[w]} className="-mt-1 shrink-0" />{WHAT[w].name}
             </label>
           ))}
         </div>
-        <p className="mt-1.5 text-sm text-soft">{WHAT[what].help}{!typed && " Up to 4 MB"}{what === "document" || what === "quotation" ? " and 10 pages." : typed ? "" : "."}</p>
+        <p className="mt-2 text-sm text-soft">{WHAT[what].help}{!typed && " Up to 4 MB"}{what === "document" || what === "quotation" ? " and 10 pages." : typed ? "" : "."}</p>
       </fieldset>
       {typed && (
         <label className="text-sm font-semibold">The chat
-          <textarea dir="auto" rows={5} maxLength={8000} value={text} onChange={(e) => setText(e.target.value)} className="field mt-1 font-normal"
+          <textarea dir="auto" rows={6} maxLength={8000} value={text} onChange={(e) => setText(e.target.value)} className="field mt-1 font-normal"
             placeholder={"Carpenter: cabinet budhvaar tak pakka\nElectrician: wiring ka dekhte hain"} />
         </label>
       )}
       <label className="text-sm font-semibold">When was it written or said?
         <input type="date" max={today} value={saidOn} onChange={(e) => setSaidOn(e.target.value)} className="field mt-1 font-normal" />
-        <span className="mt-1 block font-normal text-soft">“Kal” counts from this day. If you don’t know, leave it empty and we won’t guess.</span>
+        <span className="mt-1.5 block font-normal text-soft">“Kal” counts from this day. If you don’t know, leave it empty and we won’t guess.</span>
       </label>
       {what === "document" && (
         <label className="text-sm font-semibold">How is it written?
@@ -184,14 +218,20 @@ function AddSource({ today, busy, allowed, onText, onFile }: {
         </label>
       )}
       {!typed && (
-        <label className="flex items-start gap-3"><input type="checkbox" className="mt-0.5 size-5 shrink-0 accent-foreground" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} />
+        <label className="flex cursor-pointer items-start gap-3"><input type="checkbox" className="check mt-0.5" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} />
           <span>I may share this file. It goes to Sarvam to be read, and it’s deleted here with my board within two days.</span></label>
       )}
       {typed ? <button className="button" disabled={busy || !text.trim()}>Find the promises</button> : (
-        <label className={`button has-focus-visible:outline-3 ${off ? "pointer-events-none opacity-50" : ""}`}>Choose a file
-          <input key={what} type="file" accept={WHAT[what].accept} className="sr-only" disabled={off}
-            onChange={(e) => { const file = e.target.files?.[0]; e.target.value = ""; if (file) send(file); }} />
-        </label>
+        <div onDragOver={(e) => { e.preventDefault(); setOver(true); }} onDragLeave={() => setOver(false)} onDrop={drop}
+          className={`flex flex-col items-center gap-2.5 rounded-sheet border-2 border-dashed px-4 pt-5 pb-4 text-center transition-colors ${over ? "border-foreground bg-paper" : "border-foreground/35"}`}>
+          <p aria-hidden className="text-sm text-soft pointer-coarse:hidden"><T k="drop" /> <T k="dropOr" /></p>
+          <label className={`button w-full has-focus-visible:outline-3 ${off ? "is-off pointer-events-none" : ""}`}><Icon name={ICON[what]} />Choose a file
+            <input key={what} type="file" accept={WHAT[what].accept} className="sr-only" disabled={off}
+              onChange={(e) => { const file = e.target.files?.[0]; e.target.value = ""; if (file) send(file); }} />
+          </label>
+          {held && (agreed ? <button type="button" className="button-line w-full" disabled={busy} onClick={() => { send(held); setHeld(null); }}><span><T k="dropRead" /> <bdi>{held.name}</bdi></span></button>
+            : <p role="status" className="text-sm font-semibold"><T k="dropAsk" /> <bdi>{held.name}</bdi></p>)}
+        </div>
       )}
     </form>
   );
@@ -217,32 +257,32 @@ function Review({ c, source, board, onSaved }: { c: Candidate; source?: Source; 
   }
   const label = "text-sm font-semibold";
   return (
-    <form onSubmit={submit} className="flex flex-col gap-4 rounded-2xl border-[1.5px] border-foreground/20 p-4">
-      <div className="flex gap-4">
+    <form onSubmit={submit} className={`flex flex-col gap-4 rounded-sheet border-[1.5px] p-4 sm:p-6 ${c.kind === "firm" && due ? "border-line bg-paper" : "border-dashed border-foreground/40"}`}>
+      <div className="flex gap-4 sm:gap-6">
         {due ? <DateLeaf date={due} /> : <Leaf look="none" top="kab?" middle="kal" />}
         <div className="min-w-0 pt-1">
-          <p className="text-sm font-semibold">{KIND[c.kind]}</p>
-          <blockquote dir="auto" lang={proof?.language ? htmlLanguage(proof.language) : undefined} className="text-lg leading-snug font-bold">“{c.draft.words}”</blockquote>
+          <p className="tag">{KIND[c.kind]}</p>
+          <blockquote dir="auto" lang={proof?.language ? htmlLanguage(proof.language) : undefined} className="mt-0.5 text-xl leading-snug font-bold">“{c.draft.words}”</blockquote>
           {proof && <Proof x={proof} />}
         </div>
       </div>
       {source?.kind === "image" && proof?.box && <Picture source={source} box={proof.box} />}
       {[...c.warnings.filter((w) => !(saidOn && w.startsWith("We don't know when"))), ...c.similar.map((s) => `${s.why}: ${board.tasks.find((t) => t.id === s.taskId)?.title ?? "another task"}.`)].map((w) => (
-        <p key={w} className="border-l-4 border-foreground/40 pl-3 text-sm">{w}</p>
+        <p key={w} className="text-sm font-semibold">{w}</p>
       ))}
-      <div className="grid gap-3 sm:grid-cols-2">
+      <div className="grid gap-4 sm:grid-cols-2">
         <label className={label}><Label name="work" /><input dir="auto" required maxLength={80} value={title} onChange={(e) => setTitle(e.target.value)} className="field mt-1 font-normal" /></label>
         <label className={label}>Who does it<input dir="auto" required maxLength={60} value={name} onChange={(e) => setName(e.target.value)} className="field mt-1 font-normal" /></label>
         <label className={label}>Written or said on<input type="date" required max={board.today} value={saidOn} onChange={(e) => writtenOn(e.target.value)} className="field mt-1 font-normal" /></label>
         <label className={label}><Label name="due" /><input type="date" min={saidOn} value={due} onChange={(e) => setDue(e.target.value)} className="field mt-1 font-normal" /></label>
       </div>
       {!due && <p className="-mt-2 text-sm text-soft">No clear day. Leave it empty, and we’ll ask them.</p>}
-      <div className="grid grid-cols-2 gap-2">
+      <div className="grid gap-2.5 min-[22rem]:grid-cols-2">
         <button type="button" className="button-line" disabled={!!busy} onClick={() => void decide({ do: "reject" })}>Not a promise</button>
         <button className="button" disabled={!!busy}>Yes, save it</button>
       </div>
       {told ? <p className="text-sm">Thank you. That line is saved for us to look at, and it’s deleted with your board.</p> : (
-        <button type="button" className="cursor-pointer self-start text-sm text-soft underline underline-offset-4" disabled={!!busy}
+        <button type="button" className="link self-start py-1.5 text-sm text-soft" disabled={!!busy}
           onClick={() => void attempt("Sending…", async () => {
             await api("/api/feedback", { about: `Read as: ${KIND[c.kind]}`, words: c.draft.words, consent: true });
             setTold(true);
@@ -253,17 +293,20 @@ function Review({ c, source, board, onSaved }: { c: Candidate; source?: Source; 
   );
 }
 
-/** Your own picture, with a frame around the words. */
+/** The strip of your own picture that has the words, with a frame around them. */
 function Picture({ source, box: [left, top, right, bottom] }: { source: Source; box: NonNullable<Candidate["evidence"][number]["box"]> }) {
+  const [ratio, setRatio] = useState(0); // height over width
   const pc = (n: number) => `${n * 100}%`;
+  const from = Math.max(0, top - 0.035), to = Math.min(1, bottom + 0.035), band = to - from;
   return (
-    <details>
-      <summary className="cursor-pointer text-sm underline underline-offset-4">Show where it says that</summary>
-      <div className="relative mt-2">
+    <figure>
+      <div className="relative overflow-hidden rounded-control border-[1.5px] border-line bg-white" style={{ aspectRatio: ratio ? `1 / ${band * ratio}` : "5 / 1" }}>
         {/* eslint-disable-next-line @next/next/no-img-element -- a private file behind your cookie, which next/image can't open */}
-        <img src={`/api/intake/sources/${source.id}`} alt={`Your file ${source.name}. The words above are framed.`} className="w-full rounded-lg" />
-        <span aria-hidden className="absolute border-[3px] border-[#14273d] bg-[#14273d]/10" style={{ left: pc(left), top: pc(top), width: pc(right - left), height: pc(bottom - top) }} />
+        <img src={`/api/intake/sources/${source.id}`} alt={`Your file ${source.name}. The words above are framed.`} onLoad={(e) => setRatio(e.currentTarget.naturalHeight / e.currentTarget.naturalWidth)}
+          className="absolute w-full max-w-none" style={{ top: pc(-from / band) }} />
+        <span aria-hidden className="absolute rounded-[3px] border-[3px] border-[#14273d]" style={{ left: pc(left), top: pc((top - from) / band), width: pc(right - left), height: pc((bottom - top) / band) }} />
       </div>
-    </details>
+      <figcaption className="text-sm"><a className="link inline-block py-2" target="_blank" rel="noreferrer" href={`/api/intake/sources/${source.id}`}><T k="seeAll" /></a></figcaption>
+    </figure>
   );
 }

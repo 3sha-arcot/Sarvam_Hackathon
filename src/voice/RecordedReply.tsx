@@ -1,6 +1,8 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { record, toWav } from "@/components/audio";
+import { Icon } from "@/components/icons";
+import { Level, useLevel } from "@/components/Level";
 import type { Lang } from "@/contracts/extras";
 import { labels } from "./labels";
 
@@ -13,6 +15,7 @@ export function RecordedReply({ callId, language, disabled, onBusy, onDraft }: P
   const l = labels[language];
   const [stage, setStage] = useState<Stage>("idle");
   const [error, setError] = useState("");
+  const { heard, push, clear } = useLevel();
   const current = useRef<{ stop?: () => Promise<Blob>; timer?: number; wav?: Blob; request?: AbortController }>({});
   useEffect(() => () => {
     const pending = current.current;
@@ -52,7 +55,8 @@ export function RecordedReply({ callId, language, disabled, onBusy, onDraft }: P
     onBusy(true);
     setStage("permission");
     try {
-      const finish = await record();
+      clear();
+      const finish = await record(push);
       if (pending !== current.current) { await finish(); return; }
       pending.stop = finish;
       pending.timer = window.setTimeout(stop, 27000);
@@ -81,10 +85,11 @@ export function RecordedReply({ callId, language, disabled, onBusy, onDraft }: P
   }
 
   return <div className="flex flex-wrap items-center gap-2">
-    {stage === "idle" && <button className="button-line" disabled={disabled} onClick={start}>{l.record} · 27s</button>}
+    {stage === "idle" && <button className="button-line" disabled={disabled} onClick={start}><Icon name="mic" /><span>{l.record} (27s)</span></button>}
     {stage === "recording" && <button className="button" onClick={stop}>{l.stop}</button>}
     {stage === "review" && <button className="button" onClick={listen}>{l.consent}</button>}
     {stage !== "idle" && <button className="button-line" onClick={() => reset()}>{l.cancel}</button>}
     <span role="status">{stage === "permission" ? l.record + "…" : stage === "encoding" || stage === "sending" ? "…" : error}</span>
+    {stage === "recording" && <div className="w-full"><Level heard={heard} max={27} /></div>}
   </div>;
 }

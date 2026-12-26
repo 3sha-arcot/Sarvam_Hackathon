@@ -8,6 +8,8 @@ export type CallState = "listening" | "speaking";
 export interface CallEvents {
   onState: (state: CallState) => void;
   onTurn: (turn: Turn) => void;
+  /** How loud each side really is, as the SDK measures it. Only for showing it. */
+  onLevel?: (who: Turn["who"], rms: number) => void;
   /** Runs once, however the call ends. */
   onEnd: (end: CallEnd) => void;
 }
@@ -57,6 +59,7 @@ export async function connect(callId: string, variables: Record<string, string>,
     },
     audioLevelCallback: (level) => {
       if (level.direction === "output") meter.heard(level.rms, performance.now());
+      if (!over) events.onLevel?.(level.direction === "output" ? "agent" : "contact", level.rms);
     },
     stateCallback: (state) => { if (state === sdk.AgentState.LISTENING) meter.interrupted(); },
     transcriptCallback: async (m: ServerTranscriptMsg) => {

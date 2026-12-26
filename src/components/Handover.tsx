@@ -7,7 +7,9 @@ import { htmlLanguage } from "./messages";
 import { LANGUAGES, capability, normalizeLocale } from "@/core/languages";
 import { api } from "./api";
 import { useAttempt, useJob } from "./hooks";
+import { Icon } from "./icons";
 import { JobLine } from "./JobLine";
+import { Player } from "./Player";
 import { LangPicker } from "./LangPicker";
 
 const MAX_CLIP_SECONDS = 30;
@@ -26,10 +28,10 @@ const MATCHES = ["Every number, name and place is the same", "Every “don’t�
 
 /** Your clip, before it goes anywhere. */
 const ClipCheck = ({ clip, busy, onSend, onDrop }: { clip: { file: File; url: string }; busy: boolean; onSend: () => void; onDrop: () => void }) => (
-  <div className="flex flex-col gap-2 rounded-xl bg-paper p-3">
-    {clip.file.type.startsWith("audio/") ? <audio controls src={clip.url} aria-label="Your clip" className="w-full" />
-      : <video controls playsInline src={clip.url} aria-label="Your clip" className="max-h-72 w-full rounded-lg bg-black" />}
-    <div className="grid grid-cols-2 gap-2">
+  <div className="sheet flex flex-col gap-3 p-3">
+    {clip.file.type.startsWith("audio/") ? <Player src={clip.url} label="Your clip" />
+      : <video controls playsInline src={clip.url} aria-label="Your clip" className="max-h-72 w-full rounded-control bg-black" />}
+    <div className="grid gap-2.5 min-[22rem]:grid-cols-2">
       <button type="button" className="button-line" disabled={busy} onClick={onDrop}>Choose again</button>
       <button type="button" className="button" disabled={busy} onClick={onSend}>Dub this clip</button>
     </div>
@@ -77,24 +79,24 @@ export function Handover({ task, lang: first, workspace }: { task: Task; lang: L
   return (
     <div className="flex flex-col gap-4">
       <LangPicker label="Their language" value={lang} onPick={pick} disabled={!!busy} />
-      <div className="rounded-xl bg-paper p-4">
-        <p dir="auto" lang={text ? htmlLanguage(lang) : undefined} className="text-lg">{shown}</p>
+      <div className="sheet torn px-5 pt-6 pb-4">
+        <p dir="auto" lang={text ? htmlLanguage(lang) : undefined} className="text-xl leading-snug font-bold">{shown}</p>
         <p className="mt-1 text-sm text-soft">{!text ? "Your approved words." : text.sample ? "Sample: this isn’t a real translation." : `Translated into ${LANGUAGES[lang].name} by Sarvam. Your words were: ${words}`}</p>
         {text?.back && <p className="mt-1 text-sm font-semibold">Turned back into your language, it says: {text.back} If that isn’t what you meant, change your words.</p>}
         {text?.warnings.map((w) => <p key={w} className="mt-1 text-sm font-semibold">{w}</p>)}
       </div>
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap items-center gap-2.5">
         {f.translate.state !== "off" && !text && (
           <button className="button" disabled={!!busy} onClick={() => void attempt("Translating…", async () => setText(await api("/api/language", { taskId: task.id, to: lang })))}>Translate</button>
         )}
-        <button className="button-line" onClick={() => void navigator.clipboard.writeText(shown).then(() => setCopied(true), () => {})}>{copied ? "Copied" : "Copy the words"}</button>
+        <button className="button-line" onClick={() => void navigator.clipboard.writeText(shown).then(() => setCopied(true), () => {})}><Icon name={copied ? "check" : "copy"} />{copied ? "Copied" : "Copy the words"}</button>
         {!tts && <p className="text-sm text-soft">{msg.textOnly} · {LANGUAGES[lang].own}</p>}
         {tts && f.speech.state !== "off" && !audio && (
           <button className="button-line" disabled={!!busy} onClick={() => void attempt("Making the sound…", async () => {
             const made = await api<{ audio: Artifact; back: string; warnings: string[] }>("/api/media/speak", { taskId: task.id, lang });
             setAudio(made.audio);
             setText({ text: made.audio.text, back: made.back, warnings: made.warnings, sample: made.audio.sample });
-          })}>Make it spoken</button>
+          })}><Icon name="wave" />Make it spoken</button>
         )}
         {f.translate_document.state !== "off" && !doc.job && (
           <button className="button-line" disabled={!!busy} onClick={() => void attempt("Starting…", async () =>
@@ -103,23 +105,23 @@ export function Handover({ task, lang: first, workspace }: { task: Task; lang: L
       </div>
       {audio && (
         <div>
-          <audio controls src={audio.url} className="w-full" />
+          <Player src={audio.url} label={`${task.title}, ${LANGUAGES[audio.language].name}`} />
           <p lang={htmlLanguage(audio.language)} className="mt-1 text-sm text-soft">{audio.sample ? "Sample: a beep, not a real voice." : audio.text}</p>
-          <a href={audio.url} download={`handover-${audio.language}`} className="underline underline-offset-4">Save the sound</a>
+          <a href={audio.url} download={`handover-${audio.language}`} className="link inline-block py-1.5">Save the sound</a>
         </div>
       )}
       <JobLine job={doc.job} onStop={() => void doc.stop()} />
       {document_ && <a className="button-line" href={document_.url}>Save the {LANGUAGES[doc.job!.language!].name} page{doc.job!.sample ? " (sample, not translated)" : ""}</a>}
 
       {dubbing && f.dub.state !== "off" && (
-        <details className="border-t border-foreground/20 pt-3">
-          <summary className="cursor-pointer font-semibold">Say it yourself, dubbed into {LANGUAGES[lang].name}</summary>
+        <details className="border-t border-line pt-3">
+          <summary className="py-1.5 font-semibold">Say it yourself, dubbed into {LANGUAGES[lang].name}</summary>
           <div className="mt-3 flex flex-col gap-3">
             <p className="text-soft">Record one person explaining what to do, as a video or just sound. Up to 30 seconds and 4 MB. Sarvam dubs it with a ready-made voice. We never copy yours.</p>
             <LangPicker operation="dubbing" label="Spoken in the clip" value={from} onPick={(next) => { setFrom(next); setClip(null); setAgreed(false); }} disabled={!!busy} />
-            <label className="flex items-start gap-3"><input type="checkbox" className="mt-0.5 size-5 shrink-0 accent-foreground" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} />
+            <label className="flex items-start gap-3"><input type="checkbox" className="check mt-0.5" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} />
               <span>Whoever speaks or can be seen agrees to this, and to the clip going to Sarvam.</span></label>
-            <label className={`button-line has-focus-visible:outline-3 ${!agreed || busy || from === lang ? "pointer-events-none opacity-50" : ""}`}>Record or choose a clip
+            <label className={`button-line has-focus-visible:outline-3 ${!agreed || busy || from === lang ? "is-off pointer-events-none" : ""}`}>Record or choose a clip
               <input type="file" accept="video/mp4,video/webm,audio/mp4,audio/x-m4a,.m4a,audio/mpeg,audio/wav" className="sr-only" disabled={!agreed || !!busy || from === lang}
                 onChange={(e) => { const file = e.target.files?.[0]; e.target.value = ""; if (file) setClip({ file, url: URL.createObjectURL(file) }); }} />
             </label>
@@ -128,9 +130,9 @@ export function Handover({ task, lang: first, workspace }: { task: Task; lang: L
             <JobLine job={dub.job} onStop={() => void dub.stop()} />
             {(video || sound) && (
               <figure>
-                {sound && <audio controls src={sound.url} className="w-full" />}
-                {sound && subtitles && <a href={subtitles.url} download={`subtitles-${dub.job!.language}.vtt`} className="underline underline-offset-4">Save what it says</a>}
-                {video && <video controls playsInline src={video.url} className="w-full rounded-xl bg-black">
+                {sound && <Player src={sound.url} label={`${task.title}, ${LANGUAGES[dub.job!.language!].name}`} />}
+                {sound && subtitles && <a href={subtitles.url} download={`subtitles-${dub.job!.language}.vtt`} className="link inline-block py-1.5">Save what it says</a>}
+                {video && <video controls playsInline src={video.url} className="w-full rounded-control bg-black">
                   {subtitles && <track default kind="subtitles" srcLang={htmlLanguage(dub.job!.language!)} src={subtitles.url} label={LANGUAGES[dub.job!.language!].name} />}
                 </video>}
                 <figcaption className="mt-1 text-sm text-soft">{dub.job!.sample ? "Sample: your own clip, not dubbed." : `Dubbed by Sarvam with a ready-made voice.`} Your approved words are what counts.</figcaption>
@@ -138,7 +140,7 @@ export function Handover({ task, lang: first, workspace }: { task: Task; lang: L
                   <fieldset className="mt-3 flex flex-col gap-2">
                     <legend className="mb-1 font-semibold">Before you pass it on, check it against: “{task.answer}”</legend>
                     {MATCHES.map((m) => (
-                      <label key={m} className="flex items-start gap-3"><input type="checkbox" className="mt-0.5 size-5 shrink-0 accent-foreground" checked={checked.includes(m)}
+                      <label key={m} className="flex items-start gap-3"><input type="checkbox" className="check mt-0.5" checked={checked.includes(m)}
                         onChange={(e) => setChecked(e.target.checked ? [...checked, m] : checked.filter((x) => x !== m))} /><span>{m}</span></label>
                     ))}
                     {checked.length === MATCHES.length

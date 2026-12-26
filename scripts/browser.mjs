@@ -230,6 +230,112 @@ const JOURNEYS = {
     await page.getByRole("button", { name: "Close" }).first().click();
   },
 
+  async "the calendar on the first page tears, with and without motion"(visitor) {
+    for (const reducedMotion of ["reduce", "no-preference"]) {
+      const page = await visitor({ reducedMotion });
+      await page.goto(HOME, { waitUntil: "networkidle" });
+      await sees(page, "“Kal,” says the carpenter.");
+      await press(page, "Tear off a page");
+      await sees(page, "“Jaldi” isn’t a day either.");
+      await press(page, "Tear off a page");
+      await sees(page, "He’s stuck, because the wiring isn’t done.");
+      assert.equal(await page.getByRole("button", { name: "Stop the pages" }).count(), 0, "It still turns by itself after you took over");
+    }
+  },
+
+  async "the home page can be read without scripts"(visitor) {
+    const page = await visitor({ javaScriptEnabled: false });
+    await page.goto(HOME);
+    await page.getByRole("heading", { level: 1 }).waitFor();
+    await page.getByRole("heading", { name: "The thread ends at you" }).waitFor();
+    assert.equal(await page.getByRole("link", { name: "See the kitchen story" }).first().getAttribute("href"), "/board");
+  },
+
+  async "the paper and the languages on the home page answer to a keyboard"(visitor) {
+    const page = await visitor();
+    await page.goto(HOME, { waitUntil: "networkidle" });
+    await page.getByRole("radio", { name: /Kitchen cabinets/ }).focus();
+    await page.keyboard.press("ArrowDown");
+    await sees(page, "You still say yes before it goes on your board.");
+    await page.getByRole("radio", { name: "हिन्दी" }).focus();
+    await page.keyboard.press("ArrowDown");
+    await sees(page, "The first switch goes next to the fridge.");
+  },
+
+  async "you can go anywhere from the keyboard"(visitor) {
+    const page = await visitor();
+    await page.goto(`${HOME}/board`, { waitUntil: "networkidle" });
+    await page.keyboard.press("Control+k");
+    const box = page.getByRole("dialog", { name: "Go anywhere" });
+    await box.waitFor();
+    await inspect(page, "The list of places");
+    await page.keyboard.type("bahana");
+    await page.keyboard.press("Enter");
+    await page.waitForURL(/\/game$/);
+    await page.getByRole("heading", { level: 1, name: "Bahana Challenge" }).waitFor();
+    await page.keyboard.press("Control+k");
+    await page.getByRole("dialog", { name: "Go anywhere" }).waitFor();
+    await page.keyboard.press("Escape");
+    await page.getByRole("dialog", { name: "Go anywhere" }).waitFor({ state: "hidden" });
+  },
+
+  async "the map shows the same chain, and works from the keyboard"(visitor) {
+    const page = await visitor();
+    await dayOfTheCabinets(page);
+    await talk(page, "Call the carpenter", ["Wiring hi nahi hui, main kaise lagaun?", "Electrician ke paas."]);
+    await press(page, "Yes, ask the electrician");
+    await page.getByRole("button", { name: "Call the electrician" }).waitFor();
+    await page.getByRole("group", { name: "How to see it" }).getByRole("button", { name: "Map" }).click();
+    const map = page.getByRole("region", { name: "Map of who waits for whom" });
+    await map.waitFor();
+    await inspect(page, "The map");
+    await shot(page, "map");
+    const chosen = map.locator('button[aria-pressed="true"]');
+    const before = await chosen.getAttribute("id");
+    await chosen.focus();
+    await page.keyboard.press("ArrowUp"); // from the wiring to the cabinets that wait for it
+    assert.notEqual(await chosen.getAttribute("id"), before);
+  },
+
+  async "the reveal plays on a phone, and the tabs and the answer box stay where they are"(visitor) {
+    const page = await visitor({ viewport: { width: 390, height: 844 }, reducedMotion: "no-preference" });
+    await dayOfTheCabinets(page);
+    await talk(page, "Call the carpenter", ["Wiring hi nahi hui, main kaise lagaun?", "Electrician ke paas."]);
+    await press(page, "Yes, ask the electrician");
+    await talk(page, "Call the electrician", ["Switch kahan lagane hain, kisi ne bataya hi nahi.", "Customer ke paas hi."]);
+    await press(page, "Yes, that’s me");
+    await page.locator(".spotlight").waitFor({ state: "attached" });
+    assert.equal(await page.getByRole("navigation", { name: "Main" }).evaluate((n) => Math.round(innerHeight - n.getBoundingClientRect().bottom)), 0, "The tabs left the bottom of the screen");
+    const box = page.getByPlaceholder("Fridge ke paas, do switch");
+    await box.fill("Fridge ke paas"); // you never have to wait for it
+    await page.locator(".spotlight").waitFor({ state: "detached" });
+    assert.equal(await box.inputValue(), "Fridge ke paas");
+  },
+
+  async "how it looks is remembered, with no flash of the other theme"(visitor) {
+    const page = await visitor();
+    await page.goto(`${HOME}/help`, { waitUntil: "networkidle" });
+    await page.getByRole("radio", { name: "Night" }).check({ force: true });
+    await page.goto(HOME, { waitUntil: "commit" });
+    await page.waitForFunction(() => document.body);
+    assert.equal(await page.evaluate(() => document.documentElement.dataset.theme), "dark");
+  },
+
+  async "nothing is wider than the screen, from 320 to 1920px"(visitor) {
+    const page = await visitor();
+    await dayOfTheCabinets(page);
+    for (const path of ["/", "/board", "/inbox", "/memory", "/help", "/game"]) {
+      await page.goto(HOME + path, { waitUntil: "networkidle" });
+      for (const width of [320, 375, 390, 430, 768, 1024, 1440, 1920]) {
+        await page.setViewportSize({ width, height: 900 });
+        await page.waitForTimeout(120);
+        const wide = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+        if (wide > 0) problems.push(`${path} at ${width}px: ${wide}px wider than the screen`);
+        if (width === 320) await shot(page, `${path.slice(1) || "home"}-320-light`);
+      }
+    }
+  },
+
   ...Object.fromEntries([["light", 360], ["light", 768], ["light", 1440], ["dark", 360]].map(([colorScheme, width]) => [
     `every page fits and can be read at ${width}px, ${colorScheme}`, async (visitor) => {
       const page = await visitor({ colorScheme, viewport: { width, height: 900 } });
@@ -252,7 +358,7 @@ try {
   browser = await chromium.launch({ channel: "chrome", args: ["--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream"] });
   const only = process.env.ONLY;
   // Bound concurrent tabs so cold Next.js compilation cannot starve microphone and navigation checks.
-  const journeys = Object.entries(JOURNEYS).filter(([name]) => !only || name.includes(only));
+  const journeys = Object.entries(JOURNEYS).filter(([name]) => !only || new RegExp(only).test(name));
   async function run([name, walk]) {
     const started = Date.now();
     const pages = [];

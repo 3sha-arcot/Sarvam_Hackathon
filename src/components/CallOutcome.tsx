@@ -36,12 +36,14 @@ export function CallOutcome({ task, result, onState, onResult, onClose }: Props)
 
   return (
     <div className="flex flex-col gap-5">
-      <div className="flex gap-4">
-        {outcome === "save_new_date" && due && <DateLeaf date={due} />}
-        <div className="pt-1">
-          {u.quote ? <blockquote dir="auto" className="text-xl leading-snug font-bold">“{u.quote}”</blockquote>
-            : <p className="text-xl font-bold">{review.silent}</p>}
-          <p className="mt-2">{whatChanged(result, task).line}</p>
+      <div className="flex items-start gap-5">
+        {outcome === "save_new_date" && due && <DateLeaf date={due} className="origin-top motion-safe:animate-settle" />}
+        <div className="min-w-0 flex-1">
+          <div className="sheet torn px-4 pt-5 pb-3.5">
+            {u.quote ? <blockquote dir="auto" className="text-xl leading-snug font-bold">“{u.quote}”</blockquote>
+              : <p className="text-xl font-bold">{review.silent}</p>}
+          </div>
+          <p className="mt-3.5">{whatChanged(result, task).line}</p>
         </div>
       </div>
 
@@ -50,7 +52,7 @@ export function CallOutcome({ task, result, onState, onResult, onClose }: Props)
             save={(fixed) => attempt(async () => onResult(await api<CallResult>(`/api/calls/${result.callId}/confirm`, fixed)))} />
         : proposal ? <Approve task={task} state={state} proposal={proposal} busy={busy} link={link} onClose={onClose} />
         : outcome === "confirm_with_you" ? (
-          <div className="grid grid-cols-2 gap-2">
+          <div className="grid gap-2.5 min-[22rem]:grid-cols-2">
             <button className="button-line" disabled={busy} onClick={() => done(false)}><Label name="pending" /></button>
             <button className="button" disabled={busy} onClick={() => done(true)}><Label name="done" /></button>
           </div>
@@ -81,7 +83,7 @@ function Approve({ task, state, proposal, busy, link, onClose }: {
   return (
     <form onSubmit={submit} className="flex flex-col gap-4">
       {/* No red here. The board says "Asli kal: aap", and that should be the first time you see it. */}
-      {you ? <p className="border-l-4 border-foreground pl-3 text-lg font-bold">{proposal.question ?? proposal.title}</p> : (
+      {you ? <p className="text-lg leading-snug font-bold">{proposal.question ?? proposal.title}</p> : (
         <label className={label} htmlFor={id}>{review.ask}
           <input dir="auto" id={id} required maxLength={60} value={name} onChange={(e) => { setName(e.target.value); setKnown(null); }} placeholder="Electrician" className={field} />
         </label>
@@ -91,12 +93,12 @@ function Approve({ task, state, proposal, busy, link, onClose }: {
           <legend className="mb-1.5 text-sm text-soft">{review.existing}</legend>
           {others.map((t) => (
             <button key={t.id} type="button" aria-pressed={known?.id === t.id} disabled={busy}
-              className={`button-line justify-start text-start ${known?.id === t.id ? "bg-foreground/10" : ""}`}
+              className={`button-line justify-start text-start ${known?.id === t.id ? "border-foreground! bg-paper-2!" : ""}`}
               onClick={() => { setName(t.contactName!); setKnown(t); }}>{t.contactName}, for {t.title}</button>
           ))}
         </fieldset>
       )}
-      <div className="grid grid-cols-2 gap-2">
+      <div className="grid gap-2.5 min-[22rem]:grid-cols-2">
         <button type="button" className="button-line" disabled={busy} onClick={onClose}>{you ? review.no : review.later}</button>
         <button className="button" disabled={busy || (!you && !name.trim())}>
           {you ? review.me : known ? `Yes, it’s ${who(known.contactName)}` : `Yes, ask ${who(name.trim() || null)}`}
@@ -124,8 +126,8 @@ function Check({ task, result, busy, save }: {
       <fieldset className="flex flex-col">
         <legend className={`${label} mb-1`}>{lang === "en-IN" ? `What did ${who(task.contactName)} mean?` : <>{review.meaning} <bdi>{who(task.contactName)}</bdi></>}</legend>
         {(Object.keys(MEANINGS) as Meaning[]).map((m) => (
-          <label key={m} className="flex cursor-pointer items-center gap-3 border-b border-foreground/15 py-2.5 last:border-0">
-            <input type="radio" name={`${id}-meaning`} checked={c.meaning === m} onChange={() => edit({ meaning: m })} className="size-5 shrink-0 accent-foreground" />
+          <label key={m} className="flex cursor-pointer items-center gap-3 border-b border-line py-2.5 last:border-0">
+            <input type="radio" name={`${id}-meaning`} checked={c.meaning === m} onChange={() => edit({ meaning: m })} className="check" />
             <span className="pt-1">{review[m]}{lang !== "en-IN" && <small className="block text-soft" lang="en" dir="ltr">{MEANINGS[m]}</small>}</span>
           </label>
         ))}

@@ -1,72 +1,238 @@
 @import "tailwindcss";
 
-/* The look comes from docs/SCREENS.md: calendar pages on a painted wall. */
+/* The look is in docs/frontend/DESIGN_SYSTEM.md: a painted wall, paper, and thread. */
 :root {
-  --background: #d5e4de;
-  --foreground: #14273d;
-  --paper: #ffffff;
-  --soft: #4c6072;
-  --blank: #5c706c; /* the strip on a page with no date */
-  --faint: #768b86; /* the word "kal" on that page */
-  --red: #c4202f; /* only for "it's you" */
+  color-scheme: light dark;
+  --wall: light-dark(#c5ddd4, #0f1d1f);
+  --wall-lit: light-dark(#dcece4, #1a2f31);
+  --dado: light-dark(#24574f, #0a1416);
+  --dado-ink: light-dark(#eaf4ef, #e3efe9);
+  --paper: light-dark(#fffdf8, #1b2d2e);
+  --paper-2: light-dark(#eef3ec, #243a3a);
+  --leaf-lit: light-dark(#fffdf8, #dfe3d6); /* bits of paper in the air */
+  --ink: light-dark(#14273d, #e9f2ed);
+  --on-ink: light-dark(#fffdf8, #0f1d1f);
+  --soft: light-dark(#43586a, #a6bbb5);
+  --line: light-dark(rgb(20 39 61 / 0.17), rgb(233 242 237 / 0.18));
+  --blank: light-dark(#56706a, #45625d); /* the strip on a page with no date */
+  --faint: light-dark(#6d8580, #7f9a93); /* the word "kal" on that page */
+  --thread: light-dark(#d9920a, #f0b13c);
+  --thread-ink: light-dark(#7a4e00, #f0b13c);
+  --red: light-dark(#c4202f, #d8404d); /* only for "it's you" */
+  --red-ink: light-dark(#b81a29, #ff8b92);
+  --done: light-dark(#1b6543, #6cc79a);
+
+  /* Light comes from the top left, so every shadow falls down and to the right. */
+  --shade: light-dark(20 39 61, 0 0 0);
+  --cast: light-dark(rgb(20 39 61 / 0.2), rgb(0 0 0 / 0.5));
+  --cast-soft: light-dark(rgb(20 39 61 / 0.13), rgb(0 0 0 / 0.38));
+  --lift-1: 0 1px 0 var(--cast), 1px 2px 3px var(--cast-soft);
+  --lift-2: 0 1px 0 var(--cast), 3px 6px 10px -2px var(--cast-soft), 7px 16px 26px -10px var(--cast);
+  --lift-3: 0 1px 0 var(--cast), 6px 14px 22px -6px var(--cast-soft), 18px 38px 60px -20px var(--cast);
+
+  --t-fast: 120ms;
+  --t-base: 220ms;
+  --t-slow: 480ms;
+  --t-scene: 900ms;
+  --ease-paper: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-leave: cubic-bezier(0.5, 0, 0.9, 0.4);
+  --spring: linear(0, 0.12 6%, 0.46 15%, 0.79 24%, 0.985 33%, 1.055 42%, 1.06 48%, 1.025 60%, 0.998 74%, 1);
+  --spring-paper: linear(0, 0.05 5%, 0.31 15%, 0.66 25%, 0.94 35%, 1.07 45%, 1.085 51%, 1.04 63%, 0.99 78%, 0.997 88%, 1);
+  --bar: 0px; /* how much of the bottom the phone's tab bar covers */
 }
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
+  --color-background: var(--wall);
+  --color-foreground: var(--ink);
+  --color-wall: var(--wall);
+  --color-dado: var(--dado);
+  --color-dado-ink: var(--dado-ink);
   --color-paper: var(--paper);
+  --color-paper-2: var(--paper-2);
+  --color-on-ink: var(--on-ink);
   --color-soft: var(--soft);
+  --color-line: var(--line);
   --color-blank: var(--blank);
   --color-faint: var(--faint);
+  --color-thread: var(--thread);
+  --color-thread-ink: var(--thread-ink);
   --color-red: var(--red);
-  --font-sans: var(--font-anek), system-ui, sans-serif;
-  --animate-settle: settle 700ms cubic-bezier(0.2, 0.9, 0.3, 1) both;
-  /* "Asli kal: aap". The line grows, a grey page drops in, it waits a beat, then it turns over. */
-  --animate-grow: grow 450ms ease-out both;
-  --animate-turn: turn 750ms cubic-bezier(0.5, 0, 0.2, 1.25) 1400ms both;
-  --animate-rise: rise 450ms ease-out 2000ms both;
+  --color-red-ink: var(--red-ink);
+  --color-done: var(--done);
+  --shadow-pinned: var(--lift-1);
+  --shadow-hung: var(--lift-2);
+  --shadow-held: var(--lift-3);
+  --radius-page: 4px;
+  --radius-sheet: 6px;
+  --radius-control: 10px;
+  --font-sans: var(--font-anek), var(--font-devanagari), var(--font-bangla), var(--font-gujarati), var(--font-gurmukhi), var(--font-kannada),
+    var(--font-malayalam), var(--font-odia), var(--font-tamil), var(--font-telugu), var(--font-olchiki), var(--font-meetei),
+    var(--font-arabic), system-ui, sans-serif;
+
+  --animate-settle: settle 720ms var(--spring-paper) both;
+  /* "Asli kal: aap", as timed in docs/frontend/MOTION_SYSTEM.md. */
+  --animate-grow: grow 700ms var(--ease-paper) both;
+  --animate-turn: turn 800ms cubic-bezier(0.5, 0, 0.2, 1.2) 1500ms both;
+  --animate-rise: rise 480ms var(--ease-paper) 2100ms both;
+  --animate-arrive: rise 320ms var(--ease-paper) both;
+  --animate-stamp: stamp 420ms cubic-bezier(0.3, 1.4, 0.5, 1) both;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #10201e;
-    --foreground: #e6f0ec;
-    --paper: #1d302d;
-    --soft: #a3b8b2;
-    --blank: #45605a;
-    --faint: #6f8a84;
-    --red: #d6404b;
-  }
-}
-
-/* A page that has just been hung up. */
-@keyframes settle {
-  from { opacity: 0; transform: translateY(-28px) rotate(0deg); }
-}
-
-@keyframes grow { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0); } }
+/* A page that has just been hung up: it swings from its top edge. */
+@keyframes settle { from { opacity: 0; transform: translateY(-30px) rotate(-7deg); } }
+@keyframes grow { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(-20% -100% 0 -100%); } }
 @keyframes turn { from { transform: rotateY(0deg); } to { transform: rotateY(180deg); } }
-@keyframes rise { from { opacity: 0; transform: translateY(14px); } }
+@keyframes rise { from { opacity: 0; transform: translateY(12px); } }
+@keyframes stamp { from { opacity: 0; transform: rotate(-4deg) scale(2.1); } 60% { opacity: 1; } }
+@keyframes breathe { 50% { transform: rotate(var(--sway, 0.9deg)); } }
+@keyframes shimmer { to { background-position: -200% 0; } }
 
 @layer base {
-  html { color-scheme: light dark; }
-  body { background: var(--background); color: var(--foreground); font-family: var(--font-sans); font-size: 1.0625rem; line-height: 1.45; }
+  html { scroll-padding-block: 5.5rem calc(var(--bar) + 1.5rem); -webkit-tap-highlight-color: transparent; }
+  body { background: var(--wall); color: var(--ink); font-family: var(--font-sans); font-size: 1.0625rem; line-height: 1.5; }
+  /* Daylight on the wall. It sits behind everything and never moves with the page. */
+  body::before { content: ""; position: fixed; inset: 0; z-index: -2; pointer-events: none;
+    background: radial-gradient(90rem 60rem at 12% -18%, var(--wall-lit), transparent 68%); }
   h1, h2, h3 { text-wrap: balance; }
-  :focus-visible { outline: 3px solid var(--foreground); outline-offset: 3px; }
+  p { text-wrap: pretty; }
+  :focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+  ::selection { background: var(--thread); color: #14273d; }
+  summary { cursor: pointer; }
+  audio { width: 100%; height: 2.75rem; }
 }
 
 @layer components {
   /* Anek's letters sit a little high, so the space above is larger than the space below. */
-  .button { @apply cursor-pointer rounded-xl bg-foreground px-5 pt-3.5 pb-2.5 text-center font-semibold text-background disabled:cursor-default disabled:opacity-50; }
-  .button-line { @apply cursor-pointer rounded-xl border-[1.5px] border-foreground px-5 pt-3 pb-2 text-center font-semibold disabled:cursor-default disabled:opacity-50; }
-  .field { @apply w-full rounded-xl border-[1.5px] border-foreground/25 bg-paper px-4 pt-3 pb-2 text-base; }
-  .headline { font-stretch: 85%; @apply font-extrabold tracking-[-0.01em]; }
+  .button, .button-line, .button-quiet {
+    @apply inline-flex min-h-12 cursor-pointer items-center justify-center gap-2.5 rounded-control px-5 pt-1.5 text-center leading-tight font-semibold select-none disabled:cursor-default aria-disabled:cursor-default;
+    transition: transform var(--t-fast) var(--ease-paper), box-shadow var(--t-fast) var(--ease-paper), background-color var(--t-base), border-color var(--t-base), opacity var(--t-base);
+  }
+  .button { background: var(--ink); color: var(--on-ink); box-shadow: 0 3px 0 color-mix(in srgb, var(--ink) 55%, var(--thread)), 2px 8px 14px -6px var(--cast); }
+  .button:hover:not(:disabled) { background: color-mix(in srgb, var(--ink) 90%, var(--thread)); }
+  .button:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 0 0 transparent; }
+  .button-line { background: var(--paper); border: 1.5px solid var(--line); box-shadow: 0 2px 0 var(--line); }
+  .button-line:hover:not(:disabled) { border-color: var(--ink); }
+  .button-line:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 0 0 transparent; }
+  .button-quiet { @apply px-2 underline decoration-[1.5px] underline-offset-4; text-decoration-color: var(--line); }
+  .button-quiet:hover:not(:disabled) { text-decoration-color: currentColor; }
+  .button:disabled, .button-line:disabled, .button-quiet:disabled, .is-off { opacity: 0.5; box-shadow: none; }
+  .button svg, .button-line svg, .button-quiet svg { margin-top: -0.3em; flex: none; }
+
+  .link { @apply cursor-pointer underline decoration-[1.5px] underline-offset-4; text-decoration-color: color-mix(in srgb, currentColor 40%, transparent); transition: text-decoration-color var(--t-base); }
+  .link:hover { text-decoration-color: currentColor; }
+
+  .field { @apply w-full rounded-control border-[1.5px] bg-paper px-4 pt-3 pb-2 text-base; border-color: color-mix(in srgb, var(--ink) 48%, transparent); transition: border-color var(--t-base), box-shadow var(--t-base); }
+  .field:hover:not(:disabled) { border-color: var(--ink); }
+  .field:focus-visible { outline: none; border-color: var(--ink); box-shadow: 0 0 0 3px color-mix(in srgb, var(--thread) 55%, transparent); }
+  .field::placeholder { color: var(--soft); opacity: 1; }
+  .label { @apply text-sm font-semibold; }
+
+  .headline { font-stretch: 82%; @apply font-extrabold tracking-[-0.01em]; }
+  .poster { font-stretch: 75%; font-size: clamp(3.4rem, 8.6vw, 8.2rem); line-height: 0.86; letter-spacing: -0.022em; @apply font-extrabold; }
+  .title { font-stretch: 78%; font-size: clamp(2.1rem, 4.4vw, 3.9rem); line-height: 0.96; letter-spacing: -0.015em; @apply font-extrabold; }
+
+  /* A sheet of paper with a perforated top edge. */
+  .sheet { @apply rounded-sheet bg-paper; box-shadow: var(--lift-2); }
+  /* A calendar page is always lit paper, even at night. */
+  /* The build works light-dark() out at the root, so changing color-scheme here wouldn't be enough. The colours are said again. */
+  .leaf {
+    --paper: light-dark(#fffdf8, #ece7d9); --paper-2: light-dark(#eef3ec, #d8d5c6);
+    --ink: #14273d; --on-ink: #fffdf8; --soft: #43586a; --line: rgb(20 39 61 / 0.17);
+    --blank: #56706a; --faint: #5f7772; --thread-ink: #7a4e00; --red: #c4202f; --red-ink: #b81a29; --done: #1b6543;
+    color: var(--ink);
+  }
+  .torn { --hole: 5px; --gap: 15px;
+    mask: radial-gradient(circle at 50% 0, transparent var(--hole), #000 calc(var(--hole) + 0.5px)) 50% 0 / var(--gap) 100% repeat-x; }
+  .tag { @apply inline-flex shrink-0 items-center gap-1.5 rounded-full px-2.5 pt-1 pb-0.5 text-xs leading-tight font-semibold; background: color-mix(in srgb, var(--ink) 9%, transparent); }
+  .check { @apply size-5 shrink-0 cursor-pointer; accent-color: var(--ink); }
+  .skeleton { @apply rounded-control; background: linear-gradient(100deg, var(--line) 30%, color-mix(in srgb, var(--paper) 60%, transparent) 50%, var(--line) 70%) 0 0 / 200% 100%; }
+
+  /* A line you can drag along, such as in a player. */
+  .track { @apply h-11 cursor-pointer appearance-none bg-transparent;
+    &::-webkit-slider-runnable-track { height: 4px; border-radius: 2px; background: linear-gradient(to right, var(--thread) var(--at), var(--line) var(--at)); }
+    &::-webkit-slider-thumb { appearance: none; width: 16px; height: 16px; margin-top: -6px; border-radius: 50%; background: var(--ink); }
+    &::-moz-range-track { height: 4px; border-radius: 2px; background: var(--line); }
+    &::-moz-range-progress { height: 4px; border-radius: 2px; background: var(--thread); }
+    &::-moz-range-thumb { width: 16px; height: 16px; border: 0; border-radius: 50%; background: var(--ink); } }
+
+  .thread { overflow: visible; fill: none; stroke-linecap: round; }
+  .thread path { vector-effect: non-scaling-stroke; }
 }
 
 /* Mixed-script evidence and narrow screens. */
-:lang(ur), :lang(ks), :lang(sd) { font-family: "Noto Naskh Arabic", "Geeza Pro", system-ui, sans-serif; line-height: 1.8; }
-:lang(mni) { font-family: "Noto Sans Meetei Mayek", system-ui, sans-serif; }
-:lang(sat) { font-family: "Noto Sans Ol Chiki", system-ui, sans-serif; }
-html:not([lang^="en"]) :is(.headline, .button, .button-line) { line-height: 1.4; letter-spacing: normal; }
+/* A list of languages, each in its own script, would fetch eleven fonts just to be read once. The computer's own will do. */
+.names, .names :is(option, label, :lang(en)) { font-family: "Anek Latin", system-ui, sans-serif; }
+/* Latin words keep our own letters. It's named without its fallback, because Arial has Arabic letters too and would win. */
+:lang(ur), :lang(ks), :lang(sd) { font-family: "Anek Latin", var(--font-arabic), "Geeza Pro", system-ui, sans-serif; line-height: 1.8; }
+:lang(mni) { font-family: "Anek Latin", var(--font-meetei), system-ui, sans-serif; }
+:lang(sat) { font-family: "Anek Latin", var(--font-olchiki), system-ui, sans-serif; }
+:lang(en) { font-family: var(--font-sans); }
+html:not([lang^="en"]) :is(.headline, .poster, .title, .button, .button-line, .button-quiet, .tag):not(:lang(en)) { line-height: 1.35; letter-spacing: normal; }
+html:not([lang^="en"]) .poster:not(:lang(en)) { font-size: clamp(2.7rem, 6.4vw, 6rem); line-height: 1.14; }
 body { overflow-wrap: anywhere; }
 input[type="date"], input[type="url"], input[type="email"] { direction: ltr; }
+[dir="rtl"] .flips { transform: scaleX(-1); }
+
+/* The language menu. Browsers that can't style a select keep their own. */
+.lang { @apply min-h-11 max-w-44 min-w-0 cursor-pointer rounded-control border-[1.5px] border-transparent ps-2 pe-2 pt-1 font-semibold; background: transparent; }
+.lang:hover { border-color: var(--line); background: var(--paper); }
+.lang option { color: var(--ink); background: var(--paper); }
+@supports (appearance: base-select) {
+  .lang, .lang::picker(select), select.field, select.field::picker(select) { appearance: base-select; }
+  .lang, select.field { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
+  .lang::picker-icon, select.field::picker-icon { content: ""; width: 0.5rem; height: 0.5rem; margin: -0.35rem 0.15rem 0; border: solid currentColor; border-width: 0 2px 2px 0; rotate: 45deg; transition: rotate var(--t-base); }
+  .lang:open::picker-icon, select.field:open::picker-icon { rotate: 225deg; }
+  .lang::picker(select), select.field::picker(select) {
+    margin-block: 0.4rem; padding: 0.4rem; border: 1.5px solid var(--line); border-radius: 10px; background: var(--paper); box-shadow: var(--lift-3);
+    max-height: min(30rem, 70vh); scrollbar-width: thin;
+    opacity: 0; translate: 0 -6px; transition: opacity var(--t-base), translate var(--t-base) var(--ease-paper), display var(--t-base) allow-discrete, overlay var(--t-base) allow-discrete;
+  }
+  .lang::picker(select) { position-area: block-end span-inline-start; }
+  .lang:open::picker(select), select.field:open::picker(select) { opacity: 1; translate: 0; }
+  @starting-style { .lang:open::picker(select), select.field:open::picker(select) { opacity: 0; translate: 0 -6px; } }
+  .lang option, select.field option { padding: 0.55rem 0.75rem 0.35rem; border-radius: 6px; min-height: 2.6rem; font-weight: 500; }
+  .lang option:is(:hover, :focus-visible), select.field option:is(:hover, :focus-visible) { background: var(--paper-2); outline: none; }
+  .lang option:checked, select.field option:checked { font-weight: 700; }
+  .lang option::checkmark, select.field option::checkmark { color: var(--thread-ink); }
+}
+
+/* Windows. From below on a phone, from above on a desktop. */
+.window { max-height: min(94dvh, 56rem); overscroll-behavior: contain; scrollbar-width: thin; }
+.window::backdrop { background: rgb(8 20 24 / 0.62); }
+@media (max-width: 639px) { .window { margin: auto 0 0; width: 100%; max-width: 100%; border-radius: 14px 14px 0 0; padding-bottom: calc(1.25rem + env(safe-area-inset-bottom)); } }
+
+/* The phone's tab bar. */
+@media (max-width: 639px) { :root:has(.tabs) { --bar: calc(4rem + env(safe-area-inset-bottom)); } }
+
+/* "Asli kal: aap": the room dims and the chain stays lit. It never blocks a click. */
+/* It stays under the header (z 20), so the thread passes behind it. The header gets its own shade, below. */
+.spotlight { position: fixed; inset: 0; z-index: 18; pointer-events: none; background: rgb(6 16 20 / 0.74); opacity: 0; }
+:has(> .spotlight) .lit { z-index: 19; }
+
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+  .window[open] { animation: drop 360ms var(--spring) both; }
+  .window[open]::backdrop { animation: fade 220ms both; }
+  @media (max-width: 639px) { .window[open] { animation-name: climb; animation-duration: 320ms; animation-timing-function: var(--ease-paper); } }
+  .skeleton { animation: shimmer 1.6s linear infinite; }
+  .sways { transform-origin: 50% 0; animation: breathe 6s ease-in-out infinite; }
+  .spotlight { animation: spotlight 3400ms ease both; }
+  body:has(.spotlight) :is(header, .tabs)::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: rgb(6 16 20 / 0.74); animation: spotlight 3400ms ease both; }
+  @media (min-width: 40rem) { body:has(.spotlight) .tabs::after { content: none; } }
+}
+@keyframes drop { from { opacity: 0; transform: translateY(-22px) rotate(-0.6deg); } }
+@keyframes climb { from { transform: translateY(60%); opacity: 0.4; } }
+@keyframes fade { from { opacity: 0; } }
+@keyframes spotlight { 0% { opacity: 0; } 10%, 82% { opacity: 1; } 100% { opacity: 0; } }
+
+/* Going from one place to another. */
+::view-transition-group(*) { animation-duration: 260ms; animation-timing-function: var(--ease-paper); }
+::view-transition-old(.page) { animation: fade 110ms var(--ease-leave) reverse both; }
+::view-transition-new(.page) { animation: rise 260ms var(--ease-paper) 60ms both; }
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+}
+/* "Still", chosen in Settings, stops what only decorates. */
+:root[data-air="still"] :is(.sways, .drifts) { animation: none; }

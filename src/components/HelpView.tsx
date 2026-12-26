@@ -1,11 +1,14 @@
 "use client";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import type { Feature, Workspace } from "@/contracts/extras";
 import { api } from "./api";
 import { Dialog } from "./Dialog";
 import { useAttempt, useLoaded } from "./hooks";
-import { chooseUI, useChoice } from "./Locale";
+import { Icon, type IconName } from "./icons";
+import { chooseUI, T, useChoice } from "./Locale";
+import type { CopyKey } from "./copy";
+import { setAir, setTheme, useAir, useTheme, type Air, type Theme } from "./use-look";
 import { htmlLanguage } from "./messages";
 import { LangPicker } from "./LangPicker";
 import { Shell } from "./Shell";
@@ -33,14 +36,13 @@ export function HelpView() {
   const until = w && new Intl.DateTimeFormat(htmlLanguage(choice ?? w.uiLang), { timeZone: "Asia/Kolkata", weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" }).format(new Date(w.expiresAt));
   return (
     <Shell here="help" workspace={w}>
-      <main className="flex flex-col gap-9">
-        <h1 className="headline text-3xl leading-none">Settings and help</h1>
+      <main className="mx-auto flex w-full max-w-5xl flex-col lg:pt-4">
+        <h1 className="title mb-4 lg:mb-8">Settings and help</h1>
         {!w && !broken && <p role="status" className="text-soft">Opening…</p>}
         <p role="alert" className="font-semibold empty:hidden">{problem || broken}</p>
         {w && (
           <>
-            <section aria-labelledby="langs" className="flex flex-col gap-3">
-              <h2 id="langs" className="text-lg font-bold">Languages</h2>
+            <Part id="langs" name="Languages">
               <div className="grid gap-3 sm:grid-cols-2">
                 <LangPicker label="Menus and reading" value={choice ?? w.uiLang} disabled={!!busy} onPick={(uiLang) => { chooseUI(uiLang); if (ready) void save({ uiLang }); }} />
                 {ready && <LangPicker operation="tts" label="Listening" value={w.audioLang} disabled={!!busy} onPick={(audioLang) => void save({ audioLang })} />}
@@ -49,40 +51,38 @@ export function HelpView() {
                 ))}
               </div>
               <p className="text-sm text-soft">Menus and key actions change language. Some explanations are in English. Native speakers haven’t checked these words yet, so tell us if one is wrong.</p>
-            </section>
-            <section aria-labelledby="works">
-              <h2 id="works" className="mb-2 text-lg font-bold">What works here today</h2>
-              <ul className="flex flex-col">
+            </Part>
+            <Looks />
+            <Part id="works" name="What works here today">
+              <ul className="-mt-2 flex flex-col">
                 {(Object.keys(NAMES) as Feature[]).map((f) => {
                   const c = w.features[f];
                   return (
-                    <li key={f} className="flex items-baseline justify-between gap-4 border-t border-foreground/15 py-2">
+                    <li key={f} className="flex items-baseline justify-between gap-4 border-b border-line pt-3 pb-2 last:border-0">
                       <span>{NAMES[f]}{c.state === "off" && <span className="block text-sm text-soft">{c.why} {c.instead}</span>}</span>
-                      <span className="shrink-0 text-right font-semibold">{STATE[c.state]}{c.state !== "off" && c.left !== null && <span className="block text-sm font-normal text-soft">{c.left} left today</span>}</span>
+                      <span className="shrink-0 text-end font-semibold"><span className={`tag ${c.state === "live" ? "bg-done/15! text-done" : c.state === "off" ? "text-soft" : ""}`}>{STATE[c.state]}</span>{c.state !== "off" && c.left !== null && <span className="block text-sm font-normal text-soft">{c.left} left today</span>}</span>
                     </li>
                   );
                 })}
               </ul>
-            </section>
-            <section aria-labelledby="mine" className="flex flex-col gap-3">
-              <h2 id="mine" className="text-lg font-bold">Your data</h2>
+            </Part>
+            <Part id="mine" name="Your data">
               <p>There is no account. Your board lives behind a cookie in this browser, and everything on it is deleted after {until}.
                 What you add is sent to Sarvam only when you use a feature that needs it. We keep a count of what was used, with no words in it.</p>
-              <div className="flex flex-wrap gap-2">
+              <div className="flex flex-wrap gap-2.5">
                 <a className="button-line" href="/api/export">Save a summary</a>
                 {ready && <button className="button-line" onClick={() => setAsking("own")}>Start my own board</button>}
                 {ready && <button className="button-line" onClick={() => setAsking("delete")}>Delete everything now</button>}
               </div>
-            </section>
-            <section aria-labelledby="rules">
-              <h2 id="rules" className="mb-1 text-lg font-bold">What it will never do</h2>
-              <ul className="list-disc pl-5">
+            </Part>
+            <Part id="rules" name="What it will never do">
+              <ul className="flex list-disc flex-col gap-1.5 ps-5 marker:text-thread-ink">
                 <li>Ring anyone’s phone. Calls here happen in this browser, and you play the other person.</li>
                 <li>Send a message, or put a date on the board that nobody gave.</li>
                 <li>Say work is finished before you do.</li>
                 <li>Ask someone again after they said no more calls.</li>
               </ul>
-            </section>
+            </Part>
           </>
         )}
       </main>
@@ -90,7 +90,7 @@ export function HelpView() {
         <Dialog title={asking === "delete" ? "Delete everything?" : "Start your own board?"} onClose={() => setAsking(null)}>
           <p className="mb-5">{asking === "delete" ? "Your board, files and history are deleted now. This can’t be undone."
             : "You get an empty board that follows today’s real date. The board you have now is deleted, with its files."}</p>
-          <div className="grid grid-cols-2 gap-2">
+          <div className="grid gap-2.5 min-[22rem]:grid-cols-2">
             <button className="button-line" onClick={() => setAsking(null)}>Keep my board</button>
             <button className="button" disabled={!!busy} onClick={() => void sure()}>{asking === "delete" ? "Delete it" : "Start fresh"}</button>
           </div>
@@ -100,3 +100,40 @@ export function HelpView() {
     </Shell>
   );
 }
+
+/** A heading on the left, and what it's about on the right. */
+const Part = ({ id, name, children }: { id: string; name: ReactNode; children: ReactNode }) => (
+  <section aria-labelledby={id} className="grid gap-x-12 gap-y-4 border-t border-line py-8 md:grid-cols-[15rem_minmax(0,1fr)]">
+    <h2 id={id} className="headline text-2xl">{name}</h2>
+    <div className="flex min-w-0 flex-col gap-4">{children}</div>
+  </section>
+);
+
+const THEMES = [["system", "auto", "themeAuto"], ["light", "sun", "themeLight"], ["dark", "moon", "themeDark"]] as const;
+const AIRS = [["paper", "bits", "airPaper"], ["snow", "snow", "airSnow"], ["still", "still", "airStill"]] as const;
+/** Light, dark, and what drifts through the air. It changes at once. */
+function Looks() {
+  const theme = useTheme(), air = useAir();
+  return (
+    <Part id="looks" name={<T k="look" />}>
+      <Choices<Theme> name="theme" options={THEMES} value={theme} onPick={setTheme} />
+      <Choices<Air> name="air" options={AIRS} value={air} onPick={setAir} />
+      <p className="text-sm text-soft"><T k="lookNote" /></p>
+    </Part>
+  );
+}
+const Choices = <V extends string>({ name, options, value, onPick }: {
+  name: CopyKey; options: readonly (readonly [V, IconName, CopyKey])[]; value: V; onPick: (v: V) => void;
+}) => (
+  <fieldset>
+    <legend className="mb-1.5 text-sm font-semibold"><T k={name} /></legend>
+    <div className="flex flex-wrap gap-2.5">
+      {options.map(([v, icon, label]) => (
+        <label key={v} className={`flex min-h-12 cursor-pointer items-center gap-2.5 rounded-control border-[1.5px] px-4 pt-1 font-semibold transition-colors has-focus-visible:outline-3 has-focus-visible:outline-offset-3 ${value === v
+          ? "border-foreground bg-foreground text-on-ink" : "border-line bg-paper hover:border-foreground"}`}>
+          <input type="radio" name={name} className="sr-only" checked={value === v} onChange={() => onPick(v)} /><Icon name={icon} size={19} className="-mt-1" /><span><T k={label} /></span>
+        </label>
+      ))}
+    </div>
+  </fieldset>
+);

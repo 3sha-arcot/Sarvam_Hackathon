@@ -2,6 +2,7 @@
 import { createContext, useContext, useEffect, useSyncExternalStore, type ReactNode } from "react";
 import type { Lang } from "@/contracts/extras";
 import { direction, isLang, normalizeLocale } from "@/core/languages";
+import { copyIn, hasCopy, type CopyKey } from "./copy";
 import { LangPicker } from "./LangPicker";
 import { htmlLanguage, MESSAGES, type Messages } from "./messages";
 import { REVIEW } from "./review";
@@ -31,7 +32,7 @@ export function chooseUI(lang: Lang) {
 export const useChoice = () => useSyncExternalStore(listen, read, () => null);
 export function useWords() {
   const lang = useContext(Context);
-  return { lang, review: REVIEW[lang], msg: MESSAGES[lang], words: UI[lang] };
+  return { lang, review: REVIEW[lang], msg: MESSAGES[lang], words: UI[lang], t: (key: CopyKey) => copyIn(lang, key) };
 }
 
 export function LocaleFrame({ children, saved }: { children: ReactNode; saved?: Lang }) {
@@ -49,9 +50,13 @@ export function LocaleFrame({ children, saved }: { children: ReactNode; saved?: 
 
 export function DisplayLanguage() {
   const { lang, msg } = useWords();
-  return <div className="max-w-full self-end">
-    <LangPicker label={msg.language} value={lang} onPick={chooseUI} />
-  </div>;
+  return <LangPicker compact label={msg.language} value={lang} onPick={chooseUI} />;
+}
+
+/** One line from copy.ts. Where we only have English, it's marked as English. */
+export function T({ k }: { k: CopyKey }) {
+  const { lang, t } = useWords();
+  return hasCopy(lang) ? t(k) : <span lang="en" dir="ltr">{t(k)}</span>;
 }
 
 export function Label({ name }: { name: keyof Messages }) {

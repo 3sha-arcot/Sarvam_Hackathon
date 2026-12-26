@@ -1,10 +1,12 @@
 "use client";
-import { useEffect, useId, useRef, useState, type SubmitEvent } from "react";
+import { useEffect, useId, useRef, useState, type CSSProperties, type SubmitEvent } from "react";
 import type { Proposal } from "@/contracts/extras";
 import type { AppState, Task } from "@/contracts/types";
 import { riskOf } from "@/core/risk";
+import { Icon } from "./icons";
 import { Leaf, TaskLeaf } from "./Leaf";
 import { SpeakAnswer } from "./SpeakAnswer";
+import { Hang, toneOf, Turn, type Tone } from "./Thread";
 import { useWords } from "./Locale";
 import { calendarDate } from "./messages";
 import type { Words } from "./ui-words";
@@ -23,7 +25,10 @@ export interface Extras {
 }
 /** Late, or stuck right before its day. Rules decide this, and it never starts a call. */
 export const inTrouble = (s: AppState, t: Task) => ["overdue", "high"].includes(riskOf(s.tasks, s.promises, t.id, s.today).level);
-interface RowProps { state: AppState; task: Task; onAct: OnAct; busy: boolean; last?: boolean; fresh: boolean; extras?: Extras }
+interface RowProps { state: AppState; task: Task; onAct: OnAct; busy: boolean; fresh: boolean; extras?: Extras; /** Null when nothing hangs below. */ tone: Tone | null }
+
+/** Pages step to the side on a wide screen, but not for ever. */
+const indent = (i: number) => ({ "--i": Math.min(i, 4) }) as CSSProperties;
 
 /** Every chain of tasks, from what you want down to what is holding it up. */
 export function Board({ state, onAct, busy = false, fresh = [], extras }: {
@@ -33,35 +38,63 @@ export function Board({ state, onAct, busy = false, fresh = [], extras }: {
   extras?: Extras;
 }) {
   const { review } = useWords();
-  if (state.tasks.length === 0) {
-    return <p className="text-soft">{review.blank}</p>;
-  }
+  const [lit, setLit] = useState<string | null>(null); // the page you point at, and what it hangs from
+  if (state.tasks.length === 0) return <p className="text-soft">{review.blank}</p>;
   const shown = chains(state).filter(({ tasks }) => !extras?.onlyTrouble || tasks.some((t) => inTrouble(state, t)));
+  const found = state.tasks.find((t) => fresh.includes(t.id) && t.owner === "you" && t.status === "open");
   return (
-    <div className="flex flex-col gap-12">
-      {shown.map(({ tasks, backTo }) => (
-        <ol key={tasks[0].id} className="flex flex-col">
-          {tasks.map((task, i) => (
-            <li key={task.id} id={`task-${task.id}`} className="scroll-mt-6">
-              {i > 0 && <Link past={task.status === "done"} fresh={fresh.includes(task.id)} />}
-              {task.owner === "you" && task.status === "open"
-                ? <You key={extras?.draft?.taskId === task.id ? extras.draft.id : ""} state={state} task={task} onAct={onAct} busy={busy} fresh={fresh.includes(task.id)} extras={extras} />
-                : <Row state={state} task={task} onAct={onAct} busy={busy} fresh={fresh.includes(task.id)} extras={extras}
-                    last={i === tasks.length - 1 && !backTo} />}
-            </li>
-          ))}
-          {backTo && <li><Link /><p className="pl-20 font-semibold">{backTo.title}, shown above</p></li>}
-        </ol>
-      ))}
+    <div className="group/board flex flex-col gap-14 [--step:0px] md:[--step:4.75rem]">
+      {found && <Spotlight key={found.id} />}
+      {shown.map(({ tasks, backTo }) => {
+        const from = tasks.findIndex((t) => t.id === lit);
+        return (
+          <ol key={tasks[0].id} className="flex flex-col" onPointerLeave={() => setLit(null)}>
+            {tasks.map((task, i) => {
+              const isNew = fresh.includes(task.id);
+              const last = i === tasks.length - 1 && !backTo;
+              const tone = toneOf(state, task);
+              const row: RowProps = { state, task, onAct, busy, fresh: isNew, extras, tone: last ? null : tone };
+              // The pages above the one you point at lose their colour, and only their thread fades. Paper never does, so it stays readable.
+              // Pointing at the last one changes nothing: the whole chain leads there.
+              const dim = i < from && from < tasks.length - 1;
+              return (
+                <li key={task.id} id={`task-${task.id}`} style={indent(i)} onPointerMove={(e) => { // a mouse that only rests here, because a window closed over it, isn't pointing
+                  if (e.pointerType === "mouse" && (e.movementX || e.movementY) && tasks.length > 1) setLit(task.id);
+                }}
+                  className={`ms-[calc(var(--i)*var(--step))] [&_.lit]:transition-[filter] [&_.lit]:duration-300 [&_.thread]:transition-opacity [&_.thread]:duration-300 ${dim ? "[&_.lit]:grayscale [&_.thread]:opacity-25" : ""}`}>
+                  {task.owner === "you" && task.status === "open"
+                    ? <You key={extras?.draft?.taskId === task.id ? extras.draft.id : ""} {...row} /> : <Row {...row} />}
+                  {!last && <Between tone={tone} fresh={!!tasks[i + 1] && fresh.includes(tasks[i + 1].id)} straight={i >= 4} />}
+                </li>
+              );
+            })}
+            {backTo && <li style={indent(tasks.length)} className="ms-[calc(var(--i)*var(--step))] ps-3 font-semibold"><bdi>{backTo.title}</bdi>, shown above</li>}
+          </ol>
+        );
+      })}
     </div>
   );
 }
 
-const Link = ({ past = false, fresh = false }: { past?: boolean; fresh?: boolean }) => (
-  <p className={`ms-[1.95rem] border-s-2 border-dashed border-soft/70 pt-2.5 pb-1.5 ps-[2.95rem] text-sm text-soft ${fresh ? "motion-safe:animate-grow" : ""}`}>
-    {past ? "was waiting for" : "waiting for"}
-  </p>
+/** The thread from one page to the next, and what it means. */
+const Between = ({ tone, fresh, straight }: { tone: Tone; fresh: boolean; straight: boolean }) => (
+  <div className={`relative h-15 ps-8 ${straight ? "[--step:0px]" : ""}`}>
+    <Turn tone={tone} className={`lit relative ${fresh ? "motion-safe:animate-grow" : ""}`} />
+    <p className="absolute start-14 bottom-2 text-sm text-soft md:start-[calc(var(--step)+3.25rem)]">{tone === "past" ? "was waiting for" : "waiting for"}</p>
+  </div>
 );
+
+/** The room goes dark for three seconds while the chain stays lit. Anything you do ends it, and nothing is ever blocked. */
+function Spotlight() {
+  const [on, setOn] = useState(true);
+  useEffect(() => {
+    const end = () => setOn(false);
+    const events = ["keydown", "pointerdown", "wheel", "touchmove"] as const;
+    events.forEach((e) => window.addEventListener(e, end, { passive: true }));
+    return () => events.forEach((e) => window.removeEventListener(e, end));
+  }, []);
+  return on && <div aria-hidden className="spotlight" onAnimationEnd={() => setOn(false)} />;
+}
 
 /** Brings something that has just been added into view. On a phone it's often below the fold. */
 function useArrival(fresh: boolean) {
@@ -74,27 +107,29 @@ function useArrival(fresh: boolean) {
 }
 
 const More = ({ task, extras }: { task: Task; extras?: Extras }) => extras && (
-  <button className="mt-1 cursor-pointer self-start text-sm text-soft underline underline-offset-4" onClick={() => extras.onOpen(task)}>
+  <button className="link mt-1 self-start py-1 text-sm text-soft hover:text-foreground" onClick={() => extras.onOpen(task)}>
     {task.owner === "you" && task.answer ? extras.words.passOn : extras.words.more}<span className="sr-only">: {task.title}</span>
   </button>
 );
 
-function Row({ state, task, onAct, busy, last, fresh, extras }: RowProps) {
+function Row({ state, task, onAct, busy, fresh, extras, tone }: RowProps) {
   const ref = useArrival(fresh);
   const { lang, msg } = useWords();
   const step = nextStep(state, task);
   const said = state.promises.findLast((p) => p.taskId === task.id);
+  const over = task.status !== "open";
+  const acts = step.acts.length > 0;
   return (
-    <div ref={ref} className={`flex gap-4 ${fresh ? "[animation-delay:250ms] motion-safe:animate-settle" : ""}`}>
-      <div className="flex flex-col">
+    <div ref={ref} className={`flex gap-4 sm:gap-6 ${fresh ? "[animation-delay:250ms] motion-safe:animate-settle" : ""}`}>
+      <div className="lit relative flex flex-col">
         <TaskLeaf task={task} />
-        {!last && <span aria-hidden className="mt-1 ms-[1.95rem] flex-1 border-s-2 border-dashed border-soft/70" />}
+        {tone && <Hang tone={tone} className="ms-[1.6875rem] min-h-3 flex-1" />}
       </div>
-      <div className="flex min-w-0 flex-1 flex-col gap-1 pt-1">
-        <h2 className="text-xl leading-tight font-bold"><bdi>{task.title}</bdi></h2>
+      <div className={`flex min-w-0 flex-1 flex-col gap-1 ${acts ? "sheet mb-1 max-w-2xl px-4 pt-4 pb-3.5 sm:px-5" : "max-w-xl pt-1"}`}>
+        <h2 className={`headline text-2xl leading-[1.08] ${over ? "text-soft" : ""}`}><bdi>{task.title}</bdi></h2>
         {task.contactName && <p className="text-soft"><bdi>{task.contactName}</bdi></p>}
-        {said && task.status === "open" && (
-          <p dir="ltr" lang="en" className="text-soft">{said.kept === false ? "Missed: " : "Promised: "}<bdi>“{said.words}”</bdi></p>
+        {said && !over && (
+          <p dir="ltr" lang="en" className="text-soft">{said.kept === false ? "Missed: " : "Promised: "}<bdi className={said.kept === false ? "line-through decoration-[1.5px]" : ""}>“{said.words}”</bdi></p>
         )}
         <p>{lang === "en-IN" ? step.line :
           state.plan[task.id] === "call_them" ? msg.noDate :
@@ -102,14 +137,17 @@ function Row({ state, task, onAct, busy, last, fresh, extras }: RowProps) {
             ? <>{msg.due} <bdi>{calendarDate(task.due, lang)}</bdi></>
             : <span lang="en" dir="ltr">{step.line}</span>}</p>
         {extras && inTrouble(state, task) && (
-          <p className="border-s-4 border-foreground/60 ps-2 font-semibold">Needs a look: {riskOf(state.tasks, state.promises, task.id, state.today).reasons[0].line}</p>
+          <p className="flex items-start gap-2 font-semibold"><Icon name="clock" size={18} className="mt-0.5 shrink-0" />
+            <span>Needs a look: {riskOf(state.tasks, state.promises, task.id, state.today).reasons[0].line}</span></p>
         )}
-        {step.acts.length > 0 && (
-          <div className="mt-2 flex flex-wrap gap-2">
+        {acts && (
+          <div className="mt-2.5 flex flex-wrap gap-2.5">
             {step.acts.map(({ act, label }, i) => (
-              <button key={act} disabled={busy} className={i === 0 ? "button" : "button-line"} onClick={() => onAct(task, act)}>{lang === "en-IN" ? label :
-                act === "call" ? <>{msg.call} <bdi>{task.contactName}</bdi></> :
-                act === "done" ? msg.done : act === "not_done" ? msg.pending : label}</button>
+              <button key={act} disabled={busy} className={i === 0 ? "button" : "button-line"} onClick={() => onAct(task, act)}>
+                {(act === "call" || act === "remind") && <Icon name="phone" />}
+                <span>{lang === "en-IN" ? label :
+                  act === "call" ? <>{msg.call} <bdi>{task.contactName}</bdi></> :
+                  act === "done" ? msg.done : act === "not_done" ? msg.pending : label}</span></button>
             ))}
           </div>
         )}
@@ -120,7 +158,7 @@ function Row({ state, task, onAct, busy, last, fresh, extras }: RowProps) {
 }
 
 /** "Asli kal: aap". The only red thing on the board. */
-function You({ state, task, onAct, busy, fresh, extras }: RowProps) {
+function You({ state, task, onAct, busy, fresh, extras, tone }: RowProps) {
   const ref = useArrival(fresh);
   const { words } = useWords();
   const suggested = extras?.draft?.taskId === task.id ? extras.draft : null;
@@ -140,15 +178,16 @@ function You({ state, task, onAct, busy, fresh, extras }: RowProps) {
     onAct(task, "answer", text.trim(), draft?.id);
   }
   return (
-    <section aria-label="Asli kal: aap" className="mt-1 flex flex-col items-start gap-5 sm:flex-row sm:gap-8">
-      <div ref={ref}>
+    <section aria-label="Asli kal: aap" className="lit relative flex flex-col items-start gap-6 sm:flex-row sm:gap-9">
+      <div ref={ref} className="relative flex flex-col self-stretch">
         {fresh ? <TurningLeaf title={task.title} /> : <YouLeaf title={task.title} />}
+        {tone && <Hang tone={tone} className="ms-[1.6875rem] min-h-3 flex-1 max-sm:hidden" />}
       </div>
-      <form onSubmit={send} className={`flex w-full min-w-0 flex-1 flex-col gap-3 ${fresh ? "motion-safe:animate-rise" : ""}`}>
+      <form onSubmit={send} className={`sheet flex w-full max-w-xl min-w-0 flex-1 flex-col gap-3.5 px-4 pt-5 pb-4 sm:px-6 ${fresh ? "motion-safe:animate-rise" : ""}`}>
         <h2 className="headline text-3xl leading-[1.05]">
           <span className="sr-only">Asli kal: aap. </span>{waitingForYou(state, task)}
         </h2>
-        <label htmlFor={id} className="text-lg font-bold">{task.question ?? `What should we tell them about “${task.title}”?`}</label>
+        <label htmlFor={id} className="text-lg leading-snug font-bold">{task.question ?? `What should we tell them about “${task.title}”?`}</label>
         {extras?.canSpeak && <SpeakAnswer taskId={task.id} label={extras.words.speak} disabled={busy}
           onDraft={(d) => { setDraft(d); write(d.text); }} />}
         {draft && <DraftNote draft={draft} />}
@@ -164,7 +203,7 @@ function You({ state, task, onAct, busy, fresh, extras }: RowProps) {
 
 /** Reminds you that this is a draft, and shows what to look at before you send it. */
 const DraftNote = ({ draft }: { draft: Proposal }) => (
-  <div className="rounded-xl bg-paper px-4 pt-3 pb-2 text-sm">
+  <div className="rounded-control border border-dashed border-foreground/40 bg-paper-2 px-4 pt-3 pb-2 text-sm">
     <p className="font-semibold">{draft.sample ? "Sample draft, not your words. Change it below." : "This is a draft. Check it and change it below."}</p>
     {draft.why && <p className="text-soft">We heard: “{draft.why}”</p>}
     {draft.warnings.map((w) => <p key={w} className="mt-1 font-semibold">{w}</p>)}

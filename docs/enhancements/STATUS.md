@@ -1,6 +1,6 @@
 # Where the expansion stands
 
-**26 December 2026.** The first part is merged and live, in PR #36 and #37. The live site has the new features switched off, because its database doesn't have the new tables. PR #38 is merged too. The live test of the teammate is on `b/E4-teammate-live`.
+**26 December 2026.** The first part is merged and live, in PR #36 and #37. The live site has the new features switched off, because its database doesn't have the new tables. PR #38 and #41 are merged too.
 
 **Tried with a real key:** Document AI, translation, embeddings, Dictate, Bulbul, dubbing sound and video, Voice Agents, Saaras, Prism, 105B and the hosted teammate on Managed Agents.
 

@@ -1,24 +1,63 @@
 # Kal Pakka
 
-An AI agent that chases everyone who said "kal ho jayega", finds out who is *really* holding things up, and tells you when it's you.
+### Everyone says "kal ho jayega". Kal Pakka finds out who is *really* holding things up, and tells you when it's you.
 
-![Three phone screens in sample mode: a promise that is due, a photo turned into promises to check, and the moment it's you](docs/screens/expansion.png)
+**[Try it now](https://kal-pakka.vercel.app)**, no account needed · **[Watch the 79-second demo](docs/screens/demo.mp4)** · Sarvam Year-End Hackathon, Stop Procrastinating track
 
-Built for the Sarvam Year-End Hackathon, Stop Procrastinating track. **Work in progress.**
+[![The big reveal: the carpenter and the electrician are both waiting for you](docs/screens/demo.png)](docs/screens/demo.mp4)
 
-**Try it: https://kal-pakka.vercel.app** (sample data. You play the carpenter: talk to the agent in Hindi or Hinglish, or type. Once the day's voice minutes run out, you can still type)
+Your kitchen is late. You blame the carpenter. The carpenter is waiting for the electrician. The electrician is waiting for someone to say where the switches go.
 
-## What it does
+**That someone is you.**
 
-1. **Someone promises.** Type it, say it, paste a chat, or add a photo or a PDF. You check every promise before it's saved, and can save several clear ones at once.
-2. **The day comes.** You say if it's done. If not, the agent asks them, in a call you play out in the browser. No real phone rings.
-3. **"Electrician ka kaam baaki hai."** It asks if you want to go to the electrician, and stops calling the carpenter, who can't do anything yet.
-4. **Asli kal: aap.** The electrician is waiting for you. Type your answer or speak it, then check the draft before you send it.
-5. **Pass it on** as text, a page, sound or a dubbed clip, where the selected format is supported. You check a dubbed clip against your own words first, and you share it yourself. We never send anything.
+A to-do app would have reminded you to "follow up on the kitchen" every day for a month. Kal Pakka asks around, follows the chain from person to person, and puts one red page in front of you: **ASLI KAL: AAP**. Answer one question, and everyone can move.
 
-Also on the board: **Plan my day**, where a hosted agent reads your open tasks and suggests what to do, search by meaning, a history of who said what, a filter for tasks that need a look, and the day's summary read aloud. You can keep a photo of the work, but only you can mark it done.
+| | |
+|---|---|
+| **10 of 11** | Sarvam products on the hackathon list, each tried with real calls, plus Managed Agents |
+| **0 wrong dates** | On 20 held-back lines: 18 right, and 2 where it asked instead of guessing |
+| **82 of 84** | Replies understood by Sarvam Prism. None of the 14 vague ones was taken for a promise |
+| **22.2% fewer calls** | Than chasing everyone who is late, in a simulation of 200 boards |
 
-**The AI understands. Code decides.** No model can start a call, set a date, finish a task or get around "don't call me again".
+<sub>We wrote this test data with an AI, so it shows that things work, not how they do with real people. [How we measured](evals/README.md).</sub>
+
+## Does it work?
+
+**Yes, from start to finish, on the live site.** Try the main story in about a minute:
+
+1. Open the [board](https://kal-pakka.vercel.app/board) and press **Jump to** the promised day. The kitchen cabinets are due. Press **No, not yet**.
+2. Press **Call the carpenter**. You play the carpenter, by voice or typing. Say *"Haan ji, boliye."* and then *"Electrician ka kaam baaki hai. Uski wiring ke baad hi cabinet lagega."*
+3. It works out that the carpenter is stuck, and asks if it may call the electrician. Say yes.
+4. Now play the electrician: *"Haan ji, boliye."* and then *"Customer ne bataya hi nahi ki switch kahan lagane hain, unke bina kaam ruka hua hai."*
+5. **The page turns red. It was you all along.** Answer the question, and the chain moves again.
+
+Say something else if you like: be vague, refuse, or say "don't call me again". It handles those too, and asks you when it isn't sure.
+
+Behind it are 738 automated tests, 13 walkthroughs in a real browser, and checks on a real database.
+
+## Sarvam at the heart of it
+
+Take Sarvam out, and Kal Pakka can't hear, speak, read, translate or tell a promise from an excuse. Each product has its own job:
+
+| Product | Its job here | On the live site |
+|---|---|---|
+| **Voice Agents** | Holds the call with whoever said "kal" | Yes |
+| **Saaras** | Writes down voice notes and spoken promises. Next: long recordings, with speaker labels | Yes |
+| **Sarvam Prism** | The judge. Firm, vague, stuck, done, refused or "don't call me"? Which day? Stuck with whom? | Yes |
+| **Sarvam 105B** | Pulls out the details, chats in typed calls and answers searches | Yes |
+| **Document AI** | Turns photos, PDFs and quotations into promises to check, and translates the page you share | Next |
+| **Token Factory** | EmbeddingGemma finds what was said by meaning, not only by matching words | Next |
+| **Dictate** | Turns your spoken answer into a clean draft | Next |
+| **Mayura / Sarvam Translate** | Carries your answer into their language, then back into yours so you can check it | Next |
+| **Bulbul** | Reads out your answer and the day's summary | Next |
+| **Content Studio** | Dubs a clip of you explaining the job, with subtitles | Next |
+| **Managed Agents** | "Plan my day": a hosted agent that reads your board and drafts next steps. It has no way to change anything | Next |
+
+"Next" means it works with real Sarvam calls on our computers, and gets switched on when the live database is updated. The proof for each one is in [PRODUCT_EVIDENCE.md](docs/enhancements/PRODUCT_EVIDENCE.md).
+
+**We use the odds, not only the answers.** Prism says how sure it is. After a call, if it's below 75%, Kal Pakka asks you instead of acting. "Don't call me again" is obeyed even when it's unsure. When it quotes someone after a call, Prism picks one of the lines they really said, so the quote can't be made up.
+
+**We tested whether we need it.** On the same 84 replies, Prism got 82 right and Sarvam 105B alone got 78, and 105B missed one "stop calling".
 
 ```mermaid
 flowchart LR
@@ -33,34 +72,49 @@ flowchart LR
   C --> S["Search<br/>Token Factory"]
 ```
 
-## The Sarvam products in it
+**The AI understands. Code decides.** No model can start a call, set a date, finish a task or get around "don't call me again".
 
-Each one has been tried with real Sarvam calls, on 26 December.
+## Why it's useful
 
-| Product | What it does here |
-|---|---|
-| Voice Agents | Talks to the person who promised |
-| Saaras | Turns speech into words, in calls, voice notes and long recordings |
-| Sarvam Prism | Decides what kind of answer it was, and which day they said |
-| Sarvam 105B | Pulls out the details, chats in typed calls and answers searches |
-| Token Factory | EmbeddingGemma finds what was said by meaning |
-| Document AI | Reads photos, PDFs and quotations, and translates the page you share |
-| Mayura / Sarvam Translate | Translates quotes and your answer |
-| Dictate | Turns your spoken answer into a clean draft |
-| Bulbul | Reads the day's summary and your answer aloud |
-| Content Studio | Dubs a short clip of you, as sound or video, with a ready-made voice |
-| Managed Agents | "Plan my day". It can read your board and change nothing. We haven't confirmed that this counts as Cowork |
+The New Year resolution is "this year I'll get it done". But the kitchen, the blouse, the car and the wedding cards aren't stuck on your willpower. They're stuck on other people, and sometimes those people are stuck on you.
 
-## What really works today
+- **It does the chasing.** You stop being the person who calls five people every evening.
+- **It calls the right person.** In our simulation, calls to people who couldn't do anything yet fell by 52.8%.
+- **It's honest with you.** Often the quickest way to finish is one answer that you owe somebody.
+- **It speaks their language.** Answer in yours, and pass it on in theirs as text, a page, sound or a dubbed clip. [What works in which language](docs/languages/CAPABILITIES.md).
+- **It's kind to the people it calls.** It says it's an AI, never calls more than once a day or three times for a task, and "don't call me again" is permanent.
 
-| | |
-|---|---|
-| **Languages** | 22 Indian languages plus English for language selection and sample text workflows. Some screens remain in English. Hindi is the default voice profile. [Coverage and limits](docs/languages/CAPABILITIES.md) |
-| **On the live site** | The story, the game and calls, with Voice Agents, Saaras, Prism and 105B. The new code is there, but the rest is switched off until its database has the new tables |
+## What's new about it
 
-The proof for each product is in [PRODUCT_EVIDENCE.md](docs/enhancements/PRODUCT_EVIDENCE.md), and every open item is in [STATUS.md](docs/enhancements/STATUS.md).
+Reminder apps assume that **you** are the one procrastinating. Kal Pakka starts from a very Indian truth: "kal" is a chain, and nobody in it knows where it starts.
 
-**Results so far:** on 20 held-back lines, 18 dates were right, 2 were left empty so the app asks, and none were wrong. In a simulation of 200 made-up boards, finding the blocker first took 22.2% fewer calls than calling everyone who is late. Search found the right words in the first three for 25 of 30 held-back questions, below our aim of 90%. On 84 replies, Prism got 82 right and 105B alone got 78. We wrote all of that test data with an AI, so it shows that things work and not how well they do with real people. [How we measured](evals/README.md).
+- **It follows the excuse.** "Wiring baaki hai" isn't a dead end. It's the next person to ask.
+- **It can point at you.** Most assistants tell you what others owe you. This one tells you what you owe them.
+- **It knows a promise from a "ho jayega".** A vague answer never becomes a date on your calendar.
+- **It sees loops.** If two people are each waiting for the other, it stops calling and tells you.
+- **It's a game too.** In [Bahana Challenge](https://kal-pakka.vercel.app/game), you make the excuses and try to get past the agent.
+
+## Easy to use
+
+- **One idea to learn:** every promise is a page on a tear-off calendar. Grey means "kal", dark means a real date, and red means it's you.
+- **Nothing to set up:** no account and no app to install. You can always type instead of talking.
+- **Made for everyone's screen:** checked at phone, tablet and desktop sizes, in dark mode on a phone, with a keyboard, and with automatic accessibility checks.
+- **You stay in charge:** you check every promise before it's saved, and you say yes before anyone new is called.
+- **Clear about what's made up:** sample data says "Sample", and when something is off, the app says so.
+
+![Three phone screens in sample mode: a promise that is due, a photo turned into promises to check, and the moment it's you](docs/screens/expansion.png)
+
+## What isn't done yet
+
+We'd rather tell you than have you find out:
+
+- The parts marked "Next" above aren't switched on in the live site yet.
+- Calls happen in the browser, and you play the other person. No real phone rings.
+- Voice calls are in Hindi and Hinglish. No native speaker has checked the other languages yet, and some screens are only in English.
+- Search finds the right words in its first three results for 25 of 30 questions. We want 90%.
+- We haven't tested it with enough real people.
+
+Every open item is in [STATUS.md](docs/enhancements/STATUS.md).
 
 ## Run it
 

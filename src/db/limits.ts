@@ -44,7 +44,7 @@ export const hashIp = (ip: string) =>
   createHmac("sha256", process.env.SUPABASE_SERVICE_ROLE_KEY ?? "local").update(ip).digest("hex");
 
 /** Books one call. Only calls the planner asked for get through, and each one is counted. */
-export async function reserveCall(sessionId: string, taskId: string, ip: string): Promise<CallStart> {
+export async function reserveCall(sessionId: string, taskId: string, ip: string, { typed = false } = {}): Promise<CallStart> {
   const s = await getSnapshot(sessionId);
   const task = findTask(s, taskId);
   const action = toAppState(s).plan[taskId];
@@ -58,7 +58,7 @@ export async function reserveCall(sessionId: string, taskId: string, ip: string)
 
   const callId = crypto.randomUUID();
   const lang = await contactLang(sessionId, task.contactId);
-  let mode: CallStart["mode"] = process.env.SARVAM_FAKE === "0" && canSpeak(lang) ? "voice" : "text";
+  let mode: CallStart["mode"] = !typed && process.env.SARVAM_FAKE === "0" && canSpeak(lang) ? "voice" : "text";
   // Missing addresses share a bucket, so omitting a header never skips the IP limit.
   const ipHash = hashIp(ip || "unknown");
   await store().addCall({

@@ -17,7 +17,7 @@ if (shots) mkdirSync(shots, { recursive: true });
 // No Supabase, so it uses memory. SARVAM_FAKE=1, so nothing is paid for.
 const server = spawn("npx", ["next", "dev", "-p", String(PORT)], {
   detached: true, stdio: "ignore",
-  env: { ...process.env, ACCOUNTS: "1", TELEGRAM_BOT_TOKEN: "", TELEGRAM_WEBHOOK_SECRET: "", SARVAM_FAKE: "1", SUPABASE_URL: "", SUPABASE_SERVICE_ROLE_KEY: "", SARVAM_API_KEY: "" },
+  env: { ...process.env, REPLY_LINKS: "1", ACCOUNTS: "1", TELEGRAM_BOT_TOKEN: "", TELEGRAM_WEBHOOK_SECRET: "", SARVAM_FAKE: "1", SUPABASE_URL: "", SUPABASE_SERVICE_ROLE_KEY: "", SARVAM_API_KEY: "" },
 });
 const problems = [];
 let browser;
@@ -77,6 +77,43 @@ const moodOf = (page) => petOn(page).locator("[data-mood]").getAttribute("data-m
 const keptBy = (page) => page.evaluate(() => JSON.parse(localStorage.getItem("kal-pakka-pet") ?? "{}"));
 
 const JOURNEYS = {
+  async "a link lets the other person answer, and nothing changes until you check it"(visitor) {
+    const owner = await visitor({ viewport: { width: 1360, height: 860 } });
+    await dayOfTheCabinets(owner);
+    await owner.getByRole("button", { name: /^Or ask by link/ }).click();
+    await inspect(owner, "Asking before a link");
+    await press(owner, "Make the message");
+    const message = await owner.getByRole("dialog").locator("p.sheet").innerText();
+    const link = message.match(/http\S+\/r\/\S+/)[0];
+    await inspect(owner, "The message to send");
+    assert.match(await owner.getByRole("link", { name: "Open WhatsApp" }).getAttribute("href"), /^https:\/\/wa\.me\/\?text=/);
+    await shot(owner, "reply-link");
+    await press(owner, "Close");
+
+    const carpenter = await visitor({ viewport: { width: 360, height: 800 }, permissions: ["microphone"] });
+    await carpenter.goto(link, { waitUntil: "networkidle" });
+    await carpenter.getByRole("heading", { name: "Kitchen cabinets" }).waitFor();
+    await inspect(carpenter, "The reply page");
+    await shot(carpenter, "reply-page");
+    await carpenter.getByRole("button", { name: /\(27s\)/ }).click(); // by voice: record, stop, agree, read it over, send
+    await carpenter.waitForTimeout(1200);
+    await carpenter.getByRole("button", { name: "रोकें" }).click();
+    await carpenter.getByRole("button", { name: /Sarvam/ }).click();
+    await carpenter.waitForFunction(() => document.querySelector("#answer").value.length > 0);
+    await carpenter.locator("#answer").fill("Parso tak ho jayega pakka");
+    await carpenter.getByRole("button", { name: /Send/ }).click();
+    await carpenter.getByText("Thank you, your answer is in.").waitFor();
+
+    await owner.reload({ waitUntil: "networkidle" });
+    await owner.getByRole("heading", { name: "They answered" }).waitFor();
+    assert.equal(await owner.evaluate(() => fetch("/api/state").then((r) => r.json()).then((s) => s.tasks.find((t) => t.title === "Kitchen cabinets").due)), null);
+    await shot(owner, "reply-answered");
+    await press(owner, "Check it");
+    await inspect(owner, "Checking an answer");
+    await shot(owner, "reply-check");
+    await press(owner, "Yes, that’s what they meant");
+    await owner.waitForFunction(() => fetch("/api/state").then((r) => r.json()).then((s) => !!s.tasks.find((t) => t.title === "Kitchen cabinets").due));
+  },
   // There's no database here, so "Google" is one made-up account. Every visitor who signs in is the same person.
   async "signing in keeps your board and Pakku on another device"(visitor) {
     const phone = await visitor({ viewport: { width: 1360, height: 860 } });

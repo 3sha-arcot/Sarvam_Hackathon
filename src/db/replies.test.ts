@@ -1,0 +1,134 @@
+import { NextRequest } from "next/server";
+import { afterEach, beforeEach, expect, test, vi } from "vitest";
+import * as confirm from "@/app/api/calls/[id]/confirm/route";
+import * as replyRoute from "@/app/api/reply/[token]/route";
+import * as replies from "@/app/api/replies/route";
+import * as sessionRoute from "@/app/api/session/route";
+import * as stateRoute from "@/app/api/state/route";
+import type { AppState } from "@/contracts/types";
+import type { Replies, ReplyLink, ReplyPageView } from "@/core/reply-types";
+import { addTask } from "./apply";
+
+beforeEach(() => { vi.stubEnv("REPLY_LINKS", "1"); vi.useFakeTimers({ toFake: ["Date"] }); vi.setSystemTime(new Date("2026-12-21T10:00:00+05:30")); });
+afterEach(() => { vi.unstubAllEnvs(); vi.useRealTimers(); });
+
+const SITE = "http://localhost";
+const promise = (title: string, contactName = "Carpenter") =>
+  ({ title, contactName, words: "Kar denge", saidOn: "2026-12-21", due: null, day: { word: null, inDays: null, dayOfMonth: null, tense: "unclear" as const } });
+
+/** An owner with their own board, and a person who only ever gets a link. */
+async function owner(...titles: string[]) {
+  const started = await sessionRoute.POST(new NextRequest(`${SITE}/api/session`, { method: "POST", body: JSON.stringify({ kind: "own" }) }));
+  const cookie = started.headers.getSetCookie().map((c) => c.split(";")[0]).join("; ");
+  const id = cookie.match(/kal_pakka=([^;]+)/)![1];
+  for (const title of titles) await addTask(id, promise(title));
+  const req = (path: string, body?: unknown) => new NextRequest(`${SITE}/api/${path}`,
+    { method: body === undefined ? "GET" : "POST", headers: { cookie }, ...(body !== undefined && { body: JSON.stringify(body) }) });
+  const state = async () => (await (await stateRoute.GET(req("state"))).json()) as AppState;
+  return {
+    id, state,
+    list: async () => (await (await replies.GET(req("replies"))).json()) as Replies,
+    link: async (title: string) => {
+      const taskId = (await state()).tasks.find((t) => t.title === title)!.id;
+      const res = await replies.POST(req("replies", { taskId }));
+      return { status: res.status, ...((await res.json()) as ReplyLink) };
+    },
+    confirm: async (callId: string, body: unknown) =>
+      confirm.POST(req(`calls/${callId}/confirm`, body), { params: Promise.resolve({ id: callId }) }),
+  };
+}
+const tokenOf = (url: string) => new URL(url).pathname.split("/").pop()!;
+const ctx = (token: string) => ({ params: Promise.resolve({ token }) });
+const look = async (token: string) => {
+  const res = await replyRoute.GET(new NextRequest(`${SITE}/api/reply/${token}`), ctx(token));
+  return { status: res.status, ...((await res.json()) as ReplyPageView) };
+};
+const answerWith = async (token: string, body: unknown) => {
+  const res = await replyRoute.POST(new NextRequest(`${SITE}/api/reply/${token}`, { method: "POST", body: JSON.stringify(body) }), ctx(token));
+  return res.status;
+};
+
+test("a link is that day's one contact, and asking again gives the same link", async () => {
+  const me = await owner("Cabinets", "Table");
+  const first = await me.link("Cabinets");
+  expect(first.status).toBe(200);
+  expect(first.message).toContain("Carpenter ji");
+  expect(first.url).not.toContain(me.id); // the board's ID opens the board, so it never travels
+  expect((await me.link("Cabinets")).url.length).toBe(first.url.length);
+  expect((await me.state()).tasks.find((t) => t.title === "Cabinets")!.calls).toBe(1);
+  expect((await me.link("Table")).status).toBe(409); // same person, same day
+});
+
+test("the person with the link sees the job and nothing else", async () => {
+  const me = await owner("Cabinets", "Secret surprise");
+  const token = tokenOf((await me.link("Cabinets")).url);
+  const page = await look(token);
+  expect(page).toMatchObject({ state: "open", task: "Cabinets", sample: false });
+  expect(JSON.stringify(page)).not.toContain("Secret");
+  expect(JSON.stringify(page)).not.toContain(me.id);
+});
+
+test("an answer changes nothing until the owner says what it meant", async () => {
+  const me = await owner("Cabinets");
+  const token = tokenOf((await me.link("Cabinets")).url);
+  expect(await answerWith(token, { text: "kal ho jayega pakka" })).toBe(200);
+  expect((await me.state()).tasks[0].due).toBeNull();
+  const { waiting } = await me.list();
+  expect(waiting).toHaveLength(1);
+  expect(waiting[0].result).toMatchObject({ outcome: "check_with_you", understanding: { quote: "kal ho jayega pakka", day: { inDays: 1 } } });
+  const res = await me.confirm(waiting[0].result.callId, { ...waiting[0].result.understanding, reply: "firm" });
+  expect(res.status).toBe(200);
+  expect((await me.state()).tasks[0].due).toBe("2026-12-22");
+  expect((await me.list()).waiting).toEqual([]);
+});
+
+test("kal is counted from the day they answered, not the day you look", async () => {
+  const me = await owner("Cabinets");
+  const token = tokenOf((await me.link("Cabinets")).url);
+  await answerWith(token, { text: "kal ho jayega pakka" });
+  vi.setSystemTime(new Date("2026-12-22T10:00:00+05:30"));
+  expect((await me.list()).waiting[0].result.understanding.day.inDays).toBe(0);
+  vi.setSystemTime(new Date("2026-12-24T10:00:00+05:30"));
+  expect((await me.list()).waiting[0].result.understanding.day.inDays).toBeNull(); // it has passed, so nothing is guessed
+});
+
+test("a link is answered once, and runs out", async () => {
+  const me = await owner("Cabinets");
+  const token = tokenOf((await me.link("Cabinets")).url);
+  await answerWith(token, { text: "kal ho jayega pakka" });
+  expect(await answerWith(token, { text: "nahi, parso" })).toBe(409);
+  expect((await look(token)).state).toBe("sent");
+
+  vi.setSystemTime(new Date("2026-12-22T10:00:00+05:30"));
+  const old = tokenOf((await me.link("Cabinets")).url);
+  vi.setSystemTime(new Date("2026-12-24T11:00:00+05:30"));
+  expect((await look(old)).state).toBe("expired");
+  expect(await answerWith(old, { text: "kal" })).toBe(409);
+});
+
+test("don't contact me again stops every task of theirs, even after answering", async () => {
+  const me = await owner("Cabinets", "Table");
+  const token = tokenOf((await me.link("Cabinets")).url);
+  await answerWith(token, { text: "kal ho jayega pakka" });
+  expect(await answerWith(token, { stop: true })).toBe(200);
+  expect((await me.state()).tasks.map((t) => t.status)).toEqual(["stopped", "stopped"]);
+  expect((await look(token)).state).toBe("stopped");
+});
+
+test("typing that you want no more messages is obeyed at once", async () => {
+  const me = await owner("Cabinets");
+  const token = tokenOf((await me.link("Cabinets")).url);
+  await answerWith(token, { text: "mujhe dobara phone mat karna" });
+  expect((await me.state()).tasks[0].status).toBe("stopped");
+  expect((await me.list()).waiting).toEqual([]);
+});
+
+test("a made-up or changed link leads nowhere, and nothing is there while it's off", async () => {
+  const me = await owner("Cabinets");
+  const token = tokenOf((await me.link("Cabinets")).url);
+  expect((await look("made-up")).status).toBe(404);
+  expect((await look(token.slice(0, 10) + (token[10] === "A" ? "B" : "A") + token.slice(11))).status).toBe(404);
+  vi.stubEnv("REPLY_LINKS", "");
+  expect((await look(token)).status).toBe(503);
+  expect((await me.list()).enabled).toBe(false);
+});

@@ -7,11 +7,11 @@ import type { Lang } from "@/contracts/extras";
 import { labels } from "./labels";
 
 type Stage = "idle" | "permission" | "recording" | "encoding" | "review" | "sending";
-type Props = { callId: string; language: Lang; disabled: boolean; onBusy: (value: boolean) => void;
-  onDraft: (text: string, note: string) => void };
+type Props = { language: Lang; disabled: boolean; onBusy: (value: boolean) => void;
+  onDraft: (text: string, note: string) => void } & ({ callId: string; to?: undefined } | { to: string; callId?: undefined });
 
 /** Nothing leaves the browser until the user explicitly approves transcription. */
-export function RecordedReply({ callId, language, disabled, onBusy, onDraft }: Props) {
+export function RecordedReply({ callId, to = `/api/calls/${callId}/listen`, language, disabled, onBusy, onDraft }: Props) {
   const l = labels[language];
   const [stage, setStage] = useState<Stage>("idle");
   const [error, setError] = useState("");
@@ -74,7 +74,7 @@ export function RecordedReply({ callId, language, disabled, onBusy, onDraft }: P
     pending.request = new AbortController();
     pending.timer = window.setTimeout(() => pending.request?.abort(), 35000);
     try {
-      const res = await fetch(`/api/calls/${callId}/listen`, { method: "POST", body: form, signal: pending.request.signal });
+      const res = await fetch(to, { method: "POST", body: form, signal: pending.request.signal });
       if (!res.ok) throw new Error();
       const result = await res.json();
       if (pending !== current.current) return;

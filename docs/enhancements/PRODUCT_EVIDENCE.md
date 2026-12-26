@@ -2,6 +2,8 @@
 
 **Live means a real request with a real key, on the date shown.** "Not yet" means we have only tested with made-up answers. Don't claim a product in a post or a form while it says "Not yet".
 
+**On the live site:** the new features were switched on there on 26 December, and every product in the table except Indus Cowork was tried there that evening, once each and with real Sarvam calls. The voices were computer voices. Dubbing was a 4-second sound clip, not a video. The long recording was 8 seconds. The passing on was into Kannada only.
+
 | Product | What it does here | Where to see it | Code | Live | Organisers agree it counts |
 |---|---|---|---|---|---|
 | Voice Agents | Talks to the person who promised | Board, "Call" | [connect.ts](../../src/voice/connect.ts) | 26 Dec, a whole call with a computer voice as the contractor | Ask |

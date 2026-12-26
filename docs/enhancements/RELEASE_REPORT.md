@@ -1,14 +1,14 @@
 # Kal Pakka Expansion Release Report
 
-**26 December 2026. Not finished yet.** All seven new parts work with a real key. The seventh is on Managed Agents, and nobody has confirmed that it counts as Cowork. The live site has the new code, with the new features switched off until its database is updated.
+**26 December 2026. Not finished yet.** All seven new parts work with a real key. The seventh is on Managed Agents, and nobody has confirmed that it counts as Cowork. The new features have been on in the live site since that evening.
 
-- **Baseline SHA:** `acdb194`. **On `main` and live:** `a28ba03`
+- **Baseline SHA:** `acdb194`. **On `main` and live:** `016138e`
 - **Lanes, branches and merged PRs:** one agent did all four lanes. [#36](https://github.com/3sha-arcot/Sarvam_Hackathon/pull/36), [#37](https://github.com/3sha-arcot/Sarvam_Hackathon/pull/37), [#38](https://github.com/3sha-arcot/Sarvam_Hackathon/pull/38) and [#41](https://github.com/3sha-arcot/Sarvam_Hackathon/pull/41) are merged
 - **Actual products verified live:** 10 of the 11 on the form, all but Cowork. New: Document AI, translation, Token Factory, Dictate, Bulbul and Content Studio. From before: Voice Agents, Saaras, Prism and 105B. Managed Agents works too, but it isn't on the form by that name
 - **Organizer-accepted product categories:** the form lists the 11 names. Managed Agents may not count as Cowork
 - **Actual tested languages:** 11 live, with one sentence for each check and a computer voice. No native speaker has checked any of the other 10
 - **Features and where to find them:** [PRODUCT_EVIDENCE.md](PRODUCT_EVIDENCE.md)
-- **Database and settings:** one new migration, `001_expansion.sql`, which only adds. New settings: `DB_EXTRAS`, `SARVAM_OFF`, `DAILY_RUPEES`, `SARVAM_AGENT_KEY`, `SARVAM_TEAMMATE_ID`, `SARVAM_AGENT_LOCALES`
+- **Database and settings:** one new migration, `001_expansion.sql`, which only adds. It has been in the live database since 26 December. New settings: `DB_EXTRAS`, `SARVAM_OFF`, `DAILY_RUPEES`, `SARVAM_AGENT_KEY`, `SARVAM_TEAMMATE_ID`, `SARVAM_AGENT_LOCALES`
 
 ## Checks
 
@@ -28,7 +28,8 @@
 | A 10-second video | A drawn kitchen with that same voice. Back in Kannada after 41 seconds, with picture, sound and subtitles |
 | A call we cut off | Typing finished it, with the right date |
 | "Hear them say it" | 5.3 seconds, from the right moment of a real call. We ran the app's own code on it, not the button |
-| The live site | Two visitors had separate boards, and one couldn't open the other's task. The new features say they aren't set up |
+| The live site | Two visitors had separate boards, and one couldn't open the other's task |
+| The live site, with the new features on | Each one worked once with real Sarvam calls: chat, photo, voice note, 8-second recording, spoken answer, search, summary, "Plan my day", and an answer passed on in Kannada as text, sound, a page and a dubbed sound clip. "Parso pakka", said by a computer voice in a real call, saved the right date. The typed story ran to the end |
 
 - **Held-out results:** [evals/README.md](../../evals/README.md). Search found 25 of 30 in the first three. The aim was 90%, so it misses
 - **People:** nobody has tried the new parts yet
@@ -74,7 +75,7 @@ Also tested: orders hidden in a page's text, another visitor's IDs, two tabs at 
 
 ## Submission
 
-- **Deployment and demo:** the live site runs `a28ba03`, with the new features off. No demo video
+- **Deployment and demo:** the live site runs `016138e`, with the new features on. The [demo video](../screens/demo.mp4) is on the home page and in the README
 - **State:** not submitted. A person has to do it
 
 ## Going back, and cleaning up
@@ -89,6 +90,5 @@ Also tested: orders hidden in a page's text, another visitor's IDs, two tabs at 
 | Make a voice call with a person and a phone | Lane B |
 | Have speakers read what `evals/languages.ts` prints | Speakers |
 | Agree on this scope, and on one branch across four lanes | Everyone |
-| Run the migration, set the new settings, and try a preview link | Lane A |
-| Deploy the teammate, and ask on Discord whether it counts | Lane B |
-| New video, then submit | Lane D |
+| Ask on Discord whether the teammate counts as Cowork | Lane B |
+| Submit | Lane D |

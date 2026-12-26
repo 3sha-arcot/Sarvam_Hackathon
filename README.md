@@ -33,27 +33,27 @@ A to-do app would have reminded you to "follow up on the kitchen" every day for 
 
 Say something else if you like: be vague, refuse, or say "don't call me again". It handles those too, and asks you when it isn't sure.
 
-Behind it are 738 automated tests, 13 walkthroughs in a real browser, and checks on a real database.
+Behind it are 742 automated tests, 13 walkthroughs in a real browser, and checks on a real database.
 
 ## Sarvam at the heart of it
 
 Take Sarvam out, and Kal Pakka can't hear, speak, read, translate or tell a promise from an excuse. Each product has its own job:
 
-| Product | Its job here | On the live site |
-|---|---|---|
-| **Voice Agents** | Holds the call with whoever said "kal" | Yes |
-| **Saaras** | Writes down voice notes and spoken promises. Next: long recordings, with speaker labels | Yes |
-| **Sarvam Prism** | The judge. Firm, vague, stuck, done, refused or "don't call me"? Which day? Stuck with whom? | Yes |
-| **Sarvam 105B** | Pulls out the details, chats in typed calls and answers searches | Yes |
-| **Document AI** | Turns photos, PDFs and quotations into promises to check, and translates the page you share | Next |
-| **Token Factory** | EmbeddingGemma finds what was said by meaning, not only by matching words | Next |
-| **Dictate** | Turns your spoken answer into a clean draft | Next |
-| **Mayura / Sarvam Translate** | Carries your answer into their language, then back into yours so you can check it | Next |
-| **Bulbul** | Reads out your answer and the day's summary | Next |
-| **Content Studio** | Dubs a clip of you explaining the job, with subtitles | Next |
-| **Managed Agents** | "Plan my day": a hosted agent that reads your board and drafts next steps. It has no way to change anything | Next |
+| Product | Its job here |
+|---|---|
+| **Voice Agents** | Holds the call with whoever said "kal" |
+| **Saaras** | Writes down voice notes, spoken promises and long recordings, with speaker labels |
+| **Sarvam Prism** | The judge. Firm, vague, stuck, done, refused or "don't call me"? Which day? Stuck with whom? |
+| **Sarvam 105B** | Pulls out the details, chats in typed calls and answers searches |
+| **Document AI** | Turns photos, PDFs and quotations into promises to check, and translates the page you share |
+| **Token Factory** | EmbeddingGemma finds what was said by meaning, not only by matching words |
+| **Dictate** | Turns your spoken answer into a clean draft |
+| **Mayura / Sarvam Translate** | Carries your answer into their language, then back into yours so you can check it |
+| **Bulbul** | Reads out your answer and the day's summary |
+| **Content Studio** | Dubs a clip of you explaining the job, with subtitles |
+| **Managed Agents** | "Plan my day": a hosted agent that reads your board and drafts next steps. It has no way to change anything |
 
-"Next" means it works with real Sarvam calls on our computers, and gets switched on when the live database is updated. The proof for each one is in [PRODUCT_EVIDENCE.md](docs/enhancements/PRODUCT_EVIDENCE.md).
+**All of them are on the live site**, and we tried each one there on 26 December. The proof for each one is in [PRODUCT_EVIDENCE.md](docs/enhancements/PRODUCT_EVIDENCE.md).
 
 **We use the odds, not only the answers.** Prism says how sure it is. After a call, if it's below 75%, Kal Pakka asks you instead of acting. "Don't call me again" is obeyed even when it's unsure. When it quotes someone after a call, Prism picks one of the lines they really said, so the quote can't be made up.
 
@@ -108,7 +108,7 @@ Reminder apps assume that **you** are the one procrastinating. Kal Pakka starts 
 
 We'd rather tell you than have you find out:
 
-- The parts marked "Next" above aren't switched on in the live site yet.
+- Photos, search, sound and the other newer parts share a small daily budget, for all visitors together. Dubbing costs the most, so it runs out first. The app tells you when that happens, and it comes back the next day.
 - Calls happen in the browser, and you play the other person. No real phone rings.
 - Voice calls are in Hindi and Hinglish. No native speaker has checked the other languages yet, and some screens are only in English.
 - Search finds the right words in its first three results for 25 of 30 questions. We want 90%.

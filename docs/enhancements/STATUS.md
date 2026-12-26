@@ -1,6 +1,6 @@
 # Where the expansion stands
 
-**26 December 2026.** The first part is merged and live, in PR #36 and #37. The live site has the new features switched off, because its database doesn't have the new tables. PR #38 and #41 are merged too.
+**26 December 2026.** Everything here is merged. The new features have been on in the live site since that evening: the database has the new tables, and `DB_EXTRAS=1` is set in Vercel. Each one was tried there once, with real Sarvam calls.
 
 **Tried with a real key:** Document AI, translation, embeddings, Dictate, Bulbul, dubbing sound and video, Voice Agents, Saaras, Prism, 105B and the hosted teammate on Managed Agents.
 
@@ -9,8 +9,8 @@
 | `VERIFIED_LIVE` | 55 | Works with real Sarvam calls |
 | `VERIFIED` | 75 | Done and checked, and it needs nothing live |
 | `TESTED_FAKE` | 2 | Built and tested with made-up answers from Sarvam. Its live test is still to do |
-| `PARTLY` | 34 | Some of it is done. The note says what is missing |
-| `BLOCKED` | 21 | Can't go on without a key, an account, a person or the team |
+| `PARTLY` | 39 | Some of it is done. The note says what is missing |
+| `BLOCKED` | 16 | Can't go on without a key, an account, a person or the team |
 | `NOT_APPLICABLE` | 4 | We chose not to |
 | `NOT_STARTED` | 0 | Not begun |
 
@@ -19,9 +19,8 @@ Only `VERIFIED` and `VERIFIED_LIVE` cards are ticked in the [master plan](../KAL
 ## To carry on
 
 1. Ask on Discord whether an agent on Managed Agents counts as Cowork. Until they say yes, don't tick Cowork.
-2. Add the three Supabase settings, run `npm run db:migrate`, set `DB_EXTRAS=1`, and try it on a preview link before the live one.
-3. Have someone who speaks each language read what `evals/languages.ts` prints.
-4. Make one voice call with a person and a phone, and let five people try the app.
+2. Have someone who speaks each language read what `evals/languages.ts` prints.
+3. Make one voice call with a person and a phone, and let five people try the app.
 
 ## Every card
 
@@ -204,13 +203,13 @@ Only `VERIFIED` and `VERIFIED_LIVE` cards are ticked in the [master plan](../KAL
 | MILE15 | `BLOCKED` | Needs a key |
 | PROOF01 | `PARTLY` | Rules read on 26 December. Discord not checked |
 | PROOF02 | `VERIFIED` | README |
-| PROOF03 | `BLOCKED` | Needs live runs |
+| PROOF03 | `PARTLY` | Every product ran on the live site on 26 Dec. No screenshots of those runs were kept |
 | PROOF04 | `BLOCKED` | Needs the team |
 | SHIP01 | `VERIFIED` | Clean clone of `01e639d`: `npm ci`, then `npm run check`, exit 0 |
-| SHIP02 | `BLOCKED` | Needs live runs |
-| SHIP03 | `BLOCKED` | Needs the team |
-| SHIP04 | `BLOCKED` | Needs the team |
-| SHIP05 | `BLOCKED` | Needs the team |
+| SHIP02 | `PARTLY` | 26 Dec: every product tried once on the live site. The Phase 5 results and the user test are missing |
+| SHIP03 | `PARTLY` | 26 Dec: applied to the live database, after a rehearsal on a local copy with old data. All 64 boards were still there. No backup was made |
+| SHIP04 | `PARTLY` | 26 Dec: settings are in Vercel, and the new features gave real results, not samples. Region and runtime limits weren't checked |
+| SHIP05 | `PARTLY` | 26 Dec: a new visitor, an empty board, the typed story and the pages, at phone size in Chromium and Safari's engine. Quotas and expiry weren't tried there |
 | SHIP06 | `BLOCKED` | Needs the team |
 | SHIP07 | `VERIFIED` | All in this folder and the README |
 | SHIP08 | `VERIFIED` | Reviewed. What we found is in RELEASE_REPORT.md |

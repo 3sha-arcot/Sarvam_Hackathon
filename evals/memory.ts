@@ -3,7 +3,8 @@
 //      node --conditions=react-server --env-file=.env.local evals/memory.ts [report] live   adds EmbeddingGemma, real credits
 import { alikeNames, rank, type Entry } from "../src/core/search.ts";
 import { alike, embed } from "../src/understand/embed.ts";
-import { DIFFERENT, REPORT, SAID, SAME, TUNE } from "./memory-data.ts";
+import { askPrismSame } from "../src/understand/prism.ts";
+import { DIFFERENT, NOTHING, REPORT, SAID, SAME, TUNE } from "./memory-data.ts";
 
 const live = process.argv.includes("live");
 const set = process.argv.includes("report") ? "report" : "tune";
@@ -27,9 +28,14 @@ function score(name: string, find: (question: string, n: number) => string[]) {
   return missed;
 }
 /** `is` says whether two names are the same work. */
-function pairs(name: string, is: (a: string, b: string) => boolean) {
-  const right = SAME.filter(([a, b]) => is(a, b)).length, wrong = DIFFERENT.filter(([a, b]) => is(a, b)).length;
-  console.log(`| ${name} | ${right} of ${SAME.length} | ${wrong} of ${DIFFERENT.length} |`);
+async function pairs(name: string, is: (a: string, b: string) => boolean | Promise<boolean>) {
+  const joined = async (list: [string, string][]) => {
+    const got = await Promise.all(list.map(([a, b]) => is(a, b)));
+    return { yes: list.filter((_, i) => got[i]), no: list.filter((_, i) => !got[i]) };
+  };
+  const [right, wrong] = await Promise.all([joined(same), joined(different)]);
+  console.log(`| ${name} | ${right.yes.length} of ${same.length} | ${wrong.yes.length} of ${different.length} |`);
+  if (set === "tune" && name.includes("Prism")) console.log("\nPrism missed:", right.no, "and wrongly joined:", wrong.yes);
 }
 
 console.log(`| ${set}, ${SAID.length} statements | Right one first | In the first 3 | MRR |\n|---|---|---|---|`);
@@ -41,11 +47,20 @@ if (live) {
     embed(entries.map((e) => e.text), "store"), embed(asks.map(([q]) => q), "find"), embed([...SAME, ...DIFFERENT].flat(), "compare"),
   ]);
   missed.meaning = score("Meaning and words", (q, n) => rank(entries, q, (e) => alike(asked[n], stored[Number(e.id)])).map((h) => h.id));
+  const odd = await embed(NOTHING[set], "find");
+  const empty = NOTHING[set].filter((q, n) => rank(entries, q, (e) => alike(odd[n], stored[Number(e.id)])).length === 0);
+  console.log(`\nFinds nothing for a question about nothing: ${empty.length} of ${odd.length}`);
   const at = new Map([...SAME, ...DIFFERENT].flat().map((name, i) => [name, names[i]]));
   close = (a, b) => alike(at.get(a)!, at.get(b)!);
   console.log(`\n${Date.now() - started} ms for all of it`);
 }
-console.log("\n| Same work? 25 that are, 25 that aren't | Found | Wrongly joined |\n|---|---|---|");
-pairs("Matching words", alikeNames);
-if (close) for (const limit of [0.7, 0.75, 0.8, 0.85, 0.9]) pairs(`Words, or meaning over ${limit}`, (a, b) => alikeNames(a, b) || close(a, b) >= limit);
+// Half the pairs to tune on, half to report.
+const half = <T>(list: T[]) => list.filter((_, i) => i % 2 === (set === "tune" ? 0 : 1));
+const [same, different] = [half(SAME), half(DIFFERENT)];
+console.log(`\n| Same work? ${same.length} that are, ${different.length} that aren't | Found | Wrongly joined |\n|---|---|---|`);
+await pairs("Matching words", alikeNames);
+if (close) {
+  for (const limit of [0.8, 0.9, 0.95]) await pairs(`Words, or meaning over ${limit}`, (a, b) => alikeNames(a, b) || close(a, b) >= limit);
+  await pairs("Words, or Prism", async (a, b) => alikeNames(a, b) || (await askPrismSame(b, [a])) === 0);
+}
 if (set === "tune") console.log("\nMissed:", missed);

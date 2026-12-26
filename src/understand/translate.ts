@@ -12,7 +12,7 @@ export const TRANSLATE_MAX = 2000;
 const Answer = z.object({ translated_text: z.string().min(1) });
 
 // "Don't touch the sink" must not become "touch the sink". This finds only the plain ways to say no.
-const NO = /\b(no|not|never|don'?t|doesn'?t|won'?t|can'?t|without|nahi|nahin|mat|bina)\b|नहीं|नही|मत|बिना|नको|नाही|ಬೇಡ|ಇಲ್ಲ|ಬಾರದು|வேண்டாம்|இல்லை|கூடாது|வேண்டா|వద్దు|లేదు|కూడదు|ਨਹੀਂ|ਨਾ|ਬਿਨਾਂ|না|নয়|નહીં|નથી|નહિ|ના|വേണ്ട|ഇല്ല|അരുത്|ନାହିଁ|ନୁହେଁ|ନାହି/iu;
+const NO = /\b(no|not|never|don'?t|doesn'?t|won'?t|can'?t|without|nahi|nahin|mat|bina)\b|नहीं|नही|मत|बिना|नको|नका|नये|नाही|ಬೇಡ|ಇಲ್ಲ|ಬಾರದು|வேண்டாம்|இல்லை|கூடாது|வேண்டா|ாதீங்க|ாதீர்கள்|ாதே|ாது|వద్దు|లేదు|కూడదు|కండి|ਨਹੀਂ|ਨਾ|ਬਿਨਾਂ|না|নয়|નહીં|નથી|નહિ|ના|വേണ്ട|ഇല്ല|രുത്|ନାହିଁ|ନୁହେଁ|ନାହି/iu;
 
 const numbers = (text: string) => (plainDigits(text).match(/\d+(?:[.,:]\d+)*/g) ?? []).map((n) => n.replace(/,/g, "")).toSorted();
 
@@ -66,4 +66,33 @@ export async function detect(text: string): Promise<Lang | null> {
     headers: modelKey(), body: { input },
   });
   return toLang(language_code);
+}
+
+/** Hindi typed as "Fridge ke paas" in its own letters. Sarvam gets instructions wrong, or finds no text, in Roman ones. */
+export async function inOwnLetters(text: string, lang: Lang): Promise<string> {
+  if (lang === "en-IN" || !isLive() || !/[a-z]/i.test(text)) return text;
+  const { transliterated_text } = await ask("transliterate", `${BASE}/transliterate`,
+    z.object({ transliterated_text: z.string().min(1) }), {
+      headers: modelKey(), body: { input: text, source_language_code: lang, target_language_code: lang },
+    });
+  return transliterated_text.trim();
+}
+
+const formal = async (input: string, from: Lang, to: Lang) => (await ask("translate", `${BASE}/translate`, Answer, {
+  headers: modelKey(), timeoutMs: 15_000,
+  body: { input, source_language_code: from, target_language_code: to, model: "sarvam-translate:v1", mode: "formal", numerals_format: "international" },
+})).translated_text.trim();
+
+export interface Exact extends Translated { back: string }
+/**
+ * For instructions that someone will act on. Mayura once turned "don't put it near the sink" into "don't stand near
+ * the sink", so this uses the more literal model, and turns the result back so you can check it.
+ */
+export async function translateExactly(text: string, to: Lang): Promise<Exact> {
+  const from = await detect(text).catch(() => null) ?? "hi-IN";
+  if (from === to) return { text, back: "", warnings: [], sample: false };
+  if (!isLive()) return { text: `[${to}] ${text}`, back: "", warnings: [], sample: true };
+  const there = await formal(await inOwnLetters(text, from), from, to);
+  const back = await formal(there, to, from).catch(() => "");
+  return { text: there, back, warnings: lost(text, there), sample: false };
 }

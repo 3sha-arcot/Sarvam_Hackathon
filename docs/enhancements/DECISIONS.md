@@ -9,6 +9,7 @@ Made on 26 December 2026 while building the [master plan](../KAL_PAKKA_SARVAM_MA
 | Long jobs move on when the browser asks | Vercel stops long requests, and a scheduler would need a paid plan. Each step takes a 90-second lease, so two tabs can't both do it. A job gives up after 25 minutes |
 | A job that may already have been paid for isn't sent again | Only reading a document takes our own job ID as a safe repeat key. For the others we say we can't tell, and stop |
 | Vectors are made from the board when you search | Something you removed can never be found again. A board has at most 300 entries, so comparing them all is exact and quick, and needs no `pgvector` |
+| What you pass on is translated more literally, and turned back for you to check | A wrong instruction gets the wrong thing built, and you can't read their language to notice |
 | In sample mode, search only matches words | We never make up a vector. The screen says so |
 | Plain code writes the daily summary, not a model | It can't get a number or a name wrong |
 | Files stay under 4 MB | Vercel refuses requests over 4.5 MB |

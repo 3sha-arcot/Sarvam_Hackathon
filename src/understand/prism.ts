@@ -194,3 +194,17 @@ export async function askPrismCompare(before: string, now: string): Promise<keyo
   });
   return relation.p >= SURE ? relation.choice : null;
 }
+
+/**
+ * Which of these tasks is the same job as a new one? Gives its place in the list, or null.
+ * Closeness of meaning can't tell: "Bike repair" is as close to "Car repair" as to "Motorcycle repair".
+ */
+export async function askPrismSame(name: string, others: string[]): Promise<number | null> {
+  if (others.length === 0) return null;
+  const jobs = Object.fromEntries(others.map((o, i) => [`job${i}`, `It is the same job as: ${o}`]));
+  const criteria = { ...jobs, none: "It is a different job from all of these: another thing, another place, or other work on the same thing" };
+  const { same } = await ask(z.object({ same: picked(criteria as Record<string, string>) }), { new_job: name }, {
+    same: { type: "choice", criteria, instructions: "Is the new job the very same piece of work as one of these, only named differently or in another language?" },
+  });
+  return same.p >= SURE && same.choice !== "none" ? Number(same.choice.slice(3)) : null;
+}

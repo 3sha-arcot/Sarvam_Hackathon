@@ -23,6 +23,8 @@ const until = async (ready: () => Promise<boolean>, minutes: number) => {
 const must = (ok: boolean, why: string) => { if (!ok) throw new Error(why); };
 
 const picture = new File([await readFile(new URL("./files/quotation.png", import.meta.url))], "quotation.png", { type: "image/png" });
+/** What the app sends too: a page. Sarvam can't translate an image. */
+const page = new TextEncoder().encode("<!doctype html><html><body><h1>Switch positions</h1><p>The first switch goes next to the fridge. Don't put 2 near the sink.</p></body></html>") as Uint8Array<ArrayBuffer>;
 const clip = process.argv[2] ? new Uint8Array(await readFile(process.argv[2])) : null;
 const spoken = speak("Pehla switch fridge ke paas lagaiye. Cabinet budhvaar tak pakka.", "hi-IN");
 spoken.catch(() => {});
@@ -52,8 +54,8 @@ const CHECKS: Record<string, () => Promise<string>> = {
     return `${lines.length} lines, ${lines.filter((l) => l.box).length} with a place on the page`;
   },
   "Document AI (translation)": async () => {
-    const job = await createTranslation("quotation.png", "en-IN", "kn-IN");
-    await beginTranslation(job.job_id, job.upload_url, new Uint8Array(await picture.arrayBuffer()), "image/png");
+    const job = await createTranslation("handover.html", "en-IN", "kn-IN");
+    await beginTranslation(job.job_id, job.upload_url, page, "text/html");
     await until(async () => { const s = await translationStatus(job.job_id, "kn-IN"); must(s !== "failed", "It failed"); return s === "ready"; }, 5);
     await startExport(job.job_id, "kn-IN");
     await until(async () => { const s = await exportStatus(job.job_id, "kn-IN"); must(s.export_state !== "Failed", "The export failed"); return Boolean(s.download_url); }, 2);

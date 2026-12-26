@@ -1,7 +1,7 @@
 import type { NextRequest } from "next/server";
 import { SpeakBody } from "@/db/bodies";
 import { answer } from "@/db/errors";
-import { approvedText, spoken, translated } from "@/db/handover";
+import { approvedText, passedOn, spoken } from "@/db/handover";
 import { getVisitor } from "@/db/session";
 import { findTask, getSnapshot } from "@/db/state";
 import { requireExtras } from "@/db/store";
@@ -13,10 +13,11 @@ export const POST = (req: NextRequest) => answer(async () => {
   requireExtras();
   const { taskId, lang } = SpeakBody.parse(await req.json());
   const s = await getSnapshot(who.sessionId);
-  const words = approvedText(findTask(s, taskId));
+  const task = findTask(s, taskId);
+  approvedText(task); // stops here if there is no approved answer
   try {
-    const { text, warnings } = await translated(who, words, null, lang);
-    return { audio: await spoken(who, text, lang, { s, id: taskId }), warnings };
+    const { text, back, warnings } = await passedOn(who, task, lang);
+    return { audio: await spoken(who, text, lang, { s, id: taskId }), back, warnings };
   } catch (err) {
     throw explain(err, "You can share the text instead.");
   }

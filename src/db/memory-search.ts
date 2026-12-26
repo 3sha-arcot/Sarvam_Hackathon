@@ -7,7 +7,7 @@ import type { Snapshot } from "@/core/changes";
 import { plainDigits } from "@/core/languages";
 import { alikeNames, MAX_HITS, rank, wordScore, type Entry } from "@/core/search";
 import { alike, embed, VECTORS } from "@/understand/embed";
-import { askPrismCompare } from "@/understand/prism";
+import { askPrismCompare, askPrismSame } from "@/understand/prism";
 import { ProviderError } from "@/understand/provider";
 import { askJson } from "@/understand/sarvam";
 import { isLive } from "@/voice/sarvam";
@@ -16,7 +16,6 @@ import type { Write } from "./store";
 import { isOff, paid, type Visitor } from "./usage";
 
 const MAX_ENTRIES = 300;
-const SAME_WORK = 0.8;
 
 /**
  * Everything worth remembering: promises, what people said on calls, your approved answers and pages you accepted.
@@ -93,18 +92,16 @@ export async function sayAnswer(question: string, hits: MemoryHit[]): Promise<Me
 export async function likeness(who: Visitor, s: Snapshot, drafts: Pick<TaskDraft, "title" | "contactName" | "due" | "words">[]) {
   const open = s.tasks.filter((t) => t.status === "open" && t.owner === "contact");
   if (open.length === 0) return drafts.map(() => []);
-  const name = (d: { title: string; contactName: string | null }) => [d.contactName, d.title].filter(Boolean).join(". ");
-  const close = isLive() && !isOff("memory") && drafts.length ? await paid(who, "memory", 1, async () => {
-    const v = await embed([...open.map(name), ...drafts.map(name)], "compare");
-    return (t: number, d: number) => alike(v[t], v[open.length + d]);
-  }).catch(() => null) : null;
+  // Vectors can't judge short names: they put "Bike repair" as close to "Car repair" as to "Motorcycle repair".
+  const same = isLive() && !isOff("memory") && drafts.length ? await paid(who, "read", drafts.length, () =>
+    Promise.all(drafts.map((d) => (d.title ? askPrismSame(d.title, open.map((t) => t.title)) : null)))).catch(() => null) : null;
 
   return Promise.all(drafts.map(async (d, di) => {
     const matches = open.flatMap((t, ti) => {
       const sameWho = d.contactName !== null && t.contactName?.toLowerCase() === d.contactName.toLowerCase();
       const words = Math.min(wordScore(d.title, t.title), wordScore(t.title, d.title));
       const why = words >= 0.99 && sameWho ? "The same person and the same work" : alikeNames(d.title, t.title) ? "The names are alike"
-        : (close?.(ti, di) ?? 0) >= SAME_WORK ? "It seems to mean the same work" : null;
+        : same?.[di] === ti ? "It seems to mean the same work" : null;
       return why ? [{ t, why }] : [];
     }).slice(0, 3);
     return Promise.all(matches.map(async ({ t, why }) => {

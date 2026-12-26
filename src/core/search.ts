@@ -3,8 +3,11 @@ import type { MemoryHit } from "../contracts/extras.ts";
 import { plainDigits } from "./languages.ts";
 
 export const MAX_HITS = 5;
-/** Below this, two texts have little to do with each other. Not tuned yet: evals/memory.ts measures it. */
-const CLOSE = 0.4;
+/**
+ * Below this, the text doesn't answer the question. EmbeddingGemma scores everything high: on 26 December 2026
+ * questions about nothing on the board reached 0.67, and the right statements started at 0.70. See evals/memory.ts.
+ */
+const CLOSE = 0.68;
 
 /** `text` is what we search in: the person, the work and their words. */
 export interface Entry extends Omit<MemoryHit, "by"> { text: string }

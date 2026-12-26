@@ -10,7 +10,7 @@ import { embed } from "./embed";
 import { fromQuotation, toFound } from "./multi-draft";
 import { NO_DAY } from "./day";
 import { ask, ProviderError, safeUrl, send } from "./provider";
-import { detect, lost, translate } from "./translate";
+import { detect, lost, translate, translateExactly } from "./translate";
 import { upload, fileType } from "./upload";
 import { translationStatus } from "./translate-document";
 import { readPlan, turnStatus } from "./teammate";
@@ -110,6 +110,14 @@ describe("dates from many lines", () => {
     ["firm", "Delivery on 05/01/2027", "2027-01-05"], ["firm", "Delivery expected 05/01/2027", null],
     ["request", "Please finish by 05/01/2027", null], ["firm", "05/01/2027 or 08/01/2027", null], ["unclear", "05/01/2027", null],
   ] as const)("%s: %s gives %s", (kind, quote, due) => expect(toFound({ ...line(quote), kind }, "2026-12-26", "2026-12-26").draft.due).toBe(due));
+  it("doesn't take a time for the work, or the person asking for the worker", () => {
+    const raw = { exact: true, day: NO_DAY, line: { text: "", page: null, box: null }, warnings: [] };
+    expect(toFound({ ...raw, quote: "Shayad agle hafte dekhte hain", title: "Shayad agle hafte", who: "Painter", kind: "unclear" }, null, "2026-12-26").draft)
+      .toMatchObject({ title: "", contactName: "Painter" });
+    expect(toFound({ ...raw, quote: "Shoe rack | Pakka 02/01/2027", title: "Shoe rack", who: "Pakka", kind: "firm" }, null, "2026-12-26").draft).toMatchObject({ contactName: null, due: "2027-01-02" });
+    expect(toFound({ ...raw, quote: "Riya: Kitchen kab tak?", title: "Kitchen", who: "Riya", kind: "request" }, null, "2026-12-26").draft.contactName).toBeNull();
+  });
+  it("leaves no table marks at the ends of a line", () => expect(plainText("| Shoe rack | Pakka |")).toEqual(["Shoe rack | Pakka"]));
   it("won't work out “kal” when nobody knows when it was written", () => {
     const found = toFound({ ...line("Kal aa jayega"), kind: "firm", day: { ...NO_DAY, word: "kal", tense: "future" } }, null, "2026-12-26");
     expect(found).toMatchObject({ saidOnKnown: false, draft: { due: null } });
@@ -125,6 +133,20 @@ describe("languages", () => {
   it.each([
     ["Sink wala mat badalna", "ಸಿಂಕ್ ಬದಲಿಸಿ", 1], ["Sink wala mat badalna", "ಸಿಂಕ್ ಬದಲಿಸಬೇಡಿ, ಬೇಡ", 0], ["2 switch", "3 ಸ್ವಿಚ್", 1], ["2 switch", "೨ ಸ್ವಿಚ್", 0],
   ])("checks %s against %s", (a, b, n) => expect(lost(a, b)).toHaveLength(n));
+  it.each([ // what Mayura really answered on 26 December 2026
+    "Sink பக்கத்துல 2 வைக்காதீங்க.", "Sink దగ్గర 2 పెట్టకండి.", "Sink-जवळ 2 ठेऊ नका.", "Sink-ന്റെ അടുത്ത് 2 വയ്ക്കരുത്.", "Sink ಹತ್ರ 2 ಹಾಕಬೇಡಿ.",
+  ])("sees the no in %s", (to) => expect(lost("Don't put 2 near the sink.", to)).toEqual([]));
+  it.each(["Sink பக்கத்துல 2 வைங்க.", "Sink దగ్గర 2 పెట్టండి.", "Sink-जवळ 2 ठेवा."])("sees that the no is gone in %s", (to) =>
+    expect(lost("Don't put 2 near the sink.", to)).toHaveLength(1));
+  it("passes on an instruction in its own letters, with the literal model, and turns it back", async () => {
+    net.mockImplementation(async (url) => json(String(url).endsWith("text-lid") ? { language_code: "hi-IN" }
+      : String(url).endsWith("transliterate") ? { transliterated_text: "सिंक के पास मत लगाना" } : { translated_text: "ಸಿಂಕ್ ಬಳಿ ಬೇಡ" }));
+    const got = await translateExactly("Sink ke paas mat lagana", "kn-IN");
+    expect(got).toMatchObject({ text: "ಸಿಂಕ್ ಬಳಿ ಬೇಡ", back: "ಸಿಂಕ್ ಬಳಿ ಬೇಡ", warnings: [] });
+    const asked = net.mock.calls.filter(([url]) => String(url).endsWith("/translate")).map(([, init]) => JSON.parse(init!.body as string));
+    expect(asked[0]).toMatchObject({ input: "सिंक के पास मत लगाना", model: "sarvam-translate:v1", source_language_code: "hi-IN", target_language_code: "kn-IN" });
+    expect(asked[1]).toMatchObject({ source_language_code: "kn-IN", target_language_code: "hi-IN" });
+  });
   it("knows a language by its letters without paying", async () => {
     expect(await detect("ನಾಳೆ ಬರುತ್ತೇನೆ")).toBe("kn-IN");
     expect(net).not.toHaveBeenCalled();

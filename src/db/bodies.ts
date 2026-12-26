@@ -53,6 +53,7 @@ export const CandidateBody = z.discriminatedUnion("do", [
   z.object({ do: z.literal("reject"), version: z.int() }),
 ]);
 export const ManyBody = z.object({ text: line(8000), saidOn: day.nullable() });
+export const PassOnBody = z.strictObject({ taskId: z.uuid(), to: lang });
 export const LanguageBody = z.object({ text: line(2000), from: lang.nullable(), to: z.union([lang, z.literal("roman"), z.literal("detect")]) });
 export const TranslateDocumentBody = z.union([
   z.strictObject({ taskId: z.uuid(), to: lang }), z.strictObject({ sourceId: z.uuid(), from: lang, to: lang }),

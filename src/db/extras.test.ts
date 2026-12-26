@@ -73,6 +73,13 @@ describe("the inbox", () => {
     expect(a.id).toBe(b.id);
     expect((await inbox(me)).sources).toHaveLength(1);
   });
+  it("reads one file two ways without losing or doubling a line", async () => {
+    await finish(me, await (await upload(me)).json());
+    const once = (await inbox(me)).candidates.map((c) => c.draft.words);
+    const again = await finish(me, await (await upload(me, { what: "quotation" })).json());
+    expect(again.state).toBe("completed");
+    expect((await inbox(me)).candidates.map((c) => c.draft.words)).toEqual(once);
+  });
   it("turns a candidate into one task, once, and keeps where it came from", async () => {
     await finish(me, await (await upload(me)).json());
     const [c] = (await inbox(me)).candidates;

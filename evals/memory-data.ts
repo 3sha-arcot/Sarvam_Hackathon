@@ -55,6 +55,14 @@ export const REPORT: Ask[] = [
   ["దర్జీ ఎందుకు ఆలస్యం?", [5]], ["রঙের মিস্ত্রি কোন রং বলেছে?", [9]], ["दीवार का काम कब शुरू होगा?", [17]],
 ];
 
+/** Nothing on the board answers these, so search should find nothing. */
+export const NOTHING = {
+  tune: ["What is the weather in Delhi?", "Who won the cricket match?", "What is my bank balance?", "Which film should I watch?",
+    "क्या ट्रेन समय पर है?", "When does the dentist open?", "Did my passport arrive?", "How do I cook rice?"],
+  report: ["What time is the flight?", "Who is the prime minister?", "मेरा फ़ोन कहाँ है?", "Is the gym open today?",
+    "What did the doctor say?", "How much is petrol?", "ಇವತ್ತು ರಜೆ ಇದೆಯಾ?", "Who called about the loan?"],
+};
+
 export const SAME: [string, string][] = [
   ["Kitchen cabinets", "Modular kitchen cupboards"], ["Wiring", "Electrical wiring"], ["Blouse stitching", "Blouse silai"],
   ["Bathroom leak", "Leaking pipe in bathroom"], ["Bedroom painting", "Paint the bedroom"], ["AC servicing", "AC service"],

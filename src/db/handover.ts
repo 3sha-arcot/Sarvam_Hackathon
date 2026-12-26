@@ -3,7 +3,7 @@ import "server-only";
 import type { Artifact, Lang } from "@/contracts/extras";
 import type { Task } from "@/contracts/types";
 import type { Snapshot } from "@/core/changes";
-import { translate } from "@/understand/translate";
+import { inOwnLetters, translate, translateExactly } from "@/understand/translate";
 import { speak, VOICE_MODEL } from "@/voice/tts";
 import { UserError } from "./errors";
 import { add, byKey, commit, hash, newId } from "./items";
@@ -20,20 +20,27 @@ export function approvedText(task: Task): string {
 
 export const safeHtml = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
+const LABELS = {
+  en: { question: "The question", answer: "The answer", end: (day: string) => `Approved by the customer. As of ${day}. Made with Kal Pakka.` },
+  // Sarvam translates only what is in the page's own language, so a Hindi page needs Hindi headings.
+  hi: { question: "सवाल", answer: "जवाब", end: (day: string) => `ग्राहक ने यह जवाब मंज़ूर किया है। तारीख ${day}। Kal Pakka से बना।` },
+};
 /** Only this task and its approved words. Nothing about anyone else. */
-export function handoverHtml(s: Snapshot, task: Task): string {
-  const question = task.question ? `<h2>The question</h2><p>${safeHtml(task.question)}</p>` : "";
+export function handoverHtml(s: Snapshot, task: Pick<Task, "title" | "question" | "answer">, say = LABELS.en): string {
+  const question = task.question ? `<h2>${say.question}</h2><p>${safeHtml(task.question)}</p>` : "";
   return `<!doctype html><html><head><meta charset="utf-8"><title>${safeHtml(task.title)}</title></head><body>
 <h1>${safeHtml(task.title)}</h1>${question}
-<h2>The answer</h2><p>${safeHtml(task.answer ?? "")}</p>
-<hr><p>Approved by the customer. As of ${s.today}. Made with Kal Pakka.</p></body></html>`;
+<h2>${say.answer}</h2><p>${safeHtml(task.answer ?? "")}</p>
+<hr><p>${say.end(s.today)}</p></body></html>`;
 }
 
-export async function handoverFile(sessionId: string, taskId: string): Promise<StoredFile & { name: string }> {
+export async function handoverFile(sessionId: string, taskId: string, from: Lang): Promise<StoredFile & { name: string }> {
   const s = await getSnapshot(sessionId);
   const task = findTask(s, taskId);
   approvedText(task);
-  return { id: task.id, name: "handover.html", mime: "text/html", bytes: new TextEncoder().encode(handoverHtml(s, task)) as Uint8Array<ArrayBuffer> };
+  const [title, question, answer] = await Promise.all([task.title, task.question ?? "", task.answer!].map((t) => (t ? inOwnLetters(t, from) : t)));
+  const html = handoverHtml(s, { title, question, answer }, from === "hi-IN" ? LABELS.hi : LABELS.en);
+  return { id: task.id, name: "handover.html", mime: "text/html", bytes: new TextEncoder().encode(html) as Uint8Array<ArrayBuffer> };
 }
 
 /** A translation, kept so the same words are paid for once. It belongs to this board and goes with it. */
@@ -46,6 +53,20 @@ export async function translated(who: Visitor, text: string, from: Lang | null, 
   const { sample, ...made } = await paid(who, "translate", Math.max(0.1, input.length / 1000), () => translate(input, from, to));
   await commit(who.sessionId, [], [add("translation", made, { key, state: sample ? "sample" : "ready" }, true)]);
   return { ...made, sample };
+}
+
+/** Your approved answer in their language, and turned back into yours so you can check it. The name of the work stays as it is. */
+export async function passedOn(who: Visitor, task: Task, to: Lang) {
+  approvedText(task);
+  const input = task.answer!;
+  const show = (t: { text: string; warnings: string[]; back?: string }, sample: boolean) =>
+    ({ text: task.owner === "you" ? `${task.title}: ${t.text}` : t.text, back: t.back ?? "", warnings: t.warnings, sample });
+  const key = await hash("exact/1", to, input);
+  const kept = await byKey(who.sessionId, "translation", key);
+  if (kept) return show(kept.data, kept.state === "sample");
+  const { sample, ...made } = await paid(who, "translate", Math.max(0.1, input.length / 500), () => translateExactly(input, to));
+  await commit(who.sessionId, [], [add("translation", made, { key, state: sample ? "sample" : "ready" }, true)]);
+  return show(made, sample);
 }
 
 /** Reads some text aloud. The same words in the same voice are made once, and only when you ask. */

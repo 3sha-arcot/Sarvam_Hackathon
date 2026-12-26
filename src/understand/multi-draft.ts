@@ -4,6 +4,7 @@ import type { Candidate, CandidateKind, EvidenceRef } from "../contracts/extras.
 import type { DayMention } from "../contracts/types.ts";
 import { resolveDate } from "../core/dates.ts";
 import { langByScript } from "../core/languages.ts";
+import { wordScore } from "../core/search.ts";
 import { agreedDay, writtenDates } from "../core/written-days.ts";
 import { isLive } from "../voice/sarvam.ts";
 import { NO_DAY, toDay } from "./day.ts";
@@ -36,6 +37,9 @@ const ROUGH = /\b(expected|estimated?|approx\w*|tentative\w*|subject to|depends?
 
 interface Raw { quote: string; exact: boolean; title: string; who: string | null; kind: CandidateKind; day: DayMention; line: Line; warnings: string[] }
 
+/** Models sometimes give "Shayad agle hafte" as the work, or "Pakka" as the person. */
+const NOT_A_NAME = /\b(pakka|kal|parson?|hafte|mahine|shayad|jaldi|tomorrow|week|month)\b/i;
+
 /** Works out the draft with plain code. Only a firm promise with one clear day gets a date. */
 export function toFound(raw: Raw, saidOn: string | null, today: string): Found {
   const warnings = [...raw.warnings];
@@ -55,7 +59,9 @@ export function toFound(raw: Raw, saidOn: string | null, today: string): Found {
   return {
     kind, warnings, saidOnKnown: saidOn !== null || dates.length === 1,
     draft: {
-      title: blank(raw.title)?.slice(0, 80) ?? "", contactName: blank(raw.who)?.slice(0, 60) ?? null,
+      title: NOT_A_NAME.test(raw.title) ? "" : blank(raw.title)?.slice(0, 80) ?? "",
+      // Whoever asks for the work is not the one doing it.
+      contactName: kind === "request" && raw.quote.startsWith(`${raw.who}:`) || NOT_A_NAME.test(raw.who ?? "") ? null : blank(raw.who)?.slice(0, 60) ?? null,
       words: raw.quote.slice(0, 500), saidOn: saidOn ?? today, day, due: kind === "firm" && !early ? date : null,
     },
     evidence: [{
@@ -88,8 +94,10 @@ export async function findMany(all: Line[], saidOn: string | null, today: string
     // A name must be in the text somewhere. A job such as "Carpenter" can be worked out from the work.
     const who = blank(pick.who);
     const seen = who && (jobs.includes(who) || !/^[\x20-\x7e]*$/.test(line.text) || lines.some((l) => l.text.toLowerCase().includes(who.toLowerCase())));
+    // One word of the work must be there too, or it was made up. Other scripts are written in Roman, so we can't compare.
+    const named = !/^[\x20-\x7e]*$/.test(line.text) || wordScore(pick.work, lines.map((l) => l.text).join(" ")) > 0;
     return toFound({
-      quote: line.text, exact: true, title: pick.work, who: seen ? who : null, kind: judged.kind,
+      quote: line.text, exact: true, title: named ? pick.work : "", who: seen ? who : null, kind: judged.kind,
       day: toDay(judged.day, saidOn ?? undefined), line, warnings: [],
     }, saidOn, today);
   });

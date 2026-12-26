@@ -129,8 +129,9 @@ const translate_document: Steps = {
   canRepeat: false, instead: "You can share the translated text instead.", files: () => ["document"],
   async submit(who, job): Promise<Record<string, string>> {
     if (job.data.sample) return {};
-    const file = job.taskId ? await handoverFile(who.sessionId, job.taskId) : await fileOf(who, job);
-    const made = await createTranslation(file.name, toLang(job.data.remote.from) ?? "hi-IN", job.data.language!);
+    const from = toLang(job.data.remote.from) ?? "hi-IN";
+    const file = job.taskId ? await handoverFile(who.sessionId, job.taskId, from) : await fileOf(who, job);
+    const made = await createTranslation(file.name, from, job.data.language!);
     await beginTranslation(made.job_id, made.upload_url, file.bytes, file.mime);
     return { id: made.job_id, name: file.name };
   },

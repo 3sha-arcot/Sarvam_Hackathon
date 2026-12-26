@@ -15,8 +15,9 @@ export const POST = (req: NextRequest) => answer(async () => {
   requireExtras();
   const body = TranslateDocumentBody.parse(await req.json());
   if ("taskId" in body) {
-    const text = approvedText(findTask(await getSnapshot(who.sessionId), body.taskId));
-    const from = await detect(text).catch(() => null) ?? "hi-IN";
+    const task = findTask(await getSnapshot(who.sessionId), body.taskId);
+    const text = approvedText(task);
+    const from = await detect(task.answer!).catch(() => null) ?? "hi-IN";
     if (from === body.to) throw new UserError(409, "It's already in that language.");
     return startJob(who, { kind: "translate_document", taskId: body.taskId, language: body.to, options: { from, about: await hash(text) } });
   }

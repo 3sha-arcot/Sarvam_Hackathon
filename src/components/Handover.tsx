@@ -23,7 +23,7 @@ const lengthOf = (file: File) => new Promise<number>((done, fail) => {
 /** Your approved answer, ready to pass on in their language. You send it yourself. */
 export function Handover({ task, lang: first, workspace }: { task: Task; lang: Lang; workspace: Workspace }) {
   const [lang, setLang] = useState(first);
-  const [text, setText] = useState<{ text: string; warnings: string[]; sample: boolean } | null>(null);
+  const [text, setText] = useState<{ text: string; back: string; warnings: string[]; sample: boolean } | null>(null);
   const [audio, setAudio] = useState<Artifact | null>(null);
   const [copied, setCopied] = useState(false);
   const [agreed, setAgreed] = useState(false);
@@ -55,17 +55,19 @@ export function Handover({ task, lang: first, workspace }: { task: Task; lang: L
       <div className="rounded-xl bg-paper p-4">
         <p lang={text ? lang : undefined} className="text-lg">{shown}</p>
         <p className="mt-1 text-sm text-soft">{!text ? "Your approved words." : text.sample ? "Sample: this isn’t a real translation." : `Translated into ${LANGUAGES[lang].name} by Sarvam. Your words were: ${words}`}</p>
+        {text?.back && <p className="mt-1 text-sm font-semibold">Turned back into your language, it says: {text.back} If that isn’t what you meant, change your words.</p>}
         {text?.warnings.map((w) => <p key={w} className="mt-1 text-sm font-semibold">{w}</p>)}
       </div>
       <div className="flex flex-wrap gap-2">
         {f.translate.state !== "off" && !text && (
-          <button className="button" disabled={!!busy} onClick={() => void attempt("Translating…", async () => setText(await api("/api/language", { text: words, from: null, to: lang })))}>Translate</button>
+          <button className="button" disabled={!!busy} onClick={() => void attempt("Translating…", async () => setText(await api("/api/language", { taskId: task.id, to: lang })))}>Translate</button>
         )}
         <button className="button-line" onClick={() => void navigator.clipboard.writeText(shown).then(() => setCopied(true), () => {})}>{copied ? "Copied" : "Copy the words"}</button>
         {f.speech.state !== "off" && !audio && (
           <button className="button-line" disabled={!!busy} onClick={() => void attempt("Making the sound…", async () => {
-            const made = await api<{ audio: Artifact; warnings: string[] }>("/api/media/speak", { taskId: task.id, lang });
+            const made = await api<{ audio: Artifact; back: string; warnings: string[] }>("/api/media/speak", { taskId: task.id, lang });
             setAudio(made.audio);
+            setText({ text: made.audio.text, back: made.back, warnings: made.warnings, sample: made.audio.sample });
           })}>Make it spoken</button>
         )}
         {f.translate_document.state !== "off" && !doc.job && (

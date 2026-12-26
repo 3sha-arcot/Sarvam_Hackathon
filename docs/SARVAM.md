@@ -67,7 +67,7 @@ X-API-Key: <voice key>
 
 ## Everything else
 
-Document AI, translation, embeddings, Dictate, Bulbul, dubbing and Managed Agents are in [enhancements/API_VERIFICATION.md](enhancements/API_VERIFICATION.md). They come from the docs and have not been tried with a real key yet.
+Document AI, translation, embeddings, Dictate, Bulbul, dubbing and Managed Agents are in [enhancements/API_VERIFICATION.md](enhancements/API_VERIFICATION.md). That page also says which ones we have tried, and what surprised us.
 
 ## Lane B answers (Dec 25)
 

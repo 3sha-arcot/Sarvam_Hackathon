@@ -35,13 +35,14 @@ flowchart LR
 
 | | |
 |---|---|
-| **Tried with real Sarvam calls, 25 Dec** | Voice Agents, Saaras, Prism and 105B, in Hindi and Hinglish |
-| **Built, tested only with made-up answers** | Document AI, translation, search by meaning, Dictate, Bulbul, dubbing, the teammate, and the other 10 languages |
-| **Not on the live site yet** | Everything in the second row |
+| **Tried with real Sarvam calls** | Voice Agents, Saaras, Prism, 105B, Document AI, translation, search by meaning, Dictate and Bulbul |
+| **Built, tested only with made-up answers** | Dubbing, the hosted teammate, long recordings and clips from a call |
+| **Languages** | Hindi in voice calls. 10 more in typed calls and everything else, but no native speaker has checked them |
+| **On the live site** | Only the first four. The rest is not deployed yet |
 
 The proof for each product is in [PRODUCT_EVIDENCE.md](docs/enhancements/PRODUCT_EVIDENCE.md), and every open item is in [STATUS.md](docs/enhancements/STATUS.md).
 
-**Results so far:** on 20 held-back lines, 18 dates were right, 2 were left empty so the app asks, and none were wrong. In a simulation of 200 made-up boards, finding the blocker first took 22.2% fewer calls than calling everyone who is late. We wrote all of that test data with an AI, so it shows that things work and not how well they do with real people. [How we measured](evals/README.md).
+**Results so far:** on 20 held-back lines, 18 dates were right, 2 were left empty so the app asks, and none were wrong. In a simulation of 200 made-up boards, finding the blocker first took 22.2% fewer calls than calling everyone who is late. Search found the right words in the first three for 25 of 30 held-back questions. We wrote all of that test data with an AI, so it shows that things work and not how well they do with real people. [How we measured](evals/README.md).
 
 ## Run it
 

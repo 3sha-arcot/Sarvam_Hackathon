@@ -100,7 +100,7 @@ const ENTITIES: Record<string, string> = { amp: "&", lt: "<", gt: ">", quot: '"'
 export const plainText = (html: string) => html
   .replace(/<\/(tr|p|li|h\d)>|<br\s*\/?>/gi, "\n").replace(/<\/t[dh]>\s*(?=<t)/gi, " | ").replace(/<[a-z/!][^>]*>/gi, "")
   .replace(/&(amp|lt|gt|quot|#39|nbsp);/g, (_, name: string) => ENTITIES[name])
-  .split("\n").map((l) => l.replace(/[ \t]+/g, " ").trim()).filter(Boolean);
+  .split("\n").map((l) => l.replace(/[ \t]+/g, " ").replace(/^[ |]+|[ |]+$/g, "")).filter(Boolean);
 
 export async function readParse(id: string): Promise<Line[]> {
   const { documents } = await results(id, Parsed);

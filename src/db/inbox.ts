@@ -55,9 +55,11 @@ export async function addText(sessionId: string, text: string, saidOn: string | 
 /** Saves what was found, with a note next to anything that looks like a task you already have. */
 export async function candidateWrites(who: Visitor, s: Snapshot, sourceId: string, list: Found[]): Promise<Write[]> {
   const similar = await likeness(who, s, list.map((f) => f.draft));
-  return list.map((f, i) => add("candidate", {
+  // One page for each line, even if the same file is read twice, as a page and then as a quotation.
+  const keys = await Promise.all(list.map((f) => hash(sourceId, f.draft.words)));
+  return list.flatMap((f, i) => (keys.indexOf(keys[i]) < i ? [] : [add("candidate", {
     ...f, sourceId, similar: similar[i], evidence: f.evidence.map((e) => ({ ...e, id: newId(), sourceId })),
-  }, { key: `${sourceId}:${i}`, state: "pending" }, true));
+  }, { key: keys[i], state: "pending" }, true)]));
 }
 
 export const showCandidate = (c: Of<"candidate">): Candidate =>

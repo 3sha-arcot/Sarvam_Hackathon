@@ -17,7 +17,7 @@ export interface Data {
   memory: { vector: number[]; model: string };
   proposal: Pick<Proposal, "kind" | "text" | "why" | "evidence" | "warnings" | "sample"> & { taskIs: string };
   artifact: { kind: "audio"; language: Lang; text: string; sample: boolean };
-  translation: { text: string; warnings: string[] };
+  translation: { text: string; warnings: string[]; back?: string };
   preference: { lang?: Lang; uiLang?: Lang; audioLang?: Lang };
   feedback: { about: string; words: string };
 }

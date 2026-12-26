@@ -83,9 +83,9 @@ export function Teammate({ state, workspace, onUse }: {
   const { state: works, why, instead } = workspace.features.teammate;
   useEffect(() => { // the last plan is still there after a reload. If it can't be read, you can ask again
     let here = true;
-    if (works !== "off") api<Latest>("/api/teammate").then(({ latest }) => { if (here) setGot((g) => g ?? latest); }, () => {});
+    api<Latest>("/api/teammate").then(({ latest }) => { if (here) setGot((g) => g ?? latest); }, () => {}); // also when today's share is used up
     return () => { here = false; };
-  }, [works]);
+  }, []);
   const drop = (d: Proposal, approve: boolean) => attempt("Saving…", async () => {
     await api(`/api/teammate/drafts/${d.id}`, { approve });
     setGot((g) => g && { ...g, plan: { ...g.plan, drafts: g.plan.drafts.map((x) => (x.id === d.id ? { ...x, state: approve ? "approved" : "rejected" } : x)) } });

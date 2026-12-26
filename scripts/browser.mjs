@@ -53,7 +53,7 @@ async function inspect(page, name) {
 /** Types a whole call: opens it, says each line, and waits for what it changed. */
 async function talk(page, button, lines) {
   await press(page, button);
-  await press(page, "Call now");
+  await press(page, "Type instead");
   for (const line of lines) {
     const reply = page.getByLabel("Your reply");
     await reply.fill(line);
@@ -379,13 +379,41 @@ const JOURNEYS = {
     await page.waitForFunction(() => fetch("/api/state").then((r) => r.json()).then((s) => s.tasks.some((t) => t.status === "done")));
   },
 
+  async "a slow server and a used-up feature both say so"(visitor) {
+    const page = await visitor();
+    await page.goto(`${HOME}/board`);
+    await press(page, /^Jump to/);
+    await page.route("**/api/tasks/*/done", async (r) => { await new Promise((go) => setTimeout(go, 5500)); await r.continue(); });
+    await press(page, NOT_DONE);
+    await sees(page, "Still working. This is taking longer than usual.");
+    await shot(page, "slow");
+    await inspect(page, "The board, still working");
+    await page.getByRole("button", { name: "Call the carpenter" }).waitFor();
+    assert.equal(await page.getByText("Still working.").count(), 0);
+
+    await page.route("**/api/workspace", async (r) => {
+      const got = await r.fetch(), body = await got.json();
+      Object.assign(body.features.document, { state: "off", why: "Kal Pakka has spent its budget for today. It comes back tomorrow." });
+      await r.fulfill({ response: got, json: body });
+    });
+    await page.goto(`${HOME}/inbox`);
+    await sees(page, "Kal Pakka has spent its budget for today.");
+    await page.getByLabel("The chat").waitFor(); // pasting still works
+    await page.waitForTimeout(400); // the chosen one fades in
+    await shot(page, "used-up");
+    await inspect(page, "The inbox, with nothing left for today");
+  },
+
   async "the game opens a call"(visitor) {
     const page = await visitor();
     await page.goto(`${HOME}/game`);
     await inspect(page, "The game");
     await shot(page, "game");
     await page.getByRole("main").getByRole("button").first().click();
-    await page.getByRole("button", { name: "Call now" }).waitFor();
+    await press(page, "Start call"); // sample mode has no voice, so it says so and you type
+    await sees(page, "Voice calls are off right now, so please type.");
+    await page.getByRole("button", { name: /^Record reply/ }).waitFor();
+    assert.ok(await page.getByLabel("Your reply").evaluate((e) => e === document.activeElement), "You can't type straight away");
   },
 
   async "it can be used with only a keyboard"(visitor) {

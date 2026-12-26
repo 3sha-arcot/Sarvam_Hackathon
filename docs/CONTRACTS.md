@@ -52,7 +52,7 @@ Every route finds the visitor from an httpOnly session cookie. All errors look l
 | `POST /api/tasks/[id]/unblock` | | `AppState`. You decide that this task goes ahead: in a loop, or when we can't call the person it waits for | A |
 | `POST /api/intake` | form: `text` or `audio`, plus `saidOn` | `TaskDraft` | C |
 | `POST /api/bahana` | `{ words, label, consent: true }` | `{ ok: true }` | C |
-| `POST /api/calls` | `{ taskId }` | `CallStart` | B |
+| `POST /api/calls` | `{ taskId, typed? }` | `CallStart`. `typed: true` books a typed call, which uses no voice minutes | B |
 | `GET /api/sarvam/[...path]` | | Sarvam's signed URL, for one reserved call only | B |
 | `POST /api/calls/[id]/say` | `{ text, turns?: Turn[] }` | `{ reply, ended }`, for the text version | B |
 | `POST /api/calls/[id]/finish` | `{ interactionId?, turns: Turn[] }` | `CallResult` | B |
@@ -257,7 +257,7 @@ The types are in [`src/contracts/extras.ts`](../src/contracts/extras.ts). None o
 | `SARVAM_AGENT_LOCALES` | Voice agents in other languages, as `kn-IN=app-id@3,ta-IN=app-id@1` |
 | `DAILY_CALL_MINUTES` | Voice cap for all visitors |
 | `DAILY_SESSION_MINUTES` | Voice minutes per visitor session, default 6 |
-| `DAILY_IP_MINUTES` | Voice minutes across sessions at one IP, default 12 |
+| `DAILY_IP_MINUTES` | Voice minutes across sessions at one IP, default 20. People in one office share an address |
 
 Voice budgets reset at midnight in India. Each booking reserves two minutes against all three limits. If any limit would be exceeded, the call uses text. Restarting gives a fresh session but the IP limit still applies. Deleting a board doesn't give its minutes back. Starting a session removes sessions older than 48 hours and their dependent records.
 

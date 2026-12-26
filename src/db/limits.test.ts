@@ -164,7 +164,7 @@ test("a call that has to be typed says which limit ran out", async () => {
 test("choosing to type uses no voice minutes, and still counts as a call", async () => {
   const before = await store().minutesSince(indianMidnight());
   await me.done(id, false);
-  const start = await reserveCall(me.id, id, "203.0.113.97", true);
+  const start = await reserveCall(me.id, id, "203.0.113.97", { typed: true });
   expect(start.mode).toBe("text");
   expect(start.note).toBeUndefined(); // they chose this, so there's nothing to explain
   expect(await store().minutesSince(indianMidnight())).toBe(before);

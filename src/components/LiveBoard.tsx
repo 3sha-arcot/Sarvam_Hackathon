@@ -21,6 +21,7 @@ import { Briefing, Teammate, ToCheck, TopBlocker } from "./TodayPanel";
 import { UI } from "./ui-words";
 import { calendarDate, htmlLanguage, MESSAGES } from "./messages";
 import { useChoice } from "./Locale";
+import { useAccount } from "./account";
 import { Pet } from "./pet/Pet";
 import { useWide } from "./use-look";
 
@@ -38,6 +39,7 @@ export function LiveBoard() {
   const [onlyTrouble, setOnlyTrouble] = useState(false);
   const [map, setMap] = useState(false);
   const [workspace, setWorkspace] = useWorkspace(state !== null);
+  const signedIn = !!useAccount()?.user; // then your own board is saved, and leaving it loses nothing
   const wide = useWide(); // on a phone the pet would sit on top of the tasks. It has its own page
   const lang = useChoice() ?? workspace?.uiLang ?? "en-IN";
   const msg = MESSAGES[lang];
@@ -150,6 +152,7 @@ export function LiveBoard() {
         <div className="mt-auto flex flex-wrap items-center gap-x-7 gap-y-1 border-t border-line pt-4">
           {extras && <Link href="/inbox" className="link flex min-h-11 items-center gap-2"><Icon name="photo" size={19} className="-mt-1" />Add from a photo, PDF or chat</Link>}
           <Link href="/pet" className="link flex min-h-11 items-center gap-2"><Icon name="clock" size={19} className="-mt-1" />Meet Pakku, the calendar pet</Link>
+          {signedIn && !own && <button className="link min-h-11 font-semibold" onClick={() => void change(() => api("/api/session", { kind: "own" }))}>Open my saved board</button>}
           <button className="link min-h-11 text-soft hover:text-foreground" onClick={() => setRestarting(true)}>{own ? "Go to the sample story" : "Start the story again"}</button>
         </div>
       )}
@@ -166,7 +169,7 @@ export function LiveBoard() {
       )}
       {restarting && (
         <Dialog title="Start again?" onClose={() => setRestarting(false)}>
-          <p className="mb-5">{own ? "The sample story replaces your board, and everything on it is deleted." : "Your board goes back to the beginning, and anything you added is gone."}</p>
+          <p className="mb-5">{own ? signedIn ? "Your saved board waits for you. Open it again from here or from Settings." : "The sample story replaces your board, and everything on it is deleted." : "Your board goes back to the beginning, and anything you added is gone."}</p>
           <div className="grid gap-2.5 sm:grid-cols-2">
             <button className="button-line" onClick={() => setRestarting(false)}>Keep my board</button>
             <button className="button" onClick={() => { setRestarting(false); void change(() => api("/api/session", { kind: "story", replace: true })); }}>Start again</button>

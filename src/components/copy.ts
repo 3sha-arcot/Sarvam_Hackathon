@@ -21,6 +21,20 @@ const COPY = {
   jumpTasks: ["On your board", "आपके बोर्ड पर"],
   jumpLook: ["Change", "बदलें"],
 
+  // Signing in
+  signIn: ["Sign in", "साइन इन करें"],
+  signInWith: ["Continue with Google", "Google से जारी रखें"],
+  signInFailed: ["Signing in didn’t work. Please try again.", "साइन इन नहीं हो पाया। दोबारा कोशिश करें।"],
+  signOut: ["Sign out", "साइन आउट करें"],
+  accountTitle: ["Your account", "आपका खाता"],
+  accountNone: ["Sign in to keep your board and Pakku. Without it, your board is deleted after two days. Signing in gives our sign-in service your Google name and email.", "अपना बोर्ड और पक्कू बचाए रखने के लिए साइन इन करें। बिना इसके आपका बोर्ड दो दिन में मिट जाता है। साइन इन करने पर आपका Google नाम और ईमेल हमारी साइन-इन सेवा को मिलता है।"],
+  accountYou: ["Signed in as", "आप साइन इन हैं:"],
+  accountKeeps: ["Your board and Pakku are saved, and follow you to your other devices.", "आपका बोर्ड और पक्कू बचे रहते हैं, और आपके दूसरे डिवाइस पर भी मिलते हैं।"],
+  accountBoard: ["Open my board", "मेरा बोर्ड खोलें"],
+  accountDelete: ["Delete my account", "मेरा खाता मिटाएँ"],
+  accountDeleteSure: ["Your account, board, files and pet are deleted now. This can’t be undone.", "आपका खाता, बोर्ड, फ़ाइलें और पालतू अभी मिट जाएँगे। यह वापस नहीं होगा।"],
+  accountKeep: ["Keep my account", "खाता रहने दें"],
+
   // How it looks
   look: ["How it looks", "यह कैसा दिखे"],
   theme: ["Light", "रोशनी"],
@@ -182,6 +196,7 @@ const COPY = {
   petMac: ["Keep it on your Mac", "इसे अपने Mac पर रखें"],
   petMacText: ["The same pet, over everything you do. It’s a small app you build from our code with one command.", "यही पालतू, आपके हर काम के ऊपर। एक छोटा ऐप, जो हमारे कोड से एक कमांड में बनता है।"],
   petMacHow: ["How to build it", "इसे कैसे बनाएँ"],
+  petSaved: ["Pakku is saved to your account. It rings while this page, the board or the Mac app is open.", "पक्कू आपके खाते में बचा है। यह तब बजता है जब यह पेज, बोर्ड या Mac ऐप खुला हो।"],
   petPrivate: ["Reminders stay in this browser. They ring only while this page, the board or the Mac app is open.", "रिमाइंडर इसी ब्राउज़र में रहते हैं। ये तभी बजते हैं जब यह पेज, बोर्ड या Mac ऐप खुला हो।"],
 } satisfies Record<string, [en: string, hi: string]>;
 

@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { ViewTransition, type ReactNode } from "react";
 import type { Workspace } from "@/contracts/extras";
+import { AccountButton } from "./AccountButton";
 import { Icon, Mark, type IconName } from "./icons";
 import { JumpButton } from "./JumpList";
 import { DisplayLanguage, LocaleFrame, T, useChoice, useWords } from "./Locale";
@@ -38,6 +39,7 @@ export function TopBar({ here, bare = false }: { here?: keyof Words; /** Over th
         <div className="ms-auto flex min-w-0 items-center gap-1">
           <JumpButton />
           <DisplayLanguage />
+          <AccountButton />
         </div>
       </div>
     </header>

@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useAccount } from "../account";
 import type { CopyKey } from "../copy";
 import { Icon } from "../icons";
 import { T, useWords } from "../Locale";
@@ -21,6 +22,7 @@ const FEELS: [Mood, string, CopyKey, boolean?][] = [
 export function PetPage() {
   const { t } = useWords();
   const saved = useSaved();
+  const signedIn = !!useAccount()?.user;
   const calm = useCalm();
   const canFloat = useSyncExternalStore(() => () => {}, () => !!floating(), () => false);
   const [out, setOut] = useState(false);
@@ -60,7 +62,7 @@ export function PetPage() {
           </div>
           <div className="flex flex-col gap-1 text-sm text-soft">
             {canFloat && <p role="status"><T k={out ? "petPopped" : "petPopNote"} /></p>}
-            <p><T k="petPrivate" /></p>
+            <p><T k={signedIn ? "petSaved" : "petPrivate"} /></p>
           </div>
         </header>
 

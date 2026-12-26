@@ -17,7 +17,7 @@ if (shots) mkdirSync(shots, { recursive: true });
 // No Supabase, so it uses memory. SARVAM_FAKE=1, so nothing is paid for.
 const server = spawn("npx", ["next", "dev", "-p", String(PORT)], {
   detached: true, stdio: "ignore",
-  env: { ...process.env, SARVAM_FAKE: "1", SUPABASE_URL: "", SUPABASE_SERVICE_ROLE_KEY: "", SARVAM_API_KEY: "" },
+  env: { ...process.env, ACCOUNTS: "1", SARVAM_FAKE: "1", SUPABASE_URL: "", SUPABASE_SERVICE_ROLE_KEY: "", SARVAM_API_KEY: "" },
 });
 const problems = [];
 let browser;
@@ -77,6 +77,46 @@ const moodOf = (page) => petOn(page).locator("[data-mood]").getAttribute("data-m
 const keptBy = (page) => page.evaluate(() => JSON.parse(localStorage.getItem("kal-pakka-pet") ?? "{}"));
 
 const JOURNEYS = {
+  // There's no database here, so "Google" is one made-up account. Every visitor who signs in is the same person.
+  async "signing in keeps your board and Pakku on another device"(visitor) {
+    const phone = await visitor({ viewport: { width: 1360, height: 860 } });
+    await phone.goto(`${HOME}/pet`, { waitUntil: "networkidle" });
+    await petOn(phone).press("n");
+    await phone.keyboard.type("Paani ka tank 40 min");
+    await phone.keyboard.press("Enter");
+    await phone.getByRole("link", { name: "Sign in" }).click();
+    await phone.getByText("Who said kal?").waitFor();
+    await phone.getByRole("link", { name: /^Your account/ }).waitFor();
+    await press(phone, "Add a promise");
+    await phone.getByPlaceholder(/budhvaar tak pakka/).fill("Tailor: blouse parso tak pakka");
+    await press(phone, "Read it");
+    await phone.getByLabel("The work").fill("Blouse");
+    await phone.getByLabel("Who promised it").fill("Tailor");
+    await press(phone, "Yes, save it");
+    await phone.getByRole("dialog").waitFor({ state: "hidden" });
+    await phone.goto(`${HOME}/pet`, { waitUntil: "networkidle" });
+    await phone.waitForFunction(() => fetch("/api/account").then((r) => r.json()).then((a) => a.user?.pet?.reminders.length === 1));
+
+    const laptop = await visitor({ viewport: { width: 1360, height: 860 } });
+    await laptop.goto(`${HOME}/pet`, { waitUntil: "networkidle" });
+    assert.equal((await keptBy(laptop)).reminders?.length ?? 0, 0);
+    await laptop.getByRole("link", { name: "Sign in" }).click();
+    await laptop.getByText("Blouse").first().waitFor(); // the same board
+    await laptop.goto(`${HOME}/pet`, { waitUntil: "networkidle" });
+    await laptop.waitForFunction(() => JSON.parse(localStorage.getItem("kal-pakka-pet") ?? "{}").reminders?.[0]?.text === "Paani ka tank");
+
+    await laptop.goto(`${HOME}/help`, { waitUntil: "networkidle" });
+    await inspect(laptop, "Settings, signed in");
+    await shot(laptop, "signed-in");
+    await press(laptop, "Sign out");
+    await laptop.getByRole("link", { name: "Sign in" }).waitFor();
+    assert.equal((await keptBy(laptop)).reminders.length, 0); // it didn't stay behind
+
+    await phone.goto(`${HOME}/help`, { waitUntil: "networkidle" });
+    await press(phone, "Delete my account");
+    await phone.getByRole("dialog").getByRole("button", { name: "Delete my account" }).click();
+    await phone.getByRole("link", { name: "Sign in" }).waitFor();
+  },
   async "Pakku's face follows the time, and it speaks up when the time comes"(visitor) {
     const page = await visitor();
     await page.clock.install();

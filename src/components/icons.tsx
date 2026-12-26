@@ -36,6 +36,7 @@ const PATHS = {
   trash: "M5 7h14M10 7V4.5h4V7M7 7l.8 12.5h8.4L17 7",
   share: "M12 14.5V4M8 7.5 12 3.5l4 4M5 12.5v7h14v-7",
   clock: "M12 20.5a8.5 8.5 0 1 0 0-17 8.5 8.5 0 0 0 0 17ZM12 7.5V12l3 2",
+  user: "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM4.5 20c1-3.8 4-5.5 7.5-5.5s6.5 1.7 7.5 5.5",
   calendar: "M5 5.5h14v14H5zM5 10h14M9 3.5v4M15 3.5v4M9 14.5l2 2 4-4",
 } as const;
 export type IconName = keyof typeof PATHS;

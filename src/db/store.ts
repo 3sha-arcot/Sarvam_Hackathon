@@ -63,6 +63,8 @@ export type FullCap = "session" | "ip" | "all" | "budget";
 export interface Store {
   createSession(id: string, kind: Snapshot["kind"], today: string): Promise<void>;
   deleteSessionsBefore(cutoff: string): Promise<void>;
+  /** A kept board belongs to an account, so it isn't deleted with the old ones. */
+  keepSession(sessionId: string): Promise<void>;
   setToday(sessionId: string, today: string): Promise<void>;
   /** Null when there is no such session. */
   load(sessionId: string): Promise<Snapshot | null>;

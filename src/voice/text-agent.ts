@@ -1,6 +1,9 @@
 import "server-only";
 import { z } from "zod";
+import type { Lang } from "@/contracts/extras";
 import type { Turn } from "@/contracts/types";
+import { callLine } from "@/core/call-words";
+import { LANGUAGES } from "@/core/languages";
 import { fill, GREETING, INSTRUCTIONS } from "../../agent/prompt.ts";
 import { forAgent, weekday } from "./script.ts";
 
@@ -38,14 +41,29 @@ export function withoutOddReminder(reply: string, variables: Record<string, stri
   return `${rest.replace(/[\s,?]+$/, ".")} Dhanyavaad.`.replace(/^\.? /, "");
 }
 
-export const openingLine = (variables: Record<string, string>) => fill(GREETING, forAgent(variables));
+/** Anything but Hindi is in `variables.language`, because Hindi is what the script was written and tested in. */
+const otherLanguage = (v: Record<string, string>) => (v.language && v.language !== "hi-IN" ? v.language as Exclude<Lang, "hi-IN"> : null);
+const names = (v: Record<string, string>) => ({ name: v.customer_name, task: v.task });
+
+const languageNote = (lang: Exclude<Lang, "hi-IN">) => `
+
+# Language
+Speak only simple, everyday ${LANGUAGES[lang].name}, in its own letters. The lines above are in Hinglish: say the same thing in ${LANGUAGES[lang].name}. Say names of weekdays in ${LANGUAGES[lang].name}. If they ask you not to call again, agree at once and end the call.`;
+
+export function openingLine(variables: Record<string, string>): string {
+  const lang = otherLanguage(variables);
+  return lang ? callLine(lang, "greeting", names(variables)) : fill(GREETING, forAgent(variables));
+}
 
 /** The text version of the call. Same script and variables as the voice agent. */
 export async function nextReply(variables: Record<string, string>, turns: Turn[],
   options: { game?: boolean } = {}): Promise<{ reply: string; ended: boolean }> {
   const key = process.env.SARVAM_API_KEY;
   if (!key) throw new Error("SARVAM_API_KEY is missing. See .env.example.");
-  const system = fill(INSTRUCTIONS, forAgent(variables)) + TYPING_NOTE + (options.game ? GAME_NOTE : "");
+  const lang = otherLanguage(variables);
+  // The reminder question is only checked in Hindi, so we don't offer one in other languages.
+  const agent = { ...forAgent(variables), ...(lang && { offer_reminder: "no" }) };
+  const system = fill(INSTRUCTIONS, agent) + TYPING_NOTE + (options.game ? GAME_NOTE : "") + (lang ? languageNote(lang) : "");
   const res = await fetch("https://api.sarvam.ai/v2/chat/completions", {
     method: "POST",
     headers: { "api-subscription-key": key, "content-type": "application/json" },
@@ -76,7 +94,12 @@ const GAME_FAKE = [
 ];
 
 /** Used when SARVAM_FAKE is on. Always the same lines, and spends nothing. */
-export function fakeReply(turns: Turn[], options: { game?: boolean } = {}): { reply: string; ended: boolean } {
+export function fakeReply(turns: Turn[], options: { game?: boolean; variables?: Record<string, string> } = {}): { reply: string; ended: boolean } {
+  const lang = otherLanguage(options.variables ?? {});
+  if (lang) {
+    const first = turns.filter((t) => t.who === "contact").length === 1;
+    return { reply: callLine(lang, first ? "when" : "thanks", names(options.variables!)), ended: !first };
+  }
   const pool = options.game ? GAME_FAKE : FAKE;
   const line = pool[turns.filter((t) => t.who === "contact").length - 1];
   return line ? { reply: line, ended: false } : { reply: "Theek hai. Dhanyavaad.", ended: true };

@@ -11,7 +11,7 @@ import { addTurn } from "./turns";
 export interface Finished { turns: Turn[]; interactionId: string | null }
 
 interface Props {
-  start: Pick<CallStart, "callId" | "mode" | "variables">;
+  start: Pick<CallStart, "callId" | "mode" | "variables" | "language" | "greeting" | "note">;
   /** Story calls last 2 minutes; Bahana Challenge game calls last 45 seconds. */
   kind?: CallKind;
   /** Gets the agent's next typed line. `turns` already includes the new message. */
@@ -28,12 +28,12 @@ export function Conversation({ start, kind = "story", say, onEnd, suggestions = 
   const maxVoiceMs = voiceLimitMs(kind);
   const maxVoiceSec = Math.round(maxVoiceMs / 1000);
   const maxTextTurns = textLimit(kind);
-  const opening: Turn = { who: "agent", text: fill(GREETING, forAgent(start.variables)) };
+  const opening: Turn = { who: "agent", text: start.greeting ?? fill(GREETING, forAgent(start.variables)) };
   const [stage, setStage] = useState<Stage>(start.mode === "text" ? "text" : "ready");
   const [state, setState] = useState<CallState>("listening");
   const [secondsLeft, setSecondsLeft] = useState(maxVoiceSec);
   const [turns, setTurns] = useState<Turn[]>([opening]);
-  const [note, setNote] = useState(start.mode === "text" ? "Voice calls are off right now, so please type." : "");
+  const [note, setNote] = useState(start.mode === "text" ? start.note ?? "Voice calls are off right now, so please type." : "");
   const [draft, setDraft] = useState("");
   const [waiting, setWaiting] = useState(false);
   const box = useRef<HTMLElement>(null);
@@ -153,7 +153,7 @@ export function Conversation({ start, kind = "story", say, onEnd, suggestions = 
       </p>
 
       {stage !== "ready" && stage !== "connecting" && (
-        <ol aria-live="polite" className="flex flex-col gap-2">
+        <ol lang={start.language} aria-live="polite" className="flex flex-col gap-2">
           {turns.map((t, i) => (
             <li key={i} className={`max-w-[85%] rounded-2xl px-4 py-2 ${t.who === "agent"
               ? "self-start bg-foreground/10" : "self-end bg-foreground text-background"}`}>
@@ -181,8 +181,8 @@ export function Conversation({ start, kind = "story", say, onEnd, suggestions = 
         <>
           <form onSubmit={(e: SubmitEvent) => { e.preventDefault(); void send(draft); }} className="flex gap-2">
             <label className="sr-only" htmlFor="reply">Your reply</label>
-            <input id="reply" autoFocus autoComplete="off" maxLength={300} value={draft}
-              onChange={(e) => setDraft(e.target.value)} placeholder="Parso tak ho jayega…"
+            <input id="reply" lang={start.language} autoFocus autoComplete="off" maxLength={300} value={draft}
+              onChange={(e) => setDraft(e.target.value)} placeholder={start.language ? "" : "Parso tak ho jayega…"}
               className="min-w-0 flex-1 rounded-xl border border-foreground/30 bg-transparent px-4 py-3" />
             <button className={solid} disabled={waiting || !draft.trim()}>Send</button>
           </form>

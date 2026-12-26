@@ -22,7 +22,10 @@ export default function Home() {
             Kal Pakka calls the people who said it, finds who is really holding things up, and tells you when it&rsquo;s you.
           </p>
           <div className="flex flex-col gap-2 sm:items-start">
-            <Link href="/board" className="button sm:px-8">See the kitchen story</Link>
+            <div className="flex flex-col gap-2 sm:flex-row">
+              <Link href="/board" className="button sm:px-8">See the kitchen story</Link>
+              <Link href="/game" className="button-line sm:px-6">Play the Bahana Challenge</Link>
+            </div>
             <p className="text-sm text-soft">Sample data. No account needed.</p>
           </div>
         </div>

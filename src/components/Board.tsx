@@ -58,7 +58,7 @@ export function Board({ state, onAct, busy = false, fresh = [], extras }: {
               const dim = from >= 0 && i < from;
               return (
                 <li key={task.id} id={`task-${task.id}`} style={indent(i)} onPointerEnter={(e) => { if (e.pointerType === "mouse" && tasks.length > 1) setLit(task.id); }}
-                  className={`ms-[calc(var(--i)*var(--step))] [&_.lit]:transition-opacity [&_.lit]:duration-300 ${dim ? "[&_.lit]:opacity-40" : ""}`}>
+                  className={`ms-[calc(var(--i)*var(--step))] [&_.lit]:transition-[opacity,filter] [&_.lit]:duration-300 ${dim ? "[&_.lit]:opacity-78 [&_.lit]:grayscale" : ""}`}>
                   {task.owner === "you" && task.status === "open"
                     ? <You key={extras?.draft?.taskId === task.id ? extras.draft.id : ""} {...row} /> : <Row {...row} />}
                   {!last && <Between tone={tone} fresh={!!tasks[i + 1] && fresh.includes(tasks[i + 1].id)} straight={i >= 4} />}

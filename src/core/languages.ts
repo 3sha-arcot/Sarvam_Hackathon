@@ -1,6 +1,7 @@
 // What we support in each language, one operation at a time. Checked against Sarvam's docs on 26 December 2026.
 // "Supported" here means Sarvam documents it. What we really tested is in docs/enhancements/PRODUCT_EVIDENCE.md.
 import type { Lang } from "../contracts/extras.ts";
+import { LOCALES, type LocaleId, type LanguageCapability, type LocaleContext } from "../contracts/locales.ts";
 
 interface Language { name: string; own: string; script: RegExp; voice: string }
 
@@ -42,3 +43,66 @@ export const plainDigits = (text: string) => text.replace(/\p{Nd}/gu, (d) => {
   // Every script keeps its ten digits together, and each of ours starts at a multiple of 16, plus 6.
   return String((code - 6) % 16);
 });
+
+/** The old picker and product adapters keep their existing subset until they can consume the wider contract. */
+export function normalizeLocale(value: unknown): LocaleId | null {
+  if (typeof value !== "string") return null;
+  const match = /^([a-z]{2,3})(?:[-_]in)?$/i.exec(value.trim());
+  const id = match?.[1].toLowerCase();
+  return id === "od" ? "or" : LOCALES.find((l) => l === id) ?? null;
+}
+
+export const localeTag = (id: LocaleId) => `${id}-IN` as const;
+export const legacyTag = (id: LocaleId) => id === "or" ? "od-IN" : localeTag(id);
+export const direction = (id: LocaleId, script?: string) =>
+  script === "Arab" || (!script && (id === "ur" || id === "ks" || id === "sd")) ? "rtl" : "ltr";
+
+export function getLocaleContext(session: Partial<LocaleContext>, overrides: Partial<LocaleContext> = {}): LocaleContext {
+  const selected = { ...session, ...overrides };
+  return {
+    uiLocale: normalizeLocale(selected.uiLocale) ?? "en",
+    inputLocale: normalizeLocale(selected.inputLocale) ?? "auto",
+    contactLocale: normalizeLocale(selected.contactLocale) ?? undefined,
+    replyLocale: normalizeLocale(selected.replyLocale) ?? undefined,
+    scriptPreference: selected.scriptPreference,
+  };
+}
+
+// Operations that use a prompt or a configured agent never receive an invented language code.
+const routing = {
+  sttRest: "all", sttBatch: "all", sttLegacy: "all", sttRealtime: "all", dictate: "all",
+  translateFormal: "all", translateConversational: "common", transliterate: "common",
+  identifyText: "unknown", documentParse: "all", documentExtract: "all",
+  documentDigitize: "all", documentTranslate: "all", tts: "common",
+  voiceAgent: "extended", dubbing: "extended", voiceClone: "extended",
+  llmDirect: "common", prismDirect: "common",
+} as const;
+export type LanguageOperation = keyof typeof routing;
+export const OPERATIONS = Object.keys(routing) as LanguageOperation[];
+
+export function capability(id: LocaleId, op: LanguageOperation): LanguageCapability {
+  const valid = LOCALES.includes(id) && Object.hasOwn(routing, op);
+  const group = valid ? routing[op] : "unknown";
+  const common = valid && Object.hasOwn(LANGUAGES, legacyTag(id));
+  const documented = group === "all" || (group === "common" && common) ||
+    (group === "extended" && (common || id === "as"));
+  if (documented) return { documented, availability: "unverified", mode: "native",
+    reasonKey: op === "voiceAgent" ? "requires_config" : "unverified" };
+  const bridge = op === "llmDirect" || op === "prismDirect" || op === "translateConversational";
+  const text = op === "tts" || op === "voiceAgent" || op === "dubbing";
+  return { documented, availability: "unavailable", reasonKey: "unsupported",
+    mode: !valid ? "unsupported" : bridge ? "translation_bridge" : text ? "text_fallback" : "unsupported" };
+}
+
+export function providerCode(id: LocaleId, op: LanguageOperation): string | null {
+  if (!capability(id, op).documented || ["llmDirect", "prismDirect", "voiceAgent"].includes(op)) return null;
+  if (["sttRealtime", "dictate", "dubbing", "documentTranslate", "documentParse", "documentExtract"].includes(op)) {
+    return localeTag(id);
+  }
+  return legacyTag(id);
+}
+
+export function translationPath(from: LocaleId, to: LocaleId): LocaleId[] {
+  if (from === to) return [];
+  return from === "en" || to === "en" ? [to] : ["en", to];
+}

@@ -13,6 +13,7 @@ import { translate } from "../src/understand/translate.ts";
 import { beginTranslation, createTranslation, exportStatus, startExport, translationStatus } from "../src/understand/translate-document.ts";
 import { beginDub, createDub, dubFiles, dubStatus } from "../src/voice/dubbing.ts";
 import { speak } from "../src/voice/tts.ts";
+import { record } from "./record.ts";
 import { SCHEDULED } from "../agent/teammate/config.ts";
 
 process.env.SARVAM_FAKE = "0";
@@ -92,3 +93,4 @@ console.log(`| ${new Date().toISOString()} | Works | Seconds | What came back |\
 for (const r of rows) console.log(`| ${r.name} | ${r.ok ? "yes" : "NO"} | ${r.seconds.toFixed(1)} | ${r.said.replace(/\s+/g, " ").slice(0, 120)} |`);
 if (!clip) console.log("| Content Studio (dubbing) | not run | | Give it a clip |");
 if (rows.some((r) => !r.ok)) process.exitCode = 1;
+record("products", Object.keys(CHECKS), { rows: rows.map(({ name, ok, seconds, said }) => ({ name, ok, seconds, said: ok || name.startsWith("Managed") ? said : "failed" })) });

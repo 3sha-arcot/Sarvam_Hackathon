@@ -68,7 +68,7 @@ export interface JobView {
 export type EventType =
   | "task_added" | "promise_made" | "promise_kept" | "promise_broken" | "call_finished" | "check_needed"
   | "corrected" | "blocker_linked" | "unblocked" | "answer_approved" | "opted_out" | "stopped" | "done_confirmed"
-  | "file_made";
+  | "file_made" | "photo_added";
 
 /** One line in a task's history. Nothing edits or removes them while the board exists. */
 export interface TaskEvent {

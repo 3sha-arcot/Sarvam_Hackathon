@@ -4,6 +4,7 @@
 import { alikeNames, rank, type Entry } from "../src/core/search.ts";
 import { alike, embed } from "../src/understand/embed.ts";
 import { askPrismSame } from "../src/understand/prism.ts";
+import { record } from "./record.ts";
 import { DIFFERENT, NOTHING, REPORT, SAID, SAME, TUNE } from "./memory-data.ts";
 
 const live = process.argv.includes("live");
@@ -13,6 +14,7 @@ if (live) process.env.SARVAM_FAKE = "0";
 const entries = SAID.map(([contactName, title, quote], i): Entry => ({
   id: String(i), taskId: title, title, contactName, quote, saidOn: null, text: `${contactName}. ${title}. ${quote}`,
 }));
+const results: object[] = [];
 const asks = set === "report" ? REPORT : TUNE;
 
 function score(name: string, find: (question: string, n: number) => string[]) {
@@ -24,6 +26,7 @@ function score(name: string, find: (question: string, n: number) => string[]) {
     if (place >= 0 && place < 3) at3++; else missed.push(question);
     if (place >= 0) mrr += 1 / (place + 1);
   });
+  results.push({ name, at1, at3, of: asks.length, mrr: mrr / asks.length, missed: set === "tune" ? missed : missed.length });
   console.log(`| ${name} | ${at1} of ${asks.length} | ${at3} of ${asks.length} | ${(mrr / asks.length).toFixed(2)} |`);
   return missed;
 }
@@ -34,6 +37,7 @@ async function pairs(name: string, is: (a: string, b: string) => boolean | Promi
     return { yes: list.filter((_, i) => got[i]), no: list.filter((_, i) => !got[i]) };
   };
   const [right, wrong] = await Promise.all([joined(same), joined(different)]);
+  results.push({ name, samePairs: same.length, found: right.yes.length, differentPairs: different.length, joined: wrong.yes.length });
   console.log(`| ${name} | ${right.yes.length} of ${same.length} | ${wrong.yes.length} of ${different.length} |`);
   if (set === "tune" && name.includes("Prism")) console.log("\nPrism missed:", right.no, "and wrongly joined:", wrong.yes);
 }
@@ -49,6 +53,7 @@ if (live) {
   missed.meaning = score("Meaning and words", (q, n) => rank(entries, q, (e) => alike(asked[n], stored[Number(e.id)])).map((h) => h.id));
   const odd = await embed(NOTHING[set], "find");
   const empty = NOTHING[set].filter((q, n) => rank(entries, q, (e) => alike(odd[n], stored[Number(e.id)])).length === 0);
+  results.push({ name: "Finds nothing when nothing fits", right: empty.length, of: odd.length });
   console.log(`\nFinds nothing for a question about nothing: ${empty.length} of ${odd.length}`);
   const at = new Map([...SAME, ...DIFFERENT].flat().map((name, i) => [name, names[i]]));
   close = (a, b) => alike(at.get(a)!, at.get(b)!);
@@ -64,3 +69,4 @@ if (close) {
   await pairs("Words, or Prism", async (a, b) => alikeNames(a, b) || (await askPrismSame(b, [a])) === 0);
 }
 if (set === "tune") console.log("\nMissed:", missed);
+if (live) record(`memory-${set}`, ["google/embeddinggemma", "sarvam-prism"], { results });

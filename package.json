@@ -12,6 +12,7 @@
     "check": "node scripts/check.mjs",
     "db:load": "node --env-file=.env.local scripts/load-schema.mjs",
     "db:migrate": "node --env-file=.env.local scripts/load-schema.mjs --migrate",
+    "test:browser": "node scripts/browser.mjs",
     "test:db": "node scripts/test-db.mjs",
     "teammate:setup": "node --conditions=react-server --env-file=.env.local scripts/teammate.ts"
   },
@@ -29,12 +30,14 @@
     "@types/node": "^24",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "axe-core": "^4.14.1",
     "eslint": "^10",
     "eslint-config-next": "16.5.3",
+    "pg": "^8",
+    "playwright-core": "^1.66.1",
     "tailwindcss": "4.3.3",
     "typescript": "^5",
-    "vitest": "^5.1.2",
-    "pg": "^8"
+    "vitest": "^5.1.2"
   },
   "engines": {
     "node": ">=22"

@@ -12,6 +12,7 @@ import { transcribe } from "../src/understand/transcribe.ts";
 import { detect, translate } from "../src/understand/translate.ts";
 import { understand } from "../src/understand/understand.ts";
 import { speak } from "../src/voice/tts.ts";
+import { record } from "./record.ts";
 
 process.env.SARVAM_FAKE = "0";
 const TODAY = "2026-12-28", WEDNESDAY = "2026-12-30";
@@ -65,3 +66,4 @@ console.log(`\n| ${new Date().toISOString().slice(0, 10)} | ${COLUMNS.join(" | "
 for (const { lang, passed } of results) console.log(`| ${LANGUAGES[lang].name} | ${passed.map((p) => (p ? "yes" : "NO")).join(" | ")} |`);
 for (const { lang, show } of results) console.log(`\n${LANGUAGES[lang].name}\n  ${show.join("\n  ")}`);
 if (results.some((r) => r.passed.includes(false))) process.exitCode = 1;
+record(asked.length ? `languages-${langs.join("-")}` : "languages", ["bulbul", "saaras", "sarvam-prism", "sarvam-105b", "mayura", "dictate-v1"], { columns: COLUMNS, results });

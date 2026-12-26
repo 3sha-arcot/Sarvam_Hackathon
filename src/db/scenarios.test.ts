@@ -99,7 +99,7 @@ describe("when Sarvam is down", () => {
   it("a file and a plan end in a clear failure, and the board still plans by itself", async () => {
     vi.useFakeTimers({ now: Date.now(), toFake: ["Date"] });
     try {
-      const png = new File([new Uint8Array([0x89, 0x50, 0x4e, 0x47, 1, 2, 3])], "a.png");
+      const png = new File([new Uint8Array([0x89, 0x50, 0x4e, 0x47, 13, 10, 26, 10, 0, 0, 0, 0, 0x49, 0x45, 0x4e, 0x44, 0, 0, 0, 0])], "a.png");
       const file = await json<JobView>(me.call(documentRoute.POST, { body: form({ file: png, consent: "yes" }) }));
       const plan = await json<JobView>(me.call(teammateRoute.POST, { body: {} }));
       expect(file.sample || plan.sample).toBe(false);

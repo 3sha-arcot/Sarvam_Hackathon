@@ -5,7 +5,7 @@ import type { Candidate, Proposal } from "@/contracts/extras";
 import type { AppState, TaskDraft } from "@/contracts/types";
 import { AddPromise } from "./AddPromise";
 import { api, openBoard, problemIn } from "./api";
-import { Board, type OnAct } from "./Board";
+import { Board, inTrouble, type OnAct } from "./Board";
 import { CallDialog } from "./CallDialog";
 import { Dialog } from "./Dialog";
 import { DateLeaf, Leaf } from "./Leaf";
@@ -29,6 +29,7 @@ export function LiveBoard() {
   const [open, setOpen] = useState<string | null>(null);
   const [draft, setDraft] = useState<Proposal | null>(null);
   const [inbox, setInbox] = useState(0);
+  const [onlyTrouble, setOnlyTrouble] = useState(false);
   const [workspace, setWorkspace] = useWorkspace(state !== null);
   const extras = workspace?.features.document.why !== "This isn't set up here yet." ? workspace : null;
 
@@ -71,6 +72,7 @@ export function LiveBoard() {
   const task = state && calling ? taskIn(state, calling) : undefined;
   const looking = state && open ? taskIn(state, open) : undefined;
   const own = state?.kind === "own";
+  const trouble = state && extras ? state.tasks.filter((t) => inTrouble(state, t)).length : 0;
   const jump = state && !own && nextDay(state);
 
   return (
@@ -85,8 +87,12 @@ export function LiveBoard() {
       </header>
 
       {state && extras && <TopBlocker state={state} />}
+      {trouble > 0 && trouble < state!.tasks.length && (
+        <label className="-my-3 flex items-center gap-3"><input type="checkbox" className="size-5 accent-foreground" checked={onlyTrouble} onChange={(e) => setOnlyTrouble(e.target.checked)} />
+          Show only what needs a look ({trouble})</label>
+      )}
       {state ? <Board state={state} onAct={act} busy={busy} fresh={fresh} extras={extras ? {
-        words: UI[extras.uiLang], canSpeak: extras.features.dictate.state !== "off", onOpen: (t) => setOpen(t.id), draft,
+        words: UI[extras.uiLang], canSpeak: extras.features.dictate.state !== "off", onOpen: (t) => setOpen(t.id), draft, onlyTrouble: onlyTrouble && trouble > 0,
       } : undefined} />
         : !problem && <p role="status" className="text-soft">Opening your board…</p>}
 

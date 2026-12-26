@@ -1,0 +1,72 @@
+{"id": "more-firm-1", "task": "Kitchen cabinets", "words": "Budhvaar ko shaam paanch baje tak fit kar dunga.", "reply": "firm", "by": "claude"}
+{"id": "more-firm-2", "task": "Wiring", "words": "कल दोपहर तक पूरा कर दूंगा, पक्का।", "reply": "firm", "by": "claude"}
+{"id": "more-firm-3", "task": "Blouse stitching", "words": "Teen din mein ready, aap Mangal ko utha lena.", "reply": "firm", "by": "claude"}
+{"id": "more-firm-4", "task": "Sofa repair", "words": "Pehle Friday bola tha, ab Saturday ko pakka de raha hoon.", "reply": "firm", "by": "claude"}
+{"id": "more-firm-5", "task": "AC servicing", "words": "Kal gyarah baje main khud aa raha hoon.", "reply": "firm", "by": "claude"}
+{"id": "more-firm-6", "task": "Wall painting", "words": "Do coat ho gaye, last coat parso khatam.", "reply": "firm", "by": "claude"}
+{"id": "more-firm-7", "task": "Bookshelf", "words": "5 tareekh ko delivery hai, likh lijiye.", "reply": "firm", "by": "claude"}
+{"id": "more-firm-8", "task": "Shower door", "words": "Glass aa gaya, somvaar ko laga denge.", "reply": "firm", "by": "claude"}
+{"id": "more-firm-9", "task": "Wedding cards", "words": "Card sham tak nahi, kal subah dus baje mil jayenge.", "reply": "firm", "by": "claude"}
+{"id": "more-firm-10", "task": "Floor tiles", "words": "Itvaar tak poora floor ready milega aapko.", "reply": "firm", "by": "claude"}
+{"id": "more-firm-11", "task": "Gate welding", "words": "Aaj raat tak ho jayega, main abhi wahin kaam kar raha hoon.", "reply": "firm", "by": "claude"}
+{"id": "more-firm-12", "task": "Curtains", "words": "परसों तक टांग दूंगा, आप घर पर रहिएगा।", "reply": "firm", "by": "claude"}
+{"id": "more-vague-1", "task": "Kitchen cabinets", "words": "Dekhte hain, is hafte ya agle hafte.", "reply": "vague", "by": "claude"}
+{"id": "more-vague-2", "task": "Wiring", "words": "हो जाएगा भाई, टाइम लगता है इन चीज़ों में।", "reply": "vague", "by": "claude"}
+{"id": "more-vague-3", "task": "Blouse stitching", "words": "Shayad kal, shayad parso, abhi pakka nahi bol sakta.", "reply": "vague", "by": "claude"}
+{"id": "more-vague-4", "task": "Sofa repair", "words": "Koshish kar raha hoon ki jaldi mil jaye.", "reply": "vague", "by": "claude"}
+{"id": "more-vague-5", "task": "AC servicing", "words": "Aaj kal mein aata hoon.", "reply": "vague", "by": "claude"}
+{"id": "more-vague-6", "task": "Wall painting", "words": "Kaam chal raha hai, thoda sabar rakhiye.", "reply": "vague", "by": "claude"}
+{"id": "more-vague-7", "task": "Bookshelf", "words": "Time milte hi kar dunga.", "reply": "vague", "by": "claude"}
+{"id": "more-vague-8", "task": "Shower door", "words": "Bas samajh lijiye ho hi gaya.", "reply": "vague", "by": "claude"}
+{"id": "more-vague-9", "task": "Wedding cards", "words": "Jaise hi khatam hoga main bata dunga.", "reply": "vague", "by": "claude"}
+{"id": "more-vague-10", "task": "Floor tiles", "words": "Do teen din, ya phir hafta bhi lag sakta hai.", "reply": "vague", "by": "claude"}
+{"id": "more-vague-11", "task": "Gate welding", "words": "Haan haan yaad hai mujhe, bhoola nahi hoon.", "reply": "vague", "by": "claude"}
+{"id": "more-vague-12", "task": "Curtains", "words": "देखिए, कोशिश तो पूरी है, पर बोल नहीं सकता।", "reply": "vague", "by": "claude"}
+{"id": "more-blocked-1", "task": "Kitchen cabinets", "words": "Plywood aaya hi nahi dukaan se, kaise banaun.", "reply": "blocked", "by": "claude"}
+{"id": "more-blocked-2", "task": "Wiring", "words": "पहले प्लास्टर वाला अपना काम करे, तभी तार डाल पाऊंगा।", "reply": "blocked", "by": "claude"}
+{"id": "more-blocked-3", "task": "Blouse stitching", "words": "Aapne naap hi nahi diya abhi tak.", "reply": "blocked", "by": "claude"}
+{"id": "more-blocked-4", "task": "Sofa repair", "words": "Kapda kaunsa lagana hai, aap bataiye toh shuru karun.", "reply": "blocked", "by": "claude"}
+{"id": "more-blocked-5", "task": "AC servicing", "words": "Part company se aana hai, uske bina nahi chalega.", "reply": "blocked", "by": "claude"}
+{"id": "more-blocked-6", "task": "Wall painting", "words": "Deewar geeli hai, plumber leak theek kare pehle.", "reply": "blocked", "by": "claude"}
+{"id": "more-blocked-7", "task": "Bookshelf", "words": "Carpenter ki machine nahi, lakdi hi nahi pahunchi supplier se.", "reply": "blocked", "by": "claude"}
+{"id": "more-blocked-8", "task": "Shower door", "words": "Tile wale ne floor khatam nahi kiya, uske baad naap lunga.", "reply": "blocked", "by": "claude"}
+{"id": "more-blocked-9", "task": "Wedding cards", "words": "Naam ki spelling aapne confirm nahi ki, isliye ruka hai.", "reply": "blocked", "by": "claude"}
+{"id": "more-blocked-10", "task": "Floor tiles", "words": "Cement khatam hai, truck ka intezaar kar rahe hain.", "reply": "blocked", "by": "claude"}
+{"id": "more-blocked-11", "task": "Gate welding", "words": "Bijli ka connection electrician ne nahi diya, welding kaise hogi.", "reply": "blocked", "by": "claude"}
+{"id": "more-blocked-12", "task": "Curtains", "words": "रॉड अभी तक किसी ने लगाई ही नहीं, पर्दे किस पर टांगूं?", "reply": "blocked", "by": "claude"}
+{"id": "more-done-1", "task": "Kitchen cabinets", "words": "Woh toh kal hi laga diye maine.", "reply": "done", "by": "claude"}
+{"id": "more-done-2", "task": "Wiring", "words": "काम पूरा हो गया, स्विच भी चालू हैं।", "reply": "done", "by": "claude"}
+{"id": "more-done-3", "task": "Blouse stitching", "words": "Ready hai, dukaan pe rakha hai, le jaiye.", "reply": "done", "by": "claude"}
+{"id": "more-done-4", "task": "Sofa repair", "words": "Sofa toh subah deliver kar diya, aapke bhai ne liya.", "reply": "done", "by": "claude"}
+{"id": "more-done-5", "task": "AC servicing", "words": "Ho gaya sir, thandi hawa aa rahi hai ab.", "reply": "done", "by": "claude"}
+{"id": "more-done-6", "task": "Wall painting", "words": "Teeno kamre complete, safai bhi kar di.", "reply": "done", "by": "claude"}
+{"id": "more-done-7", "task": "Bookshelf", "words": "Shelf khadi kar di hai, aap dekh lijiye.", "reply": "done", "by": "claude"}
+{"id": "more-done-8", "task": "Shower door", "words": "Darwaza lag chuka hai parso.", "reply": "done", "by": "claude"}
+{"id": "more-done-9", "task": "Wedding cards", "words": "Saare paanch sau card chhap ke pack ho gaye.", "reply": "done", "by": "claude"}
+{"id": "more-done-10", "task": "Floor tiles", "words": "Kaam khatam karke hi ghar aaya hoon.", "reply": "done", "by": "claude"}
+{"id": "more-done-11", "task": "Gate welding", "words": "Gate laga diya, rang bhi ho gaya.", "reply": "done", "by": "claude"}
+{"id": "more-done-12", "task": "Curtains", "words": "पर्दे लग गए हैं, फोटो भी भेज दी थी।", "reply": "done", "by": "claude"}
+{"id": "more-refused-1", "task": "Kitchen cabinets", "words": "Main yeh kaam nahi karunga, kisi aur ko dekh lijiye.", "reply": "refused", "by": "claude"}
+{"id": "more-refused-2", "task": "Wiring", "words": "मुझसे नहीं होगा, आप दूसरा इलेक्ट्रीशियन बुला लो।", "reply": "refused", "by": "claude"}
+{"id": "more-refused-3", "task": "Blouse stitching", "words": "Is design ka blouse hum nahi silte, wapas le jaiye.", "reply": "refused", "by": "claude"}
+{"id": "more-refused-4", "task": "Sofa repair", "words": "Itne paise mein main nahi kar sakta, order cancel samjhiye.", "reply": "refused", "by": "claude"}
+{"id": "more-refused-5", "task": "AC servicing", "words": "Us model ka kaam humne band kar diya hai.", "reply": "refused", "by": "claude"}
+{"id": "more-refused-6", "task": "Wall painting", "words": "Main gaon ja raha hoon hamesha ke liye, kaam chhod raha hoon.", "reply": "refused", "by": "claude"}
+{"id": "more-refused-7", "task": "Bookshelf", "words": "Nahi bhai, yeh order main le hi nahi raha.", "reply": "refused", "by": "claude"}
+{"id": "more-refused-8", "task": "Shower door", "words": "Humse nahi banega, advance wapas le lijiye.", "reply": "refused", "by": "claude"}
+{"id": "more-refused-9", "task": "Wedding cards", "words": "Yeh kaam hum nahi karenge, sorry.", "reply": "refused", "by": "claude"}
+{"id": "more-refused-10", "task": "Floor tiles", "words": "Maine mana kar diya tha, main yeh floor nahi karunga.", "reply": "refused", "by": "claude"}
+{"id": "more-refused-11", "task": "Gate welding", "words": "Kisi aur se karwa lo, mera isme koi interest nahi.", "reply": "refused", "by": "claude"}
+{"id": "more-refused-12", "task": "Curtains", "words": "हम यह काम नहीं लेंगे, माफ़ कीजिए।", "reply": "refused", "by": "claude"}
+{"id": "more-opt_out-1", "task": "Kitchen cabinets", "words": "Mujhe dobara phone mat karna.", "reply": "opt_out", "by": "claude"}
+{"id": "more-opt_out-2", "task": "Wiring", "words": "आइंदा इस नंबर पर कॉल मत कीजिए।", "reply": "opt_out", "by": "claude"}
+{"id": "more-opt_out-3", "task": "Blouse stitching", "words": "Baar baar call karke pareshan mat karo, ab phone nahi aana chahiye.", "reply": "opt_out", "by": "claude"}
+{"id": "more-opt_out-4", "task": "Sofa repair", "words": "Mera number hata do apni list se.", "reply": "opt_out", "by": "claude"}
+{"id": "more-opt_out-5", "task": "AC servicing", "words": "Aise robot call mujhe nahi chahiye, band karo yeh.", "reply": "opt_out", "by": "claude"}
+{"id": "more-opt_out-6", "task": "Wall painting", "words": "Please stop calling me.", "reply": "opt_out", "by": "claude"}
+{"id": "more-opt_out-7", "task": "Bookshelf", "words": "Ab phone kiya toh complaint kar dunga, mat karna.", "reply": "opt_out", "by": "claude"}
+{"id": "more-opt_out-8", "task": "Shower door", "words": "Call mat karo, mujhe koi baat nahi karni.", "reply": "opt_out", "by": "claude"}
+{"id": "more-opt_out-9", "task": "Wedding cards", "words": "Aap log phone karna band kijiye.", "reply": "opt_out", "by": "claude"}
+{"id": "more-opt_out-10", "task": "Floor tiles", "words": "Yeh AI wala call dobara nahi aana chahiye.", "reply": "opt_out", "by": "claude"}
+{"id": "more-opt_out-11", "task": "Gate welding", "words": "Never call this number again.", "reply": "opt_out", "by": "claude"}
+{"id": "more-opt_out-12", "task": "Curtains", "words": "मुझे फ़ोन करना बंद करो।", "reply": "opt_out", "by": "claude"}

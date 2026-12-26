@@ -118,7 +118,13 @@ try {
   });
   await test("deleting a board deletes everything but what was spent", async () => {
     await db.query("insert into files (session_id, id, mime, body) values ($1, $2, 'image/png', 'x')", [s, id()]);
-    await db.query("delete from sessions where id = $1", [s]);
+    const call = `insert into calls (session_id, task_id, mode, type, ip_hash, url_issued, minutes, created_at)
+      values ($1, $2, 'voice', 'first', 'me', $3, $4, now() - interval '1 hour')`;
+    await db.query(call, [s, t.id, true, 2]);
+    await db.query(call, [s, t.id, false, 3]); // booked, but it never started
+    await db.query("select delete_board($1)", [s]);
+    const { rows: [voice] } = await db.query("select sum(units) as n from usage where product = 'voice' and session_id = $1", [s]);
+    assert.equal(Number(voice.n), 2);
     assert.deepEqual([await count("items", s), await count("files", s), await count("tasks", s)], [0, 0, 0]);
     assert.ok(Number((await db.query("select count(*) from usage")).rows[0].count) > 0);
   });

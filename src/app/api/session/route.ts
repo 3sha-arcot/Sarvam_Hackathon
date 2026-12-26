@@ -8,17 +8,21 @@ import { hasExtras, store } from "@/db/store";
 const Body = z.object({
   kind: z.enum(["story", "game", "own"]),
   role: z.enum(["tailor", "carpenter", "ac_mechanic"]).optional(),
+  replace: z.boolean().optional(), // you saw what will be deleted, and said yes
 });
 
 /** Starts the sample story, the game or an empty board. The board you had is deleted with everything on it. */
 export async function POST(req: NextRequest) {
   let id = "";
   const res = await answer(async () => {
-    const { kind, role } = Body.parse(await req.json());
+    const { kind, role, replace } = Body.parse(await req.json());
     if (kind === "game" && !role) throw new UserError(400, "Choose a role first.");
     const before = await getSession(req).catch(() => null);
+    if (before?.kind === "own" && !replace) {
+      throw new UserError(409, "That would delete your own board. If you’re done with it, delete it in Settings first.");
+    }
     id = await startStory(kind === "game" ? role : undefined, kind === "own");
-    if (before && kind !== "game" && before.kind !== "game" && hasExtras()) await store().deleteSession(before.id);
+    if (before && hasExtras()) await store().deleteSession(before.id);
     return getState(id);
   });
   if (res.ok) res.headers.append("set-cookie", sessionCookie(id));

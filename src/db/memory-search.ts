@@ -5,6 +5,7 @@ import type { MemoryHit, MemoryResult } from "@/contracts/extras";
 import type { TaskDraft } from "@/contracts/types";
 import type { Snapshot } from "@/core/changes";
 import { plainDigits } from "@/core/languages";
+import { MAX_HITS, rank, wordScore, type Entry } from "@/core/search";
 import { alike, embed, VECTORS } from "@/understand/embed";
 import { askPrismCompare } from "@/understand/prism";
 import { ProviderError } from "@/understand/provider";
@@ -15,12 +16,7 @@ import type { Write } from "./store";
 import { isOff, paid, type Visitor } from "./usage";
 
 const MAX_ENTRIES = 300;
-const MAX_HITS = 5;
-/** Below this, two texts have little to do with each other. Not tuned yet: evals/memory.ts measures it. */
-const CLOSE = 0.4;
 const SAME_WORK = 0.8;
-
-export interface Entry extends Omit<MemoryHit, "by"> { text: string }
 
 /**
  * Everything worth remembering: promises, what people said on calls, your approved answers and pages you accepted.
@@ -57,28 +53,6 @@ async function vectors(sessionId: string, texts: string[]): Promise<Map<string, 
   if (writes.length) await commit(sessionId, [], writes);
   missing.forEach(({ key }, i) => known.set(key, made[i]));
   return new Map(texts.map((t, i) => [t, known.get(keys[i])!]));
-}
-
-const STOP = new Set("the a an is was were what did do does who when about of for to in on and or said say promise promised last week ka ki ke ko kya kab ne se hai tha thi".split(" "));
-const tokens = (text: string) => new Set(plainDigits(text.toLowerCase()).split(/[^\p{L}\p{M}\p{N}]+/u).filter((w) => w.length > 1 && !STOP.has(w)));
-
-/** The share of the question's words that are in the text. */
-export function wordScore(question: string, text: string): number {
-  const asked = tokens(question);
-  const there = [...tokens(text)];
-  if (asked.size === 0) return 0;
-  return [...asked].filter((w) => there.some((t) => t === w || (w.length > 3 && (t.startsWith(w) || w.startsWith(t)) && t.length > 3))).length / asked.size;
-}
-
-/** Meaning first, then shared words. A newer statement wins only when two are equally close. */
-export function rank(entries: Entry[], question: string, close: ((e: Entry) => number) | null): MemoryHit[] {
-  return entries.map((e, i) => {
-    const words = wordScore(question, e.text);
-    const meaning = close?.(e) ?? 0;
-    return { e, i, words, meaning, score: close ? 0.75 * meaning + 0.25 * words : words };
-  }).filter(({ words, meaning }) => (close ? meaning >= CLOSE || words >= 0.5 : words > 0))
-    .toSorted((a, b) => b.score - a.score || b.i - a.i).slice(0, MAX_HITS)
-    .map(({ e: { text: _, ...hit }, words, meaning }) => ({ ...hit, by: close && meaning >= words ? "meaning" : "words" }));
 }
 
 export async function search(who: Visitor, s: Snapshot, question: string): Promise<MemoryResult> {

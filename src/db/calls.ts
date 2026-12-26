@@ -54,7 +54,7 @@ const saved = async (call: SavedCall, result: NonNullable<SavedCall["result"]>):
 
 /** Applies what was said. If that fails, `undo` lets them try again. */
 async function settle(call: SavedCall, understanding: Understanding, undo: CallEdit, from: Partial<Note> = {}): Promise<CallResult> {
-  const { state, ...decided } = await applyReply(call.sessionId, call.taskId, understanding, { callId: call.id, ...from })
+  const { state, ...decided } = await applyReply(call.sessionId, call.taskId, understanding, from)
     .catch(async (err) => {
       await store().setCall(call.id, undo);
       throw err;
@@ -77,7 +77,8 @@ export async function finishCall(sessionId: string, callId: string,
     turns: said.turns, interactionId: said.interactionId ?? null, minutes, endedAt: new Date().toISOString(),
   }, { ended: false, urlIssued: call.urlIssued });
   if (!mine) throw again();
-  return settle(call, said.understanding, { endedAt: null }, { language });
+  return settle(call, said.understanding, { endedAt: null },
+    { language, callId: call.mode === "voice" && said.interactionId ? call.id : null });
 }
 
 /** The user checked what we understood. Works once, and only if we asked them to check. */
@@ -91,5 +92,5 @@ export async function confirmCall(sessionId: string, callId: string, corrected: 
     { outcome: "check_with_you" });
   if (!mine) throw again();
   return settle(call, { ...corrected, p: 1, stuckP: 1 }, { result: call.result },
-    { type: "corrected", actor: "you", detail: "You told us what they meant." }); // a person said so
+    { type: "corrected", actor: "you", callId: call.interactionId ? call.id : null, detail: "You told us what they meant." }); // a person said so
 }

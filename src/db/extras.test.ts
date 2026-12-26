@@ -309,6 +309,8 @@ describe("your own board", () => {
     const own: AppState = await (await me.start({ kind: "own" })).json();
     expect(own).toMatchObject({ kind: "own", tasks: [] });
     expect((await me.jump("2027-01-10")).status).toBe(400);
+    expect((await me.start({ kind: "game", role: "tailor" })).status).toBe(409); // a game must not delete real work
+    expect((await me.now()).kind).toBe("own");
     expect(await (await me.call(jobsRoute.GET)).json()).toEqual([]);
     await me.call(sessionRoute.DELETE, { method: "DELETE" });
     expect((await me.state()).status).toBe(401);

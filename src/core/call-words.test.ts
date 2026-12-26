@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { asksToStop, CALL_WORDS } from "./call-words";
+import { asksToStop, CALL_WORDS, toAnswer } from "./call-words";
+import { dayWords } from "./written-days";
 import { LANGS, LANGUAGES } from "./languages";
 
 describe("every language", () => {
@@ -9,6 +10,12 @@ describe("every language", () => {
     expect(greeting).toContain("{name}");
     expect(when).toContain("{task}");
     expect(greeting).toMatch(LANGUAGES[lang].script);
+  });
+  it.each(LANGS.filter((l) => l !== "hi-IN"))("%s has ready answers that we understand", (lang) => {
+    const [[day], [stop]] = toAnswer(lang as keyof typeof CALL_WORDS);
+    expect(dayWords(day)).toEqual([{ word: "budhvaar", tense: "future" }]);
+    expect(asksToStop(stop)).toBe(true);
+    expect(asksToStop(day)).toBe(false);
   });
 });
 it.each([

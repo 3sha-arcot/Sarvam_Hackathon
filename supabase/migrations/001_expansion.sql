@@ -152,7 +152,17 @@ begin
   return null;
 end $$;
 
-revoke all on function commit_changes(uuid, jsonb, jsonb, jsonb), reserve_usage(jsonb, jsonb, timestamptz)
+-- Deletes a board and everything on it. Voice minutes stay counted, or starting again would give them back.
+create function delete_board(p_session uuid) returns void
+language sql set search_path = public as $$
+  insert into usage (id, session_id, ip_hash, product, units, paise, prices, state, created_at)
+    select id, session_id, coalesce(ip_hash, ''), 'voice', minutes, 0, '', 'spent', created_at from calls
+    where session_id = p_session and minutes > 0 and (url_issued or created_at > now() - interval '10 minutes')
+    on conflict (id) do nothing;
+  delete from sessions where id = p_session;
+$$;
+
+revoke all on function commit_changes(uuid, jsonb, jsonb, jsonb), reserve_usage(jsonb, jsonb, timestamptz), delete_board(uuid)
   from public, anon, authenticated;
-grant execute on function commit_changes(uuid, jsonb, jsonb, jsonb), reserve_usage(jsonb, jsonb, timestamptz)
+grant execute on function commit_changes(uuid, jsonb, jsonb, jsonb), reserve_usage(jsonb, jsonb, timestamptz), delete_board(uuid)
   to service_role;

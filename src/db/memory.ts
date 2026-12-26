@@ -82,8 +82,11 @@ export const memoryStore: Store = {
   },
   async deleteCall(id) { data().calls.delete(id); },
   async minutesSince(isoTime, scope) {
-    return [...data().calls.values()]
-      .filter((c) => !scope || ("sessionId" in scope ? c.sessionId === scope.sessionId : c.ipHash === scope.ipHash))
+    const mine = (c: { sessionId: string; ipHash: string | null }) =>
+      !scope || ("sessionId" in scope ? c.sessionId === scope.sessionId : c.ipHash === scope.ipHash);
+    const deleted = data().usage.filter((u) => u.product === "voice" && u.createdAt >= isoTime && mine(u))
+      .reduce((sum, u) => sum + u.units, 0);
+    return deleted + [...data().calls.values()].filter(mine)
       .filter((c) => c.createdAt >= isoTime && (c.urlIssued || c.createdAt > canStillStart()))
       .reduce((sum, c) => sum + c.minutes, 0);
   },
@@ -121,7 +124,15 @@ export const memoryStore: Store = {
   async putFile(id, file) { must(id); data().files.set(id, [...(data().files.get(id) ?? []), file]); },
   async getFile(id, fileId) { return data().files.get(id)?.find((f) => f.id === fileId) ?? null; },
   async dropFile(id, fileId) { data().files.set(id, (data().files.get(id) ?? []).filter((f) => f.id !== fileId)); },
-  async deleteSession(id) { data().sessions.delete(id); sweep(); },
+  async deleteSession(id) {
+    for (const c of data().calls.values()) { // spent minutes stay counted, or starting again would give them back
+      if (c.sessionId !== id || c.minutes === 0 || !(c.urlIssued || c.createdAt > canStillStart())) continue;
+      data().usage.push({ id: c.id, sessionId: id, ipHash: c.ipHash ?? "", product: "voice", units: c.minutes, paise: 0,
+        prices: "", state: "spent", createdAt: c.createdAt });
+    }
+    data().sessions.delete(id);
+    sweep();
+  },
 
   async reserve(row, caps, since) {
     const today = data().usage.filter((u) => u.createdAt >= since && u.state !== "released");

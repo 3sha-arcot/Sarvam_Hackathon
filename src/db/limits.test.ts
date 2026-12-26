@@ -123,6 +123,16 @@ test("a restart keeps the IP budget, but a different address has its own", async
   expect(await fresh("203.0.113.93")).toBe("voice");
 });
 
+test("deleting your board doesn't give back the minutes you used", async () => {
+  vi.stubEnv("DAILY_IP_MINUTES", "2");
+  const use = async () => (await reserveCall(me.id, (await me.now()).tasks[0].id, "203.0.113.95")).mode;
+  await me.done(id, false);
+  expect(await use()).toBe("voice");
+  await me.start({ kind: "story", replace: true });
+  await me.done((await me.now()).tasks[0].id, false);
+  expect(await use()).toBe("text");
+});
+
 test("an unclaimed booking cannot cross Indian midnight into a fresh budget", async () => {
   vi.useFakeTimers({ now: new Date("2026-12-26T18:29:00Z"), toFake: ["Date"] });
   vi.stubEnv("DAILY_IP_MINUTES", "2");

@@ -76,6 +76,7 @@ export const supabaseStore: Store = {
   async deleteSessionsBefore(cutoff) {
     // Contacts, tasks, promises and calls cascade from sessions.
     await run(db().from("sessions").delete().lt("created_at", cutoff));
+    if (process.env.DB_EXTRAS === "1") await run(db().from("usage").delete().lt("created_at", cutoff));
   },
   async setToday(id, today) { await run(db().from("sessions").update({ today }).eq("id", id)); },
 
@@ -145,7 +146,12 @@ export const supabaseStore: Store = {
     if (scope) query = "sessionId" in scope
       ? query.eq("session_id", scope.sessionId) : query.eq("ip_hash", scope.ipHash);
     const rows = await run(query.returns<{ minutes: number }[]>());
-    return (rows ?? []).reduce((sum, r) => sum + r.minutes, 0);
+    const minutes = (rows ?? []).reduce((sum, r) => sum + r.minutes, 0);
+    if (process.env.DB_EXTRAS !== "1") return minutes;
+    let deleted = db().from("usage").select("units").eq("product", "voice").gte("created_at", isoTime);
+    if (scope) deleted = "sessionId" in scope ? deleted.eq("session_id", scope.sessionId) : deleted.eq("ip_hash", scope.ipHash);
+    const more = await run(deleted.returns<{ units: number }[]>()); // calls on boards that were deleted today
+    return (more ?? []).reduce((sum, r) => sum + Number(r.units), minutes);
   },
 
   async commit(sessionId, changes, writes, unchanged = []) {
@@ -176,7 +182,7 @@ export const supabaseStore: Store = {
     return row && { id, mime: row.mime, bytes: new Uint8Array(Buffer.from(row.body, "base64")) };
   },
   async dropFile(sessionId, id) { await run(db().from("files").delete().eq("session_id", sessionId).eq("id", id)); },
-  async deleteSession(id) { await run(db().from("sessions").delete().eq("id", id)); },
+  async deleteSession(id) { await run(db().rpc("delete_board", { p_session: id })); },
 
   async reserve(row, caps, since) {
     return (await run(db().rpc("reserve_usage", { p_row: row, p_caps: caps, p_since: since }))) as FullCap | null;

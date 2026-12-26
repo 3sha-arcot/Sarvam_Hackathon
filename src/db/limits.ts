@@ -30,7 +30,7 @@ const NOT_NOW: Record<Exclude<Action, "call_them" | "remind_them">, string> = {
 export function callVariables(s: Snapshot, task: Task, type: CallType, lang: Lang = "hi-IN"): Record<string, string> {
   return {
     ...(lang !== "hi-IN" && { language: lang }), // Hindi is the script's own language, so it isn't mentioned
-    customer_name: s.kind === "own" ? "customer" : CUSTOMER, task: task.title, call_type: type, today: s.today,
+    customer_name: s.kind !== "own" ? CUSTOMER : lang === "hi-IN" ? "aapke customer" : lang === "en-IN" ? "your customer" : "customer", task: task.title, call_type: type, today: s.today,
     promise_history: lastWords(s, task.id), customer_answer: task.answer ?? "",
   };
 }

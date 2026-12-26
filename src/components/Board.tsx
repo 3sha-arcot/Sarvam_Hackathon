@@ -114,12 +114,19 @@ function You({ state, task, onAct, busy, fresh, extras }: RowProps) {
   const ref = useArrival(fresh);
   const suggested = extras?.draft?.taskId === task.id ? extras.draft : null;
   const [draft, setDraft] = useState(suggested);
-  const [text, setText] = useState(suggested?.text ?? "");
+  const kept = `answer:${task.id}`; // an answer you haven't sent stays in this tab, even if you leave the page
+  const [text, setText] = useState(() => suggested?.text ?? (typeof window === "undefined" ? "" : sessionStorage.getItem(kept) ?? ""));
   const id = useId();
+  function write(words: string) {
+    setText(words);
+    sessionStorage.setItem(kept, words);
+  }
   const nextPerson = state.tasks.find((t) => t.blockedBy === task.id)?.contactName;
   function send(e: SubmitEvent) {
     e.preventDefault();
-    if (text.trim()) onAct(task, "answer", text.trim(), draft?.id);
+    if (!text.trim()) return;
+    sessionStorage.removeItem(kept);
+    onAct(task, "answer", text.trim(), draft?.id);
   }
   return (
     <section aria-label="Asli kal: aap" className="mt-1 flex flex-col items-start gap-5 sm:flex-row sm:gap-8">
@@ -132,10 +139,10 @@ function You({ state, task, onAct, busy, fresh, extras }: RowProps) {
         </h2>
         <label htmlFor={id} className="text-lg font-bold">{task.question ?? `What should we tell them about “${task.title}”?`}</label>
         {extras?.canSpeak && <SpeakAnswer taskId={task.id} label={extras.words.speak} disabled={busy}
-          onDraft={(d) => { setDraft(d); setText(d.text); }} />}
+          onDraft={(d) => { setDraft(d); write(d.text); }} />}
         {draft && <DraftNote draft={draft} />}
         <input id={id} className="field" autoComplete="off" maxLength={300} value={text}
-          onChange={(e) => setText(e.target.value)} placeholder="Fridge ke paas, do switch" />
+          onChange={(e) => write(e.target.value)} placeholder="Fridge ke paas, do switch" />
         <button className="button" disabled={busy || !text.trim()}>{extras?.words.send ?? "Send my answer"}</button>
         {nextPerson && <p className="text-sm text-soft">We&rsquo;ll tell {who(nextPerson)} on the next call.</p>}
         <More task={task} extras={extras} />

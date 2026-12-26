@@ -173,12 +173,17 @@ const LINE_KINDS = {
 
 /** For one line of a document, a chat or a meeting. `around` is the text next to it, so "haan, kal" makes sense. */
 export async function askPrismLine(line: string, around: string): Promise<{ kind: CandidateKind; p: number; day: PickedDay }> {
-  const answers = await ask(DayAnswers.extend({ kind: picked(LINE_KINDS) }), { line, around }, {
-    kind: { type: "choice", criteria: LINE_KINDS, instructions: "What does the line say about the work? Judge only the line. The rest is only there to explain it." },
-    day: { type: "choice", criteria: DAYS, instructions: "Which day does the line give for the work? Use the word in the line." },
-    number: { type: "choice", criteria: NUMBERS, instructions: "In how many days, or on which date of the month, does the line say?" },
-  });
-  return { kind: answers.kind.p >= SURE ? answers.kind.choice : "unclear", p: answers.kind.p, day: pickedDay(answers) };
+  const [{ kind }, day] = await Promise.all([
+    ask(z.object({ kind: picked(LINE_KINDS) }), { line, around }, {
+      kind: { type: "choice", criteria: LINE_KINDS, instructions: "What does the line say about the work? Judge only the line. The rest is only there to explain it." },
+    }),
+    // The day is judged from the line alone. With its neighbours in view, a heading took the day of the line below it.
+    ask(DayAnswers, { line }, {
+      day: { type: "choice", criteria: DAYS, instructions: "Which day does the line give for the work? Use the word in the line." },
+      number: { type: "choice", criteria: NUMBERS, instructions: "In how many days, or on which date of the month, does the line say?" },
+    }),
+  ]);
+  return { kind: kind.p >= SURE ? kind.choice : "unclear", p: kind.p, day: pickedDay(day) };
 }
 
 const COMPARE = {

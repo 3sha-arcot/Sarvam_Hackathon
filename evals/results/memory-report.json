@@ -1,0 +1,71 @@
+{
+ "name": "memory-report",
+ "at": "2026-12-26T08:31:47.808Z",
+ "commit": "eef9905f846d5714b481785eff2640af4634a32c",
+ "changed": true,
+ "live": true,
+ "node": "v24.4.1",
+ "models": [
+  "google/embeddinggemma",
+  "sarvam-prism"
+ ],
+ "by": "Every example was written by Claude",
+ "results": [
+  {
+   "name": "Matching words",
+   "at1": 15,
+   "at3": 20,
+   "of": 30,
+   "mrr": 0.5833333333333334,
+   "missed": 10
+  },
+  {
+   "name": "Meaning and words",
+   "at1": 23,
+   "at3": 25,
+   "of": 30,
+   "mrr": 0.8,
+   "missed": 5
+  },
+  {
+   "name": "Finds nothing when nothing fits",
+   "right": 7,
+   "of": 8
+  },
+  {
+   "name": "Matching words",
+   "samePairs": 12,
+   "found": 5,
+   "differentPairs": 12,
+   "joined": 1
+  },
+  {
+   "name": "Words, or meaning over 0.8",
+   "samePairs": 12,
+   "found": 12,
+   "differentPairs": 12,
+   "joined": 12
+  },
+  {
+   "name": "Words, or meaning over 0.9",
+   "samePairs": 12,
+   "found": 12,
+   "differentPairs": 12,
+   "joined": 6
+  },
+  {
+   "name": "Words, or meaning over 0.95",
+   "samePairs": 12,
+   "found": 10,
+   "differentPairs": 12,
+   "joined": 3
+  },
+  {
+   "name": "Words, or Prism",
+   "samePairs": 12,
+   "found": 12,
+   "differentPairs": 12,
+   "joined": 2
+  }
+ ]
+}

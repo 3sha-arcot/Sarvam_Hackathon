@@ -93,6 +93,8 @@ const JOURNEYS = {
     await sees(page, "Sample draft, not your words");
     await page.getByLabel("Your recording").waitFor();
     await page.getByPlaceholder("Fridge ke paas, do switch").fill("Fridge ke paas, do switch. Sink ke paas mat lagana.");
+    await page.reload(); // an answer you haven't sent is still there
+    assert.match(await page.getByPlaceholder("Fridge ke paas, do switch").inputValue(), /Sink ke paas mat lagana/);
     await press(page, "Send my answer");
     await press(page, /^Pass it on/);
     await page.getByLabel("Their language").selectOption("kn-IN");
@@ -136,6 +138,9 @@ const JOURNEYS = {
     await page.getByRole("textbox").or(page.getByRole("searchbox")).first().fill("wiring");
     await page.locator("button:enabled", { hasText: /^Search$/ }).click();
     await sees(page, "wiring kal tak pakka");
+    await page.goto(`${HOME}/board`);
+    await press(page, "Listen");
+    await page.locator("audio").first().waitFor({ state: "attached" });
   },
 
   async "two visitors never see each other's board"(visitor) {
@@ -156,7 +161,27 @@ const JOURNEYS = {
     await sees(page, "The microphone is blocked. You can type it instead.");
   },
 
-  async "the game plays to a score"(visitor) {
+  async "a broken photo is refused, and typing still works"(visitor) {
+    const page = await visitor();
+    await page.goto(`${HOME}/inbox`);
+    await page.getByRole("checkbox").first().check();
+    await page.locator('input[type="file"]').first().setInputFiles({ name: "a.png", mimeType: "image/png", buffer: Buffer.from("not a picture") });
+    const send = page.getByRole("button", { name: /Read|Find|Look/ }).first();
+    if (await send.isEnabled().catch(() => false)) await send.click();
+    await page.getByRole("alert").first().waitFor();
+    await page.getByText("Pasted chat").click();
+    await page.getByLabel("The chat").waitFor();
+  },
+
+  async "you finish a task yourself, on the day it's due"(visitor) {
+    const page = await visitor();
+    await page.goto(`${HOME}/board`);
+    await press(page, /^Jump to/);
+    await press(page, "Yes, it’s done");
+    await page.waitForFunction(() => fetch("/api/state").then((r) => r.json()).then((s) => s.tasks.some((t) => t.status === "done")));
+  },
+
+  async "the game opens a call"(visitor) {
     const page = await visitor();
     await page.goto(`${HOME}/game`);
     await inspect(page, "The game");

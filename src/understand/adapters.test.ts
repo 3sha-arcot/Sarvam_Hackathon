@@ -111,6 +111,10 @@ describe("dates from many lines", () => {
     ["firm", "Delivery on 05/01/2027", null], ["firm", "Delivery on 15/01/2027", "2027-01-15"], ["firm", "Delivery expected 05/01/2027", null],
     ["request", "Please finish by 05/01/2027", null], ["firm", "05/01/2027 or 08/01/2027", null], ["unclear", "05/01/2027", null],
   ] as const)("%s: %s gives %s", (kind, quote, due) => expect(toFound({ ...line(quote), kind }, "2026-12-26", "2026-12-26").draft.due).toBe(due));
+  it.each([
+    ["firm", "Painting 4 March tak pakka", "2027-03-04"], ["estimate", "Painting 4 March tak pakka", null], ["firm", "Shayad 4 March tak", null], ["firm", "Kal ya budhvaar, 4 March", null],
+  ] as const)("%s: a month without a year: %s gives %s", (kind, quote, due) =>
+    expect(toFound({ ...line(quote), kind, date: "2027-03-04" }, "2026-12-26", "2026-12-26").draft.due).toBe(due));
   it("doesn't take a time for the work, or the person asking for the worker", () => {
     const raw = { exact: true, day: NO_DAY, line: { text: "", page: null, box: null }, warnings: [] };
     expect(toFound({ ...raw, quote: "Shayad agle hafte dekhte hain", title: "Shayad agle hafte", who: "Painter", kind: "unclear" }, null, "2026-12-26").draft)

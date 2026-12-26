@@ -64,21 +64,21 @@ export function dayWords(text: string): { word: Word; tense: DayMention["tense"]
 const MONTHS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
 const HINDI_MONTHS = ["जनवरी", "फरवरी", "मार्च", "अप्रैल", "मई", "जून", "जुलाई", "अगस्त", "सितंबर", "अक्टूबर", "नवंबर", "दिसंबर"];
 
-function real(y: number, m: number, d: number): string | null {
+export function realDate(y: number, m: number, d: number): string | null {
   const iso = `${y}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
   const date = new Date(iso + "T00:00:00Z");
   return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === iso ? iso : null; // no 31 February
 }
 
-/** Whole dates such as "30/12/2026" or "30 Dec 2026", day first as in India. A date without a year isn't here. */
+/** Whole dates such as "30/12/2026" or "30 Dec 2026", day first as in India. Dates without a year are in months.ts. */
 export function writtenDates(text: string): string[] {
   const t = plainDigits(text);
   const dates = [
-    ...[...t.matchAll(/\b(20\d\d)-(\d\d)-(\d\d)\b/g)].map((m) => real(+m[1], +m[2], +m[3])),
-    ...[...t.matchAll(/\b(\d{1,2})[/.-](\d{1,2})[/.-](20\d\d)\b/g)].map((m) => +m[1] <= 12 && +m[2] <= 12 && +m[1] !== +m[2] ? null : real(+m[3], +m[2], +m[1])),
+    ...[...t.matchAll(/\b(20\d\d)-(\d\d)-(\d\d)\b/g)].map((m) => realDate(+m[1], +m[2], +m[3])),
+    ...[...t.matchAll(/\b(\d{1,2})[/.-](\d{1,2})[/.-](20\d\d)\b/g)].map((m) => +m[1] <= 12 && +m[2] <= 12 && +m[1] !== +m[2] ? null : realDate(+m[3], +m[2], +m[1])),
     ...[...t.matchAll(/\b(\d{1,2})(?:st|nd|rd|th)?\s+([a-z]{3,9}|[\u0900-\u097F]+),?\s+(20\d\d)\b/gi)].map((m) => {
       const month = Math.max(MONTHS.indexOf(m[2].slice(0, 3).toLowerCase()), HINDI_MONTHS.indexOf(m[2]));
-      return month < 0 ? null : real(+m[3], month + 1, +m[1]);
+      return month < 0 ? null : realDate(+m[3], month + 1, +m[1]);
     }),
   ];
   return [...new Set(dates.filter((d) => d !== null))];

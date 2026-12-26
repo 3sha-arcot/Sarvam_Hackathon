@@ -5,9 +5,9 @@ import type { DayMention } from "../contracts/types.ts";
 import { resolveDate } from "../core/dates.ts";
 import { langByScript } from "../core/languages.ts";
 import { wordScore } from "../core/search.ts";
-import { agreedDay, writtenDates } from "../core/written-days.ts";
+import { agreedDay, dayWords, writtenDates } from "../core/written-days.ts";
 import { isLive } from "../voice/sarvam.ts";
-import { NO_DAY, toDay } from "./day.ts";
+import { NO_DAY, readDay } from "./day.ts";
 import type { Line, Quotation } from "./document.ts";
 import { fakeDraft } from "./fake.ts";
 import { askPrismLine, USUAL_JOB } from "./prism.ts";
@@ -35,7 +35,7 @@ const List = z.object({
 /** Words that make a day an estimate, whatever a model says. */
 const ROUGH = /\b(expected|estimated?|approx\w*|tentative\w*|subject to|depends?|depending|provided|around|about|if|once|lagbhag|andaa?z\w*|shayad|maybe|agar)\b|लगभग|अंदाज|शायद|अगर|अपेक्षित|ಅಂದಾಜು|ಸುಮಾರು|தோராய|சுமார்|సుమారు|అంచనా|আনুমানিক|અંદાજ|ഏകദേശം|ଆନୁମାନିକ/iu;
 
-interface Raw { quote: string; exact: boolean; title: string; who: string | null; kind: CandidateKind; day: DayMention; line: Line; warnings: string[] }
+interface Raw { quote: string; exact: boolean; title: string; who: string | null; kind: CandidateKind; day: DayMention; date?: string | null; line: Line; warnings: string[] }
 
 /** Models sometimes give "Shayad agle hafte" as the work, or "Pakka" as the person. */
 const NOT_A_NAME = /\b(pakka|kal|parson?|hafte|mahine|shayad|jaldi|tomorrow|week|month)\b/i;
@@ -45,9 +45,10 @@ export function toFound(raw: Raw, saidOn: string | null, today: string): Found {
   const warnings = [...raw.warnings];
   const dates = writtenDates(raw.quote);
   const day = dates.length ? NO_DAY : agreedDay(raw.day, raw.quote);
-  const empty = !dates.length && day === NO_DAY && !blank(raw.title); // a heading: no work and no day
+  const named = dates.length === 0 && dayWords(raw.quote).length < 2 ? raw.date : null; // "4 March"
+  const empty = !dates.length && !named && day === NO_DAY && !blank(raw.title); // a heading: no work and no day
   const kind: CandidateKind = raw.kind !== "firm" ? raw.kind : ROUGH.test(raw.quote) ? "estimate" : empty ? "unclear" : "firm";
-  const date = dates.length === 1 ? dates[0] : dates.length === 0 && saidOn ? resolveDate(day, saidOn) : null;
+  const date = dates.length === 1 ? dates[0] : dates.length === 0 && saidOn ? named ?? resolveDate(day, saidOn) : null;
 
   if (dates.length > 1) warnings.push("It gives more than one day, so we left the day empty.");
   if (kind === "estimate") warnings.push("This is an estimate, not a promise, so we left the day empty.");
@@ -99,7 +100,7 @@ export async function findMany(all: Line[], saidOn: string | null, today: string
     const named = !/^[\x20-\x7e]*$/.test(line.text) || wordScore(pick.work, lines.map((l) => l.text).join(" ")) > 0;
     return toFound({
       quote: line.text, exact: true, title: named ? pick.work : "", who: seen ? who : null, kind: judged.kind,
-      day: toDay(judged.day, saidOn ?? undefined), line, warnings: [],
+      ...readDay(judged.day, line.text, saidOn ?? undefined), line, warnings: [],
     }, saidOn, today);
   });
   return { found: read, more: cut || picks.length > MAX_FOUND };
@@ -121,7 +122,7 @@ export async function fromQuotation(q: Quotation, saidOn: string | null, today: 
     const judged = item.when && isLive() ? await askPrismLine(`${item.work}: ${quote}`, "A quotation from a shop") : null;
     return toFound({
       quote, exact: false, title: item.work, who: q.seller, line: { text: quote, page: item.page, box: item.box },
-      kind: item.condition ? "estimate" : judged?.kind ?? "estimate", day: judged ? toDay(judged.day, written ?? undefined) : NO_DAY,
+      kind: item.condition ? "estimate" : judged?.kind ?? "estimate", ...(judged ? readDay(judged.day, quote, written ?? undefined) : { day: NO_DAY }),
       warnings: item.sure < 0.6 ? ["Sarvam wasn't sure it read this part correctly."] : [],
     }, written, today);
   });

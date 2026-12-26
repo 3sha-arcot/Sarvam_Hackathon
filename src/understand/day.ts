@@ -1,6 +1,7 @@
 import { z } from "zod";
 import type { DayMention } from "../contracts/types.ts";
-import { resolveDate } from "../core/dates.ts";
+import { addDays, resolveDate, WEEKDAYS } from "../core/dates.ts";
+import { datesIn, nextDate } from "../core/months.ts";
 
 /** A DayMention as a schema. The labels in evals/ use it. */
 export const Day = z.object({
@@ -77,4 +78,49 @@ function sameDate({ days, numbers }: PickedDay, today: string): DayMention {
     add(days.date * p, { dayOfMonth: Number(id.slice(1)) });
   }
   return [...dates.values()].find(({ p }) => p >= SURE)?.day ?? NO_DAY; // only one date can be this likely
+}
+
+/** `date` is there when the words name a month. `day` says the same as far as it can: it only reaches 60 days. */
+export interface ReadDay { day: DayMention; date: string | null }
+
+/**
+ * Prism gives only the number, so "4 March" became 4 January. This reads the month from the words, and asks if they
+ * disagree. `around` is the rest of the conversation, for "4 March?" "Haan ji".
+ */
+export function readDay(picked: PickedDay, words: string, saidOn?: string, around = ""): ReadDay {
+  const only = (day: DayMention): ReadDay => ({ day, date: null });
+  const { dates, alone } = datesIn(words, saidOn ?? null);
+  let day = toDay(picked, saidOn);
+  // Prism is sure that it's a date but less sure of the number. If that number is written as a date, it's right.
+  const number = Number(picked.number.slice(1));
+  if (day === NO_DAY && picked.day === "date" && picked.p >= SURE && dates.some((d) => d.n === number)) {
+    day = { ...NO_DAY, dayOfMonth: number, tense: "future" };
+  }
+  const named = dates.filter((d) => d.hasMonth && d.date);
+
+  if (day.word !== null && WEEKDAYS.includes(day.word) && saidOn && named.length > 0) { // "Wednesday 3 March"
+    const same = named.every((d) => d.date === named[0].date) && WEEKDAYS[new Date(named[0].date + "T00:00:00Z").getUTCDay()] === day.word;
+    return same ? onDate(named[0].date!, saidOn) : only(NO_DAY);
+  }
+  const n = day.dayOfMonth;
+  if (n === null) return only(day);
+  if (!saidOn) return only(alone.length > 0 || dates.some((d) => d.hasMonth) ? NO_DAY : day);
+
+  const here = dates.filter((d) => d.n === n);
+  const mine = here.length > 0 ? here : datesIn(around, saidOn).dates.filter((d) => d.n === n);
+  if (mine.length > 0) {
+    const clear = mine.every((d) => d.date === mine[0].date && (d.hasMonth || alone.length === 0));
+    return clear && mine[0].date ? onDate(mine[0].date, saidOn) : only(NO_DAY);
+  }
+  if (alone.length === 0) return only(named.length > 0 ? NO_DAY : day);
+  const date = alone.length === 1 ? nextDate(n, alone[0], saidOn) : null; // "tees December"
+  return date ? onDate(date, saidOn) : only(NO_DAY);
+}
+
+function onDate(date: string, saidOn: string): ReadDay {
+  const n = Number(date.slice(8));
+  const day: DayMention = { ...NO_DAY, dayOfMonth: n, tense: "future" };
+  if (resolveDate(day, saidOn) === date) return { day, date };
+  const inDays = Array.from({ length: 61 }, (_, i) => i).find((i) => addDays(saidOn, i) === date);
+  return { day: inDays === undefined ? NO_DAY : { ...NO_DAY, inDays, tense: "future" }, date };
 }

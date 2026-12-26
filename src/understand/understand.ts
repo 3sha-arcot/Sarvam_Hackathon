@@ -5,7 +5,7 @@ import type { DayMention, Turn, Understanding } from "../contracts/types.ts";
 import { asksToStop } from "../core/call-words.ts";
 import { agreedDay, dayWords } from "../core/written-days.ts";
 import { isLive } from "../voice/sarvam.ts";
-import { NO_DAY, toDay } from "./day.ts";
+import { NO_DAY, readDay } from "./day.ts";
 import { fakeUnderstand } from "./fake.ts";
 import { askPrism, type Judged } from "./prism.ts";
 import { contactLines } from "./quote.ts";
@@ -80,7 +80,7 @@ export async function understand(input: Input): Promise<Understanding> {
     askJson(Why, WHY, call).catch(without({ reason: "" })),
     judging.then((j) => findBlocker(j, call, input.task).catch(without(NO_BLOCKER))),
   ]);
-  return { ...judged, day: toDay(judged.day, input.today), ...blocker, reason: blank(why.reason) };
+  return { ...judged, day: readDay(judged.day, lines.join("\n"), input.today, conversation).day, ...blocker, reason: blank(why.reason) };
 }
 
 /** Translate each turn separately so only contact lines can be used as evidence.

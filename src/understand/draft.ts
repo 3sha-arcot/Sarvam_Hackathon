@@ -7,7 +7,7 @@ import type { Lang } from "../contracts/extras.ts";
 import { normalizeLocale } from "../core/languages.ts";
 import { conflicts, needsBridge } from "./bridge.ts";
 import { translate } from "./translate.ts";
-import { NO_DAY, toDay } from "./day.ts";
+import { NO_DAY, readDay } from "./day.ts";
 import { fakeDraft } from "./fake.ts";
 import { askPrismMessage } from "./prism.ts";
 import { exactQuote } from "./quote.ts";
@@ -31,7 +31,7 @@ async function readDraft(text: string, saidOn: string) {
   const got: Partial<Record<Field, string>> =
     await askJson(form, `${INTRO}\n\n${wanted.map((f) => `${f}: ${FIELDS[f]}`).join("\n")}`, text);
   return {
-    title: got.title ?? "", words: got.words ?? "", day: toDay(said.day, saidOn),
+    title: got.title ?? "", words: got.words ?? "", ...readDay(said.day, text, saidOn),
     contactName: got.contactName ?? (said.work ? said.job : null), // "blouse" is enough to know it's a tailor
   };
 }
@@ -40,10 +40,10 @@ async function readDraft(text: string, saidOn: string) {
 export async function draftTask(text: string, saidOn: string, language?: Lang): Promise<TaskDraft> {
   const bridge = language && needsBridge(language) && isLive() ? await translate(text, language, "en-IN") : null;
   const canonical = bridge?.text ?? text;
-  const form = isLive() ? await readDraft(canonical, saidOn) : fakeDraft(text);
+  const form = isLive() ? await readDraft(canonical, saidOn) : { ...fakeDraft(text), date: null };
   const review = !!bridge && (bridge.warnings.length > 0 || conflicts(text, canonical, form.day, saidOn));
   const day = review ? NO_DAY : form.day;
-  const due = resolveDate(day, saidOn);
+  const due = (bridge ? null : form.date) ?? resolveDate(day, saidOn); // a translated date alone isn't enough
   const evidence = language && {
     sourceId: crypto.randomUUID(), originalText: text, originalLocale: normalizeLocale(language),
     translationState: review ? "needs_review" as const : bridge ? "translated" as const : "none" as const,

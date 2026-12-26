@@ -274,3 +274,16 @@ Sign-in is optional and off unless `ACCOUNTS=1`. An account keeps one board (a s
 | `GET /api/account` | `{ enabled, user: { id, name, telegram, pet } \| null }` |
 | `DELETE /api/account` | Deletes the account, its board and pet, and the sign-in record |
 | `PUT /api/account/pet` | `{ base, pet }`. Refused with the newer copy if it changed since `base` |
+
+## Telegram bot
+
+For signed-in owners only. Off unless `ACCOUNTS=1`, `TELEGRAM_BOT_TOKEN` and `TELEGRAM_WEBHOOK_SECRET` are set. It writes only to the owner's own private chat. A promise is saved, and a task finished, only after a second tap.
+
+| Route | What it does |
+|---|---|
+| `POST /api/account/telegram` | `{ url }`: a link to the bot with a code that works once, for ten minutes. The chat then asks you to confirm |
+| `DELETE /api/account/telegram` | Disconnects the chat |
+| `POST /api/telegram` | Telegram's webhook, checked by `X-Telegram-Bot-Api-Secret-Token` |
+| `POST /api/telegram/tick` | Sends what's due, checked by `Authorization: Bearer CRON_SECRET`. Called every minute by `supabase/cron_telegram.sql` |
+
+`GET /api/account` adds `bot: true` when the bot is set up.

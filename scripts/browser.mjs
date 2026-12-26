@@ -17,7 +17,7 @@ if (shots) mkdirSync(shots, { recursive: true });
 // No Supabase, so it uses memory. SARVAM_FAKE=1, so nothing is paid for.
 const server = spawn("npx", ["next", "dev", "-p", String(PORT)], {
   detached: true, stdio: "ignore",
-  env: { ...process.env, ACCOUNTS: "1", SARVAM_FAKE: "1", SUPABASE_URL: "", SUPABASE_SERVICE_ROLE_KEY: "", SARVAM_API_KEY: "" },
+  env: { ...process.env, ACCOUNTS: "1", TELEGRAM_BOT_TOKEN: "", TELEGRAM_WEBHOOK_SECRET: "", SARVAM_FAKE: "1", SUPABASE_URL: "", SUPABASE_SERVICE_ROLE_KEY: "", SARVAM_API_KEY: "" },
 });
 const problems = [];
 let browser;

@@ -1,4 +1,5 @@
 import type { NextRequest } from "next/server";
+import { telegramOn } from "@/bot/telegram";
 import { accounts, accountsOn, getAccount, signedOutCookie } from "@/db/accounts";
 import { answer, UserError } from "@/db/errors";
 import { ownSite, sessionCookie } from "@/db/session";
@@ -9,6 +10,7 @@ export const GET = (req: NextRequest) => answer(async () => {
   const account = await getAccount(req);
   return {
     enabled: accountsOn(),
+    ...(accountsOn() && telegramOn() && { bot: true }),
     user: account && { id: account.id, name: account.name, telegram: !!account.telegramChat, pet: account.pet },
   };
 });

@@ -35,6 +35,12 @@ const COPY = {
   accountDeleteSure: ["Your account, board, files and pet are deleted now. This can’t be undone.", "आपका खाता, बोर्ड, फ़ाइलें और पालतू अभी मिट जाएँगे। यह वापस नहीं होगा।"],
   accountKeep: ["Keep my account", "खाता रहने दें"],
 
+  telegramOff: ["Connect Telegram to add promises by message or voice note, and to get your reminders there.", "Telegram जोड़ें, ताकि आप मैसेज या वॉइस नोट से वादे जोड़ सकें और रिमाइंडर वहीं पाएँ।"],
+  telegramOn: ["Telegram is connected. Send your bot a promise, or /today.", "Telegram जुड़ा है। अपने बॉट को कोई वादा भेजें, या /today लिखें।"],
+  telegramConnect: ["Connect Telegram", "Telegram जोड़ें"],
+  telegramOpen: ["Open Telegram and press Start", "Telegram खोलें और Start दबाएँ"],
+  telegramStop: ["Disconnect Telegram", "Telegram हटाएँ"],
+
   // How it looks
   look: ["How it looks", "यह कैसा दिखे"],
   theme: ["Light", "रोशनी"],

@@ -23,12 +23,15 @@ export async function getSession(req: NextRequest): Promise<Session> {
     found = id ? await store().load(id) : null;
   }
   if (!id || !found) throw new UserError(401, "Please start the story first.");
+  return { id, today: await upToDate(id, found), kind: found.kind };
+}
+
+/** Your own board follows the real calendar. Returns the day it is on that board. */
+export async function upToDate(id: string, board: { kind: AppState["kind"]; today: string }): Promise<string> {
   const real = indianToday();
-  if (found.kind === "own" && found.today < real) { // your own board follows the real calendar
-    await store().setToday(id, real);
-    return { id, today: real, kind: found.kind };
-  }
-  return { id, today: found.today, kind: found.kind };
+  if (board.kind !== "own" || board.today >= real) return board.today;
+  await store().setToday(id, real);
+  return real;
 }
 
 /** Vercel sets this header itself, so a visitor can't fake it. */

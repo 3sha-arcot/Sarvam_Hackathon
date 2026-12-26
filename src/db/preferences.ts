@@ -22,6 +22,16 @@ async function put(sessionId: string, key: string, data: Data["preference"]): Pr
   await commit(sessionId, [], [before ? edit(before, { data: { ...before.data, ...data } }) : add("preference", data, { key })]);
 }
 
+/** Freeze the contact language for this call, including when the board preference later changes. */
+export async function pinLanguage(sessionId: string, callId: string, lang: Lang) {
+  if (hasExtras()) await put(sessionId, `call:${callId}`, { lang });
+}
+
+export async function bookedLanguage(sessionId: string, callId: string, contactId: string | null) {
+  if (!hasExtras()) return "hi-IN";
+  return (await byKey(sessionId, "preference", `call:${callId}`))?.data.lang ?? contactLang(sessionId, contactId);
+}
+
 export async function setContactLang(sessionId: string, contactId: string, lang: Lang): Promise<void> {
   const s = await getSnapshot(sessionId);
   if (!s.contacts.some((c) => c.id === contactId)) throw new UserError(404, "We couldn't find that person.");

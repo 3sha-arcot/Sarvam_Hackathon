@@ -11,7 +11,7 @@ import { indianMidnight } from "./clock";
 import { UserError } from "./errors";
 import { CUSTOMER } from "./seed";
 import { findTask, getSnapshot } from "./state";
-import { contactLang } from "./preferences";
+import { contactLang, pinLanguage } from "./preferences";
 import { store } from "./store";
 
 /** A voice call can last 2 minutes, so we set aside 2 until we know how long it really was. */
@@ -79,6 +79,12 @@ export async function reserveCall(sessionId: string, taskId: string, ip: string)
       mode = "text";
       await store().setCall(callId, { mode, minutes: 0 });
     }
+  }
+  try {
+    await pinLanguage(sessionId, callId, lang);
+  } catch (err) {
+    await store().deleteCall(callId);
+    throw err;
   }
   if (!(await store().countCall(taskId, task.calls, s.today))) {
     await store().deleteCall(callId);

@@ -4,6 +4,7 @@ import type { Artifact, Lang } from "@/contracts/extras";
 import type { Task } from "@/contracts/types";
 import type { Snapshot } from "@/core/changes";
 import { inOwnLetters, translate, translateExactly } from "@/understand/translate";
+import { isLive } from "@/voice/sarvam";
 import { speak, VOICE_MODEL } from "@/voice/tts";
 import { UserError } from "./errors";
 import { add, byKey, commit, hash, newId } from "./items";
@@ -43,14 +44,25 @@ export async function handoverFile(sessionId: string, taskId: string, from: Lang
   return { id: task.id, name: "handover.html", mime: "text/html", bytes: new TextEncoder().encode(html) as Uint8Array<ArrayBuffer> };
 }
 
+const pending = new Map<string, ReturnType<typeof translate>>();
+function once(key: string, run: () => ReturnType<typeof translate>) {
+  const existing = pending.get(key);
+  if (existing) return existing;
+  const work = run().finally(() => pending.delete(key));
+  pending.set(key, work);
+  return work;
+}
+
 /** A translation, kept so the same words are paid for once. It belongs to this board and goes with it. */
 export async function translated(who: Visitor, text: string, from: Lang | null, to: Lang) {
   const input = text.trim();
   if (!input || from === to) return { text: input, warnings: [], sample: false };
-  const key = await hash("translate/1", from ?? "auto", to, input);
+  const key = await hash("translate/2", isLive() ? "live" : "sample", from ?? "auto", to, input);
   const kept = await byKey(who.sessionId, "translation", key);
   if (kept) return { ...kept.data, sample: kept.state === "sample" };
-  const { sample, ...made } = await paid(who, "translate", Math.max(0.1, input.length / 1000), () => translate(input, from, to));
+  const legs = from === "en-IN" || to === "en-IN" ? 1 : 2;
+  const { sample, ...made } = await once(who.sessionId + key, () =>
+    paid(who, "translate", legs * Math.max(0.1, input.length / 1000), () => translate(input, from, to)));
   await commit(who.sessionId, [], [add("translation", made, { key, state: sample ? "sample" : "ready" }, true)]);
   return { ...made, sample };
 }
@@ -61,17 +73,17 @@ export async function passedOn(who: Visitor, task: Task, to: Lang) {
   const input = task.answer!;
   const show = (t: { text: string; warnings: string[]; back?: string }, sample: boolean) =>
     ({ text: task.owner === "you" ? `${task.title}: ${t.text}` : t.text, back: t.back ?? "", warnings: t.warnings, sample });
-  const key = await hash("exact/1", to, input);
+  const key = await hash("exact/2", isLive() ? "live" : "sample", to, input);
   const kept = await byKey(who.sessionId, "translation", key);
   if (kept) return show(kept.data, kept.state === "sample");
-  const { sample, ...made } = await paid(who, "translate", Math.max(0.1, input.length / 500), () => translateExactly(input, to));
+  const { sample, ...made } = await paid(who, "translate", Math.max(0.1, input.length / 250), () => translateExactly(input, to));
   await commit(who.sessionId, [], [add("translation", made, { key, state: sample ? "sample" : "ready" }, true)]);
   return show(made, sample);
 }
 
 /** Reads some text aloud. The same words in the same voice are made once, and only when you ask. */
 export async function spoken(who: Visitor, text: string, lang: Lang, task?: { s: Snapshot; id: string }): Promise<Artifact> {
-  const key = await hash(VOICE_MODEL, lang, text);
+  const key = await hash(VOICE_MODEL, isLive() ? "live" : "sample", lang, text);
   const kept = await byKey(who.sessionId, "artifact", key);
   if (kept) return show(kept.id, kept.data);
   const sound = await paid(who, "tts", Math.max(0.2, text.length / 1500), () => speak(text, lang));

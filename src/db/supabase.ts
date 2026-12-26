@@ -3,7 +3,7 @@ import type { PromiseMade, Task } from "@/contracts/types";
 import type { Change, TaskEdit } from "@/core/changes";
 import { db } from "./client";
 import { canStillStart } from "./clock";
-import type { CallEdit, SavedCall, Store } from "./store";
+import type { CallEdit, FullCap, Item, ItemKind, SavedCall, Store } from "./store";
 
 /** Supabase returns errors instead of throwing them, which makes them easy to miss. */
 async function run<T>(query: PromiseLike<{ data: T; error: { message: string } | null }>): Promise<T> {
@@ -66,6 +66,11 @@ interface CallRow {
   understanding: SavedCall["result"]; created_at: string; ended_at: string | null;
 }
 
+interface ItemRow {
+  id: string; kind: ItemKind; key: string | null; task_id: string | null; state: string; version: number; data: unknown;
+  created_at: string;
+}
+
 export const supabaseStore: Store = {
   async createSession(id, kind, today) { await run(db().from("sessions").insert({ id, kind, today })); },
   async deleteSessionsBefore(cutoff) {
@@ -76,7 +81,7 @@ export const supabaseStore: Store = {
 
   async load(id) {
     const [session, contacts, tasks] = await Promise.all([
-      run(db().from("sessions").select("kind, today").eq("id", id).maybeSingle()),
+      run(db().from("sessions").select("kind, today, created_at").eq("id", id).maybeSingle()),
       run(db().from("contacts").select("id, name, do_not_call").eq("session_id", id).returns<ContactRow[]>()),
       run(db().from("tasks").select("*, promises(*)").eq("session_id", id).order("created_at")
         .returns<TaskRow[]>()),
@@ -85,7 +90,7 @@ export const supabaseStore: Store = {
     const names = new Map((contacts ?? []).map((c) => [c.id, c.name]));
     const rows = tasks ?? [];
     return {
-      today: session.today, kind: session.kind,
+      today: session.today, kind: session.kind, createdAt: session.created_at,
       contacts: (contacts ?? []).map((c) => ({ id: c.id, name: c.name, doNotCall: c.do_not_call })),
       tasks: rows.map((t): Task => ({
         id: t.id, title: t.title, owner: t.owner, contactId: t.contact_id,
@@ -141,5 +146,47 @@ export const supabaseStore: Store = {
       ? query.eq("session_id", scope.sessionId) : query.eq("ip_hash", scope.ipHash);
     const rows = await run(query.returns<{ minutes: number }[]>());
     return (rows ?? []).reduce((sum, r) => sum + r.minutes, 0);
+  },
+
+  async commit(sessionId, changes, writes, unchanged = []) {
+    return (await run(db().rpc("commit_changes", {
+      p_session: sessionId, p_changes: changes, p_writes: writes,
+      p_tasks: unchanged.map(({ id, status, due, blockedBy, answer }) => ({ id, status, due, blockedBy, answer })),
+    }))) === true;
+  },
+  async items(sessionId, kind, only = {}) {
+    let query = db().from("items").select("*").eq("session_id", sessionId).eq("kind", kind);
+    if (only.id !== undefined) query = query.eq("id", only.id);
+    if (only.key !== undefined) query = query.eq("key", only.key);
+    if (only.taskId !== undefined) query = query.eq("task_id", only.taskId);
+    const rows = await run(query.order("created_at").limit(1000).returns<ItemRow[]>());
+    return (rows ?? []).map((r): Item => ({
+      id: r.id, kind: r.kind, key: r.key, taskId: r.task_id, state: r.state, version: r.version, data: r.data,
+      createdAt: r.created_at,
+    }));
+  },
+  async putFile(sessionId, f) {
+    await run(db().from("files").insert({
+      session_id: sessionId, id: f.id, mime: f.mime, body: Buffer.from(f.bytes).toString("base64"),
+    }));
+  },
+  async getFile(sessionId, id) {
+    const row = await run(db().from("files").select("mime, body").eq("session_id", sessionId).eq("id", id)
+      .maybeSingle<{ mime: string; body: string }>());
+    return row && { id, mime: row.mime, bytes: new Uint8Array(Buffer.from(row.body, "base64")) };
+  },
+  async dropFile(sessionId, id) { await run(db().from("files").delete().eq("session_id", sessionId).eq("id", id)); },
+  async deleteSession(id) { await run(db().from("sessions").delete().eq("id", id)); },
+
+  async reserve(row, caps, since) {
+    return (await run(db().rpc("reserve_usage", { p_row: row, p_caps: caps, p_since: since }))) as FullCap | null;
+  },
+  async settle(id, state, used) { await run(db().from("usage").update({ state, ...used }).eq("id", id)); },
+  async used(sessionId, since) {
+    const rows = await run(db().from("usage").select("product, units").eq("session_id", sessionId)
+      .gte("created_at", since).neq("state", "released").returns<{ product: string; units: number }[]>());
+    const sums: Record<string, number> = {};
+    for (const r of rows ?? []) sums[r.product] = (sums[r.product] ?? 0) + Number(r.units);
+    return sums;
   },
 };

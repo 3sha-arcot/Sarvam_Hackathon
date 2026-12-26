@@ -1,12 +1,17 @@
 import "server-only";
 import { createHmac } from "node:crypto";
+import type { Lang } from "@/contracts/extras";
 import type { Action, CallStart, CallType, Task } from "@/contracts/types";
 import { lastWords, toAppState, type Snapshot } from "@/core/changes";
+import { LANGUAGES } from "@/core/languages";
 import { MAX_CALLS } from "@/core/planner";
+import { canSpeak } from "@/voice/sarvam";
+import { openingLine } from "@/voice/text-agent";
 import { indianMidnight } from "./clock";
 import { UserError } from "./errors";
 import { CUSTOMER } from "./seed";
 import { findTask, getSnapshot } from "./state";
+import { contactLang } from "./preferences";
 import { store } from "./store";
 
 /** A voice call can last 2 minutes, so we set aside 2 until we know how long it really was. */
@@ -22,9 +27,10 @@ const NOT_NOW: Record<Exclude<Action, "call_them" | "remind_them">, string> = {
 };
 
 /** The agent's variables. All strings, and "" when there is nothing to say. */
-export function callVariables(s: Snapshot, task: Task, type: CallType): Record<string, string> {
+export function callVariables(s: Snapshot, task: Task, type: CallType, lang: Lang = "hi-IN"): Record<string, string> {
   return {
-    customer_name: CUSTOMER, task: task.title, call_type: type, today: s.today,
+    ...(lang !== "hi-IN" && { language: lang }), // Hindi is the script's own language, so it isn't mentioned
+    customer_name: s.kind === "own" ? "customer" : CUSTOMER, task: task.title, call_type: type, today: s.today,
     promise_history: lastWords(s, task.id), customer_answer: task.answer ?? "",
   };
 }
@@ -34,7 +40,7 @@ function minutesAllowed(value: string | undefined, fallback = 0): number {
   return Number.isFinite(n) ? n : 0; // a typo must never mean "no limit"
 }
 
-const hashIp = (ip: string) =>
+export const hashIp = (ip: string) =>
   createHmac("sha256", process.env.SUPABASE_SERVICE_ROLE_KEY ?? "local").update(ip).digest("hex");
 
 /** Books one call. Only calls the planner asked for get through, and each one is counted. */
@@ -51,7 +57,8 @@ export async function reserveCall(sessionId: string, taskId: string, ip: string)
   const type: CallType = action === "remind_them" ? "reminder" : spokenBefore ? "follow_up" : "first";
 
   const callId = crypto.randomUUID();
-  let mode: CallStart["mode"] = process.env.SARVAM_FAKE === "0" ? "voice" : "text";
+  const lang = await contactLang(sessionId, task.contactId);
+  let mode: CallStart["mode"] = process.env.SARVAM_FAKE === "0" && canSpeak(lang) ? "voice" : "text";
   // Missing addresses share a bucket, so omitting a header never skips the IP limit.
   const ipHash = hashIp(ip || "unknown");
   await store().addCall({
@@ -77,5 +84,10 @@ export async function reserveCall(sessionId: string, taskId: string, ip: string)
     await store().deleteCall(callId);
     throw new UserError(409, "They've already been called today.");
   }
-  return { callId, mode, type, variables: callVariables(s, task, type) };
+  const variables = callVariables(s, task, type, lang);
+  return {
+    callId, mode, type, variables,
+    ...(lang !== "hi-IN" && { language: lang, greeting: openingLine(variables) }),
+    ...(!canSpeak(lang) && { note: `Our voice agent doesn't speak ${LANGUAGES[lang].name} yet, so this one is typed.` }),
+  };
 }

@@ -1,23 +1,36 @@
 import type { NextRequest } from "next/server";
 import { z } from "zod";
 import { answer, UserError } from "@/db/errors";
-import { sessionCookie, startStory } from "@/db/session";
+import { getSession, getVisitor, sessionCookie, startStory } from "@/db/session";
 import { getState } from "@/db/state";
+import { hasExtras, store } from "@/db/store";
 
 const Body = z.object({
-  kind: z.enum(["story", "game"]),
+  kind: z.enum(["story", "game", "own"]),
   role: z.enum(["tailor", "carpenter", "ac_mechanic"]).optional(),
 });
 
-/** Starts the sample story, or starts it again. */
+/** Starts the sample story, the game or an empty board. The board you had is deleted with everything on it. */
 export async function POST(req: NextRequest) {
   let id = "";
   const res = await answer(async () => {
     const { kind, role } = Body.parse(await req.json());
     if (kind === "game" && !role) throw new UserError(400, "Choose a role first.");
-    id = await startStory(kind === "game" ? role : undefined);
+    const before = await getSession(req).catch(() => null);
+    id = await startStory(kind === "game" ? role : undefined, kind === "own");
+    if (before && kind !== "game" && before.kind !== "game" && hasExtras()) await store().deleteSession(before.id);
     return getState(id);
   });
   if (res.ok) res.headers.append("set-cookie", sessionCookie(id));
+  return res;
+}
+
+/** Deletes your board now, with every file, translation and history line. */
+export async function DELETE(req: NextRequest) {
+  const res = await answer(async () => {
+    await store().deleteSession((await getVisitor(req)).id);
+    return { ok: true };
+  });
+  if (res.ok) res.headers.append("set-cookie", sessionCookie("", 0));
   return res;
 }

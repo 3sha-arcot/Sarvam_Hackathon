@@ -49,7 +49,7 @@ test("two finishes at the same moment save one promise", async () => {
 });
 
 test("if saving fails, they can try again", async () => {
-  vi.spyOn(store(), "apply").mockRejectedValueOnce(new Error("Database: gone"));
+  vi.spyOn(store(), "commit").mockRejectedValueOnce(new Error("Database: gone"));
   await expect(finish()).rejects.toThrow("Database: gone");
   expect((await finish()).outcome).toBe("save_new_date");
 });
@@ -73,7 +73,7 @@ test("a result nobody was asked to check can't be changed", async () => {
 
 test("if saving a correction fails, they can try again", async () => {
   await finish({ ...wednesday, p: 0.6 });
-  vi.spyOn(store(), "apply").mockRejectedValueOnce(new Error("Database: gone"));
+  vi.spyOn(store(), "commit").mockRejectedValueOnce(new Error("Database: gone"));
   await expect(confirmCall(me.id, callId, wednesday)).rejects.toThrow("Database: gone");
   expect((await confirmCall(me.id, callId, wednesday)).outcome).toBe("save_new_date");
 });

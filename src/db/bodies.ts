@@ -2,13 +2,14 @@
 import { z } from "zod";
 import type { LinkProposal, TaskDraft } from "@/contracts/types";
 import { WEEKDAYS } from "@/core/dates";
+import { LANGS } from "@/core/languages";
 
 const line = (max: number) => z.string().trim().min(1).max(max);
 const day = z.iso.date();
 
 export const TodayBody = z.object({ date: day });
 export const DoneBody = z.object({ done: z.boolean() });
-export const AnswerBody = z.object({ text: line(300) });
+export const AnswerBody = z.object({ text: line(300), draftId: z.uuid().optional() });
 
 export const DraftBody = z.object({
   title: line(80),
@@ -34,3 +35,32 @@ export const LinkBody = z.object({
 
 /** Reads a task ID from the address. Anything else can't be one of ours. */
 export const taskId = (id: string) => z.uuid().parse(id);
+
+export const lang = z.enum(LANGS);
+/** A form's text field. An empty one counts as missing. */
+export const field = (form: FormData, name: string) => {
+  const value = form.get(name);
+  return typeof value === "string" && value.trim() ? value.trim() : null;
+};
+export const WorkspaceBody = z.union([
+  z.strictObject({ contactId: z.uuid(), lang }),
+  z.strictObject({ uiLang: lang.optional(), audioLang: lang.optional() }),
+]);
+export const CandidateBody = z.discriminatedUnion("do", [
+  z.object({
+    do: z.literal("accept"), version: z.int(), title: line(80), contactName: line(60), saidOn: day, due: day.nullable(),
+  }),
+  z.object({ do: z.literal("reject"), version: z.int() }),
+]);
+export const ManyBody = z.object({ text: line(8000), saidOn: day.nullable() });
+export const LanguageBody = z.object({ text: line(2000), from: lang.nullable(), to: z.union([lang, z.literal("roman"), z.literal("detect")]) });
+export const TranslateDocumentBody = z.union([
+  z.strictObject({ taskId: z.uuid(), to: lang }), z.strictObject({ sourceId: z.uuid(), from: lang, to: lang }),
+]);
+export const SpeakBody = z.object({ taskId: z.uuid(), lang });
+export const BriefingBody = z.object({ lang });
+export const QuestionBody = z.object({ question: line(200) });
+export const DecideBody = z.object({ approve: z.boolean() });
+export const FeedbackBody = z.object({ about: line(80), words: line(500), consent: z.literal(true) });
+/** Reads any of our own IDs from an address. */
+export const itemId = (id: string) => z.uuid().parse(id);

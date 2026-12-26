@@ -10,7 +10,10 @@
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run --passWithNoTests",
     "check": "node scripts/check.mjs",
-    "db:load": "node --env-file=.env.local scripts/load-schema.mjs"
+    "db:load": "node --env-file=.env.local scripts/load-schema.mjs",
+    "db:migrate": "node --env-file=.env.local scripts/load-schema.mjs --migrate",
+    "test:db": "node scripts/test-db.mjs",
+    "teammate:setup": "node --conditions=react-server --env-file=.env.local scripts/teammate.ts"
   },
   "dependencies": {
     "@sarvam/voice-agents-sdk": "^0.0.42",

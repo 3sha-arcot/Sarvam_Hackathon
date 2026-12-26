@@ -183,7 +183,7 @@ function Dress({ saved }: { saved: Saved }) {
   );
 }
 
-export const KEYS = [["N", "⌃⌥⌘K", "petKeyAdd"], ["D", "⌃⌥⌘D", "petKeyDone"], ["S", "⌃⌥⌘S", "petKeySnooze"], ["P", "⌃⌥⌘P", "petKeyPlay"], ["H", "⌃⌥⌘H", "petKeyHide"], ["Esc", "", "petKeyClose"]] as const;
+export const KEYS = [["N", "⌃⌥⌘K", "petKeyAdd"], ["D", "⌃⌥⌘D", "petKeyDone"], ["S", "⌃⌥⌘S", "petKeySnooze"], ["P", "⌃⌥⌘P", "petKeyPlay"], ["Z", "⌃⌥⌘Z", "petKeySleep"], ["H", "⌃⌥⌘H", "petKeyHide"], ["Esc", "", "petKeyClose"]] as const;
 export function Keys() {
   return (
     <table className="mt-2 w-full border-collapse text-start">

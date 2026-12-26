@@ -159,6 +159,7 @@ const COPY = {
   petKeyDone: ["The most urgent one is done", "सबसे ज़रूरी वाला हो गया"],
   petKeySnooze: ["10 more minutes", "10 मिनट और"],
   petKeyPlay: ["Tickle it", "गुदगुदी करें"],
+  petKeySleep: ["Put it to bed, or wake it", "सुलाएँ, या जगाएँ"],
   petKeyHide: ["Hide it, or call it back", "छिपाएँ, या वापस बुलाएँ"],
   petKeyClose: ["Close what it says", "इसकी बात बंद करें"],
 

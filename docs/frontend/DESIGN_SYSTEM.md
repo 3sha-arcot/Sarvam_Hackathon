@@ -75,6 +75,7 @@ One page of the same calendar, with a face. It lives on the board on wide screen
 - **The red rule holds.** Its strip turns red only when someone is waiting for *your* answer. When it's late it cries, in the usual colours.
 - It speaks at most four times about a reminder and twice about a promise, then stays quiet.
 - By itself it only talks. It never calls anyone or changes the board, and before it closes a promise it asks.
+- Left alone for 3 minutes (20 seconds at night) it makes a bed and sleeps in it, or in a jhoola if it hangs on its nail. It stays up while something is close or late, or while someone waits for your answer. **Z** sends it to bed at once, and then it sleeps until it has something to say.
 - With less motion, or "Nothing moves", it keeps its faces and loses its movement.
 - What it says is in `lines.ts`, in three voices. Labels are in `copy.ts` like everything else.
 

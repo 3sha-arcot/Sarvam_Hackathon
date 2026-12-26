@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 import type { AppState, Task } from "@/contracts/types";
-import { byTime, DAY, HOUR, indianDayStart, isNight, leftWords, MIN, moodFor, popsPassed, promisesOn, type Item } from "./mood";
+import { bedAfter, byTime, DAY, HOUR, indianDayStart, isNight, leftWords, MIN, moodFor, popsPassed, promisesOn, restFor, type Item } from "./mood";
 import { fill, say, VOICES } from "./lines";
 import { readWhen } from "./when";
 
@@ -57,6 +57,13 @@ test("says how long is left", () => {
 });
 test("knows when it's night in India", () => {
   expect(["23:30", "03:00", "06:00", "22:59"].map((t) => isNight(Date.parse(`2026-12-26T${t}:00+05:30`)))).toEqual([true, true, false, false]);
+});
+
+test("left alone it makes its bed, then sleeps in it, and sooner at night", () => {
+  expect([0, 179, 180, 182, 183, 9000].map((s) => restFor(s * 1000, false))).toEqual([null, null, "making", "making", "in", "in"]);
+  expect([19, 20, 23].map((s) => restFor(s * 1000, true))).toEqual([null, "making", "in"]);
+  expect(restFor(-5000, true)).toBeNull(); // the clock was set back
+  expect([0, 2999, 3000].map(bedAfter)).toEqual(["making", "making", "in"]); // when you send it
 });
 
 describe("a time in what you type", () => {

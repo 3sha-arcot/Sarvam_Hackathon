@@ -4,6 +4,7 @@ import type { Lang } from "@/contracts/extras";
 import { direction, isLang, normalizeLocale } from "@/core/languages";
 import { LangPicker } from "./LangPicker";
 import { htmlLanguage, MESSAGES, type Messages } from "./messages";
+import { REVIEW } from "./review";
 import { UI } from "./ui-words";
 
 const Context = createContext<Lang>("en-IN");
@@ -30,7 +31,7 @@ export function chooseUI(lang: Lang) {
 export const useChoice = () => useSyncExternalStore(listen, read, () => null);
 export function useWords() {
   const lang = useContext(Context);
-  return { lang, msg: MESSAGES[lang], words: UI[lang] };
+  return { lang, review: REVIEW[lang], msg: MESSAGES[lang], words: UI[lang] };
 }
 
 export function LocaleFrame({ children, saved }: { children: ReactNode; saved?: Lang }) {

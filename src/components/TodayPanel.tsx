@@ -10,7 +10,7 @@ import { useAttempt, useJob } from "./hooks";
 import { JobLine } from "./JobLine";
 import { htmlLanguage, MESSAGES } from "./messages";
 import { capability, normalizeLocale } from "@/core/languages";
-import { UI } from "./ui-words";
+import { useWords } from "./Locale";
 
 /** The one thing worth doing first, and why. It only points at the button. The board has the button. */
 export function TopBlocker({ state }: { state: AppState }) {
@@ -37,23 +37,23 @@ export function TopBlocker({ state }: { state: AppState }) {
 export function Briefing({ state, workspace }: { state: AppState; workspace: Workspace }) {
   const { busy, problem, attempt } = useAttempt();
   const [sound, setSound] = useState<{ audio: Artifact; of: string } | null>(null);
-  const words = UI[workspace.uiLang];
-  const text = briefText(briefFacts(state), workspace.uiLang === "hi-IN" ? "hi-IN" : "en-IN");
+  const { words, lang } = useWords();
+  const text = briefText(briefFacts(state), lang === "hi-IN" ? "hi-IN" : "en-IN");
   const speech = workspace.features.speech;
   const key = `${workspace.audioLang} ${text}`;
   const fresh = sound?.of === key ? sound.audio : null; // the board moved on, so the old sound is out of date
   return (
     <section aria-labelledby="short">
-      <h2 id="short" lang={htmlLanguage(workspace.uiLang)} className="text-lg font-bold">{words.short}</h2>
-      <p lang={workspace.uiLang === "hi-IN" ? "hi" : "en"} className="mt-1">{text}</p>
+      <h2 id="short" lang={htmlLanguage(lang)} className="text-lg font-bold">{words.short}</h2>
+      <p lang={lang === "hi-IN" ? "hi" : "en"} className="mt-1">{text}</p>
       {fresh ? (
         <div className="mt-3">
           <audio controls autoPlay src={fresh.url} className="w-full" />
           <p lang={htmlLanguage(fresh.language)} className="mt-1 text-sm text-soft">{fresh.sample ? "Sample: a beep, not a real voice." : fresh.text}</p>
         </div>
       ) : !capability(normalizeLocale(workspace.audioLang)!, "tts").documented
-        ? <p className="text-soft">{MESSAGES[workspace.uiLang].textOnly}</p> : speech.state !== "off" && (
-        <button className="button-line mt-3" disabled={!!busy} lang={htmlLanguage(workspace.uiLang)} onClick={() => void attempt("Making it…", async () => {
+        ? <p className="text-soft">{MESSAGES[lang].textOnly}</p> : speech.state !== "off" && (
+        <button className="button-line mt-3" disabled={!!busy} lang={htmlLanguage(lang)} onClick={() => void attempt("Making it…", async () => {
           setSound({ audio: await api<Artifact>("/api/media/briefing", { lang: workspace.audioLang }), of: key });
         })}>{busy || words.listen}</button>
       )}

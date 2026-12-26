@@ -25,7 +25,7 @@ interface Props {
 /** Speak, type or upload a promise, then check it. Nothing is saved until you say it's right. */
 export function AddPromise({ localized = false, today, read, save, onClose }: Props) {
   const id = useId();
-  const { lang, msg, words } = useWords();
+  const { lang, msg, words, review } = useWords();
   const [language, setLanguage] = useState<Lang>("hi-IN");
   const [automatic, setAutomatic] = useState(false);
   const [text, setText] = useState("");
@@ -74,7 +74,7 @@ export function AddPromise({ localized = false, today, read, save, onClose }: Pr
           {localized && <>
           <LangPicker value={language} label={msg.input} onPick={setLanguage} disabled={automatic || !!busy} />
           <label className="flex items-center gap-2"><input type="checkbox" disabled={!!busy} checked={automatic}
-            onChange={(e) => setAutomatic(e.target.checked)} /> <span lang="en">Auto</span></label>
+            onChange={(e) => setAutomatic(e.target.checked)} /> <span>{review.auto}</span></label>
           </>}
           <label className={label} htmlFor={`${id}-said`}>{msg.said}
             <input dir="auto" id={`${id}-said`} type="date" required max={today} value={saidOn}

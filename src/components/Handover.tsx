@@ -2,7 +2,8 @@
 import { useEffect, useState } from "react";
 import type { Artifact, JobView, Lang, Workspace } from "@/contracts/extras";
 import type { Task } from "@/contracts/types";
-import { htmlLanguage, MESSAGES } from "./messages";
+import { useWords } from "./Locale";
+import { htmlLanguage } from "./messages";
 import { LANGUAGES, capability, normalizeLocale } from "@/core/languages";
 import { api } from "./api";
 import { useAttempt, useJob } from "./hooks";
@@ -50,6 +51,7 @@ export function Handover({ task, lang: first, workspace }: { task: Task; lang: L
   const doc = useJob(() => {});
   const dub = useJob(() => {});
   const words = `${task.title}: ${task.answer}`;
+  const { msg } = useWords();
   const f = workspace.features;
   const tts = capability(normalizeLocale(lang)!, "tts").documented;
   const dubbing = capability(normalizeLocale(lang)!, "dubbing").documented;
@@ -86,7 +88,7 @@ export function Handover({ task, lang: first, workspace }: { task: Task; lang: L
           <button className="button" disabled={!!busy} onClick={() => void attempt("Translating…", async () => setText(await api("/api/language", { taskId: task.id, to: lang })))}>Translate</button>
         )}
         <button className="button-line" onClick={() => void navigator.clipboard.writeText(shown).then(() => setCopied(true), () => {})}>{copied ? "Copied" : "Copy the words"}</button>
-        {!tts && <p className="text-sm text-soft">{MESSAGES[workspace.uiLang].textOnly} · {LANGUAGES[lang].own}</p>}
+        {!tts && <p className="text-sm text-soft">{msg.textOnly} · {LANGUAGES[lang].own}</p>}
         {tts && f.speech.state !== "off" && !audio && (
           <button className="button-line" disabled={!!busy} onClick={() => void attempt("Making the sound…", async () => {
             const made = await api<{ audio: Artifact; back: string; warnings: string[] }>("/api/media/speak", { taskId: task.id, lang });

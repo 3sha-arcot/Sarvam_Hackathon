@@ -32,8 +32,9 @@ export function Board({ state, onAct, busy = false, fresh = [], extras }: {
   fresh?: string[];
   extras?: Extras;
 }) {
+  const { review } = useWords();
   if (state.tasks.length === 0) {
-    return <p className="text-soft">Nobody owes you anything yet. Add the first promise someone made you.</p>;
+    return <p className="text-soft">{review.blank}</p>;
   }
   const shown = chains(state).filter(({ tasks }) => !extras?.onlyTrouble || tasks.some((t) => inTrouble(state, t)));
   return (

@@ -15,6 +15,7 @@ export interface Snapshot {
   contacts: Contact[];
   tasks: Task[];
   promises: PromiseMade[];
+  createdAt?: string; // when the board was started, in real time
 }
 
 export type TaskEdit = Partial<Pick<Task, "status" | "due" | "nudgeOk" | "blockedBy" | "answer">>;

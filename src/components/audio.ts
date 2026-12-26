@@ -32,15 +32,33 @@ export function encodeWav(samples: Float32Array): Blob {
   return new Blob([v.buffer as ArrayBuffer], { type: "audio/wav" });
 }
 
+/** Reports how loud the microphone really is, about 30 times a second, until you call the result. */
+function listenTo(mic: MediaStream, onLevel: (rms: number) => void): () => void {
+  try {
+    const context = new AudioContext();
+    const ear = context.createAnalyser();
+    ear.fftSize = 1024;
+    context.createMediaStreamSource(mic).connect(ear);
+    const samples = new Float32Array(ear.fftSize);
+    const timer = setInterval(() => {
+      ear.getFloatTimeDomainData(samples);
+      onLevel(Math.sqrt(samples.reduce((sum, x) => sum + x * x, 0) / samples.length));
+    }, 33);
+    return () => { clearInterval(timer); void context.close(); };
+  } catch { return () => {}; } // recording matters more than the picture of it
+}
+
 /** Starts recording. Call the result to stop and get the sound. */
-export async function record(): Promise<() => Promise<Blob>> {
+export async function record(onLevel?: (rms: number) => void): Promise<() => Promise<Blob>> {
   const mic = await navigator.mediaDevices.getUserMedia({ audio: true });
+  const quiet = onLevel ? listenTo(mic, onLevel) : () => {};
   const recorder = new MediaRecorder(mic);
   const parts: Blob[] = [];
   recorder.ondataavailable = (e) => parts.push(e.data);
   const stopped = new Promise<void>((done) => { recorder.onstop = () => done(); });
   recorder.start();
   return async () => {
+    quiet();
     if (recorder.state !== "inactive") recorder.stop();
     await stopped;
     mic.getTracks().forEach((t) => t.stop());

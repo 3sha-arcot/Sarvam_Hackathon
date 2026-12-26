@@ -1,6 +1,8 @@
 "use client";
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { MAX_SECONDS, record, toWav } from "./audio";
+import { Icon } from "./icons";
+import { Level, useLevel } from "./Level";
 
 type Stage = "idle" | "asking" | "holding" | "tapped" | "saving";
 const LABEL: Record<Stage, string> = {
@@ -18,6 +20,7 @@ interface Props {
 /** Hold it like a walkie-talkie. A quick tap also works: it listens until the next tap. */
 export function HoldToSpeak({ disabled, maxSeconds = MAX_SECONDS, onSound, onProblem }: Props) {
   const [stage, setStage] = useState<Stage>("idle");
+  const { heard, push, clear } = useLevel();
   const now = useRef({ held: false, pressedAt: 0, stop: null as null | (() => Promise<Blob>), limit: 0, gone: false });
 
   useEffect(() => {
@@ -48,7 +51,8 @@ export function HoldToSpeak({ disabled, maxSeconds = MAX_SECONDS, onSound, onPro
     Object.assign(now.current, { held: true, pressedAt: performance.now() });
     setStage("asking");
     try {
-      const stop = await record();
+      clear();
+      const stop = await record(push);
       if (now.current.gone) return void stop();
       now.current.stop = stop;
       now.current.limit = window.setTimeout(finish, (maxSeconds - (maxSeconds > 60 ? 5 : 2)) * 1000);
@@ -71,13 +75,16 @@ export function HoldToSpeak({ disabled, maxSeconds = MAX_SECONDS, onSound, onPro
   const isKey = (e: KeyboardEvent) => e.key === " " || e.key === "Enter";
   const on = stage === "holding" || stage === "tapped";
   return (
-    <button type="button" disabled={disabled || stage === "saving"} className="button flex touch-none items-center justify-center gap-3 select-none"
-      onPointerDown={(e) => { e.currentTarget.setPointerCapture(e.pointerId); void press(); }}
-      onPointerUp={letGo} onPointerCancel={letGo} onContextMenu={(e) => e.preventDefault()}
-      onKeyDown={(e) => { if (isKey(e)) { e.preventDefault(); if (!e.repeat) void press(); } }}
-      onKeyUp={(e) => { if (isKey(e)) { e.preventDefault(); letGo(); } }}>
-      <span aria-hidden className={`-mt-1 size-3 rounded-full bg-current ${on ? "motion-safe:animate-ping" : "opacity-60"}`} />
-      <span aria-live="polite">{LABEL[stage]}</span>
-    </button>
+    <div className="flex flex-col gap-2">
+      <button type="button" disabled={disabled || stage === "saving"} className={`button min-h-16 w-full touch-none text-lg ${on ? "bg-thread! text-[#14273d]!" : ""}`}
+        onPointerDown={(e) => { e.currentTarget.setPointerCapture(e.pointerId); void press(); }}
+        onPointerUp={letGo} onPointerCancel={letGo} onContextMenu={(e) => e.preventDefault()}
+        onKeyDown={(e) => { if (isKey(e)) { e.preventDefault(); if (!e.repeat) void press(); } }}
+        onKeyUp={(e) => { if (isKey(e)) { e.preventDefault(); letGo(); } }}>
+        <Icon name="mic" size={24} />
+        <span aria-live="polite">{LABEL[stage]}</span>
+      </button>
+      {on && <Level heard={heard} max={maxSeconds} />}
+    </div>
   );
 }

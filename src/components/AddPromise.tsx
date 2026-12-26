@@ -5,6 +5,7 @@ import { problemIn } from "./api";
 import { toWav } from "./audio";
 import { Dialog } from "./Dialog";
 import { HoldToSpeak } from "./HoldToSpeak";
+import { Icon } from "./icons";
 import { DateLeaf, Leaf } from "./Leaf";
 import { useWords } from "./Locale";
 import { calendarDate, htmlLanguage } from "./messages";
@@ -70,27 +71,31 @@ export function AddPromise({ localized = false, today, read, save, onClose }: Pr
   return (
     <Dialog title={draft ? msg.review : words.add} onClose={onClose}>
       {!draft ? (
-        <form key="say" onSubmit={submitWords} className="flex flex-col gap-4">
-          {localized && <>
-          <LangPicker value={language} label={msg.input} onPick={setLanguage} disabled={automatic || !!busy} />
-          <label className="flex items-center gap-2"><input type="checkbox" disabled={!!busy} checked={automatic}
-            onChange={(e) => setAutomatic(e.target.checked)} /> <span>{review.auto}</span></label>
-          </>}
-          <label className={label} htmlFor={`${id}-said`}>{msg.said}
-            <input dir="auto" id={`${id}-said`} type="date" required max={today} value={saidOn}
-              onChange={(e) => setSaidOn(e.target.value)} className="field mt-1 font-normal" />
-          </label>
-          <p className="-mt-3 text-sm text-soft">“Kal” counts from this day, so for an old voice note, pick the day it was sent.</p>
+        <form key="say" onSubmit={submitWords} className="flex flex-col gap-5">
           <HoldToSpeak disabled={!!busy || !saidOn} onProblem={setProblem} onSound={(audio) => understand({ audio, name: "speech.wav" })} />
-          <label className={`button-line has-focus-visible:outline-3 ${busy || !saidOn ? "pointer-events-none opacity-50" : ""}`}>{msg.upload}
-            <input type="file" accept="audio/*,.opus,.ogg,.m4a" className="sr-only" disabled={!!busy || !saidOn}
-              onChange={(e) => { const file = e.target.files?.[0]; e.target.value = ""; if (file) void upload(file); }} />
-          </label>
-          <label className={label} htmlFor={`${id}-text`}>{msg.type}
-            <textarea dir="auto" lang={automatic ? undefined : htmlLanguage(language)} id={`${id}-text`} rows={2} maxLength={1000} value={text} onChange={(e) => setText(e.target.value)}
-              placeholder="Carpenter: cabinet budhvaar tak pakka" className="field mt-1 resize-none font-normal" />
-          </label>
-          <button className={text.trim() ? "button" : "button-line"} disabled={!!busy || !text.trim() || !saidOn}>{msg.read}</button>
+          <div className="flex flex-col gap-2.5">
+            <label className={label} htmlFor={`${id}-text`}>{msg.type}
+              <textarea dir="auto" lang={automatic ? undefined : htmlLanguage(language)} id={`${id}-text`} rows={2} maxLength={1000} value={text} onChange={(e) => setText(e.target.value)}
+                placeholder="Carpenter: cabinet budhvaar tak pakka" className="field mt-1 resize-none font-normal" />
+            </label>
+            <div className="flex flex-wrap gap-2.5">
+              <button className={`${text.trim() ? "button" : "button-line"} flex-1`} disabled={!!busy || !text.trim() || !saidOn}>{msg.read}</button>
+              <label className={`button-line flex-1 has-focus-visible:outline-3 ${busy || !saidOn ? "is-off pointer-events-none" : ""}`}><Icon name="wave" />{msg.upload}
+                <input type="file" accept="audio/*,.opus,.ogg,.m4a" className="sr-only" disabled={!!busy || !saidOn}
+                  onChange={(e) => { const file = e.target.files?.[0]; e.target.value = ""; if (file) void upload(file); }} />
+              </label>
+            </div>
+          </div>
+          <div className="grid gap-4 border-t border-line pt-4 sm:grid-cols-2">
+            <label className={label} htmlFor={`${id}-said`}>{msg.said}
+              <input dir="auto" id={`${id}-said`} type="date" required max={today} value={saidOn}
+                onChange={(e) => setSaidOn(e.target.value)} className="field mt-1 font-normal" />
+            </label>
+            {localized && <LangPicker value={language} label={msg.input} onPick={setLanguage} disabled={automatic || !!busy} />}
+            <p className="text-sm text-soft">“Kal” counts from this day, so for an old voice note, pick the day it was sent.</p>
+            {localized && <label className="flex items-start gap-3"><input type="checkbox" className="check" disabled={!!busy} checked={automatic}
+              onChange={(e) => setAutomatic(e.target.checked)} /> <span className="text-sm leading-6">{review.auto}</span></label>}
+          </div>
         </form>
       ) : (
         <form key="check" onSubmit={submitDraft} className="flex flex-col gap-4">
@@ -100,7 +105,7 @@ export function AddPromise({ localized = false, today, read, save, onClose }: Pr
               <span className="text-soft">{msg.said} <bdi>{calendarDate(draft.saidOn, lang)}</bdi></span></p>
           </div>
           {draft.localizedEvidence && (
-            <div className="rounded-lg bg-paper p-3">
+            <div className="sheet px-4 pt-4 pb-3">
               <strong>{msg.original}</strong>
               <p className="whitespace-pre-wrap" dir="auto" lang={draft.localizedEvidence.originalLocale ?? undefined}>{draft.localizedEvidence.originalText}</p>
               {draft.localizedEvidence.canonicalText && <details><summary>{msg.translation} · English</summary>
@@ -120,7 +125,7 @@ export function AddPromise({ localized = false, today, read, save, onClose }: Pr
               onChange={(e) => edit({ due: e.target.value || null })} className="field mt-1 font-normal" />
           </label>
           {!draft.due && <p className="-mt-3 text-sm text-soft">{lang === "en-IN" ? "They didn’t give a clear day. Leave it empty and we’ll ask them." : msg.noDate}</p>}
-          <div className="grid grid-cols-2 gap-2">
+          <div className="grid gap-2.5 min-[22rem]:grid-cols-2">
             <button type="button" className="button-line" disabled={!!busy} onClick={() => setDraft(null)}>{msg.back}</button>
             <button className="button" disabled={!!busy}>{msg.save}</button>
           </div>

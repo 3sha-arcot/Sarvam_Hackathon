@@ -25,7 +25,7 @@ export function StartOwn() {
       {asking && (
         <Dialog title="Start your own board?" onClose={() => setAsking(false)}>
           <p className="mb-5">You get an empty board that follows today’s real date. The sample board you opened is deleted.</p>
-          <div className="grid grid-cols-2 gap-2">
+          <div className="grid gap-2.5 min-[22rem]:grid-cols-2">
             <button className="button-line" onClick={() => setAsking(false)}>Not now</button>
             <button className="button" disabled={!!busy} onClick={() => void start()}>Start fresh</button>
           </div>

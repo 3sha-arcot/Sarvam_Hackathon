@@ -7,7 +7,9 @@ import { briefFacts, briefText } from "@/core/brief";
 import { impacts } from "@/core/impact";
 import { api } from "./api";
 import { useAttempt, useJob } from "./hooks";
+import { Icon } from "./icons";
 import { JobLine } from "./JobLine";
+import { Player } from "./Player";
 import { htmlLanguage, MESSAGES } from "./messages";
 import { capability, normalizeLocale } from "@/core/languages";
 import { useWords } from "./Locale";
@@ -20,15 +22,15 @@ export function TopBlocker({ state }: { state: AppState }) {
   const n = top.downstream.length;
   const later = n - top.direct.length;
   return (
-    <section aria-label="What to do first" className="border-l-4 border-foreground pl-4">
-      <h2 className="text-xl leading-tight font-bold">
+    <section aria-label="What to do first" className="max-w-3xl">
+      <h2 className="title text-[clamp(1.95rem,3.9vw,3.4rem)]! leading-[0.98]!">
         {top.yours ? "One answer from you" : top.kind === "loop" ? "People waiting for each other" : root.title} is holding up {n} {n === 1 ? "task" : "tasks"}.
       </h2>
-      <p className="mt-1 text-soft">
+      <p className="mt-2.5 text-soft">
         {state.tasks.filter((t) => top.downstream.includes(t.id)).map((t) => t.title).join(", ")}.{" "}
         {later > 0 && `${top.direct.length} can go on after that, and ${later} may follow. `}{top.overdue > 0 && `${top.overdue} already past the promised day.`}
       </p>
-      <a href={`#task-${root.id}`} className="mt-1 inline-block font-semibold underline underline-offset-4">Go to {root.title}</a>
+      <a href={`#task-${root.id}`} className="link mt-2 inline-flex min-h-11 items-center gap-2 font-semibold"><span className="pt-1">Go to {root.title}</span><Icon name="down" size={18} /></a>
     </section>
   );
 }
@@ -43,19 +45,19 @@ export function Briefing({ state, workspace }: { state: AppState; workspace: Wor
   const key = `${workspace.audioLang} ${text}`;
   const fresh = sound?.of === key ? sound.audio : null; // the board moved on, so the old sound is out of date
   return (
-    <section aria-labelledby="short">
-      <h2 id="short" lang={htmlLanguage(lang)} className="text-lg font-bold">{words.short}</h2>
-      <p lang={lang === "hi-IN" ? "hi" : "en"} className="mt-1">{text}</p>
+    <section aria-labelledby="short" className="sheet torn px-5 pt-7 pb-5">
+      <h2 id="short" lang={htmlLanguage(lang)} className="headline text-2xl">{words.short}</h2>
+      <p lang={lang === "hi-IN" ? "hi" : "en"} className="mt-1.5">{text}</p>
       {fresh ? (
         <div className="mt-3">
-          <audio controls autoPlay src={fresh.url} className="w-full" />
+          <Player autoPlay src={fresh.url} label={words.short} />
           <p lang={htmlLanguage(fresh.language)} className="mt-1 text-sm text-soft">{fresh.sample ? "Sample: a beep, not a real voice." : fresh.text}</p>
         </div>
       ) : !capability(normalizeLocale(workspace.audioLang)!, "tts").documented
         ? <p className="text-soft">{MESSAGES[lang].textOnly}</p> : speech.state !== "off" && (
         <button className="button-line mt-3" disabled={!!busy} lang={htmlLanguage(lang)} onClick={() => void attempt("Making it…", async () => {
           setSound({ audio: await api<Artifact>("/api/media/briefing", { lang: workspace.audioLang }), of: key });
-        })}>{busy || words.listen}</button>
+        })}><Icon name="wave" />{busy || words.listen}</button>
       )}
       <p role="alert" className="mt-2 text-sm font-semibold empty:hidden">{problem}</p>
     </section>
@@ -91,8 +93,8 @@ export function Teammate({ state, workspace, onUse }: {
   return (
     <section aria-labelledby="mate" className="flex flex-col gap-3">
       <div>
-        <h2 id="mate" className="text-lg font-bold">Plan my day</h2>
-        <p className="text-soft">{works === "off" ? `${why} ${instead}`
+        <h2 id="mate" className="headline text-2xl">Plan my day</h2>
+        <p className="mt-1 text-soft">{works === "off" ? `${why} ${instead}`
           : "An agent on Sarvam Managed Agents reads your open tasks and drafts what to do. It can’t call, message or change anything."}</p>
       </div>
       {works !== "off" && !(job && job.waitMs > 0) && (
@@ -103,7 +105,7 @@ export function Teammate({ state, workspace, onUse }: {
       )}
       {job && (job.waitMs > 0 || job.problem) && <JobLine job={job} onStop={() => void stop()} />}
       {got && (
-        <div className="flex flex-col gap-3 rounded-xl bg-paper p-4">
+        <div className="sheet flex flex-col gap-3 p-5">
           <p className="text-sm text-soft">{got.sample ? "Sample: made by our own planner. No agent was asked." : "Suggested by the agent, checked against your board."}
             {!got.fresh && " Your board has changed since, so ask again."}</p>
           <ol className="flex flex-col gap-2">
@@ -113,11 +115,11 @@ export function Teammate({ state, workspace, onUse }: {
             {got.plan.actions.length === 0 && <li>It had nothing useful to add.</li>}
           </ol>
           {got.fresh && got.plan.drafts.filter((d) => d.state === "pending").map((d) => (
-            <div key={d.id} className="border-t border-foreground/15 pt-3">
+            <div key={d.id} className="border-t border-line pt-3">
               <p className="text-sm font-semibold">Draft for {title(d.taskId)}</p>
               <p>{d.text}</p>
               {d.warnings.map((w) => <p key={w} className="text-sm font-semibold">{w}</p>)}
-              <div className="mt-2 flex flex-wrap gap-2">
+              <div className="mt-2.5 flex flex-wrap gap-2.5">
                 {d.kind === "answer" ? <button className="button" disabled={!!busy} onClick={() => onUse(d)}>Check and edit it</button>
                   : <button className="button" disabled={!!busy} onClick={() => void drop(d, true)}>Keep it</button>}
                 <button className="button-line" disabled={!!busy} onClick={() => void drop(d, false)}>Not this one</button>
@@ -139,10 +141,10 @@ export function ToCheck({ state, inbox }: { state: AppState; inbox: number }) {
   if (asks.length + inbox === 0) return null;
   return (
     <section aria-labelledby="check">
-      <h2 id="check" className="text-lg font-bold">Waiting for your yes or no</h2>
-      <ul className="mt-1 flex flex-col gap-1">
-        {inbox > 0 && <li><Link href="/inbox" className="underline underline-offset-4">{inbox} found in your inbox</Link></li>}
-        {asks.map((t) => <li key={t.id}><a href={`#task-${t.id}`} className="underline underline-offset-4">{t.title}</a>
+      <h2 id="check" className="headline text-2xl">Waiting for your yes or no</h2>
+      <ul className="mt-2 flex flex-col divide-y divide-line border-y border-line">
+        {inbox > 0 && <li className="pt-3 pb-2"><Link href="/inbox" className="link font-semibold">{inbox} found in your inbox</Link></li>}
+        {asks.map((t) => <li key={t.id} className="pt-3 pb-2"><a href={`#task-${t.id}`} className="link font-semibold">{t.title}</a>
           <span className="text-soft">{state.plan[t.id] === "hand_back" ? ", you decide" : ", is it done?"}</span></li>)}
       </ul>
     </section>

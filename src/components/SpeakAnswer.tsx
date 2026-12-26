@@ -4,6 +4,8 @@ import type { Proposal } from "@/contracts/extras";
 import { api } from "./api";
 import { HoldToSpeak } from "./HoldToSpeak";
 import { useAttempt } from "./hooks";
+import { Icon } from "./icons";
+import { Player } from "./Player";
 
 /** Say it the way it comes to you. Sarvam Dictate writes it up, and you check it before anything is sent. */
 export function SpeakAnswer({ taskId, label, disabled, onDraft }: {
@@ -24,9 +26,9 @@ export function SpeakAnswer({ taskId, label, disabled, onDraft }: {
   if (!open) {
     return (
       <>
-        <button type="button" className="button-line" disabled={disabled} onClick={() => setOpen(true)}>{label}</button>
+        <button type="button" className="button-line" disabled={disabled} onClick={() => setOpen(true)}><Icon name="mic" />{label}</button>
         {sound && <div><p className="text-sm text-soft">What you said. It’s only in this browser, until you close the page.</p>
-          <audio controls src={sound} aria-label="Your recording" className="mt-1 w-full" /></div>}
+          <div className="mt-1.5"><Player src={sound} label="Your recording" /></div></div>}
       </>
     );
   }

@@ -140,6 +140,18 @@ describe("languages", () => {
   ])("sees the no in %s", (to) => expect(lost("Don't put 2 near the sink.", to)).toEqual([]));
   it.each(["Sink பக்கத்துல 2 வைங்க.", "Sink దగ్గర 2 పెట్టండి.", "Sink-जवळ 2 ठेवा."])("sees that the no is gone in %s", (to) =>
     expect(lost("Don't put 2 near the sink.", to)).toHaveLength(1));
+  it.each([ // what Sarvam really answered on 26 December 2026. The Bengali "নয়" ends in a letter that can be typed in two ways.
+    "Two switches near the fridge, none near the sink.", "The paint hasn’t come yet.", "सिंक के पास स्विच न लगाएँ।", "ফ্রিজের কাছে দুটো সুইচ, সিঙ্কের কাছে ন\u09df।", "ফ্রিজের কাছে দুটো সুইচ, সিঙ্কের কাছে ন\u09af\u09bc।", "Fridge பக்கத்துல ரெண்டு switches, sink பக்கத்துல ஒண்ணு இல்ல.",
+  ])("sees the no in %s", (to) => expect(lost("Fridge ke paas do switch, sink ke paas nahi.", to)).toEqual([]));
+  it.each([
+    ["फ्रिज के पास दो स्विच, सिंक के पास नहीं।", 0], ["फ्रिज के पास दो स्विच, सिंक के पास।", 1],
+  ])("looks for the no in the way back, because it can't know the word in Nepali: %s", async (back, warnings) => {
+    net.mockImplementation(async (url, init) => json(String(url).endsWith("text-lid") ? { language_code: "hi-IN" }
+      : String(url).endsWith("transliterate") ? { transliterated_text: "फ्रिज के पास दो स्विच, सिंक के पास नहीं" }
+        : { translated_text: JSON.parse(init.body as string).target_language_code === "hi-IN" ? back : "फ्रिज नजिक दुईवटा स्विचहरू, सिङ्क नजिक होइन।" }));
+    expect((await translateExactly("Fridge ke paas do switch, sink ke paas nahi", "ne-IN")).warnings).toHaveLength(warnings);
+  });
+  it("doesn't take a letter inside a word for a no", () => expect(lost("sink ke paas mat lagana", "सिंक के पास नल नया लगाना")).toHaveLength(1));
   it("passes on an instruction in its own letters, with the literal model, and turns it back", async () => {
     net.mockImplementation(async (url) => json(String(url).endsWith("text-lid") ? { language_code: "hi-IN" }
       : String(url).endsWith("transliterate") ? { transliterated_text: "सिंक के पास मत लगाना" } : { translated_text: "ಸಿಂಕ್ ಬಳಿ ಬೇಡ" }));

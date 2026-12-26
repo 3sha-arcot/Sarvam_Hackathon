@@ -4,7 +4,7 @@ import type { Candidate, Source } from "@/contracts/extras";
 import type { AppState, Task } from "@/contracts/types";
 import type { Snapshot } from "@/core/changes";
 import type { Found } from "@/understand/multi-draft";
-import { fileType, isLocked, pdfPages } from "@/understand/upload";
+import { fileType, isLocked, pdfPages, withoutHidden } from "@/understand/upload";
 import { addTask } from "./apply";
 import { UserError } from "./errors";
 import { add, all, byKey, commit, edit, hash, newId, one, stale, type Of } from "./items";
@@ -20,9 +20,11 @@ const KINDS: Record<string, Source["kind"]> = { "application/pdf": "document", "
 export async function addFile(sessionId: string, file: Blob, allowed: RegExp, saidOn: string | null): Promise<Of<"source">> {
   if (file.size === 0) throw new UserError(400, "That file is empty.");
   if (file.size > MAX_BYTES) throw new UserError(413, "That file is too big. Please keep it under 4 MB.");
-  const bytes = new Uint8Array(await file.arrayBuffer());
-  const mime = fileType(bytes);
+  const sent = new Uint8Array(await file.arrayBuffer());
+  const mime = fileType(sent);
   if (!mime || !allowed.test(mime)) throw new UserError(415, "We can't open that kind of file.");
+  const bytes = withoutHidden(sent, mime); // a photo can say where you live
+  if (!bytes) throw new UserError(422, "That picture is damaged. Please try another copy, or a screenshot of it.");
   if (mime === "application/pdf") {
     if (isLocked(bytes)) throw new UserError(422, "That PDF has a password. Please save a copy without one.");
     if ((pdfPages(bytes) ?? 1) > 10) throw new UserError(413, "That PDF is too long. Please keep it to 10 pages.");

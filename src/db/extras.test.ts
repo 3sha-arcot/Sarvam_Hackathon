@@ -25,6 +25,7 @@ import * as speakRoute from "@/app/api/media/speak/route";
 import * as memoryRoute from "@/app/api/memory/route";
 import * as sessionRoute from "@/app/api/session/route";
 import * as calendarRoute from "@/app/api/tasks/[id]/calendar/route";
+import * as photoRoute from "@/app/api/tasks/[id]/photo/route";
 import * as historyRoute from "@/app/api/tasks/[id]/history/route";
 import * as answerRoute from "@/app/api/tasks/[id]/answer/route";
 import * as teammateRoute from "@/app/api/teammate/route";
@@ -172,6 +173,27 @@ describe("speaking your answer", () => {
     const theirs = (await me.now()).tasks.find((t) => t.owner === "contact")!;
     expect((await me.call(dictateRoute.POST, { body: form({ taskId: theirs.id, audio: audio() }) })).status).toBe(409);
     expect((await me.call(dictateRoute.POST, { body: form({ taskId: task.id, audio: new File([new Uint8Array(1_300_000)], "a.wav") }) })).status).toBe(413);
+  });
+});
+
+describe("a photo of the work", () => {
+  const png = (words: string) => {
+    const chunk = (kind: string, body: string) => [0, 0, 0, body.length, ...new TextEncoder().encode(kind + body), 0, 0, 0, 0];
+    return new File([new Uint8Array([0x89, 0x50, 0x4e, 0x47, 13, 10, 26, 10, ...chunk("tEXt", words), ...chunk("IDAT", "x"), ...chunk("IEND", "")])], "a.png");
+  };
+  it("is kept once in the history, without its hidden details, and finishes nothing", async () => {
+    const task = (await me.now()).tasks[0];
+    const add = () => me.call(photoRoute.POST, { params: { id: task.id }, body: form({ file: png("taken at my house") }) }).then((r) => r.json());
+    await add();
+    const photos = (await add()).filter((e: { type: string }) => e.type === "photo_added");
+    expect(photos).toHaveLength(1);
+    expect((await me.now()).tasks[0].status).toBe("open");
+    const file = await me.call(sourceRoute.GET, { params: { id: photos[0].evidence[0].sourceId } });
+    expect(await file.text()).not.toContain("my house");
+  });
+  it("can't be put on someone else's task", async () => {
+    const theirs = (await (await visitor()).now()).tasks[0];
+    expect((await me.call(photoRoute.POST, { params: { id: theirs.id }, body: form({ file: png("") }) })).status).toBe(404);
   });
 });
 

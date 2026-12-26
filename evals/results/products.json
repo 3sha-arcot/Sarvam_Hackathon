@@ -1,0 +1,76 @@
+{
+ "name": "products",
+ "at": "2026-12-26T08:34:20.293Z",
+ "commit": "eef9905f846d5714b481785eff2640af4634a32c",
+ "changed": true,
+ "live": true,
+ "node": "v24.4.1",
+ "models": [
+  "Bulbul (text to speech)",
+  "Saaras (speech to text)",
+  "Prism and Sarvam 105B",
+  "Mayura (translation)",
+  "Dictate",
+  "Token Factory (EmbeddingGemma)",
+  "Document AI (reading)",
+  "Document AI (translation)",
+  "Managed Agents (not Indus Cowork)"
+ ],
+ "by": "Every example was written by Claude",
+ "rows": [
+  {
+   "name": "Bulbul (text to speech)",
+   "ok": true,
+   "seconds": 0.864,
+   "said": "78994 bytes of MP3"
+  },
+  {
+   "name": "Saaras (speech to text)",
+   "ok": true,
+   "seconds": 1.178,
+   "said": "Pehla switch fridge ke paas lagaiye, cabinet budhwar tak pakka."
+  },
+  {
+   "name": "Prism and Sarvam 105B",
+   "ok": true,
+   "seconds": 0.62,
+   "said": "blocked 0.86, waiting for Electrician"
+  },
+  {
+   "name": "Mayura (translation)",
+   "ok": true,
+   "seconds": 0.677,
+   "said": "First switch fridge ಪಕ್ಕದಲ್ಲಿ ಇರುತ್ತೆ."
+  },
+  {
+   "name": "Dictate",
+   "ok": true,
+   "seconds": 1.373,
+   "said": "पहला switch fridge के पास लगाइए, cabinet बुधवार तक पक्का।"
+  },
+  {
+   "name": "Token Factory (EmbeddingGemma)",
+   "ok": true,
+   "seconds": 0.232,
+   "said": "same work 0.96, different work 0.81"
+  },
+  {
+   "name": "Document AI (reading)",
+   "ok": true,
+   "seconds": 4.504,
+   "said": "4 lines, 4 with a place on the page"
+  },
+  {
+   "name": "Document AI (translation)",
+   "ok": true,
+   "seconds": 9.407,
+   "said": "A file to download"
+  },
+  {
+   "name": "Managed Agents (not Indus Cowork)",
+   "ok": false,
+   "seconds": 0.014,
+   "said": "Sarvam teammate off"
+  }
+ ]
+}

@@ -12,8 +12,8 @@ Read in Sarvam's docs and **tried with a real key on 26 December 2026**, except 
 | Token Factory | `POST /v2/embeddings`, `embeddinggemma-2`, 768 numbers | [embed.ts](../../src/understand/embed.ts) | Really, 26 Dec |
 | Dictate | `POST /v2/dictate`, `dictate-v1` | [dictate.ts](../../src/understand/dictate.ts) | Really, 26 Dec |
 | Bulbul | `POST /text-to-speech`, `bulbul:v4-flash`, MP3 | [tts.ts](../../src/voice/tts.ts) | Really, 26 Dec |
-| Content Studio | `POST /dubbing/jobs`, upload, `/start`, `/live-status`, `/export-status` | [dubbing.ts](../../src/voice/dubbing.ts) | Really, 26 Dec, with a sound clip. A video not yet |
-| Saaras, long recordings | Batch jobs with speaker labels | [meeting.ts](../../src/understand/meeting.ts) | **Made-up answers only** |
+| Content Studio | `POST /dubbing/jobs`, upload, `/start`, `/live-status`, `/export-status` | [dubbing.ts](../../src/voice/dubbing.ts) | Really, 26 Dec, with sound and with a 10-second video |
+| Saaras, long recordings | Batch jobs with speaker labels | [meeting.ts](../../src/understand/meeting.ts) | Really, 26 Dec, with 37 seconds. Two similar computer voices got one label |
 | Managed Agents | `https://chat.sarvamclaw.sarvam.ai`, `/v1/conversations`, `/v1/responses` | [teammate.ts](../../src/understand/teammate.ts) | **Made-up answers only** |
 | Voice Agents, Saaras, Prism, 105B | As in [SARVAM.md](../SARVAM.md) | Phase 4 | Really, 26 Dec |
 
@@ -27,6 +27,8 @@ Read in Sarvam's docs and **tried with a real key on 26 December 2026**, except 
 
 ## Easy to get wrong
 
+- **A call's recording** took about 100 seconds to appear. Until then it's a 404, so the app says it isn't ready.
+- **Prism reads what you show it.** Asked for the day in a heading, it gave the day of the line below. We now show it only the one line.
 - **Odia** is `od-IN` for speech, Bulbul and translation, but `or-IN` for Dictate, dubbing and Document AI. `forDocs` in `languages.ts` changes it.
 - **Managed Agents** takes `Authorization: Bearer` and `X-Panja-Origin: managed_agents`, not the usual key header.
 - **Dubbing** copies voices when there is more than one speaker, whatever we ask for. So we always say there is one.

@@ -8,7 +8,7 @@ import { getVisitor } from "@/db/session";
 import { requireExtras, store } from "@/db/store";
 import { explain, paid } from "@/db/usage";
 import { callId } from "@/voice/bodies";
-import { clipOf } from "@/voice/clip";
+import { clipOf, NotReady } from "@/voice/clip";
 
 /** The few seconds of a voice call with the words we saved. Made once, only when you ask. */
 export const POST = (req: NextRequest, ctx: RouteContext<"/api/calls/[id]/clip">) => answer(async (): Promise<Artifact> => {
@@ -23,7 +23,10 @@ export const POST = (req: NextRequest, ctx: RouteContext<"/api/calls/[id]/clip">
   const kept = await byKey(who.sessionId, "artifact", key);
   if (kept) return show(kept.id);
   const bytes = await paid(who, "clip", 1, () => clipOf(call.interactionId!, quote, language))
-    .catch((err) => { throw explain(err, "The quote is still here to read."); });
+    .catch((err) => {
+      if (err instanceof NotReady) throw new UserError(409, "The recording isn't ready yet. It takes a couple of minutes after a call. The quote is here to read.");
+      throw explain(err, "The quote is still here to read.");
+    });
   if (!bytes) throw new UserError(404, "We couldn't find the exact moment in the recording, so we won't guess. The quote is still here to read.");
   const id = newId();
   await store().putFile(who.sessionId, { id, mime: "audio/wav", bytes });

@@ -6,8 +6,8 @@
   --foreground: #14273d;
   --paper: #ffffff;
   --soft: #4c6072;
-  --blank: #6b807d; /* the strip on a page with no date */
-  --faint: #8fa39f; /* the word "kal" on that page */
+  --blank: #5c706c; /* the strip on a page with no date */
+  --faint: #768b86; /* the word "kal" on that page */
   --red: #c4202f; /* only for "it's you" */
 }
 

@@ -1,28 +1,27 @@
 # Where the expansion stands
 
-**26 December 2026**, branch `a/E1-sarvam-expansion`, started from `acdb194`. Not merged and not deployed.
+**26 December 2026.** The first part is merged and live, in PR #36 and #37. The live site has the new features switched off, because its database doesn't have the new tables. The rest is on `a/E3-finish-the-plan`, not merged.
 
-**Tried with a real key:** Document AI, translation, embeddings, Dictate, Bulbul, dubbing a sound clip, Voice Agents, Saaras, Prism and 105B. **Not yet:** dubbing a video, and the hosted teammate.
+**Tried with a real key:** Document AI, translation, embeddings, Dictate, Bulbul, dubbing sound and video, Voice Agents, Saaras, Prism and 105B. **Not yet:** the hosted teammate, which needs its own key.
 
 | State | Cards | Means |
 |---|---|---|
-| `VERIFIED_LIVE` | 30 | Works with real Sarvam calls |
-| `VERIFIED` | 68 | Done and checked, and it needs nothing live |
-| `TESTED_FAKE` | 9 | Built and tested with made-up answers from Sarvam. Its live test is still to do |
-| `PARTLY` | 55 | Some of it is done. The note says what is missing |
+| `VERIFIED_LIVE` | 48 | Works with real Sarvam calls |
+| `VERIFIED` | 75 | Done and checked, and it needs nothing live |
+| `TESTED_FAKE` | 7 | Built and tested with made-up answers from Sarvam. Its live test is still to do |
+| `PARTLY` | 32 | Some of it is done. The note says what is missing |
 | `BLOCKED` | 25 | Can't go on without a key, an account, a person or the team |
-| `NOT_APPLICABLE` | 3 | We chose not to |
-| `NOT_STARTED` | 1 | Not begun |
+| `NOT_APPLICABLE` | 4 | We chose not to |
+| `NOT_STARTED` | 0 | Not begun |
 
 Only `VERIFIED` and `VERIFIED_LIVE` cards are ticked in the [master plan](../KAL_PAKKA_SARVAM_MASTER_PLAN.md).
 
 ## To carry on
 
-1. Try dubbing a video: `evals/products.ts clip.mp4`, with a short clip that may be shared. About ₹40 a minute.
-2. Add `SARVAM_AGENT_KEY`, then run `npm run teammate:setup` once, and `evals/products.ts` again.
+1. Add `SARVAM_AGENT_KEY`, then run `npm run teammate:setup` once, and `evals/products.ts` again.
+2. Add the three Supabase settings, run `npm run db:migrate`, set `DB_EXTRAS=1`, and try it on a preview link before the live one.
 3. Have someone who speaks each language read what `evals/languages.ts` prints.
-4. Make one voice call with a person and a phone.
-5. Run `npm run db:migrate`, set `DB_EXTRAS=1`, and try it on a preview link before the live one.
+4. Make one voice call with a person and a phone, and let five people try the app.
 
 ## Every card
 
@@ -34,7 +33,7 @@ Only `VERIFIED` and `VERIFIED_LIVE` cards are ticked in the [master plan](../KAL
 | G03 | `VERIFIED` | `npm ci` and `npm run check` pass from a clean clone. Live smoke test: no key |
 | G04 | `PARTLY` | Baseline is `acdb194`. No screenshots of it were kept |
 | G05 | `VERIFIED` | Done |
-| G06 | `PARTLY` | Every product but Managed Agents was probed |
+| G06 | `PARTLY` | Every product but Managed Agents was tried |
 | G07 | `VERIFIED` | Done |
 | G08 | `VERIFIED` | Tests fail if sample mode touches the network. Every sample is labelled on screen |
 | G09 | `VERIFIED` | Done |
@@ -60,7 +59,7 @@ Only `VERIFIED` and `VERIFIED_LIVE` cards are ticked in the [master plan](../KAL
 | DB01 | `VERIFIED` | Tested on a real Postgres and in memory |
 | DB02 | `VERIFIED` | Tested on a real Postgres and in memory |
 | DB03 | `VERIFIED` | Tested on a real Postgres and in memory |
-| DB04 | `PARTLY` | Files sit in Postgres, scoped to the board. Photos keep their hidden details, such as place |
+| DB04 | `VERIFIED` | Files sit in Postgres, scoped to the board, with no public link. A photo's hidden details are removed. A PDF keeps its own |
 | DB05 | `PARTLY` | Deletes everything on our side. We can't delete what Sarvam keeps |
 | DB06 | `VERIFIED` | Tested on a real Postgres and in memory |
 | ARC04 | `VERIFIED` | [CONTRACTS.md](../CONTRACTS.md), section 7 |
@@ -70,10 +69,10 @@ Only `VERIFIED` and `VERIFIED_LIVE` cards are ticked in the [master plan](../KAL
 | DOC04 | `VERIFIED_LIVE` | Read a real photo and a quotation |
 | DOC05 | `VERIFIED_LIVE` | Read a real photo and a quotation |
 | DOC06 | `VERIFIED_LIVE` | Read a real photo and a quotation |
-| DOC07 | `PARTLY` | You accept one line at a time. There is no "accept these" |
+| DOC07 | `VERIFIED` | Tick several clear promises and save them together. Unclear ones are still one at a time |
 | DOC08 | `VERIFIED_LIVE` | Read a real photo and a quotation |
 | DOC09 | `VERIFIED_LIVE` | Read a real photo and a quotation |
-| DOC10 | `PARTLY` | No handwritten sample yet |
+| DOC10 | `PARTLY` | Photo, PDF quotation, translated page, and a note in a handwriting font, all live. No real handwriting, and the cost isn't measured |
 | LANG01 | `VERIFIED_LIVE` | All 11 answered. No native speaker has read it |
 | LANG02 | `VERIFIED_LIVE` | All 11 answered. No native speaker has read it |
 | LANG03 | `VERIFIED_LIVE` | All 11 answered. No native speaker has read it |
@@ -82,36 +81,36 @@ Only `VERIFIED` and `VERIFIED_LIVE` cards are ticked in the [master plan](../KAL
 | LANG06 | `VERIFIED_LIVE` | All 11 answered. No native speaker has read it |
 | LANG07 | `VERIFIED_LIVE` | All 11 answered. No native speaker has read it |
 | LANG08 | `TESTED_FAKE` | Tests: `written-days.test.ts`, `both.test.ts`, `call-words.test.ts`. No native speaker has read any of it |
-| LANG09 | `PARTLY` | A typed Kannada call works. No native speaker, no real voice |
+| LANG09 | `PARTLY` | 26 Dec: every check passed in 11 languages with a computer voice. No native speaker |
 | LANG10 | `VERIFIED` | Same words are paid for once per board |
 | MEM01 | `VERIFIED_LIVE` | Measured in evals/README.md |
 | MEM02 | `VERIFIED_LIVE` | Measured in evals/README.md |
 | MEM03 | `VERIFIED_LIVE` | Measured in evals/README.md |
 | MEM04 | `VERIFIED_LIVE` | Measured in evals/README.md |
 | MEM05 | `VERIFIED_LIVE` | Measured in evals/README.md |
-| MEM06 | `TESTED_FAKE` | Only word matching is measured. Meaning needs a key |
+| MEM06 | `VERIFIED_LIVE` | 26 Dec, in the app: a moved day was pointed out next to the old words |
 | MEM07 | `NOT_APPLICABLE` | On purpose: see DECISIONS.md, last row |
-| MEM08 | `TESTED_FAKE` | Only word matching is measured. Meaning needs a key |
+| MEM08 | `VERIFIED_LIVE` | 26 Dec: found by meaning, then nothing after the board was deleted |
 | MEM09 | `VERIFIED_LIVE` | 25 of 30 in the first three. The aim was 90% |
-| DICT01 | `PARTLY` | Works on a computer voice and one recording. The button itself needs a try with a real microphone |
-| DICT02 | `PARTLY` | Works on a computer voice and one recording. The button itself needs a try with a real microphone |
-| DICT03 | `PARTLY` | Works on a computer voice and one recording. The button itself needs a try with a real microphone |
-| DICT04 | `PARTLY` | Works on a computer voice and one recording. The button itself needs a try with a real microphone |
-| DICT05 | `PARTLY` | No playback of your own recording before you approve |
-| DICT06 | `PARTLY` | Works on a computer voice and one recording. The button itself needs a try with a real microphone |
-| DICT07 | `PARTLY` | Silence, long clips, failures and stale tasks are tested. A real voice is not |
+| DICT01 | `VERIFIED_LIVE` | 26 Dec: a person's recording through the real button and recorder, up to a saved answer |
+| DICT02 | `VERIFIED_LIVE` | 26 Dec: a person's recording through the real button and recorder, up to a saved answer |
+| DICT03 | `VERIFIED_LIVE` | 26 Dec: a person's recording through the real button and recorder, up to a saved answer |
+| DICT04 | `VERIFIED_LIVE` | 26 Dec: a person's recording through the real button and recorder, up to a saved answer |
+| DICT05 | `VERIFIED_LIVE` | 26 Dec: a person's recording through the real button and recorder, up to a saved answer. You can play it back, and an unsent answer stays in the tab |
+| DICT06 | `VERIFIED_LIVE` | The same answer became a page, sound and a dubbed video |
+| DICT07 | `VERIFIED_LIVE` | 26 Dec: a person's recording through the real button and recorder, up to a saved answer. Silence, long clips, a blocked microphone and stale tasks are tested in sample mode |
 | TTS01 | `VERIFIED_LIVE` | Real sound in 11 languages. Nobody has listened to all of it |
 | TTS02 | `VERIFIED` | Plain code writes it. Tests: `impact.test.ts` |
 | TTS03 | `VERIFIED_LIVE` | Real sound in 11 languages. Nobody has listened to all of it |
 | TTS04 | `VERIFIED_LIVE` | Real sound in 11 languages. Nobody has listened to all of it |
 | TTS05 | `NOT_APPLICABLE` | Boards last two days, so a daily schedule would promise something we can't keep |
 | TTS06 | `PARTLY` | Playable in 11 languages. Nobody has compared it with the text |
-| MED01 | `PARTLY` | Takes video or sound. You can't trim one here |
+| MED01 | `VERIFIED_LIVE` | You see the clip before it's sent, and can choose another. No trimming here |
 | MED02 | `VERIFIED_LIVE` | A sound clip, Hindi to Kannada |
-| MED03 | `PARTLY` | Ready-made voice and subtitles work. No real video tried |
-| MED04 | `PARTLY` | Works in the app with sound. No real video tried |
-| MED05 | `PARTLY` | The screen asks you to watch it before sharing. There is no line by line checklist |
-| MED06 | `PARTLY` | One 10-second sound clip. No video, and the cost isn't measured |
+| MED03 | `VERIFIED_LIVE` | 26 Dec: a 10-second video. A drawn kitchen with a person's voice |
+| MED04 | `VERIFIED_LIVE` | 26 Dec: a 10-second video, in the app, in 41 seconds |
+| MED05 | `VERIFIED` | Three things to tick before the link to save appears |
+| MED06 | `PARTLY` | Video, sound and subtitles work live. The cost isn't measured, and nobody who speaks Kannada has checked it |
 | MED07 | `NOT_APPLICABLE` | We never copy a voice |
 | COW01 | `BLOCKED` | Needs a key |
 | COW02 | `BLOCKED` | Needs a key |
@@ -127,13 +126,13 @@ Only `VERIFIED` and `VERIFIED_LIVE` cards are ticked in the [master plan](../KAL
 | VOICE02 | `PARTLY` | The setting exists. No agent in another language has been made |
 | VOICE03 | `TESTED_FAKE` | Fixed lines for each language, and typed calls work |
 | VOICE04 | `VERIFIED` | Phase 4 behaviour, still tested |
-| VOICE05 | `PARTLY` | A real call worked. A dropped one is only tested with made-up answers |
-| VOICE06 | `PARTLY` | Not tried on a real recording |
+| VOICE05 | `VERIFIED_LIVE` | 26 Dec: we cut a real call, finished it by typing, and got the right date |
+| VOICE06 | `VERIFIED_LIVE` | 26 Dec: 5.3 seconds cut from a real call, by the app's own code run alone. The recording took about 100 seconds to appear, and until then the app says so |
 | LLM01 | `VERIFIED` | Phase 4 tests pass |
 | LLM02 | `VERIFIED` | Tests: `adapters.test.ts`, `jobs.test.ts` |
-| LLM03 | `PARTLY` | One real try with hidden orders changed nothing |
-| LLM04 | `NOT_STARTED` | Optional. Nothing here needs it yet |
-| LLM05 | `PARTLY` | 12 easy replies, and both got all of them. The plan wants 80 |
+| LLM03 | `PARTLY` | Live: orders in a photo, a chat and two replies changed nothing. The hosted teammate is only tested with made-up answers |
+| LLM04 | `NOT_APPLICABLE` | Optional. A picture can't prove work is finished, and nothing here needs it |
+| LLM05 | `VERIFIED_LIVE` | 84 replies: Prism 82, 105B alone 78. All written by Claude |
 | IMP01 | `VERIFIED` | Tests: `impact.test.ts`. Numbers: `evals/blockers.ts` |
 | IMP02 | `VERIFIED` | Tests: `impact.test.ts`. Numbers: `evals/blockers.ts` |
 | IMP03 | `VERIFIED` | Tests: `impact.test.ts`. Numbers: `evals/blockers.ts` |
@@ -141,25 +140,25 @@ Only `VERIFIED` and `VERIFIED_LIVE` cards are ticked in the [master plan](../KAL
 | IMP05 | `VERIFIED` | Tests: `impact.test.ts`. Numbers: `evals/blockers.ts` |
 | RISK01 | `VERIFIED` | Tests: `impact.test.ts`. Table in DECISIONS.md |
 | RISK02 | `VERIFIED` | Tests: `impact.test.ts`. Table in DECISIONS.md |
-| RISK03 | `PARTLY` | Shown in a task's details with reasons. There is no filter |
+| RISK03 | `VERIFIED` | A tag with the reason, and a filter |
 | RISK04 | `VERIFIED` | Tests: `impact.test.ts`. Table in DECISIONS.md |
 | EVID01 | `VERIFIED` | Tests: `extras.test.ts`, and `npm run test:db` for all or nothing |
 | EVID02 | `VERIFIED` | Tests: `extras.test.ts`, and `npm run test:db` for all or nothing |
 | EVID03 | `VERIFIED` | Tests: `extras.test.ts`, and `npm run test:db` for all or nothing |
-| EVID04 | `PARTLY` | Only you can finish a task. You can't add a photo as proof |
+| EVID04 | `VERIFIED` | You can add a photo. No AI checks it, and it finishes nothing |
 | EVID05 | `VERIFIED` | Tests: `extras.test.ts`, and `npm run test:db` for all or nothing |
 | EX01 | `VERIFIED` | Tried in a browser and tested |
 | EX02 | `VERIFIED` | Tried in a browser and tested |
 | EX03 | `VERIFIED` | Tests: `extras.test.ts` |
 | EX04 | `VERIFIED` | Tests: `extras.test.ts` |
 | EX05 | `VERIFIED` | Tried in a browser and tested |
-| EX06 | `PARTLY` | Reads long recordings with speaker labels. No Dictate notes |
+| EX06 | `PARTLY` | 26 Dec: a 37-second recording was read live, with times. It gave two similar computer voices one label. No Dictate notes |
 | UX01 | `VERIFIED` | Tried in a browser at 360 and 390 wide, light and dark. One page each at 768 and 1440 |
 | UX02 | `VERIFIED` | Tried in a browser at 360 and 390 wide, light and dark. One page each at 768 and 1440 |
 | UX03 | `VERIFIED` | Tried in a browser at 360 and 390 wide, light and dark. One page each at 768 and 1440 |
-| UX04 | `PARTLY` | Not tried with a screen reader. Only menus and buttons are translated |
+| UX04 | `PARTLY` | axe finds nothing at three sizes, light and dark on a phone, and a call can be opened by keyboard. No screen reader yet. Only menus and buttons are translated |
 | UX05 | `VERIFIED` | Tried in a browser at 360 and 390 wide, light and dark. One page each at 768 and 1440 |
-| UX06 | `PARTLY` | Walked through by hand and by script. No browser tests are in the repo |
+| UX06 | `VERIFIED` | `npm run test:browser`: 12 journeys in sample mode |
 | COST01 | `BLOCKED` | Needs the team's accounts |
 | COST02 | `VERIFIED` | Tests: `extras.test.ts`, `jobs.test.ts`, `npm run test:db` |
 | COST03 | `VERIFIED` | Tests: `extras.test.ts`, `jobs.test.ts`, `npm run test:db` |
@@ -172,30 +171,30 @@ Only `VERIFIED` and `VERIFIED_LIVE` cards are ticked in the [master plan](../KAL
 | SEC04 | `PARTLY` | We haven't checked how long Sarvam keeps files |
 | SEC05 | `VERIFIED` | See RELEASE_REPORT.md |
 | SEC06 | `VERIFIED` | See RELEASE_REPORT.md |
-| EVAL01 | `PARTLY` | Live scripts don't record the commit yet |
+| EVAL01 | `PARTLY` | Results record the commit, date, live or not, and models. Not which account |
 | EVAL02 | `PARTLY` | Small sets, all written by Claude |
 | EVAL03 | `PARTLY` | Small sets, all written by Claude |
-| EVAL04 | `PARTLY` | Scripts print Markdown tables. There is no JSON or calibration |
+| EVAL04 | `PARTLY` | JSON, each case, times, a confusion matrix and calibration. Not the credits used |
 | EVAL05 | `PARTLY` | Filled in from real runs. Native speakers are missing |
-| EVAL06 | `PARTLY` | One sentence for each check |
-| EVAL07 | `PARTLY` | 12 easy replies, and both got all of them. The plan wants 80 |
+| EVAL06 | `PARTLY` | 29 of 29 live, with no wrong date. Badly heard and untranslated words aren't covered |
+| EVAL07 | `PARTLY` | 84 replies with a confusion matrix and times. No cost |
 | EVAL08 | `VERIFIED_LIVE` | evals/README.md |
 | EVAL09 | `VERIFIED` | Tests: `impact.test.ts`. Numbers: `evals/blockers.ts` |
 | EVAL10 | `BLOCKED` | Needs people |
 | EVAL11 | `VERIFIED` | README and evals/README.md |
-| EVAL12 | `PARTLY` | S1 to S6 run in sample mode. Nothing was run on the live site |
+| EVAL12 | `VERIFIED_LIVE` | Sample mode in a browser, one real spoken answer, two real calls, and two visitors on the live site |
 | TEAM01 | `BLOCKED` | Needs the team |
 | TEAM02 | `BLOCKED` | Needs the team |
 | TEAM03 | `BLOCKED` | Needs the team |
 | TEAM04 | `BLOCKED` | Needs the team |
 | MILE01 | `VERIFIED` | Original story and game replayed in sample mode |
-| MILE02 | `PARTLY` | Built and tested, not merged |
+| MILE02 | `VERIFIED` | Merged in PR #36 |
 | MILE03 | `VERIFIED_LIVE` | Photo, quotation and translated page |
 | MILE04 | `PARTLY` | Works. Native speakers are missing |
 | MILE05 | `VERIFIED_LIVE` | Misses the 90% aim |
-| MILE06 | `PARTLY` | Only a computer voice |
+| MILE06 | `VERIFIED_LIVE` | 26 Dec: a person's recording through the real button and recorder, up to a saved answer |
 | MILE07 | `VERIFIED_LIVE` | Summary and answer, in Hindi and Kannada |
-| MILE08 | `PARTLY` | Works with sound. No video yet |
+| MILE08 | `VERIFIED_LIVE` | 26 Dec: a 10-second video from Hindi to Kannada |
 | MILE09 | `BLOCKED` | Needs a key |
 | MILE10 | `VERIFIED_LIVE` | A real voice call, with a computer voice as the contractor |
 | MILE11 | `VERIFIED` | In sample mode, in a browser and in tests |

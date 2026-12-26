@@ -35,8 +35,8 @@ flowchart LR
 
 | | |
 |---|---|
-| **Tried with real Sarvam calls** | Voice Agents, Saaras, Prism, 105B, Document AI, translation, search by meaning, Dictate, Bulbul and dubbing a sound clip |
-| **Built, tested only with made-up answers** | Dubbing a video, the hosted teammate, long recordings and clips from a call |
+| **Tried with real Sarvam calls** | Voice Agents, Saaras, Prism, 105B, Document AI, translation, search by meaning, Dictate, Bulbul, dubbing sound and video, long recordings and clips from a call |
+| **Built, tested only with made-up answers** | The hosted teammate |
 | **Languages** | Hindi in voice calls. 10 more in typed calls and everything else, but no native speaker has checked them |
 | **On the live site** | Only the first four. The rest is not deployed yet |
 
@@ -61,6 +61,7 @@ Open http://localhost:3000. Before a pull request, run `npm run check`.
 | Command | What for |
 |---|---|
 | `npm run check` | Lint, tests, types and build |
+| `npm run test:browser` | Walks through the app in Chrome, in sample mode, with accessibility checks. It costs nothing |
 | `npm run test:db` | The real SQL, on a throwaway Postgres. Needs Postgres on your computer |
 | `npm run db:load`, then `DB_EXTRAS=1` | A new database |
 | `npm run db:migrate`, then `DB_EXTRAS=1` | A Phase 4 database. It only adds tables. To go back, unset `DB_EXTRAS` |

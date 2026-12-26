@@ -10,6 +10,7 @@ import { JobLine } from "./JobLine";
 import { DateLeaf, Leaf } from "./Leaf";
 import { Shell } from "./Shell";
 import { Proof } from "./TaskDialog";
+import { longDate } from "./words";
 
 interface Inbox { sources: Source[]; candidates: Candidate[] }
 type What = "text" | "document" | "quotation" | "meeting";
@@ -61,6 +62,7 @@ export function InboxView() {
             {workspace?.features.document.state === "sample" && inbox!.sources.some((s) => s.hasFile) && (
               <p className="-mt-2 font-semibold">Sample: Sarvam didn’t read your file. These lines are made up.</p>
             )}
+            <Together key={pending.map((c) => c.id).join()} list={pending.filter(isClear)} onSaved={(state) => { if (state) setBoard(state); void load(); }} />
             {pending.map((c) => (
               <Review key={c.id} c={c} source={inbox!.sources.find((s) => s.id === c.sourceId)} board={board}
                 onSaved={(state) => { setBoard(state); void load(); }} />
@@ -87,6 +89,42 @@ export function InboxView() {
         )}
       </main>
     </Shell>
+  );
+}
+
+/** Clear enough to save without changing anything: a promise with a day, a name, and nothing to warn about. */
+const isClear = (c: Candidate) => c.kind === "firm" && c.saidOnKnown && !!c.draft.due && !!c.draft.title && !!c.draft.contactName
+  && c.warnings.length + c.similar.length === 0;
+
+/** Saves the clear ones you tick, one after another. Each goes through the same checks as saving it alone. */
+function Together({ list, onSaved }: { list: Candidate[]; onSaved: (state: AppState | null) => void }) {
+  const { busy, problem, attempt } = useAttempt();
+  const [picked, setPicked] = useState<string[]>([]);
+  if (list.length < 2) return null;
+  const save = () => attempt("Saving…", async () => {
+    let state: AppState | null = null;
+    try {
+      for (const { id, version, draft: d } of list.filter((c) => picked.includes(c.id))) {
+        state = await api(`/api/intake/candidates/${id}`, { do: "accept", version, title: d.title, contactName: d.contactName, saidOn: d.saidOn, due: d.due });
+      }
+    } finally { if (state) onSaved(state); } // if one fails, the ones before it are saved
+  });
+  return (
+    <fieldset className="flex flex-col gap-3 rounded-2xl bg-paper p-4">
+      <legend className="sr-only">Clear promises</legend>
+      <p className="text-lg font-bold">{list.length} of these are clear. Tick the ones that are right.</p>
+      {list.map((c) => (
+        <label key={c.id} className="flex items-start gap-3">
+          <input type="checkbox" className="mt-0.5 size-5 shrink-0 accent-foreground" checked={picked.includes(c.id)} disabled={!!busy}
+            onChange={(e) => setPicked(e.target.checked ? [...picked, c.id] : picked.filter((id) => id !== c.id))} />
+          <span><span className="font-semibold">{c.draft.title}, {c.draft.contactName}, {longDate(c.draft.due!)}</span>
+            <span className="block text-sm text-soft">“{c.draft.words}”</span></span>
+        </label>
+      ))}
+      <button type="button" className="button" disabled={!!busy || picked.length === 0} onClick={() => void save()}>
+        {busy || (picked.length ? `Save ${picked.length === 1 ? "this one" : `these ${picked.length}`}` : "Save the ticked ones")}</button>
+      <p role="alert" className="text-sm font-semibold empty:hidden">{problem}</p>
+    </fieldset>
   );
 }
 

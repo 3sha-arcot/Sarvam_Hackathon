@@ -24,10 +24,14 @@ export function findMoment(quote: string, words: Transcript["words"]): { start: 
   return best.score >= LEAST && best.end > best.start ? { start: best.start, end: best.end } : null;
 }
 
+/** Sarvam needs a minute or two after a call. On 26 December 2026 one took about 100 seconds. */
+export class NotReady extends Error {}
+
 /** A short WAV with only the contact's side of the call, around the quote. */
 export async function clipOf(interactionId: string, quote: string, language: Lang): Promise<Uint8Array<ArrayBuffer> | null> {
   const recording = await getRecording(interactionId, language);
-  const sound = recording && readWav(recording);
+  if (!recording) throw new NotReady();
+  const sound = readWav(recording);
   if (!sound) return null;
   const { words } = await transcribe(writeWav(sound), { language, ownLetters: !/^[\x20-\x7e]*$/.test(quote) });
   const moment = findMoment(quote, words);

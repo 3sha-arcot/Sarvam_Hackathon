@@ -29,6 +29,8 @@ export function TaskDialog({ state, task, workspace, onWorkspace, onClose }: Pro
     api<TaskEvent[]>(`/api/tasks/${task.id}/history`).then(setEvents, (err) => setProblem(problemIn(err)));
   }, [task.id]);
 
+  const photo = useAttempt();
+
   const risk = riskOf(state.tasks, state.promises, task.id, state.today);
   const contact = workspace.contacts.find((c) => c.id === task.contactId);
   const next = workspace.contacts.find((c) => c.id === state.tasks.find((t) => t.blockedBy === task.id)?.contactId);
@@ -66,6 +68,18 @@ export function TaskDialog({ state, task, workspace, onWorkspace, onClose }: Pro
             {events?.map((e) => <Event key={e.id} e={e} state={state} workspace={workspace} />)}
           </ol>
           <p role="alert" className="text-sm font-semibold empty:hidden">{problem}</p>
+          <label className="button-line mt-4 has-focus-visible:outline-3">Add a photo of the work
+            <input type="file" accept="image/png,image/jpeg" className="sr-only" disabled={!!photo.busy} onChange={(e) => {
+              const file = e.target.files?.[0];
+              e.target.value = "";
+              if (!file) return;
+              const form = new FormData();
+              form.set("file", file);
+              void photo.attempt("Adding…", async () => setEvents(await api<TaskEvent[]>(`/api/tasks/${task.id}/photo`, form)));
+            }} />
+          </label>
+          <p className="mt-1 text-sm text-soft">For you to look at. No AI checks it, and it doesn’t finish the task.</p>
+          <p role="alert" className="text-sm font-semibold empty:hidden">{photo.problem}</p>
         </section>
         {task.due && task.status === "open" && (
           <p><a className="underline underline-offset-4" href={`/api/tasks/${task.id}/calendar`}>Put {longDate(task.due)} in my calendar</a>
@@ -114,6 +128,7 @@ const time = (ms: number) => `${Math.floor(ms / 60_000)}:${String(Math.floor(ms 
 /** Where the words came from. */
 export function Proof({ x }: { x: EvidenceRef }) {
   const place = x.page !== null ? `Page ${x.page}` : x.startMs !== null ? `${x.speaker ?? "Someone"}, at ${time(x.startMs)}` : null;
+  if (x.quote === "") return <p className="text-sm"><a className="underline underline-offset-4" target="_blank" rel="noreferrer" href={`/api/intake/sources/${x.sourceId}`}>Open the photo</a></p>;
   if (!place) return null;
   const at = x.page !== null ? `#page=${x.page}` : `#t=${Math.floor((x.startMs ?? 0) / 1000)}`;
   return (

@@ -12,5 +12,9 @@ const Line = z.object({
   by: z.string(), // who wrote it: initials, or "claude"
 });
 
-export const replies = readFileSync(new URL("./replies.jsonl", import.meta.url), "utf8")
-  .split("\n").filter(Boolean).map((line) => Line.parse(JSON.parse(line)));
+const read = <T>(file: string, form: z.ZodType<T>) => readFileSync(new URL(file, import.meta.url), "utf8")
+  .split("\n").filter(Boolean).map((line) => form.parse(JSON.parse(line)));
+
+export const replies = read("./replies.jsonl", Line);
+/** 72 more, for comparing models. Written before any model saw them, and nothing was tuned on them. */
+export const moreReplies = read("./replies-more.jsonl", Line.omit({ stuck_with: true, day: true }));

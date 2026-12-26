@@ -2,6 +2,7 @@
 import { useEffect, useId, useRef, useState, type SubmitEvent } from "react";
 import type { Proposal } from "@/contracts/extras";
 import type { AppState, Task } from "@/contracts/types";
+import { riskOf } from "@/core/risk";
 import { Leaf, TaskLeaf } from "./Leaf";
 import { SpeakAnswer } from "./SpeakAnswer";
 import type { Words } from "./ui-words";
@@ -13,9 +14,13 @@ export type OnAct = (task: Task, act: Act, text?: string, draftId?: string) => v
 export interface Extras {
   words: Words; canSpeak: boolean;
   onOpen: (task: Task) => void;
+  /** Show only chains with a task that is late or in trouble. */
+  onlyTrouble: boolean;
   /** A draft to put in the answer box. */
   draft: Proposal | null;
 }
+/** Late, or stuck right before its day. Rules decide this, and it never starts a call. */
+export const inTrouble = (s: AppState, t: Task) => ["overdue", "high"].includes(riskOf(s.tasks, s.promises, t.id, s.today).level);
 interface RowProps { state: AppState; task: Task; onAct: OnAct; busy: boolean; last?: boolean; fresh: boolean; extras?: Extras }
 
 /** Every chain of tasks, from what you want down to what is holding it up. */
@@ -28,9 +33,10 @@ export function Board({ state, onAct, busy = false, fresh = [], extras }: {
   if (state.tasks.length === 0) {
     return <p className="text-soft">Nobody owes you anything yet. Add the first promise someone made you.</p>;
   }
+  const shown = chains(state).filter(({ tasks }) => !extras?.onlyTrouble || tasks.some((t) => inTrouble(state, t)));
   return (
     <div className="flex flex-col gap-12">
-      {chains(state).map(({ tasks, backTo }) => (
+      {shown.map(({ tasks, backTo }) => (
         <ol key={tasks[0].id} className="flex flex-col">
           {tasks.map((task, i) => (
             <li key={task.id} id={`task-${task.id}`} className="scroll-mt-6">
@@ -87,6 +93,9 @@ function Row({ state, task, onAct, busy, last, fresh, extras }: RowProps) {
           <p className="text-soft">{said.kept === false ? "Missed: " : "Promised: "}“{said.words}”</p>
         )}
         <p>{step.line}</p>
+        {extras && inTrouble(state, task) && (
+          <p className="border-l-4 border-foreground/60 pl-2 font-semibold">Needs a look: {riskOf(state.tasks, state.promises, task.id, state.today).reasons[0].line}</p>
+        )}
         {step.acts.length > 0 && (
           <div className="mt-2 flex flex-wrap gap-2">
             {step.acts.map(({ act, label }, i) => (
@@ -105,12 +114,19 @@ function You({ state, task, onAct, busy, fresh, extras }: RowProps) {
   const ref = useArrival(fresh);
   const suggested = extras?.draft?.taskId === task.id ? extras.draft : null;
   const [draft, setDraft] = useState(suggested);
-  const [text, setText] = useState(suggested?.text ?? "");
+  const kept = `answer:${task.id}`; // an answer you haven't sent stays in this tab, even if you leave the page
+  const [text, setText] = useState(() => suggested?.text ?? (typeof window === "undefined" ? "" : sessionStorage.getItem(kept) ?? ""));
   const id = useId();
+  function write(words: string) {
+    setText(words);
+    sessionStorage.setItem(kept, words);
+  }
   const nextPerson = state.tasks.find((t) => t.blockedBy === task.id)?.contactName;
   function send(e: SubmitEvent) {
     e.preventDefault();
-    if (text.trim()) onAct(task, "answer", text.trim(), draft?.id);
+    if (!text.trim()) return;
+    sessionStorage.removeItem(kept);
+    onAct(task, "answer", text.trim(), draft?.id);
   }
   return (
     <section aria-label="Asli kal: aap" className="mt-1 flex flex-col items-start gap-5 sm:flex-row sm:gap-8">
@@ -123,10 +139,10 @@ function You({ state, task, onAct, busy, fresh, extras }: RowProps) {
         </h2>
         <label htmlFor={id} className="text-lg font-bold">{task.question ?? `What should we tell them about “${task.title}”?`}</label>
         {extras?.canSpeak && <SpeakAnswer taskId={task.id} label={extras.words.speak} disabled={busy}
-          onDraft={(d) => { setDraft(d); setText(d.text); }} />}
+          onDraft={(d) => { setDraft(d); write(d.text); }} />}
         {draft && <DraftNote draft={draft} />}
         <input id={id} className="field" autoComplete="off" maxLength={300} value={text}
-          onChange={(e) => setText(e.target.value)} placeholder="Fridge ke paas, do switch" />
+          onChange={(e) => write(e.target.value)} placeholder="Fridge ke paas, do switch" />
         <button className="button" disabled={busy || !text.trim()}>{extras?.words.send ?? "Send my answer"}</button>
         {nextPerson && <p className="text-sm text-soft">We&rsquo;ll tell {who(nextPerson)} on the next call.</p>}
         <More task={task} extras={extras} />

@@ -43,9 +43,10 @@ const NOT_A_NAME = /\b(pakka|kal|parson?|hafte|mahine|shayad|jaldi|tomorrow|week
 /** Works out the draft with plain code. Only a firm promise with one clear day gets a date. */
 export function toFound(raw: Raw, saidOn: string | null, today: string): Found {
   const warnings = [...raw.warnings];
-  const kind: CandidateKind = raw.kind === "firm" && ROUGH.test(raw.quote) ? "estimate" : raw.kind;
   const dates = writtenDates(raw.quote);
   const day = dates.length ? NO_DAY : agreedDay(raw.day, raw.quote);
+  const empty = !dates.length && day === NO_DAY && !blank(raw.title); // a heading: no work and no day
+  const kind: CandidateKind = raw.kind !== "firm" ? raw.kind : ROUGH.test(raw.quote) ? "estimate" : empty ? "unclear" : "firm";
   const date = dates.length === 1 ? dates[0] : dates.length === 0 && saidOn ? resolveDate(day, saidOn) : null;
 
   if (dates.length > 1) warnings.push("It gives more than one day, so we left the day empty.");

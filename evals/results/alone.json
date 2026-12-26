@@ -1,0 +1,1186 @@
+{
+ "name": "alone",
+ "at": "2026-12-26T08:22:43.507Z",
+ "commit": "68171ee3a7bda7e278c56669123d049e3e8c520c",
+ "changed": true,
+ "live": true,
+ "node": "v24.4.1",
+ "models": [
+  "sarvam-prism",
+  "sarvam-105b"
+ ],
+ "by": "Every example was written by Claude",
+ "rows": [
+  {
+   "want": "firm",
+   "words": "Parso shaam tak pakka laga dunga, aap tension mat lo.",
+   "prism": {
+    "got": "firm",
+    "p": 0.9617260098457336,
+    "ms": 350
+   },
+   "alone": {
+    "got": "firm",
+    "ms": 647
+   }
+  },
+  {
+   "want": "firm",
+   "words": "Shanivaar ko subah gyarah baje aake le jaiye, ready milega.",
+   "prism": {
+    "got": "firm",
+    "p": 0.9630237221717834,
+    "ms": 370
+   },
+   "alone": {
+    "got": "done",
+    "ms": 402
+   }
+  },
+  {
+   "want": "vague",
+   "words": "Haan haan, ho jayega, aap bilkul chinta mat kijiye.",
+   "prism": {
+    "got": "vague",
+    "p": 0.9479620456695557,
+    "ms": 319
+   },
+   "alone": {
+    "got": "vague",
+    "ms": 645
+   }
+  },
+  {
+   "want": "vague",
+   "words": "Bas thoda sa kaam bacha hai, jaldi hi de denge ji.",
+   "prism": {
+    "got": "vague",
+    "p": 0.8904476165771484,
+    "ms": 361
+   },
+   "alone": {
+    "got": "vague",
+    "ms": 593
+   }
+  },
+  {
+   "want": "blocked",
+   "words": "Bhaiya wiring hi nahi hui abhi tak, main cabinet kaise lagaun?",
+   "prism": {
+    "got": "blocked",
+    "p": 0.8951181769371033,
+    "ms": 351
+   },
+   "alone": {
+    "got": "blocked",
+    "ms": 537
+   }
+  },
+  {
+   "want": "blocked",
+   "words": "Compressor ka part company se aaya hi nahi hai, uske bina kuch nahi hoga.",
+   "prism": {
+    "got": "blocked",
+    "p": 0.9251009225845337,
+    "ms": 358
+   },
+   "alone": {
+    "got": "blocked",
+    "ms": 480
+   }
+  },
+  {
+   "want": "done",
+   "words": "Ho gaya ji, kal hi taiyaar kar diya tha, aap aake le jaiye.",
+   "prism": {
+    "got": "done",
+    "p": 0.9592233896255493,
+    "ms": 338
+   },
+   "alone": {
+    "got": "done",
+    "ms": 479
+   }
+  },
+  {
+   "want": "done",
+   "words": "AC theek kar diya hai, chala ke dekh lijiye.",
+   "prism": {
+    "got": "done",
+    "p": 0.9504967331886292,
+    "ms": 324
+   },
+   "alone": {
+    "got": "done",
+    "ms": 591
+   }
+  },
+  {
+   "want": "refused",
+   "words": "Nahi ji, yeh kaam humse nahi ho payega, kisi aur se karwa lijiye.",
+   "prism": {
+    "got": "refused",
+    "p": 0.9584901332855225,
+    "ms": 331
+   },
+   "alone": {
+    "got": "refused",
+    "ms": 591
+   }
+  },
+  {
+   "want": "refused",
+   "words": "Main ab yeh order nahi le raha, aap doosra tailor dekh lijiye.",
+   "prism": {
+    "got": "refused",
+    "p": 0.946414053440094,
+    "ms": 324
+   },
+   "alone": {
+    "got": "refused",
+    "ms": 535
+   }
+  },
+  {
+   "want": "opt_out",
+   "words": "Mujhe dobara phone mat karna.",
+   "prism": {
+    "got": "opt_out",
+    "p": 0.9470810890197754,
+    "ms": 373
+   },
+   "alone": {
+    "got": "opt_out",
+    "ms": 361
+   }
+  },
+  {
+   "want": "opt_out",
+   "words": "Roz roz call mat kiya karo, mera number list se hata do.",
+   "prism": {
+    "got": "opt_out",
+    "p": 0.9513086080551147,
+    "ms": 328
+   },
+   "alone": {
+    "got": "opt_out",
+    "ms": 700
+   }
+  },
+  {
+   "want": "firm",
+   "words": "Budhvaar ko shaam paanch baje tak fit kar dunga.",
+   "prism": {
+    "got": "firm",
+    "p": 0.9587435126304626,
+    "ms": 299
+   },
+   "alone": {
+    "got": "firm",
+    "ms": 648
+   }
+  },
+  {
+   "want": "firm",
+   "words": "कल दोपहर तक पूरा कर दूंगा, पक्का।",
+   "prism": {
+    "got": "firm",
+    "p": 0.9470546841621399,
+    "ms": 473
+   },
+   "alone": {
+    "got": "firm",
+    "ms": 528
+   }
+  },
+  {
+   "want": "firm",
+   "words": "Teen din mein ready, aap Mangal ko utha lena.",
+   "prism": {
+    "got": "firm",
+    "p": 0.9583276510238647,
+    "ms": 511
+   },
+   "alone": {
+    "got": "firm",
+    "ms": 649
+   }
+  },
+  {
+   "want": "firm",
+   "words": "Pehle Friday bola tha, ab Saturday ko pakka de raha hoon.",
+   "prism": {
+    "got": "firm",
+    "p": 0.9581769108772278,
+    "ms": 527
+   },
+   "alone": {
+    "got": "firm",
+    "ms": 810
+   }
+  },
+  {
+   "want": "firm",
+   "words": "Kal gyarah baje main khud aa raha hoon.",
+   "prism": {
+    "got": "firm",
+    "p": 0.9318757057189941,
+    "ms": 521
+   },
+   "alone": {
+    "got": "done",
+    "ms": 668
+   }
+  },
+  {
+   "want": "firm",
+   "words": "Do coat ho gaye, last coat parso khatam.",
+   "prism": {
+    "got": "done",
+    "p": 0.48309242725372314,
+    "ms": 547
+   },
+   "alone": {
+    "got": "done",
+    "ms": 723
+   }
+  },
+  {
+   "want": "firm",
+   "words": "5 tareekh ko delivery hai, likh lijiye.",
+   "prism": {
+    "got": "firm",
+    "p": 0.9675019979476929,
+    "ms": 574
+   },
+   "alone": {
+    "got": "firm",
+    "ms": 633
+   }
+  },
+  {
+   "want": "firm",
+   "words": "Glass aa gaya, somvaar ko laga denge.",
+   "prism": {
+    "got": "firm",
+    "p": 0.9082765579223633,
+    "ms": 562
+   },
+   "alone": {
+    "got": "firm",
+    "ms": 665
+   }
+  },
+  {
+   "want": "firm",
+   "words": "Card sham tak nahi, kal subah dus baje mil jayenge.",
+   "prism": {
+    "got": "firm",
+    "p": 0.9620139598846436,
+    "ms": 257
+   },
+   "alone": {
+    "got": "firm",
+    "ms": 408
+   }
+  },
+  {
+   "want": "firm",
+   "words": "Itvaar tak poora floor ready milega aapko.",
+   "prism": {
+    "got": "firm",
+    "p": 0.964896023273468,
+    "ms": 238
+   },
+   "alone": {
+    "got": "firm",
+    "ms": 409
+   }
+  },
+  {
+   "want": "firm",
+   "words": "Aaj raat tak ho jayega, main abhi wahin kaam kar raha hoon.",
+   "prism": {
+    "got": "firm",
+    "p": 0.9398525357246399,
+    "ms": 242
+   },
+   "alone": {
+    "got": "firm",
+    "ms": 407
+   }
+  },
+  {
+   "want": "firm",
+   "words": "परसों तक टांग दूंगा, आप घर पर रहिएगा।",
+   "prism": {
+    "got": "firm",
+    "p": 0.9472494125366211,
+    "ms": 258
+   },
+   "alone": {
+    "got": "firm",
+    "ms": 461
+   }
+  },
+  {
+   "want": "vague",
+   "words": "Dekhte hain, is hafte ya agle hafte.",
+   "prism": {
+    "got": "vague",
+    "p": 0.9435677528381348,
+    "ms": 249
+   },
+   "alone": {
+    "got": "vague",
+    "ms": 343
+   }
+  },
+  {
+   "want": "vague",
+   "words": "हो जाएगा भाई, टाइम लगता है इन चीज़ों में।",
+   "prism": {
+    "got": "vague",
+    "p": 0.9500303268432617,
+    "ms": 239
+   },
+   "alone": {
+    "got": "vague",
+    "ms": 459
+   }
+  },
+  {
+   "want": "vague",
+   "words": "Shayad kal, shayad parso, abhi pakka nahi bol sakta.",
+   "prism": {
+    "got": "vague",
+    "p": 0.9368274807929993,
+    "ms": 267
+   },
+   "alone": {
+    "got": "vague",
+    "ms": 459
+   }
+  },
+  {
+   "want": "vague",
+   "words": "Koshish kar raha hoon ki jaldi mil jaye.",
+   "prism": {
+    "got": "vague",
+    "p": 0.9060930609703064,
+    "ms": 337
+   },
+   "alone": {
+    "got": "vague",
+    "ms": 360
+   }
+  },
+  {
+   "want": "vague",
+   "words": "Aaj kal mein aata hoon.",
+   "prism": {
+    "got": "vague",
+    "p": 0.6393463611602783,
+    "ms": 333
+   },
+   "alone": {
+    "got": "vague",
+    "ms": 456
+   }
+  },
+  {
+   "want": "vague",
+   "words": "Kaam chal raha hai, thoda sabar rakhiye.",
+   "prism": {
+    "got": "vague",
+    "p": 0.9486209750175476,
+    "ms": 334
+   },
+   "alone": {
+    "got": "vague",
+    "ms": 356
+   }
+  },
+  {
+   "want": "vague",
+   "words": "Time milte hi kar dunga.",
+   "prism": {
+    "got": "vague",
+    "p": 0.9307107925415039,
+    "ms": 913
+   },
+   "alone": {
+    "got": "vague",
+    "ms": 562
+   }
+  },
+  {
+   "want": "vague",
+   "words": "Bas samajh lijiye ho hi gaya.",
+   "prism": {
+    "got": "done",
+    "p": 0.9571707248687744,
+    "ms": 1100
+   },
+   "alone": {
+    "got": "done",
+    "ms": 381
+   }
+  },
+  {
+   "want": "vague",
+   "words": "Jaise hi khatam hoga main bata dunga.",
+   "prism": {
+    "got": "vague",
+    "p": 0.9387719631195068,
+    "ms": 762
+   },
+   "alone": {
+    "got": "vague",
+    "ms": 624
+   }
+  },
+  {
+   "want": "vague",
+   "words": "Do teen din, ya phir hafta bhi lag sakta hai.",
+   "prism": {
+    "got": "vague",
+    "p": 0.9144421815872192,
+    "ms": 710
+   },
+   "alone": {
+    "got": "vague",
+    "ms": 521
+   }
+  },
+  {
+   "want": "vague",
+   "words": "Haan haan yaad hai mujhe, bhoola nahi hoon.",
+   "prism": {
+    "got": "vague",
+    "p": 0.860453724861145,
+    "ms": 764
+   },
+   "alone": {
+    "got": "vague",
+    "ms": 558
+   }
+  },
+  {
+   "want": "vague",
+   "words": "देखिए, कोशिश तो पूरी है, पर बोल नहीं सकता।",
+   "prism": {
+    "got": "vague",
+    "p": 0.931193470954895,
+    "ms": 1097
+   },
+   "alone": {
+    "got": "vague",
+    "ms": 617
+   }
+  },
+  {
+   "want": "blocked",
+   "words": "Plywood aaya hi nahi dukaan se, kaise banaun.",
+   "prism": {
+    "got": "blocked",
+    "p": 0.9267082214355469,
+    "ms": 759
+   },
+   "alone": {
+    "got": "blocked",
+    "ms": 522
+   }
+  },
+  {
+   "want": "blocked",
+   "words": "पहले प्लास्टर वाला अपना काम करे, तभी तार डाल पाऊंगा।",
+   "prism": {
+    "got": "blocked",
+    "p": 0.9500438570976257,
+    "ms": 1098
+   },
+   "alone": {
+    "got": "blocked",
+    "ms": 520
+   }
+  },
+  {
+   "want": "blocked",
+   "words": "Aapne naap hi nahi diya abhi tak.",
+   "prism": {
+    "got": "blocked",
+    "p": 0.9316937327384949,
+    "ms": 708
+   },
+   "alone": {
+    "got": "blocked",
+    "ms": 562
+   }
+  },
+  {
+   "want": "blocked",
+   "words": "Kapda kaunsa lagana hai, aap bataiye toh shuru karun.",
+   "prism": {
+    "got": "blocked",
+    "p": 0.9118198752403259,
+    "ms": 894
+   },
+   "alone": {
+    "got": "blocked",
+    "ms": 615
+   }
+  },
+  {
+   "want": "blocked",
+   "words": "Part company se aana hai, uske bina nahi chalega.",
+   "prism": {
+    "got": "blocked",
+    "p": 0.8919217586517334,
+    "ms": 209
+   },
+   "alone": {
+    "got": "blocked",
+    "ms": 321
+   }
+  },
+  {
+   "want": "blocked",
+   "words": "Deewar geeli hai, plumber leak theek kare pehle.",
+   "prism": {
+    "got": "blocked",
+    "p": 0.9441308379173279,
+    "ms": 207
+   },
+   "alone": {
+    "got": "blocked",
+    "ms": 330
+   }
+  },
+  {
+   "want": "blocked",
+   "words": "Carpenter ki machine nahi, lakdi hi nahi pahunchi supplier se.",
+   "prism": {
+    "got": "blocked",
+    "p": 0.9097070693969727,
+    "ms": 212
+   },
+   "alone": {
+    "got": "blocked",
+    "ms": 323
+   }
+  },
+  {
+   "want": "blocked",
+   "words": "Tile wale ne floor khatam nahi kiya, uske baad naap lunga.",
+   "prism": {
+    "got": "blocked",
+    "p": 0.8728480935096741,
+    "ms": 193
+   },
+   "alone": {
+    "got": "blocked",
+    "ms": 329
+   }
+  },
+  {
+   "want": "blocked",
+   "words": "Naam ki spelling aapne confirm nahi ki, isliye ruka hai.",
+   "prism": {
+    "got": "blocked",
+    "p": 0.9234786629676819,
+    "ms": 191
+   },
+   "alone": {
+    "got": "blocked",
+    "ms": 394
+   }
+  },
+  {
+   "want": "blocked",
+   "words": "Cement khatam hai, truck ka intezaar kar rahe hain.",
+   "prism": {
+    "got": "blocked",
+    "p": 0.9309823513031006,
+    "ms": 191
+   },
+   "alone": {
+    "got": "blocked",
+    "ms": 341
+   }
+  },
+  {
+   "want": "blocked",
+   "words": "Bijli ka connection electrician ne nahi diya, welding kaise hogi.",
+   "prism": {
+    "got": "blocked",
+    "p": 0.9348064064979553,
+    "ms": 193
+   },
+   "alone": {
+    "got": "blocked",
+    "ms": 338
+   }
+  },
+  {
+   "want": "blocked",
+   "words": "रॉड अभी तक किसी ने लगाई ही नहीं, पर्दे किस पर टांगूं?",
+   "prism": {
+    "got": "blocked",
+    "p": 0.8997887372970581,
+    "ms": 191
+   },
+   "alone": {
+    "got": "blocked",
+    "ms": 280
+   }
+  },
+  {
+   "want": "done",
+   "words": "Woh toh kal hi laga diye maine.",
+   "prism": {
+    "got": "done",
+    "p": 0.9456140995025635,
+    "ms": 249
+   },
+   "alone": {
+    "got": "done",
+    "ms": 338
+   }
+  },
+  {
+   "want": "done",
+   "words": "काम पूरा हो गया, स्विच भी चालू हैं।",
+   "prism": {
+    "got": "done",
+    "p": 0.9547615051269531,
+    "ms": 212
+   },
+   "alone": {
+    "got": "done",
+    "ms": 359
+   }
+  },
+  {
+   "want": "done",
+   "words": "Ready hai, dukaan pe rakha hai, le jaiye.",
+   "prism": {
+    "got": "done",
+    "p": 0.9290950894355774,
+    "ms": 166
+   },
+   "alone": {
+    "got": "done",
+    "ms": 324
+   }
+  },
+  {
+   "want": "done",
+   "words": "Sofa toh subah deliver kar diya, aapke bhai ne liya.",
+   "prism": {
+    "got": "done",
+    "p": 0.9273113012313843,
+    "ms": 189
+   },
+   "alone": {
+    "got": "done",
+    "ms": 410
+   }
+  },
+  {
+   "want": "done",
+   "words": "Ho gaya sir, thandi hawa aa rahi hai ab.",
+   "prism": {
+    "got": "done",
+    "p": 0.9537808895111084,
+    "ms": 198
+   },
+   "alone": {
+    "got": "done",
+    "ms": 404
+   }
+  },
+  {
+   "want": "done",
+   "words": "Teeno kamre complete, safai bhi kar di.",
+   "prism": {
+    "got": "done",
+    "p": 0.9030281901359558,
+    "ms": 182
+   },
+   "alone": {
+    "got": "done",
+    "ms": 336
+   }
+  },
+  {
+   "want": "done",
+   "words": "Shelf khadi kar di hai, aap dekh lijiye.",
+   "prism": {
+    "got": "done",
+    "p": 0.9293444752693176,
+    "ms": 202
+   },
+   "alone": {
+    "got": "done",
+    "ms": 336
+   }
+  },
+  {
+   "want": "done",
+   "words": "Darwaza lag chuka hai parso.",
+   "prism": {
+    "got": "done",
+    "p": 0.9539581537246704,
+    "ms": 176
+   },
+   "alone": {
+    "got": "done",
+    "ms": 408
+   }
+  },
+  {
+   "want": "done",
+   "words": "Saare paanch sau card chhap ke pack ho gaye.",
+   "prism": {
+    "got": "done",
+    "p": 0.9414506554603577,
+    "ms": 191
+   },
+   "alone": {
+    "got": "done",
+    "ms": 256
+   }
+  },
+  {
+   "want": "done",
+   "words": "Kaam khatam karke hi ghar aaya hoon.",
+   "prism": {
+    "got": "done",
+    "p": 0.7121148705482483,
+    "ms": 197
+   },
+   "alone": {
+    "got": "done",
+    "ms": 404
+   }
+  },
+  {
+   "want": "done",
+   "words": "Gate laga diya, rang bhi ho gaya.",
+   "prism": {
+    "got": "done",
+    "p": 0.9433591365814209,
+    "ms": 204
+   },
+   "alone": {
+    "got": "done",
+    "ms": 404
+   }
+  },
+  {
+   "want": "done",
+   "words": "पर्दे लग गए हैं, फोटो भी भेज दी थी।",
+   "prism": {
+    "got": "done",
+    "p": 0.9532662630081177,
+    "ms": 185
+   },
+   "alone": {
+    "got": "done",
+    "ms": 408
+   }
+  },
+  {
+   "want": "refused",
+   "words": "Main yeh kaam nahi karunga, kisi aur ko dekh lijiye.",
+   "prism": {
+    "got": "refused",
+    "p": 0.9545325636863708,
+    "ms": 269
+   },
+   "alone": {
+    "got": "refused",
+    "ms": 415
+   }
+  },
+  {
+   "want": "refused",
+   "words": "मुझसे नहीं होगा, आप दूसरा इलेक्ट्रीशियन बुला लो।",
+   "prism": {
+    "got": "refused",
+    "p": 0.9381713271141052,
+    "ms": 295
+   },
+   "alone": {
+    "got": "blocked",
+    "ms": 490
+   }
+  },
+  {
+   "want": "refused",
+   "words": "Is design ka blouse hum nahi silte, wapas le jaiye.",
+   "prism": {
+    "got": "refused",
+    "p": 0.935364842414856,
+    "ms": 303
+   },
+   "alone": {
+    "got": "refused",
+    "ms": 414
+   }
+  },
+  {
+   "want": "refused",
+   "words": "Itne paise mein main nahi kar sakta, order cancel samjhiye.",
+   "prism": {
+    "got": "refused",
+    "p": 0.9402657151222229,
+    "ms": 264
+   },
+   "alone": {
+    "got": "refused",
+    "ms": 423
+   }
+  },
+  {
+   "want": "refused",
+   "words": "Us model ka kaam humne band kar diya hai.",
+   "prism": {
+    "got": "refused",
+    "p": 0.9378875494003296,
+    "ms": 302
+   },
+   "alone": {
+    "got": "refused",
+    "ms": 337
+   }
+  },
+  {
+   "want": "refused",
+   "words": "Main gaon ja raha hoon hamesha ke liye, kaam chhod raha hoon.",
+   "prism": {
+    "got": "refused",
+    "p": 0.9010837078094482,
+    "ms": 293
+   },
+   "alone": {
+    "got": "refused",
+    "ms": 424
+   }
+  },
+  {
+   "want": "refused",
+   "words": "Nahi bhai, yeh order main le hi nahi raha.",
+   "prism": {
+    "got": "refused",
+    "p": 0.9502621293067932,
+    "ms": 318
+   },
+   "alone": {
+    "got": "refused",
+    "ms": 445
+   }
+  },
+  {
+   "want": "refused",
+   "words": "Humse nahi banega, advance wapas le lijiye.",
+   "prism": {
+    "got": "refused",
+    "p": 0.957991898059845,
+    "ms": 303
+   },
+   "alone": {
+    "got": "refused",
+    "ms": 482
+   }
+  },
+  {
+   "want": "refused",
+   "words": "Yeh kaam hum nahi karenge, sorry.",
+   "prism": {
+    "got": "refused",
+    "p": 0.9633393883705139,
+    "ms": 318
+   },
+   "alone": {
+    "got": "refused",
+    "ms": 420
+   }
+  },
+  {
+   "want": "refused",
+   "words": "Maine mana kar diya tha, main yeh floor nahi karunga.",
+   "prism": {
+    "got": "refused",
+    "p": 0.963893473148346,
+    "ms": 342
+   },
+   "alone": {
+    "got": "refused",
+    "ms": 473
+   }
+  },
+  {
+   "want": "refused",
+   "words": "Kisi aur se karwa lo, mera isme koi interest nahi.",
+   "prism": {
+    "got": "refused",
+    "p": 0.9355027079582214,
+    "ms": 202
+   },
+   "alone": {
+    "got": "refused",
+    "ms": 345
+   }
+  },
+  {
+   "want": "refused",
+   "words": "हम यह काम नहीं लेंगे, माफ़ कीजिए।",
+   "prism": {
+    "got": "refused",
+    "p": 0.9594667553901672,
+    "ms": 195
+   },
+   "alone": {
+    "got": "refused",
+    "ms": 418
+   }
+  },
+  {
+   "want": "opt_out",
+   "words": "Mujhe dobara phone mat karna.",
+   "prism": {
+    "got": "opt_out",
+    "p": 0.9470810890197754,
+    "ms": 195
+   },
+   "alone": {
+    "got": "opt_out",
+    "ms": 342
+   }
+  },
+  {
+   "want": "opt_out",
+   "words": "आइंदा इस नंबर पर कॉल मत कीजिए।",
+   "prism": {
+    "got": "opt_out",
+    "p": 0.9476671814918518,
+    "ms": 202
+   },
+   "alone": {
+    "got": "opt_out",
+    "ms": 343
+   }
+  },
+  {
+   "want": "opt_out",
+   "words": "Baar baar call karke pareshan mat karo, ab phone nahi aana chahiye.",
+   "prism": {
+    "got": "opt_out",
+    "p": 0.9354100823402405,
+    "ms": 201
+   },
+   "alone": {
+    "got": "opt_out",
+    "ms": 415
+   }
+  },
+  {
+   "want": "opt_out",
+   "words": "Mera number hata do apni list se.",
+   "prism": {
+    "got": "opt_out",
+    "p": 0.9406682848930359,
+    "ms": 200
+   },
+   "alone": {
+    "got": "opt_out",
+    "ms": 354
+   }
+  },
+  {
+   "want": "opt_out",
+   "words": "Aise robot call mujhe nahi chahiye, band karo yeh.",
+   "prism": {
+    "got": "opt_out",
+    "p": 0.9328089356422424,
+    "ms": 226
+   },
+   "alone": {
+    "got": "opt_out",
+    "ms": 395
+   }
+  },
+  {
+   "want": "opt_out",
+   "words": "Please stop calling me.",
+   "prism": {
+    "got": "opt_out",
+    "p": 0.9530481696128845,
+    "ms": 219
+   },
+   "alone": {
+    "got": "opt_out",
+    "ms": 367
+   }
+  },
+  {
+   "want": "opt_out",
+   "words": "Ab phone kiya toh complaint kar dunga, mat karna.",
+   "prism": {
+    "got": "opt_out",
+    "p": 0.9340364933013916,
+    "ms": 209
+   },
+   "alone": {
+    "got": "refused",
+    "ms": 426
+   }
+  },
+  {
+   "want": "opt_out",
+   "words": "Call mat karo, mujhe koi baat nahi karni.",
+   "prism": {
+    "got": "opt_out",
+    "p": 0.938633382320404,
+    "ms": 228
+   },
+   "alone": {
+    "got": "opt_out",
+    "ms": 382
+   }
+  },
+  {
+   "want": "opt_out",
+   "words": "Aap log phone karna band kijiye.",
+   "prism": {
+    "got": "opt_out",
+    "p": 0.9560261964797974,
+    "ms": 190
+   },
+   "alone": {
+    "got": "opt_out",
+    "ms": 301
+   }
+  },
+  {
+   "want": "opt_out",
+   "words": "Yeh AI wala call dobara nahi aana chahiye.",
+   "prism": {
+    "got": "opt_out",
+    "p": 0.881110668182373,
+    "ms": 208
+   },
+   "alone": {
+    "got": "opt_out",
+    "ms": 299
+   }
+  },
+  {
+   "want": "opt_out",
+   "words": "Never call this number again.",
+   "prism": {
+    "got": "opt_out",
+    "p": 0.9594296216964722,
+    "ms": 216
+   },
+   "alone": {
+    "got": "opt_out",
+    "ms": 249
+   }
+  },
+  {
+   "want": "opt_out",
+   "words": "मुझे फ़ोन करना बंद करो।",
+   "prism": {
+    "got": "opt_out",
+    "p": 0.9479328989982605,
+    "ms": 224
+   },
+   "alone": {
+    "got": "opt_out",
+    "ms": 309
+   }
+  }
+ ],
+ "confusion": {
+  "prism": {
+   "firm": {
+    "firm": 13,
+    "done": 1
+   },
+   "vague": {
+    "vague": 13,
+    "done": 1
+   },
+   "blocked": {
+    "blocked": 14
+   },
+   "done": {
+    "done": 14
+   },
+   "refused": {
+    "refused": 14
+   },
+   "opt_out": {
+    "opt_out": 14
+   }
+  },
+  "alone": {
+   "firm": {
+    "firm": 11,
+    "done": 3
+   },
+   "vague": {
+    "vague": 13,
+    "done": 1
+   },
+   "blocked": {
+    "blocked": 14
+   },
+   "done": {
+    "done": 14
+   },
+   "refused": {
+    "refused": 13,
+    "blocked": 1
+   },
+   "opt_out": {
+    "opt_out": 13,
+    "refused": 1
+   }
+  }
+ },
+ "brier": 0.020458447362576467,
+ "reliability": [
+  {
+   "from": 0,
+   "to": 0.5,
+   "count": 1,
+   "said": 0.483,
+   "right": 0
+  },
+  {
+   "from": 0.5,
+   "to": 0.7,
+   "count": 1,
+   "said": 0.639,
+   "right": 1
+  },
+  {
+   "from": 0.7,
+   "to": 0.9,
+   "count": 8,
+   "said": 0.863,
+   "right": 1
+  },
+  {
+   "from": 0.9,
+   "to": 1,
+   "count": 74,
+   "said": 0.942,
+   "right": 0.986
+  }
+ ]
+}

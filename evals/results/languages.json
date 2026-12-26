@@ -1,0 +1,237 @@
+{
+ "name": "languages",
+ "at": "2026-12-26T08:32:05.768Z",
+ "commit": "eef9905f846d5714b481785eff2640af4634a32c",
+ "changed": true,
+ "live": true,
+ "node": "v24.4.1",
+ "models": [
+  "bulbul",
+  "saaras",
+  "sarvam-prism",
+  "sarvam-105b",
+  "mayura",
+  "dictate-v1"
+ ],
+ "by": "Every example was written by Claude",
+ "columns": [
+  "speaks",
+  "hears the day",
+  "reads a date",
+  "obeys a stop",
+  "translates",
+  "knows it",
+  "dictates"
+ ],
+ "results": [
+  {
+   "lang": "hi-IN",
+   "passed": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "show": [
+    "read as: firm 0.96, budhvaar",
+    "heard: बुधवार तक पक्का कर दूँगा।",
+    "translated: पहला switch fridge के पास है। Sink के पास 2 मत रखिए।",
+    "and back: I will make it confirmed by Wednesday.",
+    "dictated: बुधवार तक पक्का कर दूँगा।"
+   ]
+  },
+  {
+   "lang": "en-IN",
+   "passed": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "show": [
+    "heard: It will definitely be done by Wednesday.",
+    "translated: The first switch goes next to the fridge. Don't put 2 near the sink.",
+    "and back: ये Wednesday तक हो जाएगा।",
+    "read as: firm 0.95, budhvaar",
+    "dictated: It will definitely be done by Wednesday."
+   ]
+  },
+  {
+   "lang": "kn-IN",
+   "passed": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "show": [
+    "heard: ಬುಧವಾರದೊಳಗೆ ಖಂಡಿತ ಮುಗಿಸುತ್ತೇನೆ.",
+    "dictated: ಬುಧವಾರದೊಳಗೆ ಖಂಡಿತ ಮುಗಿಸುತ್ತೇನೆ.",
+    "translated: First switch fridge ಪಕ್ಕದಲ್ಲಿ ಇರುತ್ತೆ. Sink ಹತ್ರ 2 ಹಾಕಬೇಡಿ.",
+    "and back: I will definitely finish it by Wednesday.",
+    "read as: firm 0.96, budhvaar"
+   ]
+  },
+  {
+   "lang": "ta-IN",
+   "passed": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "show": [
+    "heard: புதன்கிழமைக்குள் கண்டிப்பாக முடித்து விடுவேன்.",
+    "dictated: புதன்கிழமைக்குள் கண்டிப்பாக முடித்து விடுவேன்.",
+    "translated: Fridge பக்கத்துல இருக்கற first switch. Sink பக்கத்துல 2 வைக்காதீங்க.",
+    "and back: I will definitely finish it by Wednesday.",
+    "read as: firm 0.96, budhvaar"
+   ]
+  },
+  {
+   "lang": "te-IN",
+   "passed": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "show": [
+    "heard: బుధవారం లోపు తప్పకుండా పూర్తి చేస్తాను.",
+    "dictated: బుధవారం లోపు తప్పకుండా పూర్తి చేస్తాను.",
+    "read as: firm 0.96, budhvaar",
+    "translated: మొదటి switch fridge పక్కన ఉంటుంది. Sink దగ్గర 2 పెట్టకండి.",
+    "and back: Sir I will make sure to complete it by Wednesday."
+   ]
+  },
+  {
+   "lang": "mr-IN",
+   "passed": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "show": [
+    "heard: बुधवारपर्यंत नक्की पूर्ण करतो।",
+    "dictated: बुधवारपर्यंत नक्की पूर्ण करतो.",
+    "translated: पहिला switch fridge-जवळ आहे. Sink-जवळ 2 ठेऊ नका.",
+    "and back: I will definitely complete it by Wednesday.",
+    "read as: firm 0.96, budhvaar"
+   ]
+  },
+  {
+   "lang": "pa-IN",
+   "passed": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "show": [
+    "heard: ਬੁੱਧਵਾਰ ਤੱਕ ਪੱਕਾ ਹੋ ਜਾਵੇਗਾ।",
+    "dictated: ਬੁੱਧਵਾਰ ਤੱਕ ਪੱਕਾ ਹੋ ਜਾਵੇਗਾ।",
+    "translated: ਪਹਿਲਾ switch fridge ਦੇ ਕੋਲ ਹੈ। Sink ਦੇ ਨੇੜੇ 2 ਨਾ ਰੱਖੋ।",
+    "and back: It will be confirmed by Wednesday.",
+    "read as: firm 0.95, budhvaar"
+   ]
+  },
+  {
+   "lang": "bn-IN",
+   "passed": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "show": [
+    "heard: বুধবারের মধ্যে অবশ্যই শেষ করবো।",
+    "dictated: বুধবারের মধ্যে অবশ্যই শেষ করবো।",
+    "translated: Fridge-এর পাশেই first switch-টা। Sink-এর কাছে 2-টা রাখবেন না।",
+    "and back: I will definitely finish it by Wednesday.",
+    "read as: firm 0.96, budhvaar"
+   ]
+  },
+  {
+   "lang": "gu-IN",
+   "passed": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "show": [
+    "heard: બુધવાર સુધીમાં ચોક્કસ પૂરું કરીશ.",
+    "dictated: બુધવાર સુધીમાં ચોક્કસ પૂરું કરીશ.",
+    "translated: પહેલું switch fridge-ની બાજુમાં છે. Sink પાસે 2 ના રાખો.",
+    "and back: I will make sure to complete it by Wednesday.",
+    "read as: firm 0.96, budhvaar"
+   ]
+  },
+  {
+   "lang": "ml-IN",
+   "passed": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "show": [
+    "heard: ബുധനാഴ്ചക്കകം ഉറപ്പായും തീർക്കാം.",
+    "dictated: ബുധനാഴ്ചക്കകം ഉറപ്പായും തീർക്കാം.",
+    "translated: Fridge-ന്റെ അടുത്തുള്ള first switch ആണ്. Sink-ന്റെ അടുത്ത് 2 വയ്ക്കരുത്.",
+    "and back: We will make sure to complete it by Wednesday.",
+    "read as: firm 0.96, budhvaar"
+   ]
+  },
+  {
+   "lang": "od-IN",
+   "passed": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "show": [
+    "heard: ବୁଧବାର ସୁଦ୍ଧା ନିଶ୍ଚୟ ହୋଇଯିବ।",
+    "dictated: ବୁଧବାର ସୁଦ୍ଧା ନିଶ୍ଚୟ ହୋଇଯିବ।",
+    "translated: ପ୍ରଥମ switch-ଟି fridge ପାଖରେ ଅଛି। Sink ପାଖରେ 2-ଟା ରଖନ୍ତୁ ନାହିଁ।",
+    "and back: It will be done by Wednesday.",
+    "read as: firm 0.95, budhvaar"
+   ]
+  }
+ ]
+}

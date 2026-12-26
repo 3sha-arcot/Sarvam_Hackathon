@@ -115,6 +115,7 @@ describe("dates from many lines", () => {
     expect(toFound({ ...raw, quote: "Shayad agle hafte dekhte hain", title: "Shayad agle hafte", who: "Painter", kind: "unclear" }, null, "2026-12-26").draft)
       .toMatchObject({ title: "", contactName: "Painter" });
     expect(toFound({ ...raw, quote: "Shoe rack | Pakka 02/01/2027", title: "Shoe rack", who: "Pakka", kind: "firm" }, null, "2026-12-26").draft).toMatchObject({ contactName: null, due: "2027-01-02" });
+    expect(toFound({ ...raw, quote: "Notice", title: "", who: null, kind: "firm" }, "2026-12-26", "2026-12-26")).toMatchObject({ kind: "unclear", draft: { due: null } });
     expect(toFound({ ...raw, quote: "Riya: Kitchen kab tak?", title: "Kitchen", who: "Riya", kind: "request" }, null, "2026-12-26").draft.contactName).toBeNull();
   });
   it("leaves no table marks at the ends of a line", () => expect(plainText("| Shoe rack | Pakka |")).toEqual(["Shoe rack | Pakka"]));

@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { Artifact, JobView, Lang, Workspace } from "@/contracts/extras";
 import type { Task } from "@/contracts/types";
 import { LANGUAGES } from "@/core/languages";
@@ -20,6 +20,20 @@ const lengthOf = (file: File) => new Promise<number>((done, fail) => {
   player.src = url;
 });
 
+const MATCHES = ["Every number, name and place is the same", "Every “don’t” is still there", "The subtitles say what the voice says"];
+
+/** Your clip, before it goes anywhere. */
+const ClipCheck = ({ clip, busy, onSend, onDrop }: { clip: { file: File; url: string }; busy: boolean; onSend: () => void; onDrop: () => void }) => (
+  <div className="flex flex-col gap-2 rounded-xl bg-paper p-3">
+    {clip.file.type.startsWith("audio/") ? <audio controls src={clip.url} aria-label="Your clip" className="w-full" />
+      : <video controls playsInline src={clip.url} aria-label="Your clip" className="max-h-72 w-full rounded-lg bg-black" />}
+    <div className="grid grid-cols-2 gap-2">
+      <button type="button" className="button-line" disabled={busy} onClick={onDrop}>Choose again</button>
+      <button type="button" className="button" disabled={busy} onClick={onSend}>Dub this clip</button>
+    </div>
+  </div>
+);
+
 /** Your approved answer, ready to pass on in their language. You send it yourself. */
 export function Handover({ task, lang: first, workspace }: { task: Task; lang: Lang; workspace: Workspace }) {
   const [lang, setLang] = useState(first);
@@ -28,6 +42,9 @@ export function Handover({ task, lang: first, workspace }: { task: Task; lang: L
   const [copied, setCopied] = useState(false);
   const [agreed, setAgreed] = useState(false);
   const [from, setFrom] = useState<Lang>("hi-IN");
+  const [clip, setClip] = useState<{ file: File; url: string } | null>(null);
+  const [checked, setChecked] = useState<string[]>([]);
+  useEffect(() => () => { if (clip) URL.revokeObjectURL(clip.url); }, [clip]);
   const { busy, problem, attempt } = useAttempt();
   const doc = useJob(() => {});
   const dub = useJob(() => {});
@@ -43,7 +60,9 @@ export function Handover({ task, lang: first, workspace }: { task: Task; lang: L
     const form = new FormData();
     for (const [k, v] of Object.entries({ taskId: task.id, from, to: lang, seconds: String(Math.max(1, Math.ceil(seconds))), consent: "yes" })) form.set(k, v);
     form.set("file", file);
+    setChecked([]);
     dub.follow(await api<JobView>("/api/media/dub", form));
+    setClip(null);
   });
   const video = dub.job?.files.find((x) => x.type === "video");
   const sound = dub.job?.files.find((x) => x.type === "audio");
@@ -96,8 +115,9 @@ export function Handover({ task, lang: first, workspace }: { task: Task; lang: L
               <span>Whoever speaks or can be seen agrees to this, and to the clip going to Sarvam.</span></label>
             <label className={`button-line has-focus-visible:outline-3 ${!agreed || busy || from === lang ? "pointer-events-none opacity-50" : ""}`}>Record or choose a clip
               <input type="file" accept="video/mp4,video/webm,audio/mp4,audio/x-m4a,.m4a,audio/mpeg,audio/wav" className="sr-only" disabled={!agreed || !!busy || from === lang}
-                onChange={(e) => { const file = e.target.files?.[0]; e.target.value = ""; if (file) void send(file); }} />
+                onChange={(e) => { const file = e.target.files?.[0]; e.target.value = ""; if (file) setClip({ file, url: URL.createObjectURL(file) }); }} />
             </label>
+            {clip && <ClipCheck clip={clip} busy={!!busy} onSend={() => void send(clip.file)} onDrop={() => setClip(null)} />}
             {from === lang && <p className="text-sm">Choose two different languages.</p>}
             <JobLine job={dub.job} onStop={() => void dub.stop()} />
             {(video || sound) && (
@@ -107,7 +127,19 @@ export function Handover({ task, lang: first, workspace }: { task: Task; lang: L
                 {video && <video controls playsInline src={video.url} className="w-full rounded-xl bg-black">
                   {subtitles && <track default kind="subtitles" srcLang={dub.job!.language!} src={subtitles.url} label={LANGUAGES[dub.job!.language!].name} />}
                 </video>}
-                <figcaption className="mt-1 text-sm text-soft">{dub.job!.sample ? "Sample: your own clip, not dubbed." : `Dubbed by Sarvam with a ready-made voice.`} Your approved words are what counts, so check that it matches them.</figcaption>
+                <figcaption className="mt-1 text-sm text-soft">{dub.job!.sample ? "Sample: your own clip, not dubbed." : `Dubbed by Sarvam with a ready-made voice.`} Your approved words are what counts.</figcaption>
+                {!dub.job!.sample && (
+                  <fieldset className="mt-3 flex flex-col gap-2">
+                    <legend className="mb-1 font-semibold">Before you pass it on, check it against: “{task.answer}”</legend>
+                    {MATCHES.map((m) => (
+                      <label key={m} className="flex items-start gap-3"><input type="checkbox" className="mt-0.5 size-5 shrink-0 accent-foreground" checked={checked.includes(m)}
+                        onChange={(e) => setChecked(e.target.checked ? [...checked, m] : checked.filter((x) => x !== m))} /><span>{m}</span></label>
+                    ))}
+                    {checked.length === MATCHES.length
+                      ? <a className="button" href={(video ?? sound)?.url} download={`handover-${dub.job!.language}`}>Save the {video ? "video" : "sound"}</a>
+                      : <p className="text-sm text-soft">Not sure? Pass on the text or the spoken version above instead.</p>}
+                  </fieldset>
+                )}
               </figure>
             )}
           </div>

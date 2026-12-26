@@ -31,7 +31,7 @@ export function MemoryView() {
         </header>
         <form onSubmit={submit} className="flex gap-2">
           <label className="sr-only" htmlFor="question">Your question</label>
-          <input id="question" className="field flex-1" maxLength={200} value={question} onChange={(e) => setQuestion(e.target.value)} placeholder={TRY[0]} />
+          <input dir="auto" id="question" className="field flex-1" maxLength={200} value={question} onChange={(e) => setQuestion(e.target.value)} placeholder={TRY[0]} />
           <button className="button" disabled={!!busy || !board || !question.trim()}>Search</button>
         </form>
         {!result && board && (

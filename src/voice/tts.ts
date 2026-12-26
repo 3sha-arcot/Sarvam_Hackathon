@@ -1,7 +1,7 @@
 import "server-only";
 import { z } from "zod";
 import type { Lang } from "../contracts/extras.ts";
-import { LANGUAGES } from "../core/languages.ts";
+import { LANGUAGES, normalizeLocale, providerCode } from "../core/languages.ts";
 import { ask, BASE, modelKey, ProviderError } from "../understand/provider.ts";
 import { isLive } from "./sarvam.ts";
 import { encode } from "./tone.ts";
@@ -14,11 +14,15 @@ const isSound = (b: Uint8Array) =>
 
 /** Reads some text aloud, as an MP3. In sample mode it's a short beep, and the screen says so. */
 export async function speak(text: string, lang: Lang): Promise<{ mime: string; bytes: Uint8Array<ArrayBuffer>; sample: boolean }> {
+  const locale = normalizeLocale(lang);
+  const language = locale && providerCode(locale, "tts");
+  const speaker = LANGUAGES[lang]?.voice;
+  if (!language || !speaker) throw new ProviderError("bad_request", "tts");
   if (!text.trim() || text.length > SPEAK_MAX) throw new ProviderError("bad_request", "tts");
   if (!isLive()) return { mime: "audio/wav", bytes: encode(), sample: true };
   const { audios } = await ask("tts", `${BASE}/text-to-speech`, z.object({ audios: z.array(z.string().min(1)).min(1) }), {
     headers: modelKey(), timeoutMs: 45_000,
-    body: { text, language_code: lang, speaker: LANGUAGES[lang].voice, model: VOICE_MODEL, output_audio_codec: "mp3" },
+    body: { text, language_code: language, speaker, model: VOICE_MODEL, output_audio_codec: "mp3" },
   });
   const bytes = new Uint8Array(Buffer.concat(audios.map((a) => Buffer.from(a, "base64"))));
   if (bytes.length < 500 || !isSound(bytes)) throw new ProviderError("malformed", "tts");

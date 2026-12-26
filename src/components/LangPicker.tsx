@@ -1,15 +1,19 @@
 import type { Lang } from "@/contracts/extras";
-import { LANGS, LANGUAGES } from "@/core/languages";
+import { LANGS, LANGUAGES, direction, normalizeLocale, capability } from "@/core/languages";
+import { htmlLanguage } from "./messages";
 
-/** Each language in its own letters, with its English name. */
-export function LangPicker({ label, value, onPick, without, disabled }: {
+/** A native picker keeps keyboard navigation and system screen readers. */
+export function LangPicker({ label, value, onPick, without, disabled, operation }: {
   label: string; value: Lang; onPick: (lang: Lang) => void; without?: Lang; disabled?: boolean;
+  operation?: "tts" | "dubbing";
 }) {
   return (
-    <label className="flex flex-col text-sm font-semibold">{label}
-      <select className="field mt-1 font-normal" value={value} disabled={disabled} onChange={(e) => onPick(e.target.value as Lang)}>
-        {LANGS.filter((l) => l !== without).map((l) => (
-          <option key={l} value={l}>{LANGUAGES[l].own}{l === "en-IN" ? "" : ` (${LANGUAGES[l].name})`}</option>
+    <label className="flex min-w-0 flex-col text-sm font-semibold">{label}
+      <select className="field mt-1 min-w-0 max-w-full font-normal" value={value} disabled={disabled} onChange={(e) => onPick(e.target.value as Lang)}>
+        {LANGS.filter((l) => l !== without && (!operation || capability(normalizeLocale(l)!, operation).documented)).map((l) => (
+          <option lang={htmlLanguage(l)} dir={direction(normalizeLocale(l)!)} key={l} value={l}>
+            {LANGUAGES[l].own}{l === "en-IN" ? "" : ` (${LANGUAGES[l].name})`}
+          </option>
         ))}
       </select>
     </label>

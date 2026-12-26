@@ -14,7 +14,7 @@ Built for the Sarvam Year-End Hackathon, Stop Procrastinating track. **Work in p
 2. **The day comes.** You say if it's done. If not, the agent asks them, in a call you play out in the browser. No real phone rings.
 3. **"Electrician ka kaam baaki hai."** It asks if you want to go to the electrician, and stops calling the carpenter, who can't do anything yet.
 4. **Asli kal: aap.** The electrician is waiting for you. Type your answer or speak it, then check the draft before you send it.
-5. **Pass it on** as text, a page, sound or a dubbed clip, in 11 languages. You check a dubbed clip against your own words first, and you share it yourself. We never send anything.
+5. **Pass it on** as text, a page, sound or a dubbed clip, where the selected format is supported. You check a dubbed clip against your own words first, and you share it yourself. We never send anything.
 
 Also on the board: **Plan my day**, where a hosted agent reads your open tasks and suggests what to do, search by meaning, a history of who said what, a filter for tasks that need a look, and the day's summary read aloud. You can keep a photo of the work, but only you can mark it done.
 
@@ -55,7 +55,7 @@ Each one has been tried with real Sarvam calls, on 26 December.
 
 | | |
 |---|---|
-| **Languages** | Hindi in voice calls. 10 more in typed calls and everything else, but no native speaker has checked them. The groundwork for 22 Indian languages is in the code, not in the app yet |
+| **Languages** | 22 Indian languages plus English for language selection and sample text workflows. Some screens remain in English. Hindi is the default voice profile. [Coverage and limits](docs/languages/CAPABILITIES.md) |
 | **On the live site** | The story, the game and calls, with Voice Agents, Saaras, Prism and 105B. The new code is there, but the rest is switched off until its database has the new tables |
 
 The proof for each product is in [PRODUCT_EVIDENCE.md](docs/enhancements/PRODUCT_EVIDENCE.md), and every open item is in [STATUS.md](docs/enhancements/STATUS.md).

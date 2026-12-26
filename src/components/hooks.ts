@@ -1,6 +1,7 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { JobView, Workspace } from "@/contracts/extras";
+import { useChoice } from "./Locale";
 import { api, openBoard, problemIn } from "./api";
 
 /** What works here, and your languages. Null while loading, or on a server without the new features. */
@@ -9,7 +10,8 @@ export function useWorkspace(ready = true) {
   useEffect(() => {
     if (ready) api<Workspace>("/api/workspace").then(setWorkspace, () => {});
   }, [ready]);
-  return [workspace, setWorkspace] as const;
+  const choice = useChoice();
+  return [workspace && choice ? { ...workspace, uiLang: choice } : workspace, setWorkspace] as const;
 }
 
 /** Opens the board first, so a new visitor has one, then reads something from it. */

@@ -4,6 +4,7 @@ import type { AppState, CallResult, LinkProposal, Task } from "@/contracts/types
 import { api, problemIn } from "./api";
 import { DateLeaf } from "./Leaf";
 import { blamesBack, corrected, firstGuess, lastDay, MEANINGS, peopleYouKnow, whatChanged, type Meaning } from "./outcomes";
+import { Label } from "./Locale";
 import { who } from "./words";
 
 interface Props {
@@ -37,7 +38,7 @@ export function CallOutcome({ task, result, onState, onResult, onClose }: Props)
       <div className="flex gap-4">
         {outcome === "save_new_date" && due && <DateLeaf date={due} />}
         <div className="pt-1">
-          {u.quote ? <blockquote className="text-xl leading-snug font-bold">“{u.quote}”</blockquote>
+          {u.quote ? <blockquote dir="auto" className="text-xl leading-snug font-bold">“{u.quote}”</blockquote>
             : <p className="text-xl font-bold">They didn’t say anything.</p>}
           <p className="mt-2">{whatChanged(result, task).line}</p>
         </div>
@@ -49,8 +50,8 @@ export function CallOutcome({ task, result, onState, onResult, onClose }: Props)
         : proposal ? <Approve task={task} state={state} proposal={proposal} busy={busy} link={link} onClose={onClose} />
         : outcome === "confirm_with_you" ? (
           <div className="grid grid-cols-2 gap-2">
-            <button className="button-line" disabled={busy} onClick={() => done(false)}>No, not yet</button>
-            <button className="button" disabled={busy} onClick={() => done(true)}>Yes, it’s done</button>
+            <button className="button-line" disabled={busy} onClick={() => done(false)}><Label name="pending" /></button>
+            <button className="button" disabled={busy} onClick={() => done(true)}><Label name="done" /></button>
           </div>
         ) : <button className="button" onClick={onClose}>Back to the board</button>}
       <p role="alert" className="text-sm font-semibold empty:hidden">{problem}</p>
@@ -80,7 +81,7 @@ function Approve({ task, state, proposal, busy, link, onClose }: {
       {/* No red here. The board says "Asli kal: aap", and that should be the first time you see it. */}
       {you ? <p className="border-l-4 border-foreground pl-3 text-lg font-bold">{proposal.question ?? proposal.title}</p> : (
         <label className={label} htmlFor={id}>Who should we ask?
-          <input id={id} required maxLength={60} value={name} onChange={(e) => { setName(e.target.value); setKnown(null); }} placeholder="Electrician" className={field} />
+          <input dir="auto" id={id} required maxLength={60} value={name} onChange={(e) => { setName(e.target.value); setKnown(null); }} placeholder="Electrician" className={field} />
         </label>
       )}
       {!you && others.length > 0 && (
@@ -88,7 +89,7 @@ function Approve({ task, state, proposal, busy, link, onClose }: {
           <legend className="mb-1.5 text-sm text-soft">Or do they mean someone on your board?</legend>
           {others.map((t) => (
             <button key={t.id} type="button" aria-pressed={known?.id === t.id} disabled={busy}
-              className={`button-line justify-start text-left ${known?.id === t.id ? "bg-foreground/10" : ""}`}
+              className={`button-line justify-start text-start ${known?.id === t.id ? "bg-foreground/10" : ""}`}
               onClick={() => { setName(t.contactName!); setKnown(t); }}>{t.contactName}, for {t.title}</button>
           ))}
         </fieldset>
@@ -128,22 +129,22 @@ function Check({ task, result, busy, save }: {
       </fieldset>
       {c.meaning === "firm" && (
         <label className={label} htmlFor={`${id}-due`}>Which day?
-          <input id={`${id}-due`} type="date" required min={today} max={lastDay(today)} value={c.due} onChange={(e) => edit({ due: e.target.value })} className={field} />
+          <input dir="auto" id={`${id}-due`} type="date" required min={today} max={lastDay(today)} value={c.due} onChange={(e) => edit({ due: e.target.value })} className={field} />
         </label>
       )}
       {c.meaning === "worker" && (
         <>
           <label className={label} htmlFor={`${id}-title`}>What has to be done first?
-            <input id={`${id}-title`} required maxLength={80} value={c.title} onChange={(e) => edit({ title: e.target.value })} placeholder="Wiring" className={field} />
+            <input dir="auto" id={`${id}-title`} required maxLength={80} value={c.title} onChange={(e) => edit({ title: e.target.value })} placeholder="Wiring" className={field} />
           </label>
           <label className={label} htmlFor={`${id}-name`}>Who has to do it?
-            <input id={`${id}-name`} required maxLength={60} value={c.name} onChange={(e) => edit({ name: e.target.value })} placeholder="Electrician" className={field} />
+            <input dir="auto" id={`${id}-name`} required maxLength={60} value={c.name} onChange={(e) => edit({ name: e.target.value })} placeholder="Electrician" className={field} />
           </label>
         </>
       )}
       {c.meaning === "you" && (
         <label className={label} htmlFor={`${id}-question`}>What do they need from you?
-          <input id={`${id}-question`} required maxLength={300} value={c.question} onChange={(e) => edit({ question: e.target.value })} placeholder="Switch kahan lagane hain?" className={field} />
+          <input dir="auto" id={`${id}-question`} required maxLength={300} value={c.question} onChange={(e) => edit({ question: e.target.value })} placeholder="Switch kahan lagane hain?" className={field} />
         </label>
       )}
       <button className="button" disabled={busy}>Yes, that’s what they meant</button>

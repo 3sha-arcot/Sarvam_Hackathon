@@ -1,4 +1,5 @@
 import "server-only";
+import { capability, normalizeLocale } from "../core/languages.ts";
 import type { Turn } from "@/contracts/types";
 
 const BASE = "https://apps.sarvam.ai/api";
@@ -11,9 +12,11 @@ export const isLive = () => process.env.SARVAM_FAKE === "0";
  * A language that isn't there gets a typed call. The browser can't choose an agent.
  */
 function agentFor(lang: string | undefined): { app: string; version: string } | null {
+  const id = normalizeLocale(lang);
+  if (!id || !capability(id, "voiceAgent").documented) return null;
   const entry = (process.env.SARVAM_AGENT_LOCALES ?? "").split(",").map((s) => s.trim()).find((s) => lang && s.startsWith(`${lang}=`));
-  const [app, version] = entry?.slice(entry.indexOf("=") + 1).split("@") ?? [];
-  return app && version ? { app, version } : null;
+  const parts = entry?.slice(entry.indexOf("=") + 1).match(/^([A-Za-z0-9_-]+)@([1-9][0-9]*)$/);
+  return parts ? { app: parts[1], version: parts[2] } : null;
 }
 export const canSpeak = (lang: string | undefined) => !lang || lang === "hi-IN" || agentFor(lang) !== null;
 

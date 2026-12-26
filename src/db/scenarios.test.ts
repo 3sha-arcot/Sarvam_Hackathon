@@ -35,7 +35,7 @@ const form = (fields: Record<string, string | Blob>) => {
 };
 
 describe("someone who says stop, in their own language", () => {
-  it.each(["kn-IN", "ta-IN", "od-IN"] as const)("is never called again, whatever you try next (%s)", async (lang) => {
+  it.each(Object.keys(CALL_WORDS) as (keyof typeof CALL_WORDS)[])("is never called again, whatever you try next (%s)", async (lang) => {
     const { contacts } = await json<Workspace>(me.call(workspaceRoute.GET));
     const cabinets = await me.task("Kitchen cabinets");
     await me.call(workspaceRoute.POST, { body: { contactId: contacts.find((c) => c.id === cabinets.contactId)!.id, lang } });

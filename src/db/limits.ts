@@ -12,7 +12,7 @@ import { UserError } from "./errors";
 import { CUSTOMER } from "./seed";
 import { findTask, getSnapshot } from "./state";
 import { contactLang, pinLanguage } from "./preferences";
-import { store } from "./store";
+import { hasExtras, store } from "./store";
 
 /** A voice call can last 2 minutes, so we set aside 2 until we know how long it really was. */
 export const RESERVED_MINUTES = 2;
@@ -92,7 +92,7 @@ export async function reserveCall(sessionId: string, taskId: string, ip: string)
   }
   const variables = callVariables(s, task, type, lang);
   return {
-    callId, mode, type, variables,
+    callId, mode, type, variables, recordingAvailable: hasExtras(),
     ...(lang !== "hi-IN" && { language: lang, greeting: openingLine(variables) }),
     ...(!canSpeak(lang) && { note: `Our voice agent doesn't speak ${LANGUAGES[lang].name} yet, so this one is typed.` }),
   };

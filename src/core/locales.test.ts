@@ -48,3 +48,24 @@ test("UI changes leave contact, input and original evidence alone", () => {
   expect(capability("ur","voiceAgent").mode).toBe("text_fallback");
   expect(capability("as","tts").mode).toBe("text_fallback");
 });
+
+test.each(["०१२३४५६७८९", "০১২৩৪৫৬৭৮৯", "૦૧૨૩૪૫૬૭૮૯", "੦੧੨੩੪੫੬੭੮੯", "୦୧୨୩୪୫୬୭୮୯", "௦௧௨௩௪௫௬௭௮௯",
+  "౦౧౨౩౪౫౬౭౮౯", "೦೧೨೩೪೫೬೭೮೯", "൦൧൨൩൪൫൬൭൮൯", "٠١٢٣٤٥٦٧٨٩", "۰۱۲۳۴۵۶۷۸۹", "᱐᱑᱒᱓᱔᱕᱖᱗᱘᱙", "꯰꯱꯲꯳꯴꯵꯶꯷꯸꯹"])(
+  "normalizes decimal digits %s without guessing the calendar", async (digits) => {
+    const { plainDigits } = await import("./languages.ts");
+    const { writtenDates } = await import("./written-days.ts");
+    expect(plainDigits(digits)).toBe("0123456789");
+    const native = (date: string) => date.replace(/\d/g, (n) => digits[+n]);
+    expect(writtenDates(native("29/02/2028"))).toEqual(["2028-02-29"]);
+    expect(writtenDates(native("29/02/2027"))).toEqual([]);
+    expect(writtenDates(native("03/04/2027"))).toEqual([]);
+  });
+
+test.each(LOCALES)("%s recognizes a week of full Gregorian weekday labels", async (id) => {
+  const { dayWords } = await import("./written-days.ts");
+  const { WEEKDAYS } = await import("./dates.ts");
+  const display = new Intl.DateTimeFormat(localeTag(id), { timeZone: "Asia/Kolkata", weekday: "long", calendar: "gregory" });
+  for (const [i, day] of WEEKDAYS.entries()) {
+    expect(dayWords(display.format(Date.UTC(2026, 11, 27 + i)))).toEqual([{ word: day, tense: "future" }]);
+  }
+});

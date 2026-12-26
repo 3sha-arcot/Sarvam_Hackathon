@@ -1,4 +1,5 @@
 import "server-only";
+import { toLang } from "@/core/languages";
 import type { AppState, LinkProposal, Outcome, Task, TaskDraft, Understanding } from "@/contracts/types";
 import {
   answerChanges, doneChanges, draftChanges, linkChanges, replyChanges, unblockChanges, type Change,
@@ -105,7 +106,8 @@ export async function addTask(sessionId: string, d: TaskDraft,
   const taskId = changes.flatMap((c) => (c.do === "add_task" ? [c.task.id] : []))[0];
   const { from, writes = [] } = accepted(taskId);
   return save(sessionId, changes, [
-    note(s, taskId, { type: "task_added", quote: d.words || null,
+    note(s, taskId, { type: "task_added", quote: d.localizedEvidence?.originalText ?? (d.words || null),
+      ...(d.localizedEvidence && { localizedEvidence: d.localizedEvidence, language: toLang(d.localizedEvidence.originalLocale) }),
       detail: d.due ? "You checked this promise and saved it." : "You saved this. No day was promised.", ...from }),
     ...writes,
   ]);

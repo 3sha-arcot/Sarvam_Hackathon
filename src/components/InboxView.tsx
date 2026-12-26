@@ -9,6 +9,8 @@ import { useAttempt, useJob, useLoaded, useWorkspace } from "./hooks";
 import { JobLine } from "./JobLine";
 import { DateLeaf, Leaf } from "./Leaf";
 import { Shell } from "./Shell";
+import { htmlLanguage } from "./messages";
+import { Label } from "./Locale";
 import { Proof } from "./TaskDialog";
 import { longDate } from "./words";
 
@@ -166,7 +168,7 @@ function AddSource({ today, busy, allowed, onText, onFile }: {
       </fieldset>
       {typed && (
         <label className="text-sm font-semibold">The chat
-          <textarea rows={5} maxLength={8000} value={text} onChange={(e) => setText(e.target.value)} className="field mt-1 font-normal"
+          <textarea dir="auto" rows={5} maxLength={8000} value={text} onChange={(e) => setText(e.target.value)} className="field mt-1 font-normal"
             placeholder={"Carpenter: cabinet budhvaar tak pakka\nElectrician: wiring ka dekhte hain"} />
         </label>
       )}
@@ -220,7 +222,7 @@ function Review({ c, source, board, onSaved }: { c: Candidate; source?: Source; 
         {due ? <DateLeaf date={due} /> : <Leaf look="none" top="kab?" middle="kal" />}
         <div className="min-w-0 pt-1">
           <p className="text-sm font-semibold">{KIND[c.kind]}</p>
-          <blockquote lang={proof?.language ?? undefined} className="text-lg leading-snug font-bold">“{c.draft.words}”</blockquote>
+          <blockquote dir="auto" lang={proof?.language ? htmlLanguage(proof.language) : undefined} className="text-lg leading-snug font-bold">“{c.draft.words}”</blockquote>
           {proof && <Proof x={proof} />}
         </div>
       </div>
@@ -229,10 +231,10 @@ function Review({ c, source, board, onSaved }: { c: Candidate; source?: Source; 
         <p key={w} className="border-l-4 border-foreground/40 pl-3 text-sm">{w}</p>
       ))}
       <div className="grid gap-3 sm:grid-cols-2">
-        <label className={label}>The work<input required maxLength={80} value={title} onChange={(e) => setTitle(e.target.value)} className="field mt-1 font-normal" /></label>
-        <label className={label}>Who does it<input required maxLength={60} value={name} onChange={(e) => setName(e.target.value)} className="field mt-1 font-normal" /></label>
+        <label className={label}><Label name="work" /><input dir="auto" required maxLength={80} value={title} onChange={(e) => setTitle(e.target.value)} className="field mt-1 font-normal" /></label>
+        <label className={label}>Who does it<input dir="auto" required maxLength={60} value={name} onChange={(e) => setName(e.target.value)} className="field mt-1 font-normal" /></label>
         <label className={label}>Written or said on<input type="date" required max={board.today} value={saidOn} onChange={(e) => writtenOn(e.target.value)} className="field mt-1 font-normal" /></label>
-        <label className={label}>Promised for<input type="date" min={saidOn} value={due} onChange={(e) => setDue(e.target.value)} className="field mt-1 font-normal" /></label>
+        <label className={label}><Label name="due" /><input type="date" min={saidOn} value={due} onChange={(e) => setDue(e.target.value)} className="field mt-1 font-normal" /></label>
       </div>
       {!due && <p className="-mt-2 text-sm text-soft">No clear day. Leave it empty, and we’ll ask them.</p>}
       <div className="grid grid-cols-2 gap-2">

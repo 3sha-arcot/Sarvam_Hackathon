@@ -1,3 +1,4 @@
+import { DisplayLanguage, Label, LocaleFrame } from "@/components/Locale";
 import Link from "next/link";
 import { DateLeaf, Leaf } from "@/components/Leaf";
 import { StartOwn } from "@/components/StartOwn";
@@ -19,7 +20,9 @@ const OWN_BOARDS = process.env.NODE_ENV !== "production" || process.env.DB_EXTRA
 
 export default function Home() {
   return (
+    <LocaleFrame>
     <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-14 px-5 pt-6 pb-12">
+      <DisplayLanguage />
       <section className="flex flex-col gap-6 md:flex-row-reverse md:items-center md:justify-between md:pt-10">
         <div aria-hidden className="flex justify-center pt-4 pb-6 md:pr-6">
           <Leaf big look="none" top="kab?" middle="kal" className="-mr-5 -rotate-6 motion-safe:animate-settle" />
@@ -33,7 +36,7 @@ export default function Home() {
           </p>
           <div className="flex flex-col gap-2 sm:items-start">
             <div className="flex flex-col gap-2 sm:flex-row">
-              <Link href="/board" className="button sm:px-8">See the kitchen story</Link>
+              <Link href="/board" className="button sm:px-8"><Label name="story" /></Link>
               {OWN_BOARDS && <StartOwn />}
             </div>
             <p className="text-sm text-soft">No account needed. The kitchen story uses sample data. Calls happen in your browser, so nobody&rsquo;s phone rings.</p>
@@ -73,5 +76,6 @@ export default function Home() {
         </p>
       </section>
     </main>
+    </LocaleFrame>
   );
 }

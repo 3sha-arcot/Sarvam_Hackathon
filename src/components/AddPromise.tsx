@@ -6,11 +6,15 @@ import { toWav } from "./audio";
 import { Dialog } from "./Dialog";
 import { HoldToSpeak } from "./HoldToSpeak";
 import { DateLeaf, Leaf } from "./Leaf";
-import { longDate } from "./words";
+import { useWords } from "./Locale";
+import { calendarDate, htmlLanguage } from "./messages";
+import { LangPicker } from "./LangPicker";
+import type { Lang } from "@/contracts/extras";
 
 const MAX_BYTES = 4_000_000;
 
 interface Props {
+  localized?: boolean;
   today: string;
   /** Reads words or sound. The form has `text` or `audio`, plus `saidOn`, as in /api/intake. */
   read: (form: FormData) => Promise<TaskDraft>;
@@ -19,8 +23,11 @@ interface Props {
 }
 
 /** Speak, type or upload a promise, then check it. Nothing is saved until you say it's right. */
-export function AddPromise({ today, read, save, onClose }: Props) {
+export function AddPromise({ localized = false, today, read, save, onClose }: Props) {
   const id = useId();
+  const { lang, msg, words } = useWords();
+  const [language, setLanguage] = useState<Lang>("hi-IN");
+  const [automatic, setAutomatic] = useState(false);
   const [text, setText] = useState("");
   const [saidOn, setSaidOn] = useState(today);
   const [draft, setDraft] = useState<TaskDraft | null>(null);
@@ -36,6 +43,7 @@ export function AddPromise({ today, read, save, onClose }: Props) {
   const understand = (what: { text: string } | { audio: Blob; name: string }) => attempt("Reading it…", async () => {
     const form = new FormData();
     form.set("saidOn", saidOn);
+    if (localized) form.set("language", automatic ? "auto" : language);
     if ("text" in what) form.set("text", what.text);
     else form.set("audio", what.audio, what.name);
     setDraft(await read(form));
@@ -60,47 +68,61 @@ export function AddPromise({ today, read, save, onClose }: Props) {
 
   const label = "text-sm font-semibold";
   return (
-    <Dialog title={draft ? "Is this right?" : "Add a promise"} onClose={onClose}>
+    <Dialog title={draft ? msg.review : words.add} onClose={onClose}>
       {!draft ? (
         <form key="say" onSubmit={submitWords} className="flex flex-col gap-4">
-          <label className={label} htmlFor={`${id}-said`}>When did they say it?
-            <input id={`${id}-said`} type="date" required max={today} value={saidOn}
+          {localized && <>
+          <LangPicker value={language} label={msg.input} onPick={setLanguage} disabled={automatic || !!busy} />
+          <label className="flex items-center gap-2"><input type="checkbox" disabled={!!busy} checked={automatic}
+            onChange={(e) => setAutomatic(e.target.checked)} /> <span lang="en">Auto</span></label>
+          </>}
+          <label className={label} htmlFor={`${id}-said`}>{msg.said}
+            <input dir="auto" id={`${id}-said`} type="date" required max={today} value={saidOn}
               onChange={(e) => setSaidOn(e.target.value)} className="field mt-1 font-normal" />
           </label>
           <p className="-mt-3 text-sm text-soft">“Kal” counts from this day, so for an old voice note, pick the day it was sent.</p>
           <HoldToSpeak disabled={!!busy || !saidOn} onProblem={setProblem} onSound={(audio) => understand({ audio, name: "speech.wav" })} />
-          <label className={`button-line has-focus-visible:outline-3 ${busy || !saidOn ? "pointer-events-none opacity-50" : ""}`}>Upload a voice note
+          <label className={`button-line has-focus-visible:outline-3 ${busy || !saidOn ? "pointer-events-none opacity-50" : ""}`}>{msg.upload}
             <input type="file" accept="audio/*,.opus,.ogg,.m4a" className="sr-only" disabled={!!busy || !saidOn}
               onChange={(e) => { const file = e.target.files?.[0]; e.target.value = ""; if (file) void upload(file); }} />
           </label>
-          <label className={label} htmlFor={`${id}-text`}>Or type what they promised
-            <textarea id={`${id}-text`} rows={2} maxLength={1000} value={text} onChange={(e) => setText(e.target.value)}
+          <label className={label} htmlFor={`${id}-text`}>{msg.type}
+            <textarea dir="auto" lang={automatic ? undefined : htmlLanguage(language)} id={`${id}-text`} rows={2} maxLength={1000} value={text} onChange={(e) => setText(e.target.value)}
               placeholder="Carpenter: cabinet budhvaar tak pakka" className="field mt-1 resize-none font-normal" />
           </label>
-          <button className={text.trim() ? "button" : "button-line"} disabled={!!busy || !text.trim() || !saidOn}>Read it</button>
+          <button className={text.trim() ? "button" : "button-line"} disabled={!!busy || !text.trim() || !saidOn}>{msg.read}</button>
         </form>
       ) : (
         <form key="check" onSubmit={submitDraft} className="flex flex-col gap-4">
           <div className="flex gap-4">
             {draft.due ? <DateLeaf date={draft.due} /> : <Leaf look="none" top="kab?" middle="kal" />}
-            <p className="pt-1">{draft.words && <>“{draft.words}”<br /></>}
-              <span className="text-soft">Said on {longDate(draft.saidOn)}</span></p>
+            <p className="pt-1">{draft.words && <><bdi>“{draft.words}”</bdi><br /></>}
+              <span className="text-soft">{msg.said} <bdi>{calendarDate(draft.saidOn, lang)}</bdi></span></p>
           </div>
-          <label className={label} htmlFor={`${id}-work`}>The work
-            <input id={`${id}-work`} required maxLength={80} value={draft.title} placeholder="Kitchen cabinets" onChange={(e) => edit({ title: e.target.value })} className="field mt-1 font-normal" />
+          {draft.localizedEvidence && (
+            <div className="rounded-lg bg-paper p-3">
+              <strong>{msg.original}</strong>
+              <p className="whitespace-pre-wrap" dir="auto" lang={draft.localizedEvidence.originalLocale ?? undefined}>{draft.localizedEvidence.originalText}</p>
+              {draft.localizedEvidence.canonicalText && <details><summary>{msg.translation} · English</summary>
+                <p dir="ltr" lang="en">{draft.localizedEvidence.canonicalText}</p></details>}
+              {["failed","needs_review"].includes(draft.localizedEvidence.translationState) && <p role="alert">{msg.review}</p>}
+            </div>
+          )}
+          <label className={label} htmlFor={`${id}-work`}>{msg.work}
+            <input dir="auto" id={`${id}-work`} required maxLength={80} value={draft.title} placeholder="Kitchen cabinets" onChange={(e) => edit({ title: e.target.value })} className="field mt-1 font-normal" />
           </label>
-          <label className={label} htmlFor={`${id}-who`}>Who promised it
-            <input id={`${id}-who`} required maxLength={60} value={draft.contactName ?? ""} placeholder="Carpenter"
+          <label className={label} htmlFor={`${id}-who`}>{msg.who}
+            <input dir="auto" id={`${id}-who`} required maxLength={60} value={draft.contactName ?? ""} placeholder="Carpenter"
               onChange={(e) => edit({ contactName: e.target.value || null })} className="field mt-1 font-normal" />
           </label>
-          <label className={label} htmlFor={`${id}-due`}>Promised for
-            <input id={`${id}-due`} type="date" min={draft.saidOn} value={draft.due ?? ""}
+          <label className={label} htmlFor={`${id}-due`}>{msg.due}
+            <input dir="auto" id={`${id}-due`} type="date" min={draft.saidOn} value={draft.due ?? ""}
               onChange={(e) => edit({ due: e.target.value || null })} className="field mt-1 font-normal" />
           </label>
-          {!draft.due && <p className="-mt-3 text-sm text-soft">They didn&rsquo;t give a clear day. Leave it empty and we&rsquo;ll ask them.</p>}
+          {!draft.due && <p className="-mt-3 text-sm text-soft">{lang === "en-IN" ? "They didn’t give a clear day. Leave it empty and we’ll ask them." : msg.noDate}</p>}
           <div className="grid grid-cols-2 gap-2">
-            <button type="button" className="button-line" disabled={!!busy} onClick={() => setDraft(null)}>Go back</button>
-            <button className="button" disabled={!!busy}>Yes, save it</button>
+            <button type="button" className="button-line" disabled={!!busy} onClick={() => setDraft(null)}>{msg.back}</button>
+            <button className="button" disabled={!!busy}>{msg.save}</button>
           </div>
         </form>
       )}

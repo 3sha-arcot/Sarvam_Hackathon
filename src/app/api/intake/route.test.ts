@@ -53,3 +53,18 @@ test("when Sarvam fails, the visitor is told what to do next", async () => {
   expect(res.status).toBe(502);
   expect((await res.json()).error).toMatch(/type it instead/);
 });
+
+test("intake rejects an unknown locale or a mislabeled recording before any paid work", async () => {
+  const net = vi.fn();
+  vi.stubGlobal("fetch", net);
+  vi.stubEnv("SARVAM_FAKE", "0");
+  expect((await send({ language: "random", saidOn: "2026-12-28", text })).status).toBe(400);
+  expect((await send({ language: "or-IN", saidOn: "2026-12-28", audio: new File(["%PDF-1"], "bad.wav") })).status).toBe(400);
+  expect(net).not.toHaveBeenCalled();
+});
+
+test("a localized sample retains the original words without inventing a translation", async () => {
+  const original = "  କାମ  ";
+  expect(await (await send({ language: "or-IN", saidOn: "2026-12-28", text: original })).json())
+    .toMatchObject({ localizedEvidence: { originalText: original, originalLocale: "or", translationState: "none" } });
+});

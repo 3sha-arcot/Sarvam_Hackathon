@@ -5,6 +5,8 @@ import type { Feature, Workspace } from "@/contracts/extras";
 import { api } from "./api";
 import { Dialog } from "./Dialog";
 import { useAttempt, useLoaded } from "./hooks";
+import { chooseUI, useChoice } from "./Locale";
+import { htmlLanguage } from "./messages";
 import { LangPicker } from "./LangPicker";
 import { Shell } from "./Shell";
 
@@ -26,8 +28,9 @@ export function HelpView() {
     if (asking === "delete") { await api("/api/session", undefined, "DELETE"); router.push("/"); }
     else { await api("/api/session", { kind: "own", replace: true }); router.push("/board"); }
   });
+  const choice = useChoice();
   const ready = w?.features.document.why !== "This isn't set up here yet."; // both need the new tables
-  const until = w && new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Kolkata", weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" }).format(new Date(w.expiresAt));
+  const until = w && new Intl.DateTimeFormat(htmlLanguage(choice ?? w.uiLang), { timeZone: "Asia/Kolkata", weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" }).format(new Date(w.expiresAt));
   return (
     <Shell here="help" workspace={w}>
       <main className="flex flex-col gap-9">
@@ -39,13 +42,13 @@ export function HelpView() {
             <section aria-labelledby="langs" className="flex flex-col gap-3">
               <h2 id="langs" className="text-lg font-bold">Languages</h2>
               <div className="grid gap-3 sm:grid-cols-2">
-                <LangPicker label="Menus and reading" value={w.uiLang} disabled={!!busy} onPick={(uiLang) => void save({ uiLang })} />
-                <LangPicker label="Listening" value={w.audioLang} disabled={!!busy} onPick={(audioLang) => void save({ audioLang })} />
-                {w.contacts.filter((c) => !c.doNotCall).map((c) => (
+                <LangPicker label="Menus and reading" value={choice ?? w.uiLang} disabled={!!busy} onPick={(uiLang) => { chooseUI(uiLang); if (ready) void save({ uiLang }); }} />
+                {ready && <LangPicker operation="tts" label="Listening" value={w.audioLang} disabled={!!busy} onPick={(audioLang) => void save({ audioLang })} />}
+                {ready && w.contacts.filter((c) => !c.doNotCall).map((c) => (
                   <LangPicker key={c.id} label={`${c.name} speaks`} value={c.lang} disabled={!!busy} onPick={(lang) => void save({ contactId: c.id, lang })} />
                 ))}
               </div>
-              <p className="text-sm text-soft">Only the main menus and buttons change language. Native speakers haven’t checked these words yet, so tell us if one is wrong.</p>
+              <p className="text-sm text-soft">Menus and key actions change language. Some explanations are in English. Native speakers haven’t checked these words yet, so tell us if one is wrong.</p>
             </section>
             <section aria-labelledby="works">
               <h2 id="works" className="mb-2 text-lg font-bold">What works here today</h2>

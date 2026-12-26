@@ -9,6 +9,7 @@ import { api, problemIn } from "./api";
 import { Dialog } from "./Dialog";
 import { Handover } from "./Handover";
 import { useAttempt } from "./hooks";
+import { htmlLanguage, calendarDate } from "./messages";
 import { LangPicker } from "./LangPicker";
 import { UI } from "./ui-words";
 import { longDate, who } from "./words";
@@ -48,7 +49,7 @@ export function TaskDialog({ state, task, workspace, onWorkspace, onClose }: Pro
         )}
         {canShare && (
           <section aria-labelledby="pass">
-            <h3 id="pass" lang={workspace.uiLang} className="mb-2 text-lg font-bold">{words.passOn}</h3>
+            <h3 id="pass" lang={htmlLanguage(workspace.uiLang)} className="mb-2 text-lg font-bold">{words.passOn}</h3>
             <Handover task={task} lang={next?.lang ?? "hi-IN"} workspace={workspace} />
           </section>
         )}
@@ -57,7 +58,7 @@ export function TaskDialog({ state, task, workspace, onWorkspace, onClose }: Pro
             <LangPicker label={`${contact.name} speaks`} value={contact.lang} disabled={!!busy}
               onPick={(lang) => void attempt("Saving…", async () => onWorkspace(await api("/api/workspace", { contactId: contact.id, lang })))} />
             <p className="mt-1 text-sm text-soft">We’ll open the next call with {who(contact.name)} in {LANGUAGES[contact.lang].name}.
-              {contact.lang !== "hi-IN" && " Only Hindi has been tested, so check what we understood."}</p>
+              {contact.lang !== "hi-IN" && " Please check the words and date before accepting."}</p>
             <p role="alert" className="text-sm font-semibold empty:hidden">{failed}</p>
           </section>
         )}
@@ -96,14 +97,14 @@ function Event({ e, state, workspace }: { e: TaskEvent; state: AppState; workspa
   const [reading, setReading] = useState<{ text: string; sample: boolean; warnings: string[] } | null>(null);
   const [clip, setClip] = useState<Artifact | null>(null);
   const to: Lang = workspace.uiLang;
-  const real = e.at && new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Kolkata", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }).format(new Date(e.at));
+  const real = e.at && new Intl.DateTimeFormat(htmlLanguage(to), { timeZone: "Asia/Kolkata", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }).format(new Date(e.at));
   return (
-    <li className="border-l-2 border-foreground/30 pl-3">
-      <p className="text-sm text-soft">{longDate(e.storyDay)}{state.kind === "story" && " in the story"}{real && `, saved ${real} IST`}</p>
-      {e.quote && <blockquote lang={e.language ?? undefined} className="text-lg leading-snug font-semibold">“{e.quote}”</blockquote>}
+    <li className="border-s-2 border-foreground/30 ps-3">
+      <p className="text-sm text-soft">{calendarDate(e.storyDay, to)}{state.kind === "story" && " in the story"}{real && `, saved ${real} IST`}</p>
+      {e.quote && <blockquote dir="auto" lang={e.language ? htmlLanguage(e.language) : undefined} className="text-lg leading-snug font-semibold">“{e.quote}”</blockquote>}
       {e.quote && <p className="text-sm text-soft">{WHO[saidBy(e)]} said this, word for word.</p>}
       {e.detail && <p>{e.detail}</p>}
-      {reading && <p lang={to} className="mt-1 rounded-lg bg-paper px-3 pt-2 pb-1">{reading.text}
+      {reading && <p dir="auto" lang={htmlLanguage(to)} className="mt-1 rounded-lg bg-paper px-3 pt-2 pb-1">{reading.text}
         <span className="block text-sm text-soft">{reading.sample ? "Sample: this isn’t a real translation." : "Translated, only to help you read."} {reading.warnings.join(" ")}</span></p>}
       {clip && <audio controls src={clip.url} className="mt-2 w-full" />}
       {e.evidence.map((x) => <Proof key={x.id} x={x} />)}

@@ -4,7 +4,8 @@ import type { TaskDraft } from "./types.ts";
 
 /** Our own language codes. Adapters translate them, because Sarvam's APIs don't agree on Odia. */
 export type Lang =
-  | "hi-IN" | "kn-IN" | "ta-IN" | "te-IN" | "mr-IN" | "pa-IN" | "bn-IN" | "gu-IN" | "ml-IN" | "od-IN" | "en-IN";
+  | "hi-IN" | "kn-IN" | "ta-IN" | "te-IN" | "mr-IN" | "pa-IN" | "bn-IN" | "gu-IN" | "ml-IN" | "od-IN" | "en-IN"
+  | "as-IN" | "ur-IN" | "ne-IN" | "kok-IN" | "ks-IN" | "sd-IN" | "sa-IN" | "sat-IN" | "mni-IN" | "brx-IN" | "mai-IN" | "doi-IN";
 
 /** What was said about the work. Only "firm" can carry a date without you setting it. */
 export type CandidateKind = "firm" | "estimate" | "request" | "completed" | "unclear";
@@ -72,6 +73,7 @@ export type EventType =
 
 /** One line in a task's history. Nothing edits or removes them while the board exists. */
 export interface TaskEvent {
+  localizedEvidence?: import("./locales.ts").LocalizedEvidence;
   id: string;
   taskId: string;
   type: EventType;

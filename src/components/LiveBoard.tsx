@@ -16,7 +16,8 @@ import { nextDay, nothingToday } from "./story";
 import { TaskDialog } from "./TaskDialog";
 import { Briefing, Teammate, ToCheck, TopBlocker } from "./TodayPanel";
 import { UI } from "./ui-words";
-import { longDate } from "./words";
+import { calendarDate, htmlLanguage, MESSAGES } from "./messages";
+import { useChoice } from "./Locale";
 
 /** Your own board, saved on the server. */
 export function LiveBoard() {
@@ -31,6 +32,8 @@ export function LiveBoard() {
   const [inbox, setInbox] = useState(0);
   const [onlyTrouble, setOnlyTrouble] = useState(false);
   const [workspace, setWorkspace] = useWorkspace(state !== null);
+  const lang = useChoice() ?? workspace?.uiLang ?? "en-IN";
+  const msg = MESSAGES[lang];
   const extras = workspace?.features.document.why !== "This isn't set up here yet." ? workspace : null;
 
   useEffect(() => { openBoard().then(setState, (err) => setProblem(problemIn(err))); }, []);
@@ -81,8 +84,8 @@ export function LiveBoard() {
       <header className="flex items-center gap-4">
         {state ? <DateLeaf key={state.today} date={state.today} className="motion-safe:animate-settle" /> : <Leaf look="none" top="kab?" middle="…" />}
         <div>
-          <h1 className="headline text-3xl leading-none">{own ? "Who said kal?" : "Kitchen kab banega?"}</h1>
-          <p className="mt-1.5 text-soft">{!state ? "One moment…" : own ? longDate(state.today) : `Sample story, set on ${longDate(state.today)}`}</p>
+          <h1 dir="auto" className="headline text-3xl leading-none">{own ? "Who said kal?" : "Kitchen kab banega?"}</h1>
+          <p className="mt-1.5 text-soft">{!state ? "One moment…" : own ? calendarDate(state.today, lang) : `${lang === "en-IN" ? "Sample story, set on" : msg.sample} ${calendarDate(state.today, lang)}`}</p>
         </div>
       </header>
 
@@ -92,15 +95,15 @@ export function LiveBoard() {
           Show only what needs a look ({trouble})</label>
       )}
       {state ? <Board state={state} onAct={act} busy={busy} fresh={fresh} extras={extras ? {
-        words: UI[extras.uiLang], canSpeak: extras.features.dictate.state !== "off", onOpen: (t) => setOpen(t.id), draft, onlyTrouble: onlyTrouble && trouble > 0,
+        words: UI[lang], canSpeak: extras.features.dictate.state !== "off", onOpen: (t) => setOpen(t.id), draft, onlyTrouble: onlyTrouble && trouble > 0,
       } : undefined} />
         : !problem && <p role="status" className="text-soft">Opening your board…</p>}
 
       {state && jump && (
         <section aria-label="Skip ahead" className="flex flex-col items-start gap-2 border-t border-foreground/20 pt-4">
-          <p>{nothingToday(state) ? "Nothing more to do today. " : ""}This is a sample story, so you can skip ahead.</p>
+          <p lang="en" dir="ltr">{nothingToday(state) ? "Nothing more to do today. " : ""}This is a sample story, so you can skip ahead.</p>
           <button className={nothingToday(state) ? "button" : "button-line"} disabled={busy}
-            onClick={() => void change(() => api("/api/today", { date: jump }))}>Jump to {longDate(jump)}</button>
+            onClick={() => void change(() => api("/api/today", { date: jump }))}>{msg.jump} <bdi>{calendarDate(jump, lang)}</bdi></button>
         </section>
       )}
 
@@ -114,7 +117,7 @@ export function LiveBoard() {
 
       {state && (
         <div className="mt-auto flex flex-col gap-4">
-          <button className={own && state.tasks.length === 0 ? "button" : "button-line"} lang={extras?.uiLang} onClick={() => setAdding(true)}>{UI[extras?.uiLang ?? "en-IN"].add}</button>
+          <button className={own && state.tasks.length === 0 ? "button" : "button-line"} lang={htmlLanguage(lang)} onClick={() => setAdding(true)}>{UI[lang].add}</button>
           {extras && <Link href="/inbox" className="self-center underline underline-offset-4">Add from a photo, PDF or chat</Link>}
           <button className="cursor-pointer self-center text-soft underline underline-offset-4" onClick={() => setRestarting(true)}>{own ? "Go to the sample story" : "Start the story again"}</button>
         </div>
@@ -128,7 +131,7 @@ export function LiveBoard() {
       )}
 
       {state && adding && (
-        <AddPromise today={state.today} read={(form) => api<TaskDraft>("/api/intake", form)} save={save} onClose={() => setAdding(false)} />
+        <AddPromise localized={!!extras} today={state.today} read={(form) => api<TaskDraft>("/api/intake", form)} save={save} onClose={() => setAdding(false)} />
       )}
       {restarting && (
         <Dialog title="Start again?" onClose={() => setRestarting(false)}>

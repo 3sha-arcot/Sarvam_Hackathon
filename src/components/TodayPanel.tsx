@@ -1,0 +1,142 @@
+"use client";
+import { useState } from "react";
+import Link from "next/link";
+import type { Artifact, JobView, Proposal, TeammatePlan, Workspace } from "@/contracts/extras";
+import type { AppState } from "@/contracts/types";
+import { briefFacts, briefText } from "@/core/brief";
+import { impacts } from "@/core/impact";
+import { api } from "./api";
+import { useAttempt, useJob } from "./hooks";
+import { JobLine } from "./JobLine";
+import { UI } from "./ui-words";
+
+/** The one thing worth doing first, and why. It only points at the button. The board has the button. */
+export function TopBlocker({ state }: { state: AppState }) {
+  const [top] = impacts(state.tasks, state.today);
+  const root = state.tasks.find((t) => t.id === top?.rootId);
+  if (!top || !root || top.downstream.length === 0) return null;
+  const n = top.downstream.length;
+  const later = n - top.direct.length;
+  return (
+    <section aria-label="What to do first" className="border-l-4 border-foreground pl-4">
+      <h2 className="text-xl leading-tight font-bold">
+        {top.yours ? "One answer from you" : top.kind === "loop" ? "People waiting for each other" : root.title} is holding up {n} {n === 1 ? "task" : "tasks"}.
+      </h2>
+      <p className="mt-1 text-soft">
+        {state.tasks.filter((t) => top.downstream.includes(t.id)).map((t) => t.title).join(", ")}.{" "}
+        {later > 0 && `${top.direct.length} can go on after that, and ${later} may follow. `}{top.overdue > 0 && `${top.overdue} already past the promised day.`}
+      </p>
+      <a href={`#task-${root.id}`} className="mt-1 inline-block font-semibold underline underline-offset-4">Go to {root.title}</a>
+    </section>
+  );
+}
+
+/** Today in a few sentences. You read it, or press Listen. It never plays by itself. */
+export function Briefing({ state, workspace }: { state: AppState; workspace: Workspace }) {
+  const { busy, problem, attempt } = useAttempt();
+  const [sound, setSound] = useState<{ audio: Artifact; of: string } | null>(null);
+  const words = UI[workspace.uiLang];
+  const text = briefText(briefFacts(state), workspace.uiLang === "hi-IN" ? "hi-IN" : "en-IN");
+  const speech = workspace.features.speech;
+  const key = `${workspace.audioLang} ${text}`;
+  const fresh = sound?.of === key ? sound.audio : null; // the board moved on, so the old sound is out of date
+  return (
+    <section aria-labelledby="short">
+      <h2 id="short" lang={workspace.uiLang} className="text-lg font-bold">{words.short}</h2>
+      <p lang={workspace.uiLang === "hi-IN" ? "hi" : "en"} className="mt-1">{text}</p>
+      {fresh ? (
+        <div className="mt-3">
+          <audio controls autoPlay src={fresh.url} className="w-full" />
+          <p lang={fresh.language} className="mt-1 text-sm text-soft">{fresh.sample ? "Sample: a beep, not a real voice." : fresh.text}</p>
+        </div>
+      ) : speech.state !== "off" && (
+        <button className="button-line mt-3" disabled={!!busy} lang={workspace.uiLang} onClick={() => void attempt("Making it…", async () => {
+          setSound({ audio: await api<Artifact>("/api/media/briefing", { lang: workspace.audioLang }), of: key });
+        })}>{busy || words.listen}</button>
+      )}
+      <p role="alert" className="mt-2 text-sm font-semibold empty:hidden">{problem}</p>
+    </section>
+  );
+}
+
+interface Latest { latest: { plan: TeammatePlan; sample: boolean; fresh: boolean } | null }
+const ACTIONS: Record<string, string> = {
+  wait: "Wait", wait_for_blocker: "Wait for someone else", prepare_owner_answer: "Needs your answer", ask_owner_if_done: "Ask yourself: is it done?",
+  prepare_follow_up: "Follow up", owner_decides: "You decide",
+};
+
+/** An agent that Sarvam hosts reads the board and suggests. Our code has already thrown out what breaks a rule. */
+export function Teammate({ state, workspace, onUse }: {
+  state: AppState; workspace: Workspace;
+  /** Puts a drafted answer in the box on the board, so you can check it there. */
+  onUse: (draft: Proposal) => void;
+}) {
+  const { busy, problem, attempt } = useAttempt();
+  const [got, setGot] = useState<Latest["latest"]>(null);
+  const { job, follow, stop } = useJob(() => void attempt("", async () => setGot((await api<Latest>("/api/teammate")).latest)));
+  const title = (id: string) => state.tasks.find((t) => t.id === id)?.title ?? "A task";
+  const { state: works, why, instead } = workspace.features.teammate;
+  const drop = (d: Proposal, approve: boolean) => attempt("Saving…", async () => {
+    await api(`/api/teammate/drafts/${d.id}`, { approve });
+    setGot((g) => g && { ...g, plan: { ...g.plan, drafts: g.plan.drafts.map((x) => (x.id === d.id ? { ...x, state: approve ? "approved" : "rejected" } : x)) } });
+  });
+  return (
+    <section aria-labelledby="mate" className="flex flex-col gap-3">
+      <div>
+        <h2 id="mate" className="text-lg font-bold">Plan my day</h2>
+        <p className="text-soft">{works === "off" ? `${why} ${instead}`
+          : "An agent on Sarvam Managed Agents reads your open tasks and drafts what to do. It can’t call, message or change anything."}</p>
+      </div>
+      {works !== "off" && !(job && job.waitMs > 0) && (
+        <button className="button-line self-start" disabled={!!busy} onClick={() => void attempt("Starting…", async () => {
+          setGot(null);
+          follow(await api<JobView>("/api/teammate", {}));
+        })}>{busy || (got ? "Ask again" : "Prepare my next steps")}</button>
+      )}
+      {job && (job.waitMs > 0 || job.problem) && <JobLine job={job} onStop={() => void stop()} />}
+      {got && (
+        <div className="flex flex-col gap-3 rounded-xl bg-paper p-4">
+          <p className="text-sm text-soft">{got.sample ? "Sample: made by our own planner. No agent was asked." : "Suggested by the agent, checked against your board."}
+            {!got.fresh && " Your board has changed since, so ask again."}</p>
+          <ol className="flex flex-col gap-2">
+            {got.plan.actions.map((a) => (
+              <li key={a.taskId + a.action}><strong>{title(a.taskId)}: {ACTIONS[a.action] ?? a.action}.</strong> {a.why}</li>
+            ))}
+            {got.plan.actions.length === 0 && <li>It had nothing useful to add.</li>}
+          </ol>
+          {got.fresh && got.plan.drafts.filter((d) => d.state === "pending").map((d) => (
+            <div key={d.id} className="border-t border-foreground/15 pt-3">
+              <p className="text-sm font-semibold">Draft for {title(d.taskId)}</p>
+              <p>{d.text}</p>
+              {d.warnings.map((w) => <p key={w} className="text-sm font-semibold">{w}</p>)}
+              <div className="mt-2 flex flex-wrap gap-2">
+                {d.kind === "answer" ? <button className="button" disabled={!!busy} onClick={() => onUse(d)}>Check and edit it</button>
+                  : <button className="button" disabled={!!busy} onClick={() => void drop(d, true)}>Keep it</button>}
+                <button className="button-line" disabled={!!busy} onClick={() => void drop(d, false)}>Not this one</button>
+              </div>
+            </div>
+          ))}
+          {got.plan.questions.map((q) => <p key={q}>It asks: {q}</p>)}
+          {got.plan.dropped > 0 && <p className="text-sm text-soft">We threw away {got.plan.dropped} {got.plan.dropped === 1 ? "suggestion" : "suggestions"} that didn’t fit your board.</p>}
+        </div>
+      )}
+      <p role="alert" className="text-sm font-semibold empty:hidden">{problem}</p>
+    </section>
+  );
+}
+
+/** Everything that waits for a yes or no from you, in one place. Each one is decided on its own. */
+export function ToCheck({ state, inbox }: { state: AppState; inbox: number }) {
+  const asks = state.tasks.filter((t) => ["ask_you_if_done", "hand_back"].includes(state.plan[t.id]));
+  if (asks.length + inbox === 0) return null;
+  return (
+    <section aria-labelledby="check">
+      <h2 id="check" className="text-lg font-bold">Waiting for your yes or no</h2>
+      <ul className="mt-1 flex flex-col gap-1">
+        {inbox > 0 && <li><Link href="/inbox" className="underline underline-offset-4">{inbox} found in your inbox</Link></li>}
+        {asks.map((t) => <li key={t.id}><a href={`#task-${t.id}`} className="underline underline-offset-4">{t.title}</a>
+          <span className="text-soft">{state.plan[t.id] === "hand_back" ? ", you decide" : ", is it done?"}</span></li>)}
+      </ul>
+    </section>
+  );
+}

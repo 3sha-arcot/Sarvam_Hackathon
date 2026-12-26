@@ -1,0 +1,31 @@
+# Proof for each Sarvam product
+
+**Live means a real request with a real key, on the date shown.** "Not yet" means we have only tested with made-up answers. Don't claim a product in a post or a form while it says "Not yet".
+
+| Product | What it does here | Where to see it | Code | Live | Organisers agree it counts |
+|---|---|---|---|---|---|
+| Voice Agents | Talks to the person who promised | Board, "Call" | [connect.ts](../../src/voice/connect.ts) | 26 Dec, a whole call with a computer voice as the contractor | Ask |
+| Saaras | Voice notes, and the exact words | Add a promise | [transcribe.ts](../../src/understand/transcribe.ts) | 26 Dec, our own test voice | Ask |
+| Prism | What kind of answer was that? | After every call | [prism.ts](../../src/understand/prism.ts) | 26 Dec | Ask |
+| Sarvam 105B | Pulls out details, and answers searches | After a call, Search | [understand.ts](../../src/understand/understand.ts) | 26 Dec | Ask |
+| Document AI | Photos, PDFs and quotations become promises to check. Translates the page you share | Inbox, "Pass it on" | [document.ts](../../src/understand/document.ts) | 26 Dec: read a photo and a quotation, and translated a page | Ask |
+| Mayura, Sarvam Translate | Read a quote, or share your answer, in 11 languages | "Pass it on", task history | [translate.ts](../../src/understand/translate.ts) | 26 Dec | Ask |
+| Token Factory | Finds what was said by meaning | Search | [embed.ts](../../src/understand/embed.ts) | 26 Dec | Ask |
+| Dictate | Speak your answer, then check it | "Speak my answer" | [dictate.ts](../../src/understand/dictate.ts) | 26 Dec, on a computer voice. Not a person yet | Ask |
+| Bulbul | Reads the day's summary and your answer aloud | "Listen" | [tts.ts](../../src/voice/tts.ts) | 26 Dec, all 11 languages | Ask |
+| Content Studio | Dubs a short clip of you explaining what to do | "Pass it on" | [dubbing.ts](../../src/voice/dubbing.ts) | 26 Dec: 10 seconds of Hindi sound into Kannada. No video yet | Ask |
+| Managed Agents | Prepares your next steps. It can only read | "Plan my day" | [teammate.ts](../../src/db/teammate.ts) | Not yet, and no agent is deployed | Ask. **It is not Indus Cowork** |
+| Indus Cowork | Nothing | | | Not generally available | No |
+
+## Languages
+
+`evals/languages.ts` fills this in, and then a person who speaks the language has to read what it prints.
+
+Checked on 26 December. The voice in these checks is Bulbul, so real people will be harder to hear. "Reads a reply" means a promise with a day, and "don't call me again".
+
+| Language | Menus | Hears | Reads a reply | Translates | Reads aloud | Dictate | Voice call | Checked by a speaker |
+|---|---|---|---|---|---|---|---|---|
+| Hindi | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Not recorded |
+| English, Kannada, Tamil, Telugu, Marathi, Punjabi, Bengali, Gujarati, Malayalam, Odia | Yes | Yes | Yes | Yes | Yes | Yes | No agent, so typed | **No** |
+
+Each language has one sentence for each check, so this shows that it works and not how often. Have a speaker read the words that `evals/languages.ts` prints before you claim a language.

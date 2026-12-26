@@ -1,18 +1,29 @@
 "use client";
 import { useEffect, useId, useRef, useState, type SubmitEvent } from "react";
+import type { Proposal } from "@/contracts/extras";
 import type { AppState, Task } from "@/contracts/types";
 import { Leaf, TaskLeaf } from "./Leaf";
+import { SpeakAnswer } from "./SpeakAnswer";
+import type { Words } from "./ui-words";
 import { chains, nextStep, waitingForYou, who, type Act } from "./words";
 
-/** Called when someone presses a button. `text` is your answer, for a task that waits for you. */
-export type OnAct = (task: Task, act: Act, text?: string) => void;
-interface RowProps { state: AppState; task: Task; onAct: OnAct; busy: boolean; last?: boolean; fresh: boolean }
+/** Called when someone presses a button. `text` is your answer, and `draftId` is the draft it came from. */
+export type OnAct = (task: Task, act: Act, text?: string, draftId?: string) => void;
+/** What only works on a server with the new features. Without it, the board is as it was. */
+export interface Extras {
+  words: Words; canSpeak: boolean;
+  onOpen: (task: Task) => void;
+  /** A draft to put in the answer box. */
+  draft: Proposal | null;
+}
+interface RowProps { state: AppState; task: Task; onAct: OnAct; busy: boolean; last?: boolean; fresh: boolean; extras?: Extras }
 
 /** Every chain of tasks, from what you want down to what is holding it up. */
-export function Board({ state, onAct, busy = false, fresh = [] }: {
+export function Board({ state, onAct, busy = false, fresh = [], extras }: {
   state: AppState; onAct: OnAct; busy?: boolean;
   /** Tasks that have just been added. They are shown arriving. */
   fresh?: string[];
+  extras?: Extras;
 }) {
   if (state.tasks.length === 0) {
     return <p className="text-soft">Nobody owes you anything yet. Add the first promise someone made you.</p>;
@@ -22,11 +33,11 @@ export function Board({ state, onAct, busy = false, fresh = [] }: {
       {chains(state).map(({ tasks, backTo }) => (
         <ol key={tasks[0].id} className="flex flex-col">
           {tasks.map((task, i) => (
-            <li key={task.id}>
+            <li key={task.id} id={`task-${task.id}`} className="scroll-mt-6">
               {i > 0 && <Link past={task.status === "done"} fresh={fresh.includes(task.id)} />}
               {task.owner === "you" && task.status === "open"
-                ? <You state={state} task={task} onAct={onAct} busy={busy} fresh={fresh.includes(task.id)} />
-                : <Row state={state} task={task} onAct={onAct} busy={busy} fresh={fresh.includes(task.id)}
+                ? <You key={extras?.draft?.taskId === task.id ? extras.draft.id : ""} state={state} task={task} onAct={onAct} busy={busy} fresh={fresh.includes(task.id)} extras={extras} />
+                : <Row state={state} task={task} onAct={onAct} busy={busy} fresh={fresh.includes(task.id)} extras={extras}
                     last={i === tasks.length - 1 && !backTo} />}
             </li>
           ))}
@@ -53,7 +64,13 @@ function useArrival(fresh: boolean) {
   return ref;
 }
 
-function Row({ state, task, onAct, busy, last, fresh }: RowProps) {
+const More = ({ task, extras }: { task: Task; extras?: Extras }) => extras && (
+  <button className="mt-1 cursor-pointer self-start text-sm text-soft underline underline-offset-4" onClick={() => extras.onOpen(task)}>
+    {task.owner === "you" && task.answer ? extras.words.passOn : extras.words.more}<span className="sr-only">: {task.title}</span>
+  </button>
+);
+
+function Row({ state, task, onAct, busy, last, fresh, extras }: RowProps) {
   const ref = useArrival(fresh);
   const step = nextStep(state, task);
   const said = state.promises.findLast((p) => p.taskId === task.id);
@@ -77,20 +94,23 @@ function Row({ state, task, onAct, busy, last, fresh }: RowProps) {
             ))}
           </div>
         )}
+        <More task={task} extras={extras} />
       </div>
     </div>
   );
 }
 
 /** "Asli kal: aap". The only red thing on the board. */
-function You({ state, task, onAct, busy, fresh }: RowProps) {
+function You({ state, task, onAct, busy, fresh, extras }: RowProps) {
   const ref = useArrival(fresh);
-  const [text, setText] = useState("");
+  const suggested = extras?.draft?.taskId === task.id ? extras.draft : null;
+  const [draft, setDraft] = useState(suggested);
+  const [text, setText] = useState(suggested?.text ?? "");
   const id = useId();
   const nextPerson = state.tasks.find((t) => t.blockedBy === task.id)?.contactName;
   function send(e: SubmitEvent) {
     e.preventDefault();
-    if (text.trim()) onAct(task, "answer", text.trim());
+    if (text.trim()) onAct(task, "answer", text.trim(), draft?.id);
   }
   return (
     <section aria-label="Asli kal: aap" className="mt-1 flex flex-col items-start gap-5 sm:flex-row sm:gap-8">
@@ -102,14 +122,27 @@ function You({ state, task, onAct, busy, fresh }: RowProps) {
           <span className="sr-only">Asli kal: aap. </span>{waitingForYou(state, task)}
         </h2>
         <label htmlFor={id} className="text-lg font-bold">{task.question ?? `What should we tell them about “${task.title}”?`}</label>
+        {extras?.canSpeak && <SpeakAnswer taskId={task.id} label={extras.words.speak} disabled={busy}
+          onDraft={(d) => { setDraft(d); setText(d.text); }} />}
+        {draft && <DraftNote draft={draft} />}
         <input id={id} className="field" autoComplete="off" maxLength={300} value={text}
           onChange={(e) => setText(e.target.value)} placeholder="Fridge ke paas, do switch" />
-        <button className="button" disabled={busy || !text.trim()}>Send my answer</button>
+        <button className="button" disabled={busy || !text.trim()}>{extras?.words.send ?? "Send my answer"}</button>
         {nextPerson && <p className="text-sm text-soft">We&rsquo;ll tell {who(nextPerson)} on the next call.</p>}
+        <More task={task} extras={extras} />
       </form>
     </section>
   );
 }
+
+/** Reminds you that this is a draft, and shows what to look at before you send it. */
+const DraftNote = ({ draft }: { draft: Proposal }) => (
+  <div className="rounded-xl bg-paper px-4 pt-3 pb-2 text-sm">
+    <p className="font-semibold">{draft.sample ? "Sample draft, not your words. Change it below." : "This is a draft. Check it and change it below."}</p>
+    {draft.why && <p className="text-soft">We heard: “{draft.why}”</p>}
+    {draft.warnings.map((w) => <p key={w} className="mt-1 font-semibold">{w}</p>)}
+  </div>
+);
 
 const YouLeaf = ({ title }: { title: string }) => <Leaf big look="you" top="ASLI KAL" middle="AAP" bottom={title} />;
 

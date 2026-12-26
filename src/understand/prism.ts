@@ -1,12 +1,13 @@
 import "server-only";
 import { z } from "zod";
+import type { CandidateKind } from "../contracts/extras.ts";
 import type { Reply, StuckWith } from "../contracts/types.ts";
 import { DAYS, NUMBERS, SURE, type PickedDay } from "./day.ts";
 import { sarvam } from "./sarvam.ts";
 
 // Each option is written as the case where it applies, because Prism scores every option on its own.
 // Short labels like "The customer" got the right answer but left it unsure. evals/chains.ts measures this.
-const REPLIES = {
+export const REPLIES = {
   firm: "They promised a specific day, date or time when it will be ready",
   vague: "They said they will do it, or that it is not done yet, but gave no specific day and blamed nobody else",
   blocked: "They cannot go on until somebody else acts first: another worker, a supplier or delivery, " +
@@ -160,4 +161,50 @@ export async function askPrismMessage(message: string): Promise<MessageFacts> {
     day: pickedDay(answers), work: named(answers.work), person: named(answers.person),
     job: job.choice !== "other" && job.p >= SURE ? job.choice : null,
   };
+}
+
+const LINE_KINDS = {
+  firm: "A worker or shop promises to finish or deliver the work on a day, without any condition",
+  estimate: "A worker or shop gives an expected or rough day, or a day that depends on something else happening first",
+  request: "The customer asks for the work, asks when it will be ready, or tells somebody to do it",
+  completed: "It says the work is already finished, delivered or paid for",
+  unclear: "It mentions some work, but nobody promises, expects, asks for or finishes anything",
+} satisfies Record<CandidateKind, string>;
+
+/** For one line of a document, a chat or a meeting. `around` is the text next to it, so "haan, kal" makes sense. */
+export async function askPrismLine(line: string, around: string): Promise<{ kind: CandidateKind; p: number; day: PickedDay }> {
+  const answers = await ask(DayAnswers.extend({ kind: picked(LINE_KINDS) }), { line, around }, {
+    kind: { type: "choice", criteria: LINE_KINDS, instructions: "What does the line say about the work? Judge only the line. The rest is only there to explain it." },
+    day: { type: "choice", criteria: DAYS, instructions: "Which day does the line give for the work? Use the word in the line." },
+    number: { type: "choice", criteria: NUMBERS, instructions: "In how many days, or on which date of the month, does the line say?" },
+  });
+  return { kind: answers.kind.p >= SURE ? answers.kind.choice : "unclear", p: answers.kind.p, day: pickedDay(answers) };
+}
+
+const COMPARE = {
+  same: "Both say the same thing about the same work",
+  moved: "Both are about the same work, and the new one gives a later or different day",
+  conflict: "Both are about the same work, and they can't both be true",
+  different: "They are about different work",
+};
+/** Does a new statement fit with an earlier one? We only point it out. It never changes a task or judges a person. */
+export async function askPrismCompare(before: string, now: string): Promise<keyof typeof COMPARE | null> {
+  const { relation } = await ask(z.object({ relation: picked(COMPARE) }), { before, now }, {
+    relation: { type: "choice", criteria: COMPARE, instructions: "How does the new statement compare with the earlier one?" },
+  });
+  return relation.p >= SURE ? relation.choice : null;
+}
+
+/**
+ * Which of these tasks is the same job as a new one? Gives its place in the list, or null.
+ * Closeness of meaning can't tell: "Bike repair" is as close to "Car repair" as to "Motorcycle repair".
+ */
+export async function askPrismSame(name: string, others: string[]): Promise<number | null> {
+  if (others.length === 0) return null;
+  const jobs = Object.fromEntries(others.map((o, i) => [`job${i}`, `It is the same job as: ${o}`]));
+  const criteria = { ...jobs, none: "It is a different job from all of these: another thing, another place, or other work on the same thing" };
+  const { same } = await ask(z.object({ same: picked(criteria as Record<string, string>) }), { new_job: name }, {
+    same: { type: "choice", criteria, instructions: "Is the new job the very same piece of work as one of these, only named differently or in another language?" },
+  });
+  return same.p >= SURE && same.choice !== "none" ? Number(same.choice.slice(3)) : null;
 }

@@ -3,12 +3,11 @@ import type { NextRequest } from "next/server";
 import { z } from "zod";
 import type { AppState, Role } from "@/contracts/types";
 import { UserError } from "./errors";
-import { indianToday } from "./clock";
+import { indianToday, TWO_DAYS } from "./clock";
 import { gameTask, kitchenStory, STORY_START } from "./seed";
 import { store } from "./store";
 
 const COOKIE = "kal_pakka";
-const TWO_DAYS = 2 * 24 * 60 * 60;
 
 export interface Session { id: string; today: string; kind: AppState["kind"] }
 
@@ -17,19 +16,40 @@ export async function getSession(req: NextRequest): Promise<Session> {
   const id = z.uuid().safeParse(req.cookies.get(COOKIE)?.value);
   const found = id.success ? await store().load(id.data) : null;
   if (!id.success || !found) throw new UserError(401, "Please start the story first.");
+  const real = indianToday();
+  if (found.kind === "own" && found.today < real) { // your own board follows the real calendar
+    await store().setToday(id.data, real);
+    return { id: id.data, today: real, kind: found.kind };
+  }
   return { id: id.data, today: found.today, kind: found.kind };
 }
 
-/** Start a fresh story or role-based game and expire old visitor data. */
-export async function startStory(role?: Role): Promise<string> {
+/** Vercel sets this header itself, so a visitor can't fake it. */
+export const visitorIp = (req: NextRequest) => req.headers.get("x-forwarded-for")?.split(",")[0].trim() ?? "";
+
+/** Another website can't start or change anything from a visitor's browser. */
+export function ownSite(req: NextRequest) {
+  const site = req.headers.get("sec-fetch-site");
+  if (site !== null && site !== "same-origin") throw new UserError(403, "Not allowed.");
+}
+
+/** For anything that costs money or changes something. */
+export async function getVisitor(req: NextRequest): Promise<Session & { sessionId: string; ip: string }> {
+  ownSite(req);
+  const session = await getSession(req);
+  return { ...session, sessionId: session.id, ip: visitorIp(req) };
+}
+
+/** Starts a fresh story, a role-based game or an empty board, and removes old visitors' data. */
+export async function startStory(role?: Role, own = false): Promise<string> {
   await store().deleteSessionsBefore(new Date(Date.now() - TWO_DAYS * 1000).toISOString());
   const id = crypto.randomUUID();
-  await store().createSession(id, role ? "game" : "story", role ? indianToday() : STORY_START);
-  await store().apply(id, role ? gameTask(role, () => crypto.randomUUID()) : kitchenStory(() => crypto.randomUUID()));
+  await store().createSession(id, own ? "own" : role ? "game" : "story", role || own ? indianToday() : STORY_START);
+  if (!own) await store().apply(id, role ? gameTask(role, () => crypto.randomUUID()) : kitchenStory(() => crypto.randomUUID()));
   return id;
 }
 
 /** The browser can send this cookie back, but no script on the page can read it. */
-export const sessionCookie = (id: string) =>
-  `${COOKIE}=${id}; Path=/; Max-Age=${TWO_DAYS}; HttpOnly; SameSite=Lax` +
+export const sessionCookie = (id: string, seconds = TWO_DAYS) =>
+  `${COOKIE}=${id}; Path=/; Max-Age=${seconds}; HttpOnly; SameSite=Lax` +
   (process.env.NODE_ENV === "production" ? "; Secure" : "");

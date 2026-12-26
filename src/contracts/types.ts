@@ -1,5 +1,6 @@
 // Shared types. Only lane A merges changes here. See docs/CONTRACTS.md.
 // Dates are always YYYY-MM-DD strings in Indian time.
+import type { Lang } from "./extras.ts";
 
 export type Tense = "past" | "future" | "unclear";
 export type Reply = "firm" | "vague" | "blocked" | "done" | "refused" | "opt_out";
@@ -85,7 +86,7 @@ export interface LinkProposal {
 
 export interface AppState {
   today: string;
-  kind: "story" | "game";
+  kind: "story" | "game" | "own"; // "own" starts empty and follows the real date
   tasks: Task[];
   promises: PromiseMade[];
   plan: Record<string, Action>;      // by task id
@@ -97,6 +98,9 @@ export interface CallStart {
   mode: "voice" | "text";            // "text" when the cap is reached
   type: CallType;
   variables: Record<string, string>; // agent_variables
+  language?: Lang;                   // what the contact speaks. Missing means Hindi, as before
+  greeting?: string;                 // the first line, when it isn't the Hindi one
+  note?: string;                     // why this is a typed call, when we have a better reason than the cap
 }
 
 export interface CallResult {

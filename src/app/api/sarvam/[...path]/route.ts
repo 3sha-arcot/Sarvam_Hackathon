@@ -1,5 +1,5 @@
 import type { NextRequest } from "next/server";
-import { claimVoice } from "@/db/calls";
+import { claimVoice, getCall } from "@/db/calls";
 import { answer, UserError } from "@/db/errors";
 import { getSession } from "@/db/session";
 import { callId } from "@/voice/bodies";
@@ -17,11 +17,14 @@ export const GET = (req: NextRequest, ctx: RouteContext<"/api/sarvam/[...path]">
   if (rest.join("/") !== "orgs/_/workspaces/_/apps/_/url") throw new UserError(404, "Not found.");
   if (req.headers.get("sec-fetch-site") !== "same-origin") throw new UserError(403, "Not allowed.");
   if (!isLive()) throw new UserError(503, "Voice calls are off right now. You can type instead.");
+  let lang: string | undefined;
   if (id !== "practice" || process.env.NODE_ENV === "production") {
-    await claimVoice((await getSession(req)).id, callId(id));
+    const session = await getSession(req);
+    await claimVoice(session.id, callId(id));
+    lang = (await getCall(session.id, id)).variables.language;
   }
 
-  const res = await requestSignedUrl().catch((err) => {
+  const res = await requestSignedUrl(lang).catch((err) => {
     console.error("Starting a call failed:", err instanceof Error ? err.message : "unknown error");
     throw new UserError(502, NO_START);
   });

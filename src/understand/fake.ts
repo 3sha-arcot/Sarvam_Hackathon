@@ -1,6 +1,8 @@
 // Stand-ins for when SARVAM_FAKE is on. They match a few words and understand nothing,
 // so the app can be built and demoed offline without spending credits. Never report them as results.
 import type { DayMention, Reply, StuckWith, Turn, Understanding } from "../contracts/types.ts";
+import { asksToStop } from "../core/call-words.ts";
+import { dayWords } from "../core/written-days.ts";
 import { NO_DAY } from "./day.ts";
 import { contactLines } from "./quote.ts";
 
@@ -17,7 +19,9 @@ function fakeDay(text: string): DayMention {
   const days = /\b(\d{1,2}|do|teen) din/i.exec(text);
   if (days) return { ...NO_DAY, inDays: { do: 2, teen: 3 }[days[1].toLowerCase()] ?? Number(days[1]), tense: "future" };
   const word = WEEKDAYS.find(([pattern]) => pattern.test(text))?.[1];
-  return word ? { ...NO_DAY, word, tense: /\b(tha|thi|diya|gaya)\b/i.test(text) ? "past" : "future" } : NO_DAY;
+  if (word) return { ...NO_DAY, word, tense: /\b(tha|thi|diya|gaya)\b/i.test(text) ? "past" : "future" };
+  const [other] = dayWords(text); // other scripts
+  return other ? { ...NO_DAY, word: other.word, tense: other.tense } : NO_DAY;
 }
 
 const BLOCKERS: [RegExp, StuckWith, string, string | null, string | null][] = [
@@ -31,7 +35,7 @@ export function fakeUnderstand(turns: Turn[]): Understanding {
   const all = lines.join(" ");
   const stuck = /nahi|nahin|bina|ruka|wait/i.test(all) ? BLOCKERS.find(([pattern]) => pattern.test(all)) : undefined;
   const day = fakeDay(lines.findLast((l) => fakeDay(l) !== NO_DAY) ?? "");
-  const reply: Reply = /(phone|call).*mat|number.*hata/i.test(all) ? "opt_out"
+  const reply: Reply = /(phone|call).*mat|number.*hata/i.test(all) || lines.some(asksToStop) ? "opt_out"
     : /nahi (ho payega|kar|le)|aur se karwa/i.test(all) ? "refused"
     : stuck ? "blocked"
     : /ho gaya|kar diya/i.test(all) ? "done"

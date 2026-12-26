@@ -20,6 +20,19 @@ Red means "it's you" and nothing else, so it still surprises people. The one exc
 
 **The chain** runs downwards: what you want at the top, and the thing holding it up at the bottom. Dashed lines say "waiting for". Only the last page has a button, because that's the only place where doing something helps.
 
+## The four tabs
+
+![Three phone screens in sample mode: the board, the inbox, and the moment it's you](screens/expansion.png)
+
+| Tab | What it's for |
+|---|---|
+| Today | The board. Under it: what holds up the most, what needs your yes or no, the day in short, and a plan from the teammate |
+| Inbox | Files and chats come in. Each line that was found is a page you accept or turn down |
+| Search | What did they say? The answer always shows the quotes |
+| Settings | Languages, what works today and how much is left, your data, and delete everything |
+
+Sample mode has a banner on every tab, and anything made up says "Sample" next to it.
+
 ## Colours
 
 | Name | Light | Dark | Used for |

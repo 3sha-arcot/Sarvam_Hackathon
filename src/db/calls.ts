@@ -1,10 +1,13 @@
 import "server-only";
 import type { CallResult, Turn, Understanding } from "@/contracts/types";
+import { toLang } from "@/core/languages";
 import { applyReply } from "./apply";
 import { indianMidnight, minutesSince, START_WITHIN_MINUTES } from "./clock";
 import { UserError } from "./errors";
 import { callVariables, RESERVED_MINUTES } from "./limits";
+import { contactLang } from "./preferences";
 import { findTask, getSnapshot, getState } from "./state";
+import type { Note } from "./timeline";
 import { store, type CallEdit, type SavedCall } from "./store";
 
 const TYPED_MESSAGES = 12;
@@ -16,7 +19,8 @@ export async function getCall(sessionId: string, callId: string):
   Promise<SavedCall & { variables: Record<string, string> }> {
   const [s, call] = await Promise.all([getSnapshot(sessionId), store().loadCall(sessionId, callId)]);
   if (!call) throw new UserError(404, "We couldn't find that call.");
-  return { ...call, variables: callVariables(s, findTask(s, call.taskId), call.type) };
+  const task = findTask(s, call.taskId);
+  return { ...call, variables: callVariables(s, task, call.type, await contactLang(sessionId, task.contactId)) };
 }
 
 /** For the next typed line. Refuses a call that is over, or a chat that has gone on too long. */
@@ -49,8 +53,8 @@ const saved = async (call: SavedCall, result: NonNullable<SavedCall["result"]>):
   ({ callId: call.id, ...result, state: await getState(call.sessionId) });
 
 /** Applies what was said. If that fails, `undo` lets them try again. */
-async function settle(call: SavedCall, understanding: Understanding, undo: CallEdit): Promise<CallResult> {
-  const { state, ...decided } = await applyReply(call.sessionId, call.taskId, understanding)
+async function settle(call: SavedCall, understanding: Understanding, undo: CallEdit, from: Partial<Note> = {}): Promise<CallResult> {
+  const { state, ...decided } = await applyReply(call.sessionId, call.taskId, understanding, from)
     .catch(async (err) => {
       await store().setCall(call.id, undo);
       throw err;
@@ -64,6 +68,7 @@ async function settle(call: SavedCall, understanding: Understanding, undo: CallE
 export async function finishCall(sessionId: string, callId: string,
   said: { turns: Turn[]; interactionId?: string | null; understanding: Understanding }): Promise<CallResult> {
   const call = await getCall(sessionId, callId);
+  const language = toLang(call.variables.language) ?? "hi-IN";
   if (call.result) return saved(call, call.result);
   // Voice time runs from the booking, by our own clock, because the browser could lie about it.
   const minutes = call.urlIssued
@@ -72,7 +77,8 @@ export async function finishCall(sessionId: string, callId: string,
     turns: said.turns, interactionId: said.interactionId ?? null, minutes, endedAt: new Date().toISOString(),
   }, { ended: false, urlIssued: call.urlIssued });
   if (!mine) throw again();
-  return settle(call, said.understanding, { endedAt: null });
+  return settle(call, said.understanding, { endedAt: null },
+    { language, callId: call.mode === "voice" && said.interactionId ? call.id : null });
 }
 
 /** The user checked what we understood. Works once, and only if we asked them to check. */
@@ -85,5 +91,6 @@ export async function confirmCall(sessionId: string, callId: string, corrected: 
   const mine = await store().setCall(callId, { result: { ...call.result, outcome: "try_again_later" } },
     { outcome: "check_with_you" });
   if (!mine) throw again();
-  return settle(call, { ...corrected, p: 1, stuckP: 1 }, { result: call.result }); // a person said so
+  return settle(call, { ...corrected, p: 1, stuckP: 1 }, { result: call.result },
+    { type: "corrected", actor: "you", callId: call.interactionId ? call.id : null, detail: "You told us what they meant." }); // a person said so
 }

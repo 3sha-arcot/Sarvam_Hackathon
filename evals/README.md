@@ -24,9 +24,54 @@ Put your `SARVAM_API_KEY` in `.env.local`, then run any of these with `node --co
 | `evals/chains.ts` | Who is the work really stuck with? Checks the reply type and the culprit together |
 | `evals/drafts.ts` | When you add a promise, does the form invent work or people nobody mentioned? |
 
-They use real credits, even with `SARVAM_FAKE=1`, but very little. Leave a minute between runs, because Sarvam allows 60 chat requests a minute.
+| `evals/products.ts` | One small request to every product we use. About ₹5. **Run this first with a new key** |
+| `evals/languages.ts` | Speaks, hears, reads and translates in 11 languages, and prints the words for a person to check |
+| `evals/alone.ts` | Prism against `sarvam-105b` alone, on the replies above |
+| `evals/memory.ts` | Finding what was said, by words or by meaning. Add `live` for meaning. Without it, it's free |
+| `evals/blockers.ts` | Finding the blocker first against calling everyone who is late. Free, no model runs |
+
+Except where it says free, they use real credits, even with `SARVAM_FAKE=1`, but very little. Leave a minute between runs, because Sarvam allows 60 chat requests a minute.
 
 `days.ts` and `chains.ts` have 12 examples to tune on and 20 to report, and `drafts.ts` has 30 and 18. Add `report` at the end to score the held-back ones. **Never change a prompt because of something you saw in those**, or the score stops meaning anything.
+
+## Results on Dec 26
+
+With a real key. Claude wrote every example, so these show that things work and not how well they do with real people.
+
+**Products.** Bulbul, Saaras, Prism, 105B, Mayura, Dictate, EmbeddingGemma, and Document AI for reading and translating all answered. Dubbing turned a 10-second Hindi recording into Kannada sound and subtitles in about 40 seconds. A video and the hosted teammate haven't been tried.
+
+**One recording.** Saaras heard "Pehla switch fridge ke paas lagaiye, sink ke paas mat lagaiye." and Dictate heard the same, writing "1st" for "pehla". The recording isn't in this repo.
+
+**Languages.** In all 11, it spoke a sentence, heard the right day in it, read it as a promise for the right date, obeyed "don't call me again", translated and dictated. That is one sentence for each check. In the first run, four translations were marked wrong because our check didn't know how those languages say "don't". The translations did say it. We fixed the check.
+
+**Search.** 24 made-up statements, 30 held-back questions:
+
+| | Right one first | In the first 3 | MRR | Finds nothing when nothing fits |
+|---|---|---|---|---|
+| Matching words | 15 | 20 | 0.58 | |
+| Meaning and words, no real limit | 25 | 28 | 0.89 | Almost never |
+| **Meaning and words, as in the app** | **23** | **25** | **0.80** | **7 of 8** |
+
+The aim was 90% in the first 3. With the limit it's 83%, so it misses. We chose the limit on the other 20 questions and kept it: an answer about wiring to a question about the weather is worse than no answer.
+
+**"This may be the same work".** 12 held-back pairs that are the same, and 12 that aren't:
+
+| | Found | Wrongly joined |
+|---|---|---|
+| Matching words | 5 | 1 |
+| Meaning over 0.8, as we first had it | 12 | 12 |
+| **Words, or Prism, as in the app** | **12** | **2** |
+
+**Prism or 105B alone?** Both got 12 of 12 single replies right, with no vague reply saved as a promise. Middle time 787 ms for Prism, which answers four more questions at once, and 438 ms for 105B. Twelve easy replies can't tell them apart. It needs the 80 we planned.
+
+**Blockers.** On 40 made-up graphs, we put the right blocker first in 30 of 30 and found the loop in 10 of 10. Then we played 200 made-up boards for 30 days, twice:
+
+| 200 boards | Calls | Calls to someone who was stuck | Tasks done | Boards finished |
+|---|---|---|---|---|
+| Call everyone who is late | 2,266 | 1,409 | 968 of 1,208 | 69 of 200 |
+| Find the blocker first | 1,762 | 665 | 1,208 of 1,208 | 200 of 200 |
+
+That is 22.2% fewer calls, and 52.8% fewer to someone who can't do anything yet. It's a simulation: in both, people keep their word, you answer within a day, and we stop after three calls to anyone about one task. Calling everyone fails mostly because it uses up those three calls too early. It doesn't show time saved in real life.
 
 ## Results so far (Dec 25)
 

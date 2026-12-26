@@ -1,12 +1,16 @@
 import "server-only";
 import { z } from "zod";
-import type { Turn, Understanding } from "../contracts/types.ts";
+import type { Lang } from "../contracts/extras.ts";
+import type { DayMention, Turn, Understanding } from "../contracts/types.ts";
+import { asksToStop } from "../core/call-words.ts";
+import { agreedDay, dayWords } from "../core/written-days.ts";
 import { isLive } from "../voice/sarvam.ts";
 import { NO_DAY, toDay } from "./day.ts";
 import { fakeUnderstand } from "./fake.ts";
 import { askPrism, type Judged } from "./prism.ts";
 import { contactLines } from "./quote.ts";
 import { askJson, blank, filled } from "./sarvam.ts";
+import { translate } from "./translate.ts";
 
 const Why = z.object({ reason: z.string() });
 
@@ -51,12 +55,14 @@ async function findBlocker(judged: Judged, call: string, task: string): Promise<
   return NO_BLOCKER;
 }
 
+interface Input { task: string; lastPromise: string | null; turns: Turn[]; today?: string; language?: Lang }
+
 /** Reads a finished conversation. It says what they meant. It never picks a date or a next step. `today` is the day of the call. */
-export async function understand(input: { task: string; lastPromise: string | null; turns: Turn[]; today?: string }):
-  Promise<Understanding> {
+export async function understand(input: Input): Promise<Understanding> {
   const lines = contactLines(input.turns);
   if (lines.length === 0) return SAID_NOTHING;
   if (!isLive()) return fakeUnderstand(input.turns);
+  if (input.language && input.language !== "hi-IN") return understandBoth(input, input.language, lines);
 
   const conversation = input.turns.map((t) => `${t.who === "agent" ? "Agent" : "Contact"}: ${t.text}`).join("\n");
   const call = `The contact's own work: ${input.task}\nTheir last promise: ${input.lastPromise ?? "none"}\n\n${conversation}`;
@@ -72,6 +78,41 @@ export async function understand(input: { task: string; lastPromise: string | nu
     judging.then((j) => findBlocker(j, call, input.task).catch(without(NO_BLOCKER))),
   ]);
   return { ...judged, day: toDay(judged.day, input.today), ...blocker, reason: blank(why.reason) };
+}
+
+/**
+ * Another language is read twice: as it was said, and translated into Hindi. If the two don't agree, we ask you.
+ * "Don't call me" in either one counts. The quote is always their own words.
+ */
+async function understandBoth({ language, ...input }: Input, lang: Lang, lines: string[]): Promise<Understanding> {
+  const inHindi = Promise.all(input.turns.map(async (t) => ({ ...t, text: (await translate(t.text, lang, "hi-IN")).text })));
+  const [own, hindi] = await Promise.all([
+    understand(input),
+    inHindi.then((turns) => understand({ ...input, turns })).catch((err: Error) => {
+      console.error("Reading a call in translation failed:", err.message);
+      return null;
+    }),
+  ]);
+  return agree(own, hindi, lines);
+}
+
+export function agree(own: Understanding, hindi: Understanding | null, lines: string[]): Understanding {
+  if (own.reply === "opt_out" || hindi?.reply === "opt_out" || lines.some(asksToStop)) {
+    return { ...own, reply: "opt_out", quote: lines.findLast(asksToStop) ?? own.quote };
+  }
+  if (!hindi) return { ...own, p: 0 }; // read only once, so you check it
+  const same = JSON.stringify(own.day) === JSON.stringify(hindi.day);
+  const none = (d: DayMention) => d.word === null && d.inDays === null && d.dayOfMonth === null;
+  const day = same || none(hindi.day) ? own.day : none(own.day) ? hindi.day : NO_DAY;
+  return {
+    ...own,
+    p: own.reply === hindi.reply ? Math.min(own.p, hindi.p) : 0,
+    stuckP: own.stuckWith === hindi.stuckWith ? Math.min(own.stuckP, hindi.stuckP) : 0,
+    day: agreedDay(day, lines.findLast((l) => dayWords(l).length > 0) ?? ""),
+    // These are names and a question for you, so the Hindi reading is the easier one to use.
+    reason: hindi.reason ?? own.reason, blockerTitle: hindi.blockerTitle ?? own.blockerTitle,
+    blockerContact: hindi.blockerContact ?? own.blockerContact, question: hindi.question ?? own.question,
+  };
 }
 
 /** They never spoke, so there is nothing to ask a model about. */

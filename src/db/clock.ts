@@ -18,3 +18,6 @@ export const canStillStart = (now = new Date()) =>
 /** Real minutes since an ISO time. */
 export const minutesSince = (isoTime: string, now = new Date()) =>
   (now.getTime() - new Date(isoTime).getTime()) / 60_000;
+
+/** How long a board is kept, in seconds. */
+export const TWO_DAYS = 2 * 24 * 60 * 60;

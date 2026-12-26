@@ -65,9 +65,9 @@ X-API-Key: <voice key>
 - Input ₹10 and output ₹25 per million tokens. 60 requests a minute.
 - Always check the reply with Zod, and retry once if it doesn't fit.
 
-## Spoken update: Bulbul (optional)
+## Everything else
 
-- `bulbul:v4-flash`, ₹2 per 1,000 characters.
+Document AI, translation, embeddings, Dictate, Bulbul, dubbing and Managed Agents are in [enhancements/API_VERIFICATION.md](enhancements/API_VERIFICATION.md). That page also says which ones we have tried, and what surprised us.
 
 ## Lane B answers (Dec 25)
 

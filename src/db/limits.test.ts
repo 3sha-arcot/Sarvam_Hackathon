@@ -144,3 +144,30 @@ test("an unclaimed booking cannot cross Indian midnight into a fresh budget", as
   await me.jump("2026-12-29");
   expect((await reserveCall(me.id, id, "203.0.113.94")).mode).toBe("voice");
 });
+
+test("a call that has to be typed says which limit ran out", async () => {
+  const noteWith = async (limit: string) => {
+    vi.stubEnv(limit, "0");
+    const them = await visitor();
+    const task = (await them.now()).tasks[0].id;
+    await them.done(task, false);
+    const start = await reserveCall(them.id, task, "203.0.113.96");
+    vi.stubEnv(limit, "100000");
+    expect(start.mode).toBe("text");
+    return start.note;
+  };
+  expect(await noteWith("DAILY_CALL_MINUTES")).toMatch(/^Everyone's voice minutes/);
+  expect(await noteWith("DAILY_SESSION_MINUTES")).toMatch(/^You've used your voice minutes/);
+  expect(await noteWith("DAILY_IP_MINUTES")).toMatch(/^This internet connection/);
+});
+
+test("choosing to type uses no voice minutes, and still counts as a call", async () => {
+  const before = await store().minutesSince(indianMidnight());
+  await me.done(id, false);
+  const start = await reserveCall(me.id, id, "203.0.113.97", { typed: true });
+  expect(start.mode).toBe("text");
+  expect(start.note).toBeUndefined(); // they chose this, so there's nothing to explain
+  expect(await store().minutesSince(indianMidnight())).toBe(before);
+  await expect(claimVoice(me.id, start.callId)).rejects.toThrow("wasn't booked");
+  await expect(book()).rejects.toThrow("It isn't time");
+});

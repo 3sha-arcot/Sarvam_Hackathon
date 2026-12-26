@@ -7,7 +7,7 @@ import { UserError } from "./errors";
 import { add, byKey, commit, edit, type Data } from "./items";
 import { getSnapshot } from "./state";
 import { hasExtras } from "./store";
-import { isOff, left, type ProductName } from "./usage";
+import { isOff, left, usedUp, type ProductName } from "./usage";
 
 const contactKey = (id: string) => `contact:${id}`;
 
@@ -57,8 +57,8 @@ const FEATURES: Record<Feature, { product: ProductName | null; instead: string }
 export async function readWorkspace(sessionId: string, createdAt: string): Promise<Workspace> {
   const s = await getSnapshot(sessionId);
   const extras = hasExtras();
-  const [board, counts, langs] = await Promise.all([
-    extras ? byKey(sessionId, "preference", "board") : null, extras ? left(sessionId) : null,
+  const [board, counts, full, langs] = await Promise.all([
+    extras ? byKey(sessionId, "preference", "board") : null, extras ? left(sessionId) : null, extras ? usedUp() : null,
     Promise.all(s.contacts.map((c) => contactLang(sessionId, c.id))),
   ]);
   const features = Object.fromEntries(Object.entries(FEATURES).map(([name, { product, instead }]): [string, Capability] => {
@@ -66,7 +66,8 @@ export async function readWorkspace(sessionId: string, createdAt: string): Promi
       : product && isOff(product) ? "This is switched off right now."
       : isLive() && name === "teammate" && !teammateReady() ? "The hosted teammate isn't set up here yet."
       : isLive() && name === "voice" && !(canSpeak("hi-IN") && process.env.SARVAM_VOICE_KEY) ? "Voice calls aren't set up here yet."
-      : isLive() && !process.env.SARVAM_API_KEY ? "Sarvam isn't set up here yet." : null;
+      : isLive() && !process.env.SARVAM_API_KEY ? "Sarvam isn't set up here yet."
+      : (product && full?.[product]) || null;
     return [name, { state: why ? "off" : isLive() ? "live" : "sample", why, instead, left: product && counts ? Math.floor(counts[product]) : null }];
   })) as Workspace["features"];
   return {

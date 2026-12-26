@@ -6,7 +6,8 @@ import { Day } from "@/understand/day";
 const line = (max: number) => z.string().trim().min(1).max(max);
 const turns = z.array(z.object({ who: z.enum(["agent", "contact"]), text: line(2000) }) satisfies z.ZodType<Turn>).max(80);
 
-export const CallBody = z.object({ taskId: z.uuid() });
+/** `typed` means they chose to type, so no voice minutes are set aside. */
+export const CallBody = z.object({ taskId: z.uuid(), typed: z.boolean().default(false) });
 /** `turns` is what was said before a voice call dropped. Only the browser heard it. */
 export const SayBody = z.object({ text: line(500), turns: turns.optional() });
 export const FinishBody = z.object({ interactionId: z.string().max(120).nullish(), turns });

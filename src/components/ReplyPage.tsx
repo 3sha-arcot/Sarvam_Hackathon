@@ -2,6 +2,7 @@
 import { useEffect, useState, type SubmitEvent } from "react";
 import type { ReplyPageView } from "@/core/reply-types";
 import { toLang } from "@/core/languages";
+import { labels } from "@/voice/labels";
 import { RecordedReply } from "@/voice/RecordedReply";
 import { api, problemIn } from "./api";
 import { useAttempt } from "./hooks";
@@ -51,7 +52,7 @@ export function ReplyPage({ token }: { token: string }) {
               <textarea id="answer" dir="auto" rows={3} maxLength={500} required value={text} onChange={(e) => setText(e.target.value)}
                 placeholder="Jaise: parso tak ho jayega" className="field -mt-2.5" />
               {note && <p className="-mt-2 text-sm text-soft">{note}</p>}
-              <RecordedReply to={`${url}/listen`} language={language} disabled={!!busy} onBusy={setRecording}
+              <RecordedReply to={`${url}/listen`} language={language} words={labels[language]} disabled={!!busy} onBusy={setRecording}
                 onDraft={(heard, about) => { setText(heard); setNote(about); }} />
               <button className="button" disabled={!!busy || recording || !text.trim()}><span lang="hi">भेजें</span> · Send</button>
             </form>

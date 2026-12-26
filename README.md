@@ -26,14 +26,14 @@ A to-do app would have reminded you to "follow up on the kitchen" every day for 
 **Yes, from start to finish, on the live site.** Try the main story in about a minute:
 
 1. Open the [board](https://kal-pakka.vercel.app/board) and press **Jump to** the promised day. The kitchen cabinets are due. Press **No, not yet**.
-2. Press **Call the carpenter**. You play the carpenter, by voice or typing. Say *"Haan ji, boliye."* and then *"Electrician ka kaam baaki hai. Uski wiring ke baad hi cabinet lagega."*
+2. Press **Call the carpenter**, then **Start call** or **Type instead**. You play the carpenter. Say *"Haan ji, boliye."* and then *"Electrician ka kaam baaki hai. Uski wiring ke baad hi cabinet lagega."*
 3. It works out that the carpenter is stuck, and asks if it may call the electrician. Say yes.
 4. Now play the electrician: *"Haan ji, boliye."* and then *"Customer ne bataya hi nahi ki switch kahan lagane hain, unke bina kaam ruka hua hai."*
 5. **The page turns red. It was you all along.** Answer the question, and the chain moves again.
 
-Say something else if you like: be vague, refuse, or say "don't call me again". It handles those too, and asks you when it isn't sure.
+Not sure what to say? Tap one of the answers it offers. Or be difficult: be vague, refuse, answer in English, or say "don't call me again". It handles those too, and asks you when it isn't sure.
 
-Behind it are 742 automated tests, 13 walkthroughs in a real browser, and checks on a real database.
+Behind it are more than 890 automated tests, over 20 walkthroughs in a real browser, and checks on a real database.
 
 ## Sarvam at the heart of it
 
@@ -55,9 +55,7 @@ Take Sarvam out, and Kal Pakka can't hear, speak, read, translate or tell a prom
 
 **All of them are on the live site**, and we tried each one there on 26 December. The proof for each one is in [PRODUCT_EVIDENCE.md](docs/enhancements/PRODUCT_EVIDENCE.md).
 
-**We use the odds, not only the answers.** Prism says how sure it is. After a call, if it's below 75%, Kal Pakka asks you instead of acting. "Don't call me again" is obeyed even when it's unsure. When it quotes someone after a call, Prism picks one of the lines they really said, so the quote can't be made up.
-
-**We tested whether we need it.** On the same 84 replies, Prism got 82 right and Sarvam 105B alone got 78, and 105B missed one "stop calling".
+**We use the odds, not only the answers.** Prism says how sure it is. Below 75%, Kal Pakka asks you instead of acting. "Don't call me again" is obeyed even when it's unsure. On the same 84 replies, Prism got 82 right and Sarvam 105B alone got 78.
 
 ```mermaid
 flowchart LR
@@ -76,11 +74,10 @@ flowchart LR
 
 ## Why it's useful
 
-The New Year resolution is "this year I'll get it done". But the kitchen, the blouse, the car and the wedding cards aren't stuck on your willpower. They're stuck on other people, and sometimes those people are stuck on you.
+The New Year resolution is "this year I'll get it done". But the kitchen, the blouse and the wedding cards aren't stuck on your willpower. They're stuck on other people, and sometimes those people are stuck on you.
 
-- **It does the chasing.** You stop being the person who calls five people every evening.
+- **It does the chasing,** so you stop being the person who calls five people every evening.
 - **It calls the right person.** In our simulation, calls to people who couldn't do anything yet fell by 52.8%.
-- **It's honest with you.** Often the quickest way to finish is one answer that you owe somebody.
 - **It speaks their language.** Answer in yours, and pass it on in theirs as text, a page, sound or a dubbed clip. [What works in which language](docs/languages/CAPABILITIES.md).
 - **It's kind to the people it calls.** It says it's an AI, never calls more than once a day or three times for a task, and "don't call me again" is permanent.
 
@@ -90,18 +87,15 @@ Reminder apps assume that **you** are the one procrastinating. Kal Pakka starts 
 
 - **It follows the excuse.** "Wiring baaki hai" isn't a dead end. It's the next person to ask.
 - **It can point at you.** Most assistants tell you what others owe you. This one tells you what you owe them.
-- **It knows a promise from a "ho jayega".** A vague answer never becomes a date on your calendar.
-- **It sees loops.** If two people are each waiting for the other, it stops calling and tells you.
-- **It's a game too.** In [Bahana Challenge](https://kal-pakka.vercel.app/game), you make the excuses and try to get past the agent.
-- **It has a pet.** [Pakku](https://kal-pakka.vercel.app/pet) is a little calendar page that watches your reminders and promises. It gets more nervous as the time runs out, and throws torn paper when you finish early. It also [lives on a Mac's desktop](mac/README.md).
+- **It knows a promise from a "ho jayega",** and it sees when two people are each waiting for the other.
+- **It's fun.** Dodge the agent in [Bahana Challenge](https://kal-pakka.vercel.app/game), or meet [Pakku](https://kal-pakka.vercel.app/pet), a calendar pet that gets nervous as a promise comes due. It also [lives on a Mac's desktop](mac/README.md).
 
 ## Easy to use
 
 - **One idea to learn:** every promise is a page on a tear-off calendar. Grey means "kal", dark means a real date, and red means it's you.
-- **Nothing to set up:** no account and no app to install. You can always type instead of talking.
-- **Made for everyone's screen:** checked at phone, tablet and desktop sizes, in dark mode on a phone, with a keyboard, and with automatic accessibility checks.
+- **Nothing to set up:** no account and no app to install, on a phone or a computer. You can always type instead of talking.
 - **You stay in charge:** you check every promise before it's saved, and you say yes before anyone new is called.
-- **Clear about what's made up:** sample data says "Sample", and when something is off, the app says so.
+- **Clear about what's made up:** sample data says "Sample", and when something is used up or off, the app says why.
 
 ![Three phone screens in sample mode: a promise that is due, a photo turned into promises to check, and the moment it's you](docs/screens/expansion.png)
 
@@ -109,11 +103,12 @@ Reminder apps assume that **you** are the one procrastinating. Kal Pakka starts 
 
 We'd rather tell you than have you find out:
 
-- Photos, search, sound and the other newer parts share a small daily budget, for all visitors together. Dubbing costs the most, so it runs out first. The app tells you when that happens, and it comes back the next day.
 - Calls happen in the browser, and you play the other person. No real phone rings.
-- Voice calls are in Hindi and Hinglish. No native speaker has checked the other languages yet, and some screens are only in English.
-- Search finds the right words in its first three results for 25 of 30 questions. We want 90%.
 - We haven't tested it with enough real people.
+- Voice calls are in Hindi and Hinglish. No native speaker has checked the other languages yet, and some screens are only in English.
+- Voice, photos, dubbing and the rest share small daily limits, for all visitors together. When one runs out, the app says so and tells you what still works. It comes back the next day.
+- Search finds the right words in its first three results for 25 of 30 questions. We want 90%.
+- A model can still misread something. That is why you check each promise, and why an unclear day stays empty.
 
 Every open item is in [STATUS.md](docs/enhancements/STATUS.md).
 
@@ -140,14 +135,11 @@ Open http://localhost:3000. Before a pull request, run `npm run check`.
 | `npm run db:migrate`, then `DB_EXTRAS=1` | A Phase 4 database. It only adds tables. To go back, unset `DB_EXTRAS` |
 | `npm run teammate:setup` | Makes the hosted teammate, once. It needs `SARVAM_AGENT_KEY`, which can be the same key as `SARVAM_API_KEY` |
 
-## Your data, and the limits
+## Your data
 
-- Anyone can try it without an account. You can delete your board at once in Settings. If you don't, it goes after two days, when the next visitor starts.
-- Files, sound and words go to Sarvam to be read, and only when you ask. We can delete our copy, but not what Sarvam keeps. Hidden details in a photo, such as where it was taken, are removed first. A PDF keeps its own. Please don't add private papers.
-- Every call says it's an AI and that it's recorded. "Don't call me again" is permanent and covers all of that person's work.
-- At most 3 calls a task and 1 a day. Money and minutes have daily limits, and starting again doesn't reset them.
-- Native speakers haven't checked the words in the other languages.
-- A model can still misread something. That is why you check each promise, and why an unclear day stays empty. It's often too careful with short lines in a document, so you fill in the day.
+- You can delete your board at once in Settings. If you don't, it goes after two days, when the next visitor starts.
+- Files, sound and words go to Sarvam only when you ask. We can delete our copy, but not what Sarvam keeps. Hidden details in a photo, such as where it was taken, are removed first. A PDF keeps its own, so please don't add private papers.
+- Every call says it's an AI and that it's recorded. "Don't call me again" covers all of that person's work.
 
 ## Work on it
 

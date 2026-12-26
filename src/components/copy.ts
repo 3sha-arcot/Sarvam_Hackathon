@@ -77,6 +77,9 @@ const COPY = {
   foundNone: ["Each promise shows up here with the words it came from. You say which ones are right.", "हर वादा यहाँ उन्हीं शब्दों के साथ दिखेगा जिनसे वह निकला। सही कौन सा है, यह आप बताएँगे।"],
   seeAll: ["See the whole file", "पूरी फ़ाइल देखें"],
 
+  // The board
+  slow: ["Still working. This is taking longer than usual.", "काम चल रहा है। आज थोड़ा ज़्यादा समय लग रहा है।"],
+
   // Bahana Challenge
   gameRule: ["Kal Pakka asks for one firm day. You have 45 seconds to dodge politely.", "कल पक्का एक पक्का दिन पूछेगा। आपके पास 45 सेकंड हैं, तमीज़ से टालिए।"],
 
@@ -170,6 +173,7 @@ const COPY = {
   petRemove: ["Remove", "हटाएँ"],
   petYou: ["Waiting for your answer", "आपके जवाब का इंतज़ार"],
   petBoard: ["Open the board", "बोर्ड खोलें"],
+  petShow: ["Show me", "दिखाओ"],
   petSample: ["sample", "सैंपल"],
   petDress: ["Dress up", "सजाएँ"],
   petKeys: ["Keys", "कीबोर्ड"],

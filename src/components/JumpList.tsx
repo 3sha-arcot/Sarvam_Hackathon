@@ -68,7 +68,7 @@ function JumpList({ onClose }: { onClose: () => void }) {
         if (location.pathname === "/board") window.dispatchEvent(new Event(ADD)); else router.push("/board#add");
       } },
       page("/inbox", "inbox", words.inbox), page("/memory", "search", words.memory), page("/help", "settings", words.help),
-      page("/game", "phone", t("game")), page("/", "arrow", "Kal Pakka"),
+      page("/game", "phone", t("game")), page("/pet", "clock", t("petJump")), page("/", "arrow", "Kal Pakka"),
       look("themeLight", "sun", () => setTheme("light")), look("themeDark", "moon", () => setTheme("dark")), look("themeAuto", "auto", () => setTheme("system")),
       look("airPaper", "bits", () => setAir("paper")), look("airSnow", "snow", () => setAir("snow")), look("airStill", "still", () => setAir("still")),
     ];

@@ -21,6 +21,8 @@ import { Briefing, Teammate, ToCheck, TopBlocker } from "./TodayPanel";
 import { UI } from "./ui-words";
 import { calendarDate, htmlLanguage, MESSAGES } from "./messages";
 import { useChoice } from "./Locale";
+import { Pet } from "./pet/Pet";
+import { useWide } from "./use-look";
 
 /** Your own board, saved on the server. */
 export function LiveBoard() {
@@ -36,6 +38,7 @@ export function LiveBoard() {
   const [onlyTrouble, setOnlyTrouble] = useState(false);
   const [map, setMap] = useState(false);
   const [workspace, setWorkspace] = useWorkspace(state !== null);
+  const wide = useWide(); // on a phone the pet would sit on top of the tasks. It has its own page
   const lang = useChoice() ?? workspace?.uiLang ?? "en-IN";
   const msg = MESSAGES[lang];
   const extras = workspace?.features.document.why !== "This isn't set up here yet." ? workspace : null;
@@ -146,6 +149,7 @@ export function LiveBoard() {
       {state && (
         <div className="mt-auto flex flex-wrap items-center gap-x-7 gap-y-1 border-t border-line pt-4">
           {extras && <Link href="/inbox" className="link flex min-h-11 items-center gap-2"><Icon name="photo" size={19} className="-mt-1" />Add from a photo, PDF or chat</Link>}
+          <Link href="/pet" className="link flex min-h-11 items-center gap-2"><Icon name="clock" size={19} className="-mt-1" />Meet Pakku, the calendar pet</Link>
           <button className="link min-h-11 text-soft hover:text-foreground" onClick={() => setRestarting(true)}>{own ? "Go to the sample story" : "Start the story again"}</button>
         </div>
       )}
@@ -176,6 +180,7 @@ export function LiveBoard() {
       {looking && extras && state && (
         <TaskDialog key={looking.id} state={state} task={looking} workspace={extras} onWorkspace={setWorkspace} onClose={() => setOpen(null)} />
       )}
+      {wide && state && <Pet board={{ state, set: setState, add: () => setAdding(true) }} />}
     </main>
     </Shell>
   );

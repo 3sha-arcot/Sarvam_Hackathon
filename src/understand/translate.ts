@@ -18,7 +18,10 @@ export const TRANSLATE_MAX = 2000;
 const Answer = z.object({ translated_text: z.string().trim().min(1), target_language_code: z.string().optional(), request_id: z.string().nullish() });
 
 // "Don't touch the sink" must not become "touch the sink". This finds only the plain ways to say no.
-const NO = /نہیں|نہ |مت |نه |نهٔ|हैन|छैन|नगर्नु|নকৰ|নাই|ᱵᱟᱝ|ꯅꯠꯇꯦ|\b(no|not|never|don'?t|doesn'?t|won'?t|can'?t|without|nahi|nahin|mat|bina)\b|नहीं|नही|मत|बिना|नको|नका|नये|नाही|ಬೇಡ|ಇಲ್ಲ|ಅಲ್ಲ|ಬಾರದು|வேண்டாம்|இல்லை|அல்ல|கூடாது|வேண்டா|ாதீங்க|ாதீர்கள்|ாதே|ாது|వద్దు|లేదు|కాదు|కూడదు|కండి|ਨਹੀਂ|ਨਾ|ਬਿਨਾਂ|না|নয়|નહીં|નથી|નહિ|ના|വേണ്ട|ഇല്ല|അല്ല|രുത്|ନାହିଁ|ନୁହେଁ|ନାହି/iu;
+const NO_WORDS = /نہیں|نہ |مت |نه |نهٔ|हैन|छैन|नगर्नु|নকৰ|নাই|ᱵᱟᱝ|ꯅꯠꯇꯦ|\b(no|not|none|nothing|nobody|never|cannot|dont|doesnt|wont|cant|without|nahi|nahin|mat|bina)\b|n['’]t\b|नहीं|नही|(?<![\p{L}\p{M}])न(?![\p{L}\p{M}])|मत|बिना|नको|नका|नये|नाही|ಬೇಡ|ಇಲ್ಲ|ಅಲ್ಲ|ಬಾರದು|வேண்டாம்|இல்லை|இல்ல(?![\p{L}\p{M}])|அல்ல|கூடாது|வேண்டா|ாதீங்க|ாதீர்கள்|ாதே|ாது|వద్దు|లేదు|కాదు|కూడదు|కండి|ਨਹੀਂ|ਨਾ|ਬਿਨਾਂ|না|নয়|નહીં|નથી|નહિ|ના|വേണ്ട|ഇല്ല|അല്ല|രുത്|ନାହିଁ|ନୁହେଁ|ନାହି/iu;
+const NO = new RegExp(NO_WORDS.source.normalize("NFC"), "iu"); // one letter can be typed in two ways, such as the last one in "নয়"
+const saysNo = (text: string) => NO.test(text.normalize("NFC"));
+const LOST_NO = "The original says no to something, and we can't see that in the translation.";
 
 const numbers = (text: string) => (plainDigits(text).match(/\d+(?:[.,:]\d+)*/g) ?? []).map((n) => n.replace(/,/g, "")).toSorted();
 
@@ -26,7 +29,7 @@ const numbers = (text: string) => (plainDigits(text).match(/\d+(?:[.,:]\d+)*/g) 
 export function lost(from: string, to: string): string[] {
   const warnings: string[] = [];
   if (numbers(from).join() !== numbers(to).join()) warnings.push("The numbers aren't the same in both. Please check them.");
-  if (NO.test(from) && !NO.test(to)) warnings.push("The original says no to something, and we can't see that in the translation.");
+  if (saysNo(from) && !saysNo(to)) warnings.push(LOST_NO);
   if (/\b(maybe|perhaps|might|could|unless|subject to|depending|if|expected|tentative)\b/i.test(from) &&
     !/\b(maybe|perhaps|might|could|unless|subject to|depending|if|expected|tentative)\b/i.test(to)) {
     warnings.push("Check the condition or uncertainty in the original.");
@@ -162,5 +165,9 @@ export async function translateExactly(text: string, to: Lang): Promise<Exact> {
   if (!from) throw new ProviderError("bad_request", "translate");
   const there = await route(await inOwnLetters(text, from), from, to, true);
   const back = await route(there.text, to, from, true);
-  return { ...there, back: back.text, legs: [...(there.legs ?? []), ...(back.legs ?? [])], warnings: [...new Set([...there.warnings, ...back.warnings, ...lost(text, there.text)])] };
+  const warnings = new Set([...there.warnings, ...back.warnings, ...lost(text, there.text)]);
+  // We don't know every way to say no in 23 languages. But a "no" that is still there after coming back wasn't lost.
+  warnings.delete(LOST_NO);
+  if (saysNo(text) && !saysNo(back.text)) warnings.add(LOST_NO);
+  return { ...there, back: back.text, legs: [...(there.legs ?? []), ...(back.legs ?? [])], warnings: [...warnings] };
 }

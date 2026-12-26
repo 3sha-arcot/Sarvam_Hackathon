@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef, useState, type SubmitEvent } from "react";
+import type { Lang } from "@/contracts/extras";
 import type { CallStart, Turn } from "@/contracts/types";
 import { fill, GREETING } from "../../agent/prompt.ts";
 import { toAnswer } from "@/core/call-words";
@@ -16,8 +17,14 @@ import { quiet, VoiceRing, type Levels } from "@/components/VoiceRing";
 
 export interface Finished { turns: Turn[]; interactionId: string | null }
 
+type Booked = Pick<CallStart, "callId" | "mode" | "variables" | "language" | "greeting" | "note" | "recordingAvailable">;
+
 interface Props {
-  start: Pick<CallStart, "callId" | "mode" | "variables" | "language" | "greeting" | "note" | "recordingAvailable">;
+  /** A call that is booked already. Without one, `book` runs when they choose to talk or to type. */
+  start?: Booked;
+  book?: (typed: boolean) => Promise<Booked>;
+  /** What the contact speaks, as far as we know before booking. */
+  language?: Lang;
   /** Story calls last 2 minutes; Bahana Challenge game calls last 45 seconds. */
   kind?: CallKind;
   /** Gets the agent's next typed line. `turns` already includes the new message. */
@@ -27,24 +34,29 @@ interface Props {
   suggestions?: string[][];
 }
 
-type Stage = "ready" | "connecting" | "voice" | "text" | "ended";
+type Stage = "ready" | "booking" | "connecting" | "voice" | "text" | "ended";
+
+const openingOf = (s: Booked): Turn => ({ who: "agent", text: s.greeting ?? fill(GREETING, forAgent(s.variables)) });
+const VOICE_OFF = "Voice calls are off right now, so please type.";
 
 /** One conversation, by voice or by typing. Both use the same script. */
-export function Conversation({ start, kind = "story", say, onEnd, suggestions = [] }: Props) {
-  const language = start.language ?? "hi-IN";
+export function Conversation({ start, book, language: expected, kind = "story", say, onEnd, suggestions = [] }: Props) {
+  const [booked, setBooked] = useState<Booked | null>(start ?? null);
+  const language = (booked ? booked.language : expected) ?? "hi-IN";
   const locale = normalizeLocale(language)!;
   const tag = localeTag(locale);
-  const l = labels[language];
+  // The ready answers and the buttons are for a Hindi call. Another language has its own.
+  const other = language !== "hi-IN" ? language : null;
+  const l = labels[other ?? "en-IN"];
   const [recording, setRecording] = useState(false);
   const maxVoiceMs = voiceLimitMs(kind);
   const maxVoiceSec = Math.round(maxVoiceMs / 1000);
   const maxTextTurns = textLimit(kind);
-  const opening: Turn = { who: "agent", text: start.greeting ?? fill(GREETING, forAgent(start.variables)) };
-  const [stage, setStage] = useState<Stage>(start.mode === "text" ? "text" : "ready");
+  const [stage, setStage] = useState<Stage>(start?.mode === "text" ? "text" : "ready");
   const [state, setState] = useState<CallState>("listening");
   const [secondsLeft, setSecondsLeft] = useState(maxVoiceSec);
-  const [turns, setTurns] = useState<Turn[]>([opening]);
-  const [note, setNote] = useState(start.mode === "text" ? start.note ?? "Voice calls are off right now, so please type." : "");
+  const [turns, setTurns] = useState<Turn[]>(start ? [openingOf(start)] : []);
+  const [note, setNote] = useState(start?.mode === "text" ? start.note ?? VOICE_OFF : "");
   const [draft, setDraft] = useState("");
   const [waiting, setWaiting] = useState(false);
   const box = useRef<HTMLElement>(null);
@@ -87,7 +99,33 @@ export function Conversation({ start, kind = "story", say, onEnd, suggestions = 
     setStage("text");
   }
 
+  /** Books the call, the first time they choose. Null when it couldn't be booked, or they've gone. */
+  async function booking(typed: boolean): Promise<Booked | null> {
+    if (booked || !book) return booked;
+    setNote("");
+    setStage("booking");
+    try {
+      const next = await book(typed);
+      if (live.current.gone) return null;
+      setBooked(next);
+      update([openingOf(next)]);
+      return next;
+    } catch (err) {
+      if (live.current.gone) return null;
+      setNote(err instanceof Error ? err.message : "Something went wrong. Please try again.");
+      setStage("ready");
+      return null;
+    }
+  }
+
+  async function type() {
+    if (await booking(true)) typeInstead();
+  }
+
   async function call() {
+    const start = await booking(false);
+    if (!start) return;
+    if (start.mode === "text") return typeInstead(start.note ?? VOICE_OFF);
     setNote("");
     setStage("connecting");
     const dialing = new AbortController();
@@ -145,17 +183,16 @@ export function Conversation({ start, kind = "story", say, onEnd, suggestions = 
     }
   }
 
-  // The ready answers are in Hindi, so a call in another language has its own.
-  const other = start.language && start.language !== "hi-IN" ? start.language : null;
   const said = turns.filter((t) => t.who === "contact").length;
   const taps = other ? (said < 2 ? toAnswer(other).flat() : []) : toTry(suggestions, turns.filter((t) => t.who === "contact").map((t) => t.text));
 
   const status = {
-    ready: "", connecting: "Connecting…", ended: "Call ended",
+    ready: "", booking: "One moment…", connecting: "Connecting…", ended: "Call ended",
     voice: state === "speaking" ? "Agent is speaking" : "Listening to you",
     text: waiting ? "Agent is typing…" : "",
   }[stage];
-  const onCall = stage === "ready" || stage === "connecting" || stage === "voice";
+  const waitingToStart = stage === "ready" || stage === "booking" || stage === "connecting";
+  const onCall = waitingToStart || stage === "voice";
   const clock = `${Math.floor(secondsLeft / 60)}:${String(secondsLeft % 60).padStart(2, "0")}`;
   const tips = suggestions.length > 0 && onCall && (
     <div className="border-t border-line pt-4">
@@ -175,7 +212,7 @@ export function Conversation({ start, kind = "story", say, onEnd, suggestions = 
         </VoiceRing>
       ) : <p role="status" className="text-sm text-soft empty:-mb-4">{status}</p>}
 
-      {stage !== "ready" && stage !== "connecting" && (
+      {!waitingToStart && (
         <ol lang={tag} aria-live="polite" className="flex flex-col gap-2.5">
           {turns.map((t, i) => (
             <li dir="auto" key={i} className={`max-w-[88%] px-4 pt-3 pb-2 leading-snug motion-safe:animate-arrive ${t.who === "agent"
@@ -188,11 +225,11 @@ export function Conversation({ start, kind = "story", say, onEnd, suggestions = 
 
       {note && <p role="alert" className="rounded-control border border-dashed border-foreground/40 px-3.5 pt-2.5 pb-1.5 text-sm">{note}</p>}
 
-      {(stage === "ready" || stage === "connecting") && (
+      {waitingToStart && (
         <div className="flex flex-col gap-2.5">
           <div className="grid gap-2.5 sm:grid-cols-2">
-            <button className="button sm:order-2" onClick={call} disabled={stage === "connecting"}><Icon name="phone" />Start call</button>
-            <button className="button-line" onClick={() => typeInstead()}><Icon name="keyboard" />Type instead</button>
+            <button className="button sm:order-2" onClick={call} disabled={stage !== "ready"}><Icon name="phone" />Start call</button>
+            <button className="button-line" disabled={stage === "booking"} onClick={() => void type()}><Icon name="keyboard" />Type instead</button>
           </div>
           <p className="text-center text-sm text-soft">
             The call is recorded and lasts up to {kind === "game" ? "45 seconds" : "2 minutes"}.
@@ -204,13 +241,13 @@ export function Conversation({ start, kind = "story", say, onEnd, suggestions = 
       )}
       {stage === "text" && (
         <>
-          {start.recordingAvailable && start.callId !== "practice" && <RecordedReply callId={start.callId} language={language}
+          {booked?.recordingAvailable && booked.callId !== "practice" && <RecordedReply callId={booked.callId} language={language} words={l}
             disabled={waiting || !!draft} onBusy={setRecording}
             onDraft={(text, hint) => { setDraft(text); setNote(hint); }} />}
           <form onSubmit={(e: SubmitEvent) => { e.preventDefault(); void send(draft); }} className="flex gap-2.5">
             <label className="sr-only" htmlFor="reply">{other ? l.type : "Your reply"}</label>
             <input id="reply" dir="auto" disabled={recording || waiting} lang={tag} autoFocus autoComplete="off" maxLength={500} value={draft}
-              onChange={(e) => setDraft(e.target.value)} placeholder={start.language ? l.type : "Parso tak ho jayega…"} className="field min-w-0 flex-1" />
+              onChange={(e) => setDraft(e.target.value)} placeholder={other ? l.type : "Parso tak ho jayega…"} className="field min-w-0 flex-1" />
             <button className="button" disabled={waiting || recording || !draft.trim()}>{other ? l.send : "Send"}</button>
           </form>
           {taps.length > 0 && (

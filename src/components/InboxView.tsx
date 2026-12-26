@@ -55,7 +55,7 @@ export function InboxView() {
           <h1 className="title text-[clamp(2.1rem,4vw,3.2rem)]!">What did they promise?</h1>
           <p className="mt-3 text-soft">Add a photo, a PDF, a chat or a recording. You check every promise before it goes on your board.</p>
         </header>
-        {inbox && board && <AddSource today={board.today} busy={!!busy || going} allowed={workspace?.features.document.state !== "off"}
+        {inbox && board && <AddSource today={board.today} busy={!!busy || going} allowed={workspace?.features.document.state !== "off"} why={workspace?.features.document.why ?? null}
           onText={(text, saidOn) => attempt("Reading it…", async () => setData(await api<Inbox>("/api/intake/many", { text, saidOn })))}
           onFile={(form) => attempt("Uploading…", async () => {
             const file = form.get("file") as File;
@@ -154,12 +154,13 @@ function Together({ list, onSaved }: { list: Candidate[]; onSaved: (state: AppSt
   );
 }
 
-function AddSource({ today, busy, allowed, onText, onFile }: {
-  today: string; busy: boolean; allowed: boolean;
+function AddSource({ today, busy, allowed, why, onText, onFile }: {
+  today: string; busy: boolean; allowed: boolean; why: string | null; // why only a pasted chat works right now
   onText: (text: string, saidOn: string | null) => Promise<void>; onFile: (form: FormData) => Promise<void>;
 }) {
   const id = useId();
-  const [what, setWhat] = useState<What>(allowed ? "document" : "text");
+  const [picked, setWhat] = useState<What>("document");
+  const what = allowed ? picked : "text";
   const [text, setText] = useState("");
   const [saidOn, setSaidOn] = useState("");
   const [writing, setWriting] = useState("mixed");
@@ -198,6 +199,7 @@ function AddSource({ today, busy, allowed, onText, onFile }: {
             </label>
           ))}
         </div>
+        {!allowed && <p className="mt-2">Photos, PDFs and recordings: {why} You can still paste a chat.</p>}
         <p className="mt-2 text-sm text-soft">{WHAT[what].help}{!typed && " Up to 4 MB"}{what === "document" || what === "quotation" ? " and 10 pages." : typed ? "" : "."}</p>
       </fieldset>
       {typed && (

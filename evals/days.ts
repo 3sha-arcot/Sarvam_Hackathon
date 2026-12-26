@@ -4,7 +4,7 @@
 import { readFileSync } from "node:fs";
 import { z } from "zod";
 import { resolveDate } from "../src/core/dates.ts";
-import { toDay } from "../src/understand/day.ts";
+import { readDay } from "../src/understand/day.ts";
 import { askPrism } from "../src/understand/prism.ts";
 
 const TODAY = "2026-12-28"; // a Monday
@@ -25,7 +25,7 @@ const results = await Promise.all(lines.map(async (l) => ({
 const count = { right: 0, "no date, so we ask": 0, "WRONG DATE": 0, failed: 0 };
 for (const { l, got } of results) {
   if (got instanceof Error) { count.failed++; console.log(`failed  ${l.id}: ${got.message}`); continue; }
-  const due = resolveDate(toDay(got.day, TODAY), TODAY);
+  const due = resolveDate(readDay(got.day, l.words, TODAY).day, TODAY);
   const date = due !== null && due >= TODAY ? due : null; // as in src/core/changes.ts
   const kind = date === l.due ? "right" : date === null ? "no date, so we ask" : "WRONG DATE";
   count[kind]++;

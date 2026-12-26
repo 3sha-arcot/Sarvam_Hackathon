@@ -1,6 +1,7 @@
-import { afterEach, beforeEach, expect, test, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { z } from "zod";
-import { DAYS, NO_DAY, NUMBERS, toDay, type PickedDay } from "./day";
+import { resolveDate } from "../core/dates";
+import { DAYS, NO_DAY, NUMBERS, readDay, toDay, type PickedDay } from "./day";
 import { askPrism } from "./prism";
 import { askJson, blank } from "./sarvam";
 
@@ -98,6 +99,35 @@ test("answers that mean the same date count together", () => {
 test("two different dates never add up", () => {
   expect(toDay(prismSaid({ kal: 0.45, parso: 0.45 }, { n1: 0.9 }), "2026-12-30")).toEqual(NO_DAY);
   expect(toDay(prismSaid({ in_days: 0.7, date: 0.2 }, { n5: 0.9 }), "2026-12-30")).toEqual(NO_DAY); // 4 January or 5 January
+});
+
+describe("the month comes from the words", () => {
+  const on = (n: number, p = 0.87) => prismSaid({ date: 0.9 }, { [`n${n}`]: p });
+  // Prism's own numbers on 26 December 2026: it was 0.62 sure of the 30 in the first line, and 0.46 in the second.
+  test.each([
+    [on(30, 0.62), "Wiring 30 December tak pakka", "2026-12-30"], [on(30, 0.46), "30 December ko 2 switch laga dunga", "2026-12-30"],
+    [on(30, 0.73), "sink ka nal 30 tarikh tak pakka", "2026-12-30"], [on(4), "Painting 4 March tak pakka", "2027-03-04"],
+    [on(20), "Tiles 20 February tak", "2027-02-20"], [on(30), "tees December tak", "2026-12-30"], [on(4), "28 December nahi, 4 tarikh tak", "2027-01-04"],
+    [on(28), "28 tarikh tak", "2026-12-28"], [prismSaid({ budhvaar: 0.9 }, { n1: 0.2 }), "Wednesday 3 March tak", "2027-03-03"],
+    [prismSaid({ budhvaar: 0.9 }, { n1: 0.2 }), "20 December nahi hua, budhvaar tak", "2026-12-30"],
+  ])("%#: %s", (said, words, due) => {
+    const { day, date } = readDay(said, words, "2026-12-26");
+    expect(date ?? resolveDate(day, "2026-12-26")).toBe(due);
+    if (day !== NO_DAY) expect(resolveDate(day, "2026-12-26")).toBe(due); // both always say the same day
+  });
+  test.each([
+    [on(20), "20 December tak"], [on(2, 0.5), "30 December ko 2 switch"], [on(4), "28 December tak, ya 4 ko"], [on(5), "05/02/2027 tak"],
+    [on(4), "4 tarikh, March mein"], [on(4), "4 March, nahi 4 April"], [prismSaid({ budhvaar: 0.9 }, { n1: 0.2 }), "budhvaar 4 March"],
+    [prismSaid({ two: 0.9 }, { n3: 0.9 }), "2 ya 3 January"], [prismSaid({ date: 0.6 }, { n30: 0.9 }), "30 December tak mushkil hai"],
+  ])("%#: asks when it isn't clear: %s", (said, words) => expect(readDay(said, words, "2026-12-26")).toEqual({ day: NO_DAY, date: null }));
+  test("a yes to the agent's date is that date", () => {
+    expect(readDay(on(20), "Haan ji", "2026-12-26", "Agent: 20 February tak?\nContact: Haan ji").date).toBe("2027-02-20");
+    expect(readDay(on(4), "Haan ji", "2026-12-26", "Agent: 4 March tak?\nContact: Haan ji")).toEqual({ day: NO_DAY, date: "2027-03-04" }); // too far for a call, so it asks
+  });
+  test("a month needs the day it was said", () => {
+    expect(readDay(on(4), "4 March tak", undefined)).toEqual({ day: NO_DAY, date: null });
+    expect(readDay(on(4), "4 tarikh tak", undefined).day.dayOfMonth).toBe(4);
+  });
 });
 
 test.each([["null", null], [" None. ", "None."], ["", null], [null, null], ["...", null], ["वायरिंग", "वायरिंग"], ["Noneya tailor", "Noneya tailor"], [" Wiring ", "Wiring"]])(

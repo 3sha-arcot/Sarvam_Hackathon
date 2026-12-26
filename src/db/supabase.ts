@@ -195,4 +195,16 @@ export const supabaseStore: Store = {
     for (const r of rows ?? []) sums[r.product] = (sums[r.product] ?? 0) + Number(r.units);
     return sums;
   },
+  async usedByAll(since) {
+    // The dearest first, because Supabase sends at most 1,000 rows and those decide the total.
+    const rows = await run(db().from("usage").select("product, units, paise").gte("created_at", since).neq("state", "released")
+      .order("paise", { ascending: false }).returns<{ product: string; units: number; paise: number }[]>());
+    const units: Record<string, number> = {};
+    let paise = 0;
+    for (const r of rows ?? []) {
+      units[r.product] = (units[r.product] ?? 0) + Number(r.units);
+      paise += Number(r.paise);
+    }
+    return { units, paise };
+  },
 };

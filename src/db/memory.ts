@@ -156,4 +156,14 @@ export const memoryStore: Store = {
     }
     return sums;
   },
+  async usedByAll(since) {
+    const units: Record<string, number> = {};
+    let paise = 0;
+    for (const u of data().usage) {
+      if (u.createdAt < since || u.state === "released") continue;
+      units[u.product] = (units[u.product] ?? 0) + u.units;
+      paise += u.paise;
+    }
+    return { units, paise };
+  },
 };

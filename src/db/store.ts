@@ -92,6 +92,8 @@ export interface Store {
   reserve(row: UsageRow, caps: Caps, since: string): Promise<FullCap | null>;
   settle(id: string, state: "spent" | "unknown" | "released", used?: { units: number; paise: number }): Promise<void>;
   used(sessionId: string, since: string): Promise<Record<string, number>>;
+  /** What all visitors together have used. Only for showing it: `reserve` is what decides. */
+  usedByAll(since: string): Promise<{ units: Record<string, number>; paise: number }>;
 }
 
 /** False until the database has the new tables, so Phase 4 keeps working on an older one. */

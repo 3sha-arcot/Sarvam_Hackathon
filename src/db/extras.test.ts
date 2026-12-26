@@ -31,6 +31,8 @@ import * as answerRoute from "@/app/api/tasks/[id]/answer/route";
 import * as teammateRoute from "@/app/api/teammate/route";
 import * as draftRoute from "@/app/api/teammate/drafts/[id]/route";
 import * as workspaceRoute from "@/app/api/workspace/route";
+import { indianMidnight } from "./clock";
+import { store } from "./store";
 import { visitor } from "./testing";
 
 type Me = Awaited<ReturnType<typeof visitor>>;
@@ -341,6 +343,22 @@ describe("limits and switches", () => {
     const w: Workspace = await (await me.call(workspaceRoute.GET)).json();
     expect(w.features.document).toMatchObject({ state: "off" });
     expect((await me.state()).status).toBe(200);
+  });
+  it("says a feature is used up before you try it, and only when it really is", async () => {
+    const look = async () => ((await (await me.call(workspaceRoute.GET)).json()) as Workspace).features;
+    const since = indianMidnight();
+    const spend = (product: string, units: number, paise: number) => store().reserve(
+      { id: crypto.randomUUID(), sessionId: crypto.randomUUID(), ipHash: "x", product, units, paise, prices: "" },
+      { session: 1e9, ip: 1e9, all: 1e9, paise: 1e9 }, since);
+    for (const [k, v] of Object.entries({ SARVAM_FAKE: "0", SARVAM_API_KEY: "k" })) vi.stubEnv(k, v);
+    const { paise } = await store().usedByAll(since);
+    vi.stubEnv("DAILY_RUPEES", String(paise / 100 + 100));
+    expect((await look()).dub.state).toBe("live");
+    await spend("clip", 1, 8400); // ₹16 left: a dubbed clip costs ₹40, and a search 5 paise
+    expect((await look()).dub).toMatchObject({ state: "off", why: "Kal Pakka has spent its budget for today. It comes back tomorrow." });
+    expect((await look()).memory.state).toBe("live");
+    await spend("meeting", 10, 0);
+    expect((await look()).meeting).toMatchObject({ state: "off", why: "Everyone's share of this is used up for today. It comes back tomorrow." });
   });
 });
 

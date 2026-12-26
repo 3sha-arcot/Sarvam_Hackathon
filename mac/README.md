@@ -24,7 +24,7 @@ It builds `mac/build/Pakku.app` and opens it. To keep the app, drag it into Appl
 | ⌃⌥⌘P | Tickle it |
 | ⌃⌥⌘H | Hide it, or call it back |
 
-If another app already uses one of these, that one is left alone, and the menu shows no keys beside it.
+macOS itself uses none of these. It doesn't tell us when another app does, so if one acts oddly, look there first.
 
 To quit, use the calendar icon in the menu bar. "Open when I log in" is there too.
 

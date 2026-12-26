@@ -339,7 +339,7 @@ final class Pakku: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScriptMe
         send(["do": what])
     }
 
-    /// Control, Option and Command together: no Mac or browser shortcut uses these five. No permission is needed for them.
+    /// Control, Option and Command together: macOS uses none of these five. No permission is needed for them.
     private func listenForKeys() {
         var kind = EventTypeSpec(eventClass: OSType(kEventClassKeyboard), eventKind: UInt32(kEventHotKeyPressed))
         InstallEventHandler(GetApplicationEventTarget(), { _, event, me in
@@ -352,7 +352,7 @@ final class Pakku: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScriptMe
         for (n, key) in keys.enumerated() {
             var ref: EventHotKeyRef?
             let got = RegisterEventHotKey(UInt32(key.key), UInt32(controlKey | optionKey | cmdKey), EventHotKeyID(signature: OSType(0x504B4B55), id: UInt32(n)), GetApplicationEventTarget(), 0, &ref)
-            if got != noErr { // another app has it, so don't promise it in the menu
+            if got != noErr { // macOS refused it, so don't promise it in the menu
                 bar.menu?.items.first { $0.tag == n && $0.action == #selector(pick) }?.keyEquivalent = ""
             }
         }

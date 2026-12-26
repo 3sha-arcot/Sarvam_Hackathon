@@ -3,11 +3,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { toAppState } from "@/core/changes";
 import type { Plan } from "@/understand/teammate";
 import { addFile } from "./inbox";
-import { all, one } from "./items";
+import { note } from "./timeline";
+import { all, commit, one } from "./items";
 import { advance, cancelJob, startJob, view } from "./jobs";
 import { getSnapshot } from "./state";
 import { boardIs, checkPlan, runTool, snapshotFor } from "./teammate";
-import { visitor } from "./testing";
+import { onDay, visitor } from "./testing";
 import { store } from "./store";
 
 const net = vi.fn<(url: string, init: RequestInit) => Promise<Response>>();
@@ -131,6 +132,25 @@ describe("the teammate", () => {
     const s = await getSnapshot(who.sessionId);
     const got = checkPlan(s, { ...empty, asOf: "2026-12-20", topActions: [{ taskRef: s.tasks[0].id, action: "wait", reason: "x", evidenceRefs: [] }] }, known, false);
     expect(got.plan).toMatchObject({ actions: [], dropped: 1 });
+  });
+  it("dates an older kal promise from when it was said, even if the same words recur", async () => {
+    const words = "Kal pakka";
+    const saidOn = "2026-12-23";
+    const due = "2026-12-24";
+    expect((await me.add({ title: "Shelf", contactName: "Carpenter", words, saidOn, due, day: onDay("kal") })).ok).toBe(true);
+    const s = await getSnapshot(me.id);
+    const taskRef = (await me.task("Shelf")).id;
+    expect(s.today > due).toBe(true);
+    expect(snapshotFor(s).tasks.find(t => t.taskRef === taskRef)?.due).toBe(due);
+    const first = s.promises.find(p => p.taskId === taskRef)!;
+    const later = { ...first, id: crypto.randomUUID(), saidOn: s.today };
+    await commit(me.id, [], [note(s, taskRef, { type: "promise_made", actor: "them", quote: words })]);
+    const result = await runTool(me.id, { ...s, promises: [later, ...s.promises] },
+      { name: "read_task_evidence", arguments: { taskRef } });
+    expect(JSON.parse(result.output).evidence).toEqual([
+      expect.objectContaining({ quote: words, day: saidOn }),
+      expect.objectContaining({ quote: words, day: s.today }),
+    ]);
   });
   it("can only read, and only this board", async () => {
     const s = await getSnapshot(who.sessionId);

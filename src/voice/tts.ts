@@ -1,10 +1,10 @@
 import "server-only";
 import { z } from "zod";
-import type { Lang } from "@/contracts/extras";
-import { LANGUAGES } from "@/core/languages";
-import { ask, BASE, modelKey, ProviderError } from "@/understand/provider";
-import { isLive } from "./sarvam";
-import { encode } from "./tone";
+import type { Lang } from "../contracts/extras.ts";
+import { LANGUAGES } from "../core/languages.ts";
+import { ask, BASE, modelKey, ProviderError } from "../understand/provider.ts";
+import { isLive } from "./sarvam.ts";
+import { encode } from "./tone.ts";
 
 export const VOICE_MODEL = "bulbul:v4-flash";
 export const SPEAK_MAX = 1500; // about a minute and a half. Bulbul takes up to 2,500

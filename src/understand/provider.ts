@@ -48,13 +48,15 @@ export interface CallOptions {
 export async function send(product: string, url: string, options: CallOptions = {}): Promise<Response> {
   const { method = "POST", headers = {}, body, timeoutMs = 20_000, retries = 1, repeatable = method === "GET" } = options;
   const raw = body instanceof FormData || body instanceof Blob;
+  // fetch would send our key along to wherever a redirect points, so requests with a key never follow one.
+  const keyed = "api-subscription-key" in headers || "Authorization" in headers;
   const started = Date.now();
   for (let attempt = 0; ; attempt++) {
     const last = attempt >= retries;
     let res: Response;
     try {
       res = await fetch(url, {
-        method, cache: "no-store", redirect: "follow",
+        method, cache: "no-store", redirect: keyed ? "manual" : "follow",
         headers: { ...headers, ...(body && !raw && { "content-type": "application/json" }) },
         ...(body && { body: raw ? body : JSON.stringify(body) }),
         signal: AbortSignal.timeout(timeoutMs),

@@ -6,7 +6,7 @@ import type { Snapshot } from "@/core/changes";
 import { translate } from "@/understand/translate";
 import { speak, VOICE_MODEL } from "@/voice/tts";
 import { UserError } from "./errors";
-import { add, byKey, commit, edit, hash, newId, one } from "./items";
+import { add, byKey, commit, hash, newId } from "./items";
 import { findTask, getSnapshot } from "./state";
 import { store, type StoredFile } from "./store";
 import { note } from "./timeline";
@@ -64,9 +64,3 @@ export async function spoken(who: Visitor, text: string, lang: Lang, task?: { s:
   return show(id, data);
 }
 const show = (id: string, data: Omit<Artifact, "id" | "url">): Artifact => ({ ...data, id, url: `/api/media/audio/${id}` });
-
-/** Marks a draft as not wanted. */
-export async function dismiss(sessionId: string, id: string): Promise<void> {
-  const draft = await one(sessionId, "proposal", id);
-  if (draft.state === "pending") await commit(sessionId, [], [edit(draft, { state: "rejected" })]);
-}

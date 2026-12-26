@@ -20,6 +20,12 @@ export function wordScore(question: string, text: string): number {
   return [...asked].filter((w) => there.some((t) => t === w || (w.length > 3 && (t.startsWith(w) || w.startsWith(t)) && t.length > 3))).length / asked.size;
 }
 
+/** Do two short names look like the same work? One must be inside the other, or they share more than half their words. */
+export function alikeNames(a: string, b: string): boolean {
+  const [one, two] = [wordScore(a, b), wordScore(b, a)];
+  return Math.max(one, two) === 1 || Math.min(one, two) > 0.5;
+}
+
 /** Meaning first, then shared words. A newer statement wins only when two are equally close. */
 export function rank(entries: Entry[], question: string, close: ((e: Entry) => number) | null): MemoryHit[] {
   return entries.map((e, i) => {

@@ -1,7 +1,7 @@
 import type { NextRequest } from "next/server";
 import { z } from "zod";
 import { answer, UserError } from "@/db/errors";
-import { getSession, getVisitor, sessionCookie, startStory } from "@/db/session";
+import { getSession, getVisitor, ownSite, sessionCookie, startStory } from "@/db/session";
 import { getState } from "@/db/state";
 import { hasExtras, store } from "@/db/store";
 
@@ -15,6 +15,7 @@ const Body = z.object({
 export async function POST(req: NextRequest) {
   let id = "";
   const res = await answer(async () => {
+    ownSite(req); // or a link elsewhere could swap your board for an empty one
     const { kind, role, replace } = Body.parse(await req.json());
     if (kind === "game" && !role) throw new UserError(400, "Choose a role first.");
     const before = await getSession(req).catch(() => null);

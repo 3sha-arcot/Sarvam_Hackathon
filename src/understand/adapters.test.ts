@@ -52,6 +52,12 @@ describe("every request", () => {
     expect(err.code).toBe(code);
     expect(err.message).not.toContain("private words");
   });
+  it("never follows a redirect with our key on it", async () => {
+    const sent = vi.fn<typeof fetch>(async () => new Response(null, { status: 307, headers: { location: "https://example.com" } }));
+    vi.stubGlobal("fetch", sent);
+    await expect(send("translate", "https://api.sarvam.ai/x", { headers: { "api-subscription-key": "k" } })).rejects.toThrow("307");
+    expect(sent.mock.calls[0][1]?.redirect).toBe("manual");
+  });
   it("refuses an answer with the wrong shape", async () => {
     net.mockResolvedValue(json({ audios: [] }));
     await expect(speak("Hello", "en-IN")).rejects.toMatchObject({ code: "malformed" });

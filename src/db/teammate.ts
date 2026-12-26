@@ -4,6 +4,7 @@ import { z } from "zod";
 import type { Proposal, TeammatePlan } from "@/contracts/extras";
 import type { Action, Task } from "@/contracts/types";
 import { toAppState, type Snapshot } from "@/core/changes";
+import { plainDigits } from "@/core/languages";
 import { impacts } from "@/core/impact";
 import { riskOf } from "@/core/risk";
 import { ProviderError } from "@/understand/provider";
@@ -89,9 +90,10 @@ export function checkPlan(s: Snapshot, plan: Plan, known: Map<string, { taskId: 
   return { plan: { asOf: plan.asOf, actions, drafts: [], questions: plan.questions, dropped } as TeammatePlan, drafts };
 }
 
+const numbers = (text: string): string[] => plainDigits(text).match(/\d+/g) ?? [];
 /** A number in a draft that is nowhere in what it was given. You should check it. */
 const madeUp = (text: string, given: string[]) =>
-  ((text.match(/\d+/g) ?? []).some((n) => !given.some((g) => g.includes(n))) ? ["This has a number that isn't in your records."] : [])
+  (numbers(text).some((n) => !given.some((g) => numbers(g).includes(n))) ? ["This has a number that isn't in your records."] : [])
     .concat(lost(given.join(" "), text).filter((w) => w.includes("says no")).map(() => "The question or quotes say no to something. Check that this does too."));
 
 const ASK = "Prepare my next actions for today. Start with read_today_snapshot.";

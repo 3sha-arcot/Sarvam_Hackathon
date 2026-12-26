@@ -5,7 +5,7 @@ import type { MemoryHit, MemoryResult } from "@/contracts/extras";
 import type { TaskDraft } from "@/contracts/types";
 import type { Snapshot } from "@/core/changes";
 import { plainDigits } from "@/core/languages";
-import { MAX_HITS, rank, wordScore, type Entry } from "@/core/search";
+import { alikeNames, MAX_HITS, rank, wordScore, type Entry } from "@/core/search";
 import { alike, embed, VECTORS } from "@/understand/embed";
 import { askPrismCompare } from "@/understand/prism";
 import { ProviderError } from "@/understand/provider";
@@ -103,7 +103,7 @@ export async function likeness(who: Visitor, s: Snapshot, drafts: Pick<TaskDraft
     const matches = open.flatMap((t, ti) => {
       const sameWho = d.contactName !== null && t.contactName?.toLowerCase() === d.contactName.toLowerCase();
       const words = Math.min(wordScore(d.title, t.title), wordScore(t.title, d.title));
-      const why = words >= 0.99 && sameWho ? "The same person and the same work" : words >= 0.5 ? "The names are alike"
+      const why = words >= 0.99 && sameWho ? "The same person and the same work" : alikeNames(d.title, t.title) ? "The names are alike"
         : (close?.(ti, di) ?? 0) >= SAME_WORK ? "It seems to mean the same work" : null;
       return why ? [{ t, why }] : [];
     }).slice(0, 3);

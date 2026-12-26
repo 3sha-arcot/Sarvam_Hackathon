@@ -27,10 +27,15 @@ export async function getSession(req: NextRequest): Promise<Session> {
 /** Vercel sets this header itself, so a visitor can't fake it. */
 export const visitorIp = (req: NextRequest) => req.headers.get("x-forwarded-for")?.split(",")[0].trim() ?? "";
 
-/** For anything that costs money or changes something. Another website can't send these from a visitor's browser. */
-export async function getVisitor(req: NextRequest): Promise<Session & { sessionId: string; ip: string }> {
+/** Another website can't start or change anything from a visitor's browser. */
+export function ownSite(req: NextRequest) {
   const site = req.headers.get("sec-fetch-site");
   if (site !== null && site !== "same-origin") throw new UserError(403, "Not allowed.");
+}
+
+/** For anything that costs money or changes something. */
+export async function getVisitor(req: NextRequest): Promise<Session & { sessionId: string; ip: string }> {
+  ownSite(req);
   const session = await getSession(req);
   return { ...session, sessionId: session.id, ip: visitorIp(req) };
 }

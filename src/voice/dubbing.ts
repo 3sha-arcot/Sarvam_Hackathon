@@ -1,9 +1,9 @@
 import "server-only";
 import { z } from "zod";
-import type { Lang } from "@/contracts/extras";
-import { forDocs } from "@/core/languages";
-import { ask, BASE, modelKey, ProviderError } from "@/understand/provider";
-import { upload } from "@/understand/upload";
+import type { Lang } from "../contracts/extras.ts";
+import { forDocs } from "../core/languages.ts";
+import { ask, BASE, modelKey, ProviderError } from "../understand/provider.ts";
+import { upload } from "../understand/upload.ts";
 
 const JOBS = `${BASE}/dubbing/jobs`;
 const at = (id: string, rest: string) => `${JOBS}/${encodeURIComponent(id)}/${rest}`;

@@ -26,6 +26,7 @@ export function HelpView() {
     if (asking === "delete") { await api("/api/session", undefined, "DELETE"); router.push("/"); }
     else { await api("/api/session", { kind: "own", replace: true }); router.push("/board"); }
   });
+  const ready = w?.features.document.why !== "This isn't set up here yet."; // both need the new tables
   const until = w && new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Kolkata", weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" }).format(new Date(w.expiresAt));
   return (
     <Shell here="help" workspace={w}>
@@ -66,8 +67,8 @@ export function HelpView() {
                 What you add is sent to Sarvam only when you use a feature that needs it. We keep a count of what was used, with no words in it.</p>
               <div className="flex flex-wrap gap-2">
                 <a className="button-line" href="/api/export">Save a summary</a>
-                <button className="button-line" onClick={() => setAsking("own")}>Start my own board</button>
-                <button className="button-line" onClick={() => setAsking("delete")}>Delete everything now</button>
+                {ready && <button className="button-line" onClick={() => setAsking("own")}>Start my own board</button>}
+                {ready && <button className="button-line" onClick={() => setAsking("delete")}>Delete everything now</button>}
               </div>
             </section>
             <section aria-labelledby="rules">

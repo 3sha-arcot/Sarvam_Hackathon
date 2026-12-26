@@ -27,7 +27,7 @@ Red means "it's you" and nothing else, so it still surprises people. The one exc
 | Tab | What it's for |
 |---|---|
 | Today | The board. Under it: what holds up the most, what needs your yes or no, the day in short, and a plan from the teammate |
-| Inbox | Files and chats come in. Each line that was found is a page you accept or turn down |
+| Inbox | Files and chats come in. Each line that was found is a page you accept or turn down. Clear ones can be ticked and saved together |
 | Search | What did they say? The answer always shows the quotes |
 | Settings | Languages, what works today and how much is left, your data, and delete everything |
 

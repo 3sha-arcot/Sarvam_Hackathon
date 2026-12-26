@@ -233,7 +233,8 @@ The types are in [`src/contracts/extras.ts`](../src/contracts/extras.ts). None o
 | `POST /api/intake/translate-document` | Your approved answer as a translated page |
 | `GET, POST /api/teammate`, `POST /api/teammate/drafts/{id}` | The hosted teammate's plan, and what you do with its drafts |
 | `GET /api/tasks/{id}/history`, `/calendar`, `GET /api/export` | A task's history, a calendar file, and a summary to keep |
-| `POST /api/calls/{id}/clip`, `POST /api/feedback` | The seconds of a call behind a quote. A line we read wrongly |
+| `POST /api/tasks/{id}/photo` | Keeps a photo of the work in its history. No AI looks at it, and it finishes nothing |
+| `POST /api/calls/{id}/clip`, `POST /api/feedback` | The seconds of a call behind a quote, or 409 while the recording isn't ready. A line we read wrongly |
 
 - A missing or changed record gives 409 or 404. Someone else's always gives 404, so nobody learns that it exists.
 - These need the new tables. Without `DB_EXTRAS=1` they answer 503, and everything from Phase 4 still works.

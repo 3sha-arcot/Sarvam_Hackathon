@@ -11,9 +11,9 @@
 | Document AI | Photos, PDFs and quotations become promises to check. Translates the page you share | Inbox, "Pass it on" | [document.ts](../../src/understand/document.ts) | 26 Dec: read a photo and a quotation, and translated a page | Ask |
 | Mayura, Sarvam Translate | Read a quote, or share your answer, in 11 languages | "Pass it on", task history | [translate.ts](../../src/understand/translate.ts) | 26 Dec | Ask |
 | Token Factory | Finds what was said by meaning | Search | [embed.ts](../../src/understand/embed.ts) | 26 Dec | Ask |
-| Dictate | Speak your answer, then check it | "Speak my answer" | [dictate.ts](../../src/understand/dictate.ts) | 26 Dec, on a computer voice. Not a person yet | Ask |
+| Dictate | Speak your answer, then check it | "Speak my answer" | [dictate.ts](../../src/understand/dictate.ts) | 26 Dec, a person's recording through the real button. All 11 languages with a computer voice | Ask |
 | Bulbul | Reads the day's summary and your answer aloud | "Listen" | [tts.ts](../../src/voice/tts.ts) | 26 Dec, all 11 languages | Ask |
-| Content Studio | Dubs a short clip of you explaining what to do | "Pass it on" | [dubbing.ts](../../src/voice/dubbing.ts) | 26 Dec: 10 seconds of Hindi sound into Kannada. No video yet | Ask |
+| Content Studio | Dubs a short clip of you explaining what to do | "Pass it on" | [dubbing.ts](../../src/voice/dubbing.ts) | 26 Dec: 10 seconds of Hindi into Kannada, as sound and as video | Ask |
 | Managed Agents | Prepares your next steps. It can only read | "Plan my day" | [teammate.ts](../../src/db/teammate.ts) | Not yet, and no agent is deployed | Ask. **It is not Indus Cowork** |
 | Indus Cowork | Nothing | | | Not generally available | No |
 

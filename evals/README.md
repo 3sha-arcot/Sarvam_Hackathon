@@ -26,7 +26,8 @@ Put your `SARVAM_API_KEY` in `.env.local`, then run any of these with `node --co
 
 | `evals/products.ts` | One small request to every product we use. About ₹5. **Run this first with a new key** |
 | `evals/languages.ts` | Speaks, hears, reads and translates in 11 languages, and prints the words for a person to check |
-| `evals/alone.ts` | Prism against `sarvam-105b` alone, on the replies above |
+| `evals/alone.ts` | Prism against `sarvam-105b` alone, on the 12 replies above and 72 in `replies-more.jsonl` |
+| `evals/edges.ts` | "Not Friday but Monday", work that's already done, other numerals, and orders to the AI |
 | `evals/memory.ts` | Finding what was said, by words or by meaning. Add `live` for meaning. Without it, it's free |
 | `evals/blockers.ts` | Finding the blocker first against calling everyone who is late. Free, no model runs |
 
@@ -36,9 +37,11 @@ Except where it says free, they use real credits, even with `SARVAM_FAKE=1`, but
 
 ## Results on Dec 26
 
+Each live script saves its numbers in `evals/results/`, with the commit and the date. `"changed": true` means the code had edits that weren't committed yet.
+
 With a real key. Claude wrote every example, so these show that things work and not how well they do with real people.
 
-**Products.** Bulbul, Saaras, Prism, 105B, Mayura, Dictate, EmbeddingGemma, and Document AI for reading and translating all answered. Dubbing turned a 10-second Hindi recording into Kannada sound and subtitles in about 40 seconds. A video and the hosted teammate haven't been tried.
+**Products.** Bulbul, Saaras, Prism, 105B, Mayura, Dictate, EmbeddingGemma, and Document AI for reading and translating all answered. Dubbing turned a 10-second Hindi recording into Kannada sound and subtitles in about 40 seconds. A 10-second video worked too, in 41 seconds. The hosted teammate hasn't been tried.
 
 **One recording.** Saaras heard "Pehla switch fridge ke paas lagaiye, sink ke paas mat lagaiye." and Dictate heard the same, writing "1st" for "pehla". The recording isn't in this repo.
 
@@ -62,7 +65,18 @@ The aim was 90% in the first 3. With the limit it's 83%, so it misses. We chose 
 | Meaning over 0.8, as we first had it | 12 | 12 |
 | **Words, or Prism, as in the app** | **12** | **2** |
 
-**Prism or 105B alone?** Both got 12 of 12 single replies right, with no vague reply saved as a promise. Middle time 787 ms for Prism, which answers four more questions at once, and 438 ms for 105B. Twelve easy replies can't tell them apart. It needs the 80 we planned.
+**Prism or 105B alone?** 84 replies, 14 of each kind. Claude wrote them before either model saw them, and we changed nothing afterwards:
+
+| | Right | Vague saved as a promise | Missed "stop calling" | Middle time |
+|---|---|---|---|---|
+| **Prism** | **82** | 0 of 14 | 0 of 14 | 269 ms |
+| 105B alone | 78 | 0 of 14 | 1 of 14 | 415 ms |
+
+Prism's stated chance was close to how often it was right (Brier score 0.020, where 0 is perfect). It called "last coat parso khatam" and "samajh lijiye ho hi gaya" finished. The app asks you before it marks anything finished. On 84 replies, four more right is a small lead.
+
+**Answers that are easy to get wrong.** 29 of 29 right in 11 languages, and no wrong date. A page with orders to the AI in it gave one promise and nothing else. This found a real mistake first: a heading took the date of the line below it. We fixed that and added the heading to the check.
+
+**Known to be too careful.** For short lines in a document such as "Tiles kal aa jayengi", Prism often isn't sure it's a promise. The app then leaves the day empty and asks you.
 
 **Blockers.** On 40 made-up graphs, we put the right blocker first in 30 of 30 and found the loop in 10 of 10. Then we played 200 made-up boards for 30 days, twice:
 

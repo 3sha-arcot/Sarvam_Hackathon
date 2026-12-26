@@ -8,10 +8,15 @@ const LABEL: Record<Stage, string> = {
   tapped: "Listening. Tap when you're done", saving: "One moment…",
 };
 
-interface Props { disabled: boolean; onSound: (wav: Blob) => void; onProblem: (sentence: string) => void }
+interface Props {
+  disabled: boolean;
+  /** Stops by itself a little before this. */
+  maxSeconds?: number;
+  onSound: (wav: Blob) => void; onProblem: (sentence: string) => void;
+}
 
 /** Hold it like a walkie-talkie. A quick tap also works: it listens until the next tap. */
-export function HoldToSpeak({ disabled, onSound, onProblem }: Props) {
+export function HoldToSpeak({ disabled, maxSeconds = MAX_SECONDS, onSound, onProblem }: Props) {
   const [stage, setStage] = useState<Stage>("idle");
   const now = useRef({ held: false, pressedAt: 0, stop: null as null | (() => Promise<Blob>), limit: 0, gone: false });
 
@@ -46,7 +51,7 @@ export function HoldToSpeak({ disabled, onSound, onProblem }: Props) {
       const stop = await record();
       if (now.current.gone) return void stop();
       now.current.stop = stop;
-      now.current.limit = window.setTimeout(finish, (MAX_SECONDS - 5) * 1000);
+      now.current.limit = window.setTimeout(finish, (maxSeconds - (maxSeconds > 60 ? 5 : 2)) * 1000);
       setStage(now.current.held ? "holding" : "tapped"); // they may have let go to allow the microphone
     } catch (err) {
       setStage("idle");

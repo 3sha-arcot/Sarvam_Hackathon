@@ -5,10 +5,10 @@ class RouteError extends Error {
 }
 
 /** Calls one of our routes. If it fails, the error is a sentence a person can read. */
-export async function api<T = AppState>(path: string, body?: unknown): Promise<T> {
+export async function api<T = AppState>(path: string, body?: unknown, method = "POST"): Promise<T> {
   const form = body instanceof FormData;
-  const res = await fetch(path, body === undefined ? { cache: "no-store" } : {
-    method: "POST", body: form ? body : JSON.stringify(body), headers: form ? {} : { "content-type": "application/json" },
+  const res = await fetch(path, body === undefined ? { cache: "no-store", method: method === "DELETE" ? method : "GET" } : {
+    method, body: form ? body : JSON.stringify(body), headers: form ? {} : { "content-type": "application/json" },
   }).catch(() => { throw new RouteError(0, "We can’t reach Kal Pakka. Check your internet and try again."); });
   const data = await res.json().catch(() => null);
   if (!res.ok || data === null) throw new RouteError(res.status, data?.error ?? "Something went wrong. Please try again.");

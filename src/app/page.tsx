@@ -1,10 +1,17 @@
 import Link from "next/link";
 import { DateLeaf, Leaf } from "@/components/Leaf";
+import { StartOwn } from "@/components/StartOwn";
 
 const HEARD = [
   { said: "Haan haan, ho jayega", then: "That isn’t a date, so it asks which day." },
   { said: "Wiring hi nahi hui", then: "It leaves the carpenter alone and asks to call the electrician." },
   { said: "Switch kahan lagane hain, bataya hi nahi", then: "It stops calling and asks you." },
+];
+
+const WAYS = [
+  { step: "Put in what you have", what: "A quotation, a chat screenshot, a voice note. It finds each promise and shows you the words. You say which are right." },
+  { step: "See what to do first", what: "It follows who waits for whom, and shows the one answer that frees the most work." },
+  { step: "Pass it on in their language", what: "Say your answer out loud and check it. Then share it as text, sound, a page or a dubbed clip." },
 ];
 
 export default function Home() {
@@ -24,9 +31,10 @@ export default function Home() {
           <div className="flex flex-col gap-2 sm:items-start">
             <div className="flex flex-col gap-2 sm:flex-row">
               <Link href="/board" className="button sm:px-8">See the kitchen story</Link>
-              <Link href="/game" className="button-line sm:px-6">Play the Bahana Challenge</Link>
+              <StartOwn />
             </div>
-            <p className="text-sm text-soft">Sample data. No account needed.</p>
+            <p className="text-sm text-soft">No account needed. The kitchen story uses sample data. Calls happen in your browser, so nobody&rsquo;s phone rings.</p>
+            <Link href="/game" className="font-semibold underline underline-offset-4">Or play the Bahana Challenge</Link>
           </div>
         </div>
       </section>
@@ -41,6 +49,17 @@ export default function Home() {
             </div>
           ))}
         </dl>
+      </section>
+
+      <section aria-labelledby="ways">
+        <h2 id="ways" className="headline mb-5 text-3xl">From a photo to an answer</h2>
+        <ol className="grid gap-6 md:grid-cols-3 md:gap-10">
+          {WAYS.map(({ step, what }) => (
+            <li key={step} className="border-t-2 border-foreground pt-3">
+              <h3 className="text-xl leading-tight font-bold">{step}</h3><p className="mt-2">{what}</p>
+            </li>
+          ))}
+        </ol>
       </section>
 
       <section aria-labelledby="fair" className="max-w-2xl">

@@ -9,17 +9,18 @@ import { store, type Caps } from "./store";
 /** Sarvam's pay-as-you-go prices in paise, without GST, read on 26 December 2026. Change the name when you change a price. */
 const PRICES = "2026-12-26";
 
-interface Product { paise: number; session: number; ip: number; all: number; unit: string }
+/** `least` is the smallest part of a unit that gets counted, for what is priced by its length. */
+interface Product { paise: number; session: number; ip: number; all: number; unit: string; least?: number }
 /** What one unit costs and how many you get a day. Voice calls keep their own limits in limits.ts. */
 const PRODUCTS = {
   document: { unit: "file, up to 10 pages", paise: 500, session: 4, ip: 8, all: 40 },
   quotation: { unit: "file, up to 10 pages", paise: 1000, session: 2, ip: 4, all: 20 },
   translate_document: { unit: "page", paise: 500, session: 6, ip: 12, all: 40 },
-  translate: { unit: "1,000 letters", paise: 200, session: 60, ip: 120, all: 600 },
+  translate: { unit: "1,000 letters", paise: 200, session: 60, ip: 120, all: 600, least: 0.1 },
   detect: { unit: "text", paise: 4, session: 40, ip: 80, all: 600 },
   saaras: { unit: "clip, up to 30 seconds", paise: 49, session: 8, ip: 16, all: 100 },
   dictate: { unit: "clip, up to 30 seconds", paise: 25, session: 8, ip: 16, all: 100 },
-  tts: { unit: "clip, up to 1,500 letters", paise: 300, session: 8, ip: 16, all: 100 },
+  tts: { unit: "clip, up to 1,500 letters", paise: 300, session: 8, ip: 16, all: 100, least: 0.2 },
   memory: { unit: "search", paise: 5, session: 40, ip: 80, all: 600 },
   meeting: { unit: "recording, up to 8 minutes", paise: 500, session: 1, ip: 2, all: 10 },
   dub: { unit: "clip, up to 30 seconds", paise: 4000, session: 1, ip: 2, all: 5 }, // billed by the minute, so a whole one
@@ -80,6 +81,16 @@ export async function left(sessionId: string): Promise<Record<ProductName, numbe
   const used = await store().used(sessionId, indianMidnight());
   return Object.fromEntries(Object.entries(PRODUCTS).map(([name, p]) =>
     [name, Math.max(0, p.session - (used[name] ?? 0))])) as Record<ProductName, number>;
+}
+
+/** What nobody can use any more today, and why. It says beforehand what `paid` would say when you try. */
+export async function usedUp(): Promise<Partial<Record<ProductName, string>>> {
+  const { units, paise } = await store().usedByAll(indianMidnight());
+  return Object.fromEntries(Object.entries(PRODUCTS as Record<string, Product>).flatMap(([name, p]) => {
+    const { least = 1 } = p;
+    if ((units[name] ?? 0) + least > p.all) return [[name, FULL.all]];
+    return isLive() && paise + p.paise * least > dailyPaise() ? [[name, FULL.budget]] : [];
+  }));
 }
 
 const SAY: Partial<Record<ProviderError["code"], [number, string]>> = {

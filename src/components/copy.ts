@@ -11,6 +11,7 @@ const COPY = {
   footPromise: ["It says it’s an AI. It calls at most three times about one job. If someone says stop, it stops.", "यह बताता है कि यह AI है। एक काम के लिए ज़्यादा से ज़्यादा तीन कॉल। कोई मना करे, तो बस।"],
   footBuilt: ["Built with Sarvam for the Year-End Hackathon 2026.", "Sarvam के साथ, Year-End Hackathon 2026 के लिए बनाया गया।"],
   code: ["The code", "कोड देखें"],
+  privacy: ["Privacy", "प्राइवेसी"],
   board: ["The kitchen story", "रसोई की कहानी"],
   game: ["Bahana Challenge", "बहाना चैलेंज"],
 

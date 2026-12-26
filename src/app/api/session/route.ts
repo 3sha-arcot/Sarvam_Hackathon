@@ -3,7 +3,7 @@ import { z } from "zod";
 import { answer, UserError } from "@/db/errors";
 import { getSession, getVisitor, ownSite, sessionCookie, startStory } from "@/db/session";
 import { getState } from "@/db/state";
-import { hasExtras, store } from "@/db/store";
+import { hasExtras, requireExtras, store } from "@/db/store";
 
 const Body = z.object({
   kind: z.enum(["story", "game", "own"]),
@@ -18,6 +18,7 @@ export async function POST(req: NextRequest) {
     ownSite(req); // or a link elsewhere could swap your board for an empty one
     const { kind, role, replace } = Body.parse(await req.json());
     if (kind === "game" && !role) throw new UserError(400, "Choose a role first.");
+    if (kind === "own") requireExtras(); // the older database refuses this kind of board
     const before = await getSession(req).catch(() => null);
     if (before?.kind === "own" && !replace) {
       throw new UserError(409, "That would delete your own board. If you’re done with it, delete it in Settings first.");
@@ -33,6 +34,7 @@ export async function POST(req: NextRequest) {
 /** Deletes your board now, with every file, translation and history line. */
 export async function DELETE(req: NextRequest) {
   const res = await answer(async () => {
+    requireExtras();
     await store().deleteSession((await getVisitor(req)).id);
     return { ok: true };
   });

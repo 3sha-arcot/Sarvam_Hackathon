@@ -14,6 +14,9 @@ const WAYS = [
   { step: "Pass it on in their language", what: "Say your answer out loud and check it. Then share it as text, sound, a page or a dubbed clip." },
 ];
 
+/** Your own board needs the new tables. Read at build time, so deploy again after setting DB_EXTRAS. */
+const OWN_BOARDS = process.env.NODE_ENV !== "production" || process.env.DB_EXTRAS === "1";
+
 export default function Home() {
   return (
     <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-14 px-5 pt-6 pb-12">
@@ -31,7 +34,7 @@ export default function Home() {
           <div className="flex flex-col gap-2 sm:items-start">
             <div className="flex flex-col gap-2 sm:flex-row">
               <Link href="/board" className="button sm:px-8">See the kitchen story</Link>
-              <StartOwn />
+              {OWN_BOARDS && <StartOwn />}
             </div>
             <p className="text-sm text-soft">No account needed. The kitchen story uses sample data. Calls happen in your browser, so nobody&rsquo;s phone rings.</p>
             <Link href="/game" className="font-semibold underline underline-offset-4">Or play the Bahana Challenge</Link>

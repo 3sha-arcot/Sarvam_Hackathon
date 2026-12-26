@@ -55,9 +55,12 @@ export function Board({ state, onAct, busy = false, fresh = [], extras }: {
               const tone = toneOf(state, task);
               const row: RowProps = { state, task, onAct, busy, fresh: isNew, extras, tone: last ? null : tone };
               // The pages above the one you point at lose their colour, and only their thread fades. Paper never does, so it stays readable.
-              const dim = from >= 0 && i < from;
+              // Pointing at the last one changes nothing: the whole chain leads there.
+              const dim = i < from && from < tasks.length - 1;
               return (
-                <li key={task.id} id={`task-${task.id}`} style={indent(i)} onPointerEnter={(e) => { if (e.pointerType === "mouse" && tasks.length > 1) setLit(task.id); }}
+                <li key={task.id} id={`task-${task.id}`} style={indent(i)} onPointerMove={(e) => { // a mouse that only rests here, because a window closed over it, isn't pointing
+                  if (e.pointerType === "mouse" && (e.movementX || e.movementY) && tasks.length > 1) setLit(task.id);
+                }}
                   className={`ms-[calc(var(--i)*var(--step))] [&_.lit]:transition-[filter] [&_.lit]:duration-300 [&_.thread]:transition-opacity [&_.thread]:duration-300 ${dim ? "[&_.lit]:grayscale [&_.thread]:opacity-25" : ""}`}>
                   {task.owner === "you" && task.status === "open"
                     ? <You key={extras?.draft?.taskId === task.id ? extras.draft.id : ""} {...row} /> : <Row {...row} />}

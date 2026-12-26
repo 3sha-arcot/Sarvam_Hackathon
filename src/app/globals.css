@@ -207,8 +207,9 @@ input[type="date"], input[type="url"], input[type="email"] { direction: ltr; }
 @media (max-width: 639px) { :root:has(.tabs) { --bar: calc(4rem + env(safe-area-inset-bottom)); } }
 
 /* "Asli kal: aap": the room dims and the chain stays lit. It never blocks a click. */
-.spotlight { position: fixed; inset: 0; z-index: 30; pointer-events: none; background: rgb(6 16 20 / 0.74); opacity: 0; }
-:has(> .spotlight) .lit { z-index: 40; }
+/* It stays under the header (z 20), so the thread passes behind it. The header gets its own shade, below. */
+.spotlight { position: fixed; inset: 0; z-index: 18; pointer-events: none; background: rgb(6 16 20 / 0.74); opacity: 0; }
+:has(> .spotlight) .lit { z-index: 19; }
 
 @media (prefers-reduced-motion: no-preference) {
   html { scroll-behavior: smooth; }
@@ -218,6 +219,8 @@ input[type="date"], input[type="url"], input[type="email"] { direction: ltr; }
   .skeleton { animation: shimmer 1.6s linear infinite; }
   .sways { transform-origin: 50% 0; animation: breathe 6s ease-in-out infinite; }
   .spotlight { animation: spotlight 3400ms ease both; }
+  body:has(.spotlight) :is(header, .tabs)::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: rgb(6 16 20 / 0.74); animation: spotlight 3400ms ease both; }
+  @media (min-width: 40rem) { body:has(.spotlight) .tabs::after { content: none; } }
 }
 @keyframes drop { from { opacity: 0; transform: translateY(-22px) rotate(-0.6deg); } }
 @keyframes climb { from { transform: translateY(60%); opacity: 0.4; } }

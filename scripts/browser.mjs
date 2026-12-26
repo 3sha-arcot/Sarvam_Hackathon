@@ -297,6 +297,21 @@ const JOURNEYS = {
     assert.notEqual(await chosen.getAttribute("id"), before);
   },
 
+  async "the reveal plays on a phone, and the tabs and the answer box stay where they are"(visitor) {
+    const page = await visitor({ viewport: { width: 390, height: 844 }, reducedMotion: "no-preference" });
+    await dayOfTheCabinets(page);
+    await talk(page, "Call the carpenter", ["Wiring hi nahi hui, main kaise lagaun?", "Electrician ke paas."]);
+    await press(page, "Yes, ask the electrician");
+    await talk(page, "Call the electrician", ["Switch kahan lagane hain, kisi ne bataya hi nahi.", "Customer ke paas hi."]);
+    await press(page, "Yes, that’s me");
+    await page.locator(".spotlight").waitFor({ state: "attached" });
+    assert.equal(await page.getByRole("navigation", { name: "Main" }).evaluate((n) => Math.round(innerHeight - n.getBoundingClientRect().bottom)), 0, "The tabs left the bottom of the screen");
+    const box = page.getByPlaceholder("Fridge ke paas, do switch");
+    await box.fill("Fridge ke paas"); // you never have to wait for it
+    await page.locator(".spotlight").waitFor({ state: "detached" });
+    assert.equal(await box.inputValue(), "Fridge ke paas");
+  },
+
   async "how it looks is remembered, with no flash of the other theme"(visitor) {
     const page = await visitor();
     await page.goto(`${HOME}/help`, { waitUntil: "networkidle" });

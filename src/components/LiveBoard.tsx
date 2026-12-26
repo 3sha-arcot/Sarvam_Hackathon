@@ -13,16 +13,18 @@ import { DateLeaf, Leaf } from "./Leaf";
 import { Icon } from "./icons";
 import { ADD } from "./JumpList";
 import { taskIn } from "./outcomes";
-import { useWorkspace } from "./hooks";
+import { useSlow, useWorkspace } from "./hooks";
 import { Shell } from "./Shell";
 import { nextDay, nothingToday } from "./story";
 import { TaskDialog } from "./TaskDialog";
 import { Briefing, Teammate, ToCheck, TopBlocker } from "./TodayPanel";
 import { UI } from "./ui-words";
 import { calendarDate, htmlLanguage, MESSAGES } from "./messages";
-import { useChoice } from "./Locale";
+import { T, useChoice } from "./Locale";
 import { Pet } from "./pet/Pet";
 import { useWide } from "./use-look";
+
+const TOO_LONG = 30_000;
 
 /** Your own board, saved on the server. */
 export function LiveBoard() {
@@ -68,15 +70,22 @@ export function LiveBoard() {
 
   async function change(work: () => Promise<AppState>) {
     setBusy(true);
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    // Nobody should look at grey buttons for ever. It may still have worked, so the board is what tells.
+    const late = new Promise<never>((_ok, no) => {
+      timer = setTimeout(() => no(new Error("This is taking too long. Reload the board to see if it worked.")), TOO_LONG);
+    });
     try {
-      setState(await work());
+      setState(await Promise.race([work(), late]));
       setProblem("");
     } catch (err) {
       setProblem(problemIn(err));
     } finally {
+      clearTimeout(timer);
       setBusy(false);
     }
   }
+  const slow = useSlow(busy || (!state && !problem));
 
   const act: OnAct = (task, what, text, draftId) => {
     if (what === "call" || what === "remind") setCalling(task.id);
@@ -154,6 +163,7 @@ export function LiveBoard() {
         </div>
       )}
 
+      <p role="status" className={slow ? "sticky bottom-[calc(var(--bar)+0.75rem)] z-10 self-start rounded-control bg-foreground px-5 pt-3.5 pb-2.5 font-semibold text-on-ink shadow-held" : "sr-only"}>{slow && <T k="slow" />}</p>
       {problem && (
         <div role="alert" className="sheet sticky bottom-[calc(var(--bar)+0.75rem)] z-10 flex flex-wrap items-center justify-between gap-3 p-4 shadow-held">
           <p className="pt-1 font-semibold">{problem}</p>
@@ -174,7 +184,7 @@ export function LiveBoard() {
         </Dialog>
       )}
       {task && (
-        <CallDialog key={task.id} task={task} onState={setState}
+        <CallDialog key={task.id} task={task} language={extras?.contacts.find((c) => c.id === task.contactId)?.lang} onState={setState}
           onClose={(finished) => { setCalling(null); if (!finished) void change(openBoard); }} />
       )}
       {looking && extras && state && (

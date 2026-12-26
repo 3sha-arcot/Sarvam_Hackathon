@@ -431,7 +431,7 @@ function Living({ desk = false, roams = false, board, saved }: Props & { saved: 
                   {bubble.ask.kind === "reminder" && bubble.ask.due <= now && <button type="button" onClick={() => snooze(bubble.ask)} className="button-line min-h-11 flex-1 px-3 text-sm whitespace-nowrap">10 min aur</button>}
                   <button type="button" onClick={() => notYet(bubble.ask!)} className="button-quiet min-h-11 text-sm whitespace-nowrap">Abhi nahi</button>
                 </>}
-                {bubble.path && <button type="button" onClick={() => { speak(null); go(bubble.path!); }} className="button min-h-11 flex-1 px-3 text-sm"><T k="petBoard" /></button>}
+                {bubble.path && <button type="button" onClick={() => { speak(null); go(bubble.path!); }} className="button min-h-11 flex-1 px-3 text-sm"><T k={board ? "petShow" : "petBoard"} /></button>}
                 {bubble.undo && <button type="button" onClick={bubble.undo} className="button-quiet -ms-2 min-h-11 text-sm">Galti se? Wapas karo</button>}
               </div>
             )}

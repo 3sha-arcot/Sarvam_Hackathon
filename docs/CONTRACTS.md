@@ -274,3 +274,30 @@ Sign-in is optional and off unless `ACCOUNTS=1`. An account keeps one board (a s
 | `GET /api/account` | `{ enabled, user: { id, name, telegram, pet } \| null }` |
 | `DELETE /api/account` | Deletes the account, its board and pet, and the sign-in record |
 | `PUT /api/account/pet` | `{ base, pet }`. Refused with the newer copy if it changed since `base` |
+
+## Telegram bot
+
+For signed-in owners only. Off unless `ACCOUNTS=1`, `TELEGRAM_BOT_TOKEN` and `TELEGRAM_WEBHOOK_SECRET` are set. It writes only to the owner's own private chat. A promise is saved, and a task finished, only after a second tap.
+
+| Route | What it does |
+|---|---|
+| `POST /api/account/telegram` | `{ url }`: a link to the bot with a code that works once, for ten minutes. The chat then asks you to confirm |
+| `DELETE /api/account/telegram` | Disconnects the chat |
+| `POST /api/telegram` | Telegram's webhook, checked by `X-Telegram-Bot-Api-Secret-Token` |
+| `POST /api/telegram/tick` | Sends what's due, checked by `Authorization: Bearer CRON_SECRET`. Called every minute by `supabase/cron_telegram.sql` |
+
+`GET /api/account` adds `bot: true` when the bot is set up.
+
+## Reply links
+
+The owner sends a link to the person they're waiting for, who answers without an account. Off unless `REPLY_LINKS=1` (needs `DB_EXTRAS=1` and migration 003). Making a link is that day's contact, so the planner's limits apply. An answer changes nothing until the owner confirms it. An opt-out is applied at once.
+
+| Route | What it does |
+|---|---|
+| `GET /api/replies` | The owner's `{ enabled, waiting: [{ task, result }], sent: [taskId] }`. Confirm a waiting answer with `POST /api/calls/{callId}/confirm` |
+| `POST /api/replies` | `{ taskId }` → `{ url, message }` |
+| `GET /api/reply/{token}` | For the person answering: `{ state, task, question, language, sample }`, and nothing else from the board |
+| `POST /api/reply/{token}` | `{ text }` once, or `{ stop: true }` |
+| `POST /api/reply/{token}/listen` | A short WAV and `consent=yes` → the words, to read before sending |
+
+The token is the board and call IDs with an expiry, encrypted. It works for two days.

@@ -35,6 +35,27 @@ const COPY = {
   accountDeleteSure: ["Your account, board, files and pet are deleted now. This can’t be undone.", "आपका खाता, बोर्ड, फ़ाइलें और पालतू अभी मिट जाएँगे। यह वापस नहीं होगा।"],
   accountKeep: ["Keep my account", "खाता रहने दें"],
 
+  telegramOff: ["Connect Telegram to add promises by message or voice note, and to get your reminders there.", "Telegram जोड़ें, ताकि आप मैसेज या वॉइस नोट से वादे जोड़ सकें और रिमाइंडर वहीं पाएँ।"],
+  telegramOn: ["Telegram is connected. Send your bot a promise, or /today.", "Telegram जुड़ा है। अपने बॉट को कोई वादा भेजें, या /today लिखें।"],
+  telegramConnect: ["Connect Telegram", "Telegram जोड़ें"],
+  telegramOpen: ["Open Telegram and press Start", "Telegram खोलें और Start दबाएँ"],
+  telegramStop: ["Disconnect Telegram", "Telegram हटाएँ"],
+
+  replyLink: ["Ask by link", "लिंक से पूछें"],
+  replyUnchanged: ["Nothing on your board has changed yet.", "आपके बोर्ड पर अभी कुछ नहीं बदला है।"],
+  replySend: ["Or ask by link", "या लिंक से पूछें"],
+  replyShow: ["Show the link again", "लिंक फिर दिखाएँ"],
+  replyAsk: ["They can answer by typing or speaking, without an account. This counts as today’s contact. You send the message yourself.", "वे बिना अकाउंट के लिखकर या बोलकर जवाब दे सकते हैं। यह आज का संपर्क गिना जाएगा। मैसेज आप खुद भेजते हैं।"],
+  replyAgain: ["You already made a link for this, and it hasn’t been answered.", "इसका लिंक आप पहले ही बना चुके हैं, और अभी जवाब नहीं आया।"],
+  replyNotNow: ["Not now", "अभी नहीं"],
+  replyMake: ["Make the message", "मैसेज बनाएँ"],
+  replyWhatsApp: ["Open WhatsApp", "WhatsApp खोलें"],
+  replyCopy: ["Copy the message", "मैसेज कॉपी करें"],
+  replyCopied: ["Copied", "कॉपी हो गया"],
+  replyAfter: ["The link works for two days. When they answer, you check it here before anything changes.", "लिंक दो दिन चलता है। जवाब आने पर, कुछ बदलने से पहले आप यहाँ जाँचते हैं।"],
+  replyIn: ["They answered", "जवाब आया है"],
+  replyCheck: ["Check it", "जाँचें"],
+
   // How it looks
   look: ["How it looks", "यह कैसा दिखे"],
   theme: ["Light", "रोशनी"],

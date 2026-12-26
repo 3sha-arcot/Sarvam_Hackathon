@@ -66,7 +66,7 @@ async function settle(call: SavedCall, understanding: Understanding, undo: CallE
 
 /** Ends a call and applies what they said, once. Sending it again returns the first result. */
 export async function finishCall(sessionId: string, callId: string,
-  said: { turns: Turn[]; interactionId?: string | null; understanding: Understanding }): Promise<CallResult> {
+  said: { turns: Turn[]; interactionId?: string | null; understanding: Understanding; detail?: string }): Promise<CallResult> {
   const call = await getCall(sessionId, callId);
   const language = toLang(call.variables.language) ?? "hi-IN";
   if (call.result) return saved(call, call.result);
@@ -78,7 +78,7 @@ export async function finishCall(sessionId: string, callId: string,
   }, { ended: false, urlIssued: call.urlIssued });
   if (!mine) throw again();
   return settle(call, said.understanding, { endedAt: null },
-    { language, callId: call.mode === "voice" && said.interactionId ? call.id : null });
+    { language, callId: call.mode === "voice" && said.interactionId ? call.id : null, ...(said.detail && { detail: said.detail }) });
 }
 
 /** The user checked what we understood. Works once, and only if we asked them to check. */

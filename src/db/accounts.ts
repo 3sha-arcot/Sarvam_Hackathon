@@ -9,7 +9,7 @@ import { store } from "./store";
 export interface BotState {
   /** Telegram sends an update again if we were slow, so the last one is remembered. */
   lastUpdate?: number;
-  waiting?: { kind: "draft"; draft: unknown } | { kind: "answer"; taskId: string } | null;
+  waiting?: { kind: "draft"; id: string; draft: unknown } | { kind: "answer"; taskId: string } | null;
   /** Keys of what it has already sent, such as a reminder that rang. */
   sent?: string[];
 }

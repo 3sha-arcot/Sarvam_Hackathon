@@ -1,0 +1,140 @@
+import "server-only";
+import type { CallResult, Task, Understanding } from "@/contracts/types";
+import { asksToStop } from "@/core/call-words";
+import { resolveDate } from "@/core/dates";
+import { toLang } from "@/core/languages";
+import type { Replies, ReplyLink, ReplyPageView } from "@/core/reply-types";
+import { NO_DAY } from "@/understand/day";
+import { SAID_NOTHING, understand } from "@/understand/understand";
+import { isLive } from "@/voice/sarvam";
+import { applyReply } from "./apply";
+import { TWO_DAYS } from "./clock";
+import { finishCall, getCall } from "./calls";
+import { UserError } from "./errors";
+import { add, all, byKey, commit, edit, type Of } from "./items";
+import { reserveCall } from "./limits";
+import { open, seal } from "./reply-token";
+import { upToDate } from "./session";
+import { findTask, getSnapshot, getState } from "./state";
+import { hasExtras, store } from "./store";
+import { explain, paid } from "./usage";
+
+// A link the owner sends to the person they're waiting for. They answer it without an account.
+// Making the link is that day's contact. What they answer changes nothing until the owner says so.
+
+export const repliesOn = () => process.env.REPLY_LINKS === "1" && hasExtras();
+
+export function requireReplies(): void {
+  if (!repliesOn()) throw new UserError(503, "This isn't set up here yet.");
+}
+
+const english = (language: string) => language === "en-IN";
+const question = (task: string, language: string) => (english(language)
+  ? `Hello. When will “${task}” be done?` : `Namaste. “${task}” ka kaam kab tak ho jayega?`);
+const invite = (name: string | null, task: string, url: string, language: string) => (english(language)
+  ? `Hello${name ? ` ${name}` : ""}, a quick question about “${task}”. You can answer here, by typing or speaking: ${url}`
+  : `Namaste${name ? ` ${name} ji` : ""}, “${task}” ke baare mein ek chhota sawaal. Yahan jawab dein, likhkar ya bolkar: ${url}`);
+
+const urlFor = (site: string, sessionId: string, record: Of<"reply">) =>
+  new URL(`/r/${seal({ sessionId, callId: record.id, expires: Date.parse(record.data.expires) })}`, site).href;
+
+/** A link that's still good for this task, or a new one. A new one counts as today's contact. */
+export async function makeLink(sessionId: string, taskId: string, ip: string, site: string): Promise<ReplyLink> {
+  const waiting = (await all(sessionId, "reply", { taskId }))
+    .find((r) => r.state === "sent" && r.data.expires > new Date().toISOString());
+  let record = waiting;
+  if (!record) {
+    const { callId } = await reserveCall(sessionId, taskId, ip, { typed: true });
+    const data = { expires: new Date(Date.now() + TWO_DAYS * 1000).toISOString(), repliedOn: null };
+    await commit(sessionId, [], [add("reply", data, { id: callId, key: callId, taskId, state: "sent" })]);
+    record = (await byKey(sessionId, "reply", callId))!;
+  }
+  const task = findTask(await getSnapshot(sessionId), taskId);
+  const { variables } = await getCall(sessionId, record.id);
+  const url = urlFor(site, sessionId, record);
+  return { url, message: invite(task.contactName, task.title, url, variables.language ?? "hi-IN") };
+}
+
+/** The day they spoke of, counted from today, however long you took to look. */
+function fromToday(u: Understanding, saidOn: string, today: string): Understanding {
+  const date = resolveDate(u.day, saidOn);
+  const inDays = date && date >= today ? Math.round((Date.parse(date) - Date.parse(today)) / 86_400_000) : null;
+  return { ...u, day: inDays === null ? NO_DAY : { word: null, inDays, dayOfMonth: null, tense: "future" } };
+}
+
+export async function listReplies(sessionId: string): Promise<Replies> {
+  if (!repliesOn()) return { enabled: false, waiting: [], sent: [] };
+  const state = await getState(sessionId);
+  const openTask = (id: string | null) => state.tasks.find((t) => t.id === id && t.status === "open");
+  const waiting: Replies["waiting"] = [], sent: string[] = [];
+  for (const r of await all(sessionId, "reply")) {
+    const task: Task | undefined = openTask(r.taskId);
+    if (!task) continue;
+    if (r.state === "sent") {
+      if (r.data.expires > new Date().toISOString()) sent.push(task.id);
+      continue;
+    }
+    const call = await store().loadCall(sessionId, r.id);
+    if (call?.result?.outcome !== "check_with_you") continue; // you've dealt with it
+    const understanding = fromToday(call.result.understanding, r.data.repliedOn ?? state.today, state.today);
+    const result: CallResult = { callId: r.id, ...call.result, understanding, state };
+    waiting.push({ task, result });
+  }
+  return { enabled: true, waiting, sent };
+}
+
+/** Everything a token leads to. A link we didn't make, or whose board is gone, leads nowhere. */
+async function follow(token: string) {
+  requireReplies();
+  const gone = () => new UserError(404, "This link doesn't work any more.");
+  const sealed = open(token);
+  if (!sealed) throw gone();
+  const { sessionId, callId } = sealed;
+  const found = await store().load(sessionId);
+  const call = found && await store().loadCall(sessionId, callId);
+  if (!found || !call) throw gone();
+  const today = await upToDate(sessionId, found); // "kal" is counted from the day they answer
+  const snapshot = await getSnapshot(sessionId);
+  const task = findTask(snapshot, call.taskId);
+  const record = await byKey(sessionId, "reply", callId);
+  if (!record) throw gone();
+  const { variables } = await getCall(sessionId, callId);
+  const language = variables.language ?? "hi-IN";
+  const stopped = snapshot.contacts.some((c) => c.id === task.contactId && c.doNotCall);
+  const state: ReplyPageView["state"] = stopped ? "stopped" : call.endedAt ? "sent" : task.status !== "open" ? "closed"
+    : sealed.expires < Date.now() ? "expired" : "open";
+  const view: ReplyPageView = { state, task: task.title, question: question(task.title, language), language, sample: snapshot.kind !== "own" };
+  return { sessionId, task, record, today, view };
+}
+
+export const lookAt = async (token: string): Promise<ReplyPageView> => (await follow(token)).view;
+
+/** The board an open link belongs to, for counting what a voice note costs. */
+export async function openLink(token: string) {
+  const found = await follow(token);
+  if (found.view.state !== "open") throw new UserError(409, "This link has already been used, or has run out.");
+  return found;
+}
+
+export async function sendReply(token: string, text: string, ip: string): Promise<void> {
+  const { sessionId, task, record, today, view } = await openLink(token);
+  const turns = [{ who: "agent" as const, text: view.question }, { who: "contact" as const, text }];
+  const language = toLang(view.language) ?? undefined;
+  const read = () => understand({ task: task.title, lastPromise: null, turns, today, language });
+  // "Don't message me" is obeyed for free, even when today's budget is spent.
+  const u = asksToStop(text) || !isLive() ? await read()
+    : await paid({ sessionId, ip }, "read", 1, read).catch((err) => { throw explain(err, "Please try again in a while."); });
+  // Unsure on purpose: the owner checks every answer. An opt-out is obeyed either way.
+  await finishCall(sessionId, record.id, {
+    turns, understanding: u.reply === "opt_out" ? u : { ...u, p: 0, stuckP: 0 },
+    ...(u.reply !== "opt_out" && { detail: "They answered your link. Check what we understood." }),
+  });
+  await commit(sessionId, [], [edit(record, { state: "answered", data: { ...record.data, repliedOn: today } })]);
+}
+
+/** "Don't contact me again." It works even after the link has run out or been answered. */
+export async function stopContact(token: string): Promise<void> {
+  const { sessionId, task, view } = await follow(token);
+  if (view.state === "stopped") return;
+  await applyReply(sessionId, task.id, { ...SAID_NOTHING, reply: "opt_out", quote: "Don't contact me again" });
+}

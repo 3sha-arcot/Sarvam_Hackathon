@@ -136,7 +136,7 @@ export function agree(own: Understanding, translated: Understanding | null, line
 }
 
 /** They never spoke, so there is nothing to ask a model about. */
-const SAID_NOTHING: Understanding = {
+export const SAID_NOTHING: Understanding = {
   reply: "vague", p: 1, stuckWith: "unclear", stuckP: 1,
   day: NO_DAY, reason: null, ...NO_BLOCKER, nudgeOk: null, quote: "",
 };

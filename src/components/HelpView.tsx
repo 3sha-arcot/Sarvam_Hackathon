@@ -84,7 +84,7 @@ export function HelpView() {
             <Part id="rules" name="What it will never do">
               <ul className="flex list-disc flex-col gap-1.5 ps-5 marker:text-thread-ink">
                 <li>Ring anyone’s phone. Calls here happen in this browser, and you play the other person.</li>
-                <li>Send a message, or put a date on the board that nobody gave.</li>
+                <li>Message anyone but you, or put a date on the board that nobody gave. The Telegram bot, if you connect it, writes only to your own chat.</li>
                 <li>Say work is finished before you do.</li>
                 <li>Ask someone again after they said no more calls.</li>
               </ul>

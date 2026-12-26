@@ -15,10 +15,12 @@ interface Props {
   /** You corrected what they meant, so there is a new result to show. */
   onResult: (result: CallResult) => void;
   onClose: () => void;
+  /** Said instead of the usual sentence about what happens. */
+  line?: string;
 }
 
 /** What they said, in their words, and what happens because of it. */
-export function CallOutcome({ task, result, onState, onResult, onClose }: Props) {
+export function CallOutcome({ task, result, onState, onResult, onClose, line }: Props) {
   const { review } = useWords();
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState("");
@@ -43,7 +45,7 @@ export function CallOutcome({ task, result, onState, onResult, onClose }: Props)
             {u.quote ? <blockquote dir="auto" className="text-xl leading-snug font-bold">“{u.quote}”</blockquote>
               : <p className="text-xl font-bold">{review.silent}</p>}
           </div>
-          <p className="mt-3.5">{whatChanged(result, task).line}</p>
+          <p className="mt-3.5">{line ?? whatChanged(result, task).line}</p>
         </div>
       </div>
 

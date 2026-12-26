@@ -51,7 +51,7 @@ export const hashIp = (ip: string) =>
   createHmac("sha256", process.env.SUPABASE_SERVICE_ROLE_KEY ?? "local").update(ip).digest("hex");
 
 /** Books one call. Only calls the planner asked for get through, and each one is counted. A `typed` one uses no voice minutes. */
-export async function reserveCall(sessionId: string, taskId: string, ip: string, typed = false): Promise<CallStart> {
+export async function reserveCall(sessionId: string, taskId: string, ip: string, { typed = false } = {}): Promise<CallStart> {
   const s = await getSnapshot(sessionId);
   const task = findTask(s, taskId);
   const action = toAppState(s).plan[taskId];

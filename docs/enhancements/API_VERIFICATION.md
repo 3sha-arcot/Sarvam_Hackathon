@@ -12,10 +12,10 @@ Read in Sarvam's docs and **tried with a real key on 26 December 2026**, except 
 | Token Factory | `POST /v2/embeddings`, `embeddinggemma-2`, 768 numbers | [embed.ts](../../src/understand/embed.ts) | Really, 26 Dec |
 | Dictate | `POST /v2/dictate`, `dictate-v1` | [dictate.ts](../../src/understand/dictate.ts) | Really, 26 Dec |
 | Bulbul | `POST /text-to-speech`, `bulbul:v4-flash`, MP3 | [tts.ts](../../src/voice/tts.ts) | Really, 26 Dec |
-| Content Studio | `POST /dubbing/jobs`, upload, `/start`, `/live-status`, `/export-status` | [dubbing.ts](../../src/voice/dubbing.ts) | **Made-up answers only** |
+| Content Studio | `POST /dubbing/jobs`, upload, `/start`, `/live-status`, `/export-status` | [dubbing.ts](../../src/voice/dubbing.ts) | Really, 26 Dec, with a sound clip. A video not yet |
 | Saaras, long recordings | Batch jobs with speaker labels | [meeting.ts](../../src/understand/meeting.ts) | **Made-up answers only** |
 | Managed Agents | `https://chat.sarvamclaw.sarvam.ai`, `/v1/conversations`, `/v1/responses` | [teammate.ts](../../src/understand/teammate.ts) | **Made-up answers only** |
-| Voice Agents, Saaras, Prism, 105B | As in [SARVAM.md](../SARVAM.md) | Phase 4 | Saaras, Prism and 105B: really, 26 Dec. Voice Agents: 25 Dec, before this branch |
+| Voice Agents, Saaras, Prism, 105B | As in [SARVAM.md](../SARVAM.md) | Phase 4 | Really, 26 Dec |
 
 ## What the real calls taught us
 
@@ -23,6 +23,7 @@ Read in Sarvam's docs and **tried with a real key on 26 December 2026**, except 
 - **Document translation finds "no translatable text"** in Roman Hindi, and leaves English headings alone on a Hindi page. We write the page in its own letters. It takes pages and PDFs, not images.
 - **Embeddings score everything high.** Questions about nothing on the board reached 0.67, and right answers started at 0.70. The limit is 0.68.
 - **They can't judge short names.** "Bike repair" and "Car repair" look the same, so Prism decides whether two tasks are the same work.
+- **Dubbing gives back what it got.** A sound clip comes back as WAV and subtitles, never a video, even if you ask for one.
 
 ## Easy to get wrong
 

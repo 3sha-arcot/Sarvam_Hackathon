@@ -1,10 +1,10 @@
 # Kal Pakka Expansion Release Report
 
-**26 December 2026. Not ready to release.** Five of the seven new products work with a real key. Dubbing and the hosted teammate haven't been tried, and nothing here is merged or deployed.
+**26 December 2026. Not ready to release.** Six of the seven new products work with a real key. The hosted teammate hasn't been tried, and nothing here is merged or deployed.
 
 - **Baseline SHA / release SHA:** `acdb194` / no release. The checks below ran on `01e639d`, and again after the documents were added
 - **Lanes, branches and merged PRs:** all four lanes on `a/E1-sarvam-expansion`, with commits labelled by lane. No PR, nothing pushed
-- **Actual products verified live:** 8 of 11. New: Document AI, translation, Token Factory, Dictate and Bulbul. From before: Saaras, Prism and 105B. Voice Agents worked on 25 December and hasn't been called since these changes. Not tried: Content Studio and Managed Agents
+- **Actual products verified live:** 10 of 11. New: Document AI, translation, Token Factory, Dictate, Bulbul and Content Studio (sound only, no video yet). From before: Voice Agents, Saaras, Prism and 105B. Not tried: Managed Agents
 - **Organizer-accepted product categories:** none confirmed. Managed Agents may not count as Cowork
 - **Actual tested languages:** 11 live, with one sentence for each check and a computer voice. No native speaker has checked any of the other 10
 - **Features and where to find them:** [PRODUCT_EVIDENCE.md](PRODUCT_EVIDENCE.md)
@@ -15,11 +15,13 @@
 | Check | Result |
 |---|---|
 | Clean clone, `npm ci`, then `npm run check` | Exit 0. Lint, tests, types and build pass |
-| `npm test` | 510 passed, 0 failed, 37 files |
+| `npm test` | 512 passed, 0 failed, 37 files |
 | `npm run test:db`, on a real Postgres 18 | All passed: new database, Phase 4 upgrade, all or nothing, races, limits, deletion, no public access |
 | `npm audit --omit=dev` | 0 known problems |
 | The key names in the browser's files | None found |
 | By hand in a browser, sample mode | Story to "Asli kal: aap", the game, the inbox, passing it on, search, your own board, a typed Kannada call |
+| A real voice call in the app | 37 seconds, with a computer voice as the contractor. It heard that the wiring was unfinished and asked before contacting the electrician |
+| A 10-second Hindi recording | Saaras and Dictate got every word. It came back dubbed in Kannada, with the "don't" kept, and played in the app |
 | The real app with real Sarvam calls | A quotation photo and a chat became tasks, a typed Kannada call found the blocker, then the answer became text, sound and a page in Kannada |
 | The live site | **Not touched** |
 
@@ -51,6 +53,7 @@ Also tested: orders hidden in a page's text, another visitor's IDs, two tabs at 
 | Every pair of tasks looked like the same work | Prism decides |
 | Reading a file a second way lost what it found | Each line has its own key |
 | "Pakka" became a person and "Shading" a task | A name must really be in the text |
+| A sound clip was dubbed, but the app waited for a video | Sound comes back as sound |
 | Four languages got a false "the no is missing" warning | The check knows their words for no |
 
 ## Known limits
@@ -75,7 +78,8 @@ Also tested: orders hidden in a page's text, another visitor's IDs, two tabs at 
 
 | What | Who |
 |---|---|
-| Try dubbing with a short clip that may be shared: `evals/products.ts clip.mp4` | Lane B |
+| Try dubbing a video: `evals/products.ts clip.mp4` | Lane B |
+| Make a voice call with a person and a phone | Lane B |
 | Have speakers read what `evals/languages.ts` prints | Speakers |
 | Agree on this scope, and on one branch across four lanes | Everyone |
 | Run the migration, set the new settings, and try a preview link | Lane A |

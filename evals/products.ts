@@ -1,5 +1,5 @@
 // Does every Sarvam product we use really answer? One small request to each, all at the same time.
-// Run: node --conditions=react-server --env-file=.env.local evals/products.ts [clip.mp4]
+// Run: node --conditions=react-server --env-file=.env.local evals/products.ts [clip.mp4 or clip.m4a]
 // Real credits, about ₹5, and about ₹40 more for each minute of the clip if you give one. Only use a clip you may share.
 // Voice Agents isn't here, because it needs a browser and a microphone: open the site and press "Call now".
 import { readFile } from "node:fs/promises";
@@ -26,6 +26,7 @@ const picture = new File([await readFile(new URL("./files/quotation.png", import
 /** What the app sends too: a page. Sarvam can't translate an image. */
 const page = new TextEncoder().encode("<!doctype html><html><body><h1>Switch positions</h1><p>The first switch goes next to the fridge. Don't put 2 near the sink.</p></body></html>") as Uint8Array<ArrayBuffer>;
 const clip = process.argv[2] ? new Uint8Array(await readFile(process.argv[2])) : null;
+const soundOnly = /\.m4a$/i.test(process.argv[2] ?? "");
 const spoken = speak("Pehla switch fridge ke paas lagaiye. Cabinet budhvaar tak pakka.", "hi-IN");
 spoken.catch(() => {});
 const sound = async () => { const { bytes, mime } = await spoken; return new File([bytes], "voice.mp3", { type: mime }); };
@@ -74,10 +75,10 @@ const CHECKS: Record<string, () => Promise<string>> = {
   ...(clip && {
     "Content Studio (dubbing)": async () => {
       const job = await createDub("hi-IN", "kn-IN");
-      await beginDub(job.id, job.address, clip, "video/mp4");
+      await beginDub(job.id, job.address, clip, soundOnly ? "audio/mp4" : "video/mp4");
       await until(async () => { const { state } = await dubStatus(job.id); must(state !== "failed", "It failed"); return state === "ready"; }, 10);
-      await until(async () => (await dubFiles(job.id, "kn-IN")).some((f) => f.type === "video" && f.state === "ready"), 5);
-      return "A video to play";
+      await until(async () => (await dubFiles(job.id, "kn-IN")).some((f) => f.type === (soundOnly ? "audio" : "video") && f.state === "ready"), 5);
+      return soundOnly ? "Sound to play" : "A video to play";
     },
   }),
 };

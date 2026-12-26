@@ -203,6 +203,15 @@ describe("handing over", () => {
     expect(dub.files.map((f) => f.type)).toEqual(["video", "subtitles"]);
     expect(await (await me.call(filesRoute.GET, { params: { path: [dub.id, "subtitles"] } })).text()).toMatch(/^WEBVTT/);
     expect(JSON.stringify(dub)).not.toContain("remote");
+
+  });
+  it("gives back sound when the clip is only sound", async () => {
+    const task = await yourTask();
+    await me.answer(task.id, "Fridge ke paas do switch");
+    const voice = new File([new Uint8Array([0, 0, 0, 24, ...new TextEncoder().encode("ftypM4A "), 1, 2, 3])], "a.m4a");
+    const heard = await finish(me, await (await me.call(dubRoute.POST, { body: form({ taskId: task.id, from: "hi-IN", to: "kn-IN", seconds: "9", consent: "yes", file: voice }) })).json());
+    expect(heard.files.map((f) => f.type)).toEqual(["audio", "subtitles"]); // sound in, sound out
+    expect((await me.call(filesRoute.GET, { params: { path: [heard.id, "audio"] } })).headers.get("content-type")).toBe("audio/mp4");
   });
   it("escapes what people typed", async () => {
     const task = await yourTask();

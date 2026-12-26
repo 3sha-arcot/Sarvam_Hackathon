@@ -38,7 +38,9 @@ Except where it says free, they use real credits, even with `SARVAM_FAKE=1`, but
 
 With a real key. Claude wrote every example, so these show that things work and not how well they do with real people.
 
-**Products.** Bulbul, Saaras, Prism, 105B, Mayura, Dictate, EmbeddingGemma, and Document AI for reading and translating all answered. The hosted teammate and dubbing haven't been tried.
+**Products.** Bulbul, Saaras, Prism, 105B, Mayura, Dictate, EmbeddingGemma, and Document AI for reading and translating all answered. Dubbing turned a 10-second Hindi recording into Kannada sound and subtitles in about 40 seconds. A video and the hosted teammate haven't been tried.
+
+**One recording.** Saaras heard "Pehla switch fridge ke paas lagaiye, sink ke paas mat lagaiye." and Dictate heard the same, writing "1st" for "pehla". The recording isn't in this repo.
 
 **Languages.** In all 11, it spoke a sentence, heard the right day in it, read it as a promise for the right date, obeyed "don't call me again", translated and dictated. That is one sentence for each check. In the first run, four translations were marked wrong because our check didn't know how those languages say "don't". The translations did say it. We fixed the check.
 

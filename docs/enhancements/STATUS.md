@@ -2,15 +2,15 @@
 
 **26 December 2026**, branch `a/E1-sarvam-expansion`, started from `acdb194`. Not merged and not deployed.
 
-**Tried with a real key:** Document AI, translation, embeddings, Dictate, Bulbul, Saaras, Prism and 105B. **Not yet:** dubbing, the hosted teammate and, since these changes, voice calls.
+**Tried with a real key:** Document AI, translation, embeddings, Dictate, Bulbul, dubbing a sound clip, Voice Agents, Saaras, Prism and 105B. **Not yet:** dubbing a video, and the hosted teammate.
 
 | State | Cards | Means |
 |---|---|---|
-| `VERIFIED_LIVE` | 28 | Works with real Sarvam calls |
+| `VERIFIED_LIVE` | 30 | Works with real Sarvam calls |
 | `VERIFIED` | 68 | Done and checked, and it needs nothing live |
-| `TESTED_FAKE` | 12 | Built and tested with made-up answers from Sarvam. Its live test is still to do |
-| `PARTLY` | 52 | Some of it is done. The note says what is missing |
-| `BLOCKED` | 27 | Can't go on without a key, an account, a person or the team |
+| `TESTED_FAKE` | 9 | Built and tested with made-up answers from Sarvam. Its live test is still to do |
+| `PARTLY` | 55 | Some of it is done. The note says what is missing |
+| `BLOCKED` | 25 | Can't go on without a key, an account, a person or the team |
 | `NOT_APPLICABLE` | 3 | We chose not to |
 | `NOT_STARTED` | 1 | Not begun |
 
@@ -18,10 +18,10 @@ Only `VERIFIED` and `VERIFIED_LIVE` cards are ticked in the [master plan](../KAL
 
 ## To carry on
 
-1. Try dubbing: `evals/products.ts clip.mp4`, with a short clip that may be shared. About ₹40 a minute.
+1. Try dubbing a video: `evals/products.ts clip.mp4`, with a short clip that may be shared. About ₹40 a minute.
 2. Add `SARVAM_AGENT_KEY`, then run `npm run teammate:setup` once, and `evals/products.ts` again.
 3. Have someone who speaks each language read what `evals/languages.ts` prints.
-4. Add the voice settings and make one voice call.
+4. Make one voice call with a person and a phone.
 5. Run `npm run db:migrate`, set `DB_EXTRAS=1`, and try it on a preview link before the live one.
 
 ## Every card
@@ -34,7 +34,7 @@ Only `VERIFIED` and `VERIFIED_LIVE` cards are ticked in the [master plan](../KAL
 | G03 | `VERIFIED` | `npm ci` and `npm run check` pass from a clean clone. Live smoke test: no key |
 | G04 | `PARTLY` | Baseline is `acdb194`. No screenshots of it were kept |
 | G05 | `VERIFIED` | Done |
-| G06 | `PARTLY` | Every product but dubbing and Managed Agents was probed |
+| G06 | `PARTLY` | Every product but Managed Agents was probed |
 | G07 | `VERIFIED` | Done |
 | G08 | `VERIFIED` | Tests fail if sample mode touches the network. Every sample is labelled on screen |
 | G09 | `VERIFIED` | Done |
@@ -42,10 +42,10 @@ Only `VERIFIED` and `VERIFIED_LIVE` cards are ticked in the [master plan](../KAL
 | G11 | `VERIFIED` | Done |
 | G12 | `VERIFIED` | Done |
 | G13 | `VERIFIED` | Done |
-| G14 | `PARTLY` | Dubbing, the teammate and voice calls still need a real run |
+| G14 | `PARTLY` | The teammate still needs a real run |
 | P01 | `BLOCKED` | Needs the team's accounts |
 | P02 | `BLOCKED` | Needs the team's accounts |
-| P03 | `PARTLY` | Five of seven are proven live |
+| P03 | `PARTLY` | Six of seven are proven live |
 | P04 | `VERIFIED` | Settings, "What works here today" |
 | ARC01 | `VERIFIED` | [CONTRACTS.md](../CONTRACTS.md), section 7 |
 | ARC02 | `VERIFIED` | [CONTRACTS.md](../CONTRACTS.md), section 7 |
@@ -93,12 +93,12 @@ Only `VERIFIED` and `VERIFIED_LIVE` cards are ticked in the [master plan](../KAL
 | MEM07 | `NOT_APPLICABLE` | On purpose: see DECISIONS.md, last row |
 | MEM08 | `TESTED_FAKE` | Only word matching is measured. Meaning needs a key |
 | MEM09 | `VERIFIED_LIVE` | 25 of 30 in the first three. The aim was 90% |
-| DICT01 | `PARTLY` | Real, but only on a computer voice |
-| DICT02 | `PARTLY` | Real, but only on a computer voice |
-| DICT03 | `PARTLY` | Real, but only on a computer voice |
-| DICT04 | `PARTLY` | Real, but only on a computer voice |
+| DICT01 | `PARTLY` | Works on a computer voice and one recording. The button itself needs a try with a real microphone |
+| DICT02 | `PARTLY` | Works on a computer voice and one recording. The button itself needs a try with a real microphone |
+| DICT03 | `PARTLY` | Works on a computer voice and one recording. The button itself needs a try with a real microphone |
+| DICT04 | `PARTLY` | Works on a computer voice and one recording. The button itself needs a try with a real microphone |
 | DICT05 | `PARTLY` | No playback of your own recording before you approve |
-| DICT06 | `PARTLY` | Real, but only on a computer voice |
+| DICT06 | `PARTLY` | Works on a computer voice and one recording. The button itself needs a try with a real microphone |
 | DICT07 | `PARTLY` | Silence, long clips, failures and stale tasks are tested. A real voice is not |
 | TTS01 | `VERIFIED_LIVE` | Real sound in 11 languages. Nobody has listened to all of it |
 | TTS02 | `VERIFIED` | Plain code writes it. Tests: `impact.test.ts` |
@@ -106,12 +106,12 @@ Only `VERIFIED` and `VERIFIED_LIVE` cards are ticked in the [master plan](../KAL
 | TTS04 | `VERIFIED_LIVE` | Real sound in 11 languages. Nobody has listened to all of it |
 | TTS05 | `NOT_APPLICABLE` | Boards last two days, so a daily schedule would promise something we can't keep |
 | TTS06 | `PARTLY` | Playable in 11 languages. Nobody has compared it with the text |
-| MED01 | `PARTLY` | A phone can record or choose a clip. You can't trim one here |
-| MED02 | `TESTED_FAKE` | Tests: `adapters.test.ts`, `jobs.test.ts` |
-| MED03 | `TESTED_FAKE` | Tests: `adapters.test.ts`, `jobs.test.ts` |
-| MED04 | `TESTED_FAKE` | Tests: `adapters.test.ts`, `jobs.test.ts` |
+| MED01 | `PARTLY` | Takes video or sound. You can't trim one here |
+| MED02 | `VERIFIED_LIVE` | A sound clip, Hindi to Kannada |
+| MED03 | `PARTLY` | Ready-made voice and subtitles work. No real video tried |
+| MED04 | `PARTLY` | Works in the app with sound. No real video tried |
 | MED05 | `PARTLY` | The screen asks you to watch it before sharing. There is no line by line checklist |
-| MED06 | `BLOCKED` | Needs a key |
+| MED06 | `PARTLY` | One 10-second sound clip. No video, and the cost isn't measured |
 | MED07 | `NOT_APPLICABLE` | We never copy a voice |
 | COW01 | `BLOCKED` | Needs a key |
 | COW02 | `BLOCKED` | Needs a key |
@@ -127,8 +127,8 @@ Only `VERIFIED` and `VERIFIED_LIVE` cards are ticked in the [master plan](../KAL
 | VOICE02 | `PARTLY` | The setting exists. No agent in another language has been made |
 | VOICE03 | `TESTED_FAKE` | Fixed lines for each language, and typed calls work |
 | VOICE04 | `VERIFIED` | Phase 4 behaviour, still tested |
-| VOICE05 | `PARTLY` | Tested without a real voice call |
-| VOICE06 | `PARTLY` | Tested without a real voice call |
+| VOICE05 | `PARTLY` | A real call worked. A dropped one is only tested with made-up answers |
+| VOICE06 | `PARTLY` | Not tried on a real recording |
 | LLM01 | `VERIFIED` | Phase 4 tests pass |
 | LLM02 | `VERIFIED` | Tests: `adapters.test.ts`, `jobs.test.ts` |
 | LLM03 | `PARTLY` | One real try with hidden orders changed nothing |
@@ -195,9 +195,9 @@ Only `VERIFIED` and `VERIFIED_LIVE` cards are ticked in the [master plan](../KAL
 | MILE05 | `VERIFIED_LIVE` | Misses the 90% aim |
 | MILE06 | `PARTLY` | Only a computer voice |
 | MILE07 | `VERIFIED_LIVE` | Summary and answer, in Hindi and Kannada |
-| MILE08 | `BLOCKED` | Needs a key |
+| MILE08 | `PARTLY` | Works with sound. No video yet |
 | MILE09 | `BLOCKED` | Needs a key |
-| MILE10 | `PARTLY` | Voice Agents not called again |
+| MILE10 | `VERIFIED_LIVE` | A real voice call, with a computer voice as the contractor |
 | MILE11 | `VERIFIED` | In sample mode, in a browser and in tests |
 | MILE12 | `PARTLY` | No native speakers |
 | MILE13 | `PARTLY` | Our tests pass. The live part is missing |

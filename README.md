@@ -35,8 +35,8 @@ flowchart LR
 
 | | |
 |---|---|
-| **Tried with real Sarvam calls** | Voice Agents, Saaras, Prism, 105B, Document AI, translation, search by meaning, Dictate and Bulbul |
-| **Built, tested only with made-up answers** | Dubbing, the hosted teammate, long recordings and clips from a call |
+| **Tried with real Sarvam calls** | Voice Agents, Saaras, Prism, 105B, Document AI, translation, search by meaning, Dictate, Bulbul and dubbing a sound clip |
+| **Built, tested only with made-up answers** | Dubbing a video, the hosted teammate, long recordings and clips from a call |
 | **Languages** | Hindi in voice calls. 10 more in typed calls and everything else, but no native speaker has checked them |
 | **On the live site** | Only the first four. The rest is not deployed yet |
 

@@ -12,7 +12,7 @@ import { ProviderError, safeUrl, send } from "@/understand/provider";
 import { exportStatus } from "@/understand/translate-document";
 import { dubFiles, toVtt } from "@/voice/dubbing";
 
-const Type = z.enum(["video", "subtitles", "document"]);
+const Type = z.enum(["video", "audio", "subtitles", "document"]);
 const SAFE = { "cache-control": "private, no-store", "x-content-type-options": "nosniff" };
 
 /** A finished file, passed on from Sarvam. The browser never sees Sarvam's address, which anyone could open. */
@@ -44,6 +44,7 @@ async function real(job: Of<"job">, type: z.infer<typeof Type>, range: string | 
   const headers = new Headers(SAFE);
   for (const h of ["content-length", "content-range", "accept-ranges"]) if (got.headers.has(h)) headers.set(h, got.headers.get(h)!);
   if (type === "video") headers.set("content-type", "video/mp4");
+  else if (type === "audio") headers.set("content-type", "audio/wav");
   else { // always a download, so a document can never run as a page on our site
     const end = /\.(pdf|html)$/.exec(name)?.[1] ?? "bin";
     headers.set("content-type", "application/octet-stream");
@@ -65,6 +66,6 @@ async function sample(sessionId: string, job: Of<"job">, type: z.infer<typeof Ty
   const file = await store().getFile(sessionId, job.data.sourceId ?? "");
   if (!file) throw new UserError(404, "That file isn't here any more.");
   return new Response(file.bytes, { headers: {
-    ...SAFE, "content-type": type === "video" ? file.mime : "application/octet-stream", ...(type === "document" && { "content-disposition": 'attachment; filename="sample.pdf"' }),
+    ...SAFE, "content-type": type !== "document" ? file.mime : "application/octet-stream", ...(type === "document" && { "content-disposition": 'attachment; filename="sample.pdf"' }),
   } });
 }

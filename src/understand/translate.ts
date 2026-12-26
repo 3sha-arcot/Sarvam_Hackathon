@@ -12,7 +12,7 @@ export const TRANSLATE_MAX = 2000;
 const Answer = z.object({ translated_text: z.string().min(1) });
 
 // "Don't touch the sink" must not become "touch the sink". This finds only the plain ways to say no.
-const NO = /\b(no|not|never|don'?t|doesn'?t|won'?t|can'?t|without|nahi|nahin|mat|bina)\b|नहीं|नही|मत|बिना|नको|नका|नये|नाही|ಬೇಡ|ಇಲ್ಲ|ಬಾರದು|வேண்டாம்|இல்லை|கூடாது|வேண்டா|ாதீங்க|ாதீர்கள்|ாதே|ாது|వద్దు|లేదు|కూడదు|కండి|ਨਹੀਂ|ਨਾ|ਬਿਨਾਂ|না|নয়|નહીં|નથી|નહિ|ના|വേണ്ട|ഇല്ല|രുത്|ନାହିଁ|ନୁହେଁ|ନାହି/iu;
+const NO = /\b(no|not|never|don'?t|doesn'?t|won'?t|can'?t|without|nahi|nahin|mat|bina)\b|नहीं|नही|मत|बिना|नको|नका|नये|नाही|ಬೇಡ|ಇಲ್ಲ|ಅಲ್ಲ|ಬಾರದು|வேண்டாம்|இல்லை|அல்ல|கூடாது|வேண்டா|ாதீங்க|ாதீர்கள்|ாதே|ாது|వద్దు|లేదు|కాదు|కూడదు|కండి|ਨਹੀਂ|ਨਾ|ਬਿਨਾਂ|না|নয়|નહીં|નથી|નહિ|ના|വേണ്ട|ഇല്ല|അല്ല|രുത്|ନାହିଁ|ନୁହେଁ|ନାହି/iu;
 
 const numbers = (text: string) => (plainDigits(text).match(/\d+(?:[.,:]\d+)*/g) ?? []).map((n) => n.replace(/,/g, "")).toSorted();
 

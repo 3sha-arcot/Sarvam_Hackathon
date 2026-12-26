@@ -46,6 +46,7 @@ export function Handover({ task, lang: first, workspace }: { task: Task; lang: L
     dub.follow(await api<JobView>("/api/media/dub", form));
   });
   const video = dub.job?.files.find((x) => x.type === "video");
+  const sound = dub.job?.files.find((x) => x.type === "audio");
   const subtitles = dub.job?.files.find((x) => x.type === "subtitles");
   const document_ = doc.job?.files.find((x) => x.type === "document");
 
@@ -87,23 +88,25 @@ export function Handover({ task, lang: first, workspace }: { task: Task; lang: L
 
       {f.dub.state !== "off" && (
         <details className="border-t border-foreground/20 pt-3">
-          <summary className="cursor-pointer font-semibold">Show it in a video, dubbed into {LANGUAGES[lang].name}</summary>
+          <summary className="cursor-pointer font-semibold">Say it yourself, dubbed into {LANGUAGES[lang].name}</summary>
           <div className="mt-3 flex flex-col gap-3">
-            <p className="text-soft">Record one person showing what to do, up to 30 seconds and 4 MB. Sarvam dubs it with a ready-made voice. We never copy yours.</p>
+            <p className="text-soft">Record one person explaining what to do, as a video or just sound. Up to 30 seconds and 4 MB. Sarvam dubs it with a ready-made voice. We never copy yours.</p>
             <LangPicker label="Spoken in the clip" value={from} onPick={setFrom} disabled={!!busy} />
             <label className="flex items-start gap-3"><input type="checkbox" className="mt-0.5 size-5 shrink-0 accent-foreground" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} />
               <span>Whoever speaks or can be seen agrees to this, and to the clip going to Sarvam.</span></label>
             <label className={`button-line has-focus-visible:outline-3 ${!agreed || busy || from === lang ? "pointer-events-none opacity-50" : ""}`}>Record or choose a clip
-              <input type="file" accept="video/mp4,video/webm" className="sr-only" disabled={!agreed || !!busy || from === lang}
+              <input type="file" accept="video/mp4,video/webm,audio/mp4,audio/x-m4a,.m4a,audio/mpeg,audio/wav" className="sr-only" disabled={!agreed || !!busy || from === lang}
                 onChange={(e) => { const file = e.target.files?.[0]; e.target.value = ""; if (file) void send(file); }} />
             </label>
             {from === lang && <p className="text-sm">Choose two different languages.</p>}
             <JobLine job={dub.job} onStop={() => void dub.stop()} />
-            {video && (
+            {(video || sound) && (
               <figure>
-                <video controls playsInline src={video.url} className="w-full rounded-xl bg-black">
+                {sound && <audio controls src={sound.url} className="w-full" />}
+                {sound && subtitles && <a href={subtitles.url} download={`subtitles-${dub.job!.language}.vtt`} className="underline underline-offset-4">Save what it says</a>}
+                {video && <video controls playsInline src={video.url} className="w-full rounded-xl bg-black">
                   {subtitles && <track default kind="subtitles" srcLang={dub.job!.language!} src={subtitles.url} label={LANGUAGES[dub.job!.language!].name} />}
-                </video>
+                </video>}
                 <figcaption className="mt-1 text-sm text-soft">{dub.job!.sample ? "Sample: your own clip, not dubbed." : `Dubbed by Sarvam with a ready-made voice.`} Your approved words are what counts, so check that it matches them.</figcaption>
               </figure>
             )}

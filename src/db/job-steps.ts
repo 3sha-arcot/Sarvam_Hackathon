@@ -155,26 +155,31 @@ const translate_document: Steps = {
 
 const dub: Steps = {
   canRepeat: false, instead: "You can share the text or the spoken version instead.",
-  files: (job) => (job.data.remote.subtitles === "no" ? ["video"] : ["video", "subtitles"]),
+  files: (job) => {
+    const main = job.data.remote.sound === "yes" ? "audio" as const : "video" as const;
+    return job.data.remote.subtitles === "no" ? [main] : [main, "subtitles"];
+  },
   async submit(who, job): Promise<Record<string, string>> {
-    if (job.data.sample) return {};
     const file = await fileOf(who, job);
+    const sound = file.mime.startsWith("audio/") ? "yes" : "no"; // Sarvam gives back what it got: sound for sound
+    if (job.data.sample) return { sound };
     const made = await createDub(toLang(job.data.remote.from) ?? "hi-IN", job.data.language!);
     await beginDub(made.id, made.address, file.bytes, file.mime);
-    return { id: made.id };
+    return { id: made.id, sound };
   },
   async check(_who, job) {
     if (job.data.sample) return { state: "completed", step: null };
-    const { id } = job.data.remote;
+    const { id, sound } = job.data.remote;
+    const main = sound === "yes" ? "audio" : "video";
     const s = await dubStatus(id);
     if (s.state === "failed") return { state: "failed", step: null, problem: "Sarvam couldn't dub that clip. Check that someone speaks clearly in it." };
     if (s.state === "working") return { state: "processing", step: s.step, waitMs: 8000 };
     const files = await dubFiles(id, job.data.language!);
     const is = (type: FileType) => files.find((f) => f.type === type)?.state ?? "working";
-    if (is("video") === "failed") return { state: "failed", step: null, problem: "Sarvam dubbed it but couldn't make the video." };
-    if (is("video") === "working" || is("subtitles") === "working") return { state: "processing", step: "Making the video", waitMs: 5000 };
+    if (is(main) === "failed") return { state: "failed", step: null, problem: `Sarvam dubbed it but couldn't make the ${main}.` };
+    if (is(main) === "working" || is("subtitles") === "working") return { state: "processing", step: `Making the ${main}`, waitMs: 5000 };
     return is("subtitles") === "ready" ? { state: "completed", step: null }
-      : { state: "partial", step: null, problem: "The video is ready, but its subtitles aren't.", remote: { subtitles: "no" } };
+      : { state: "partial", step: null, problem: `The ${main} is ready, but its subtitles aren't.`, remote: { subtitles: "no" } };
   },
 };
 

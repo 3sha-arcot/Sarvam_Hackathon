@@ -134,7 +134,7 @@ describe("languages", () => {
     ["Sink wala mat badalna", "ಸಿಂಕ್ ಬದಲಿಸಿ", 1], ["Sink wala mat badalna", "ಸಿಂಕ್ ಬದಲಿಸಬೇಡಿ, ಬೇಡ", 0], ["2 switch", "3 ಸ್ವಿಚ್", 1], ["2 switch", "೨ ಸ್ವಿಚ್", 0],
   ])("checks %s against %s", (a, b, n) => expect(lost(a, b)).toHaveLength(n));
   it.each([ // what Mayura really answered on 26 December 2026
-    "Sink பக்கத்துல 2 வைக்காதீங்க.", "Sink దగ్గర 2 పెట్టకండి.", "Sink-जवळ 2 ठेऊ नका.", "Sink-ന്റെ അടുത്ത് 2 വയ്ക്കരുത്.", "Sink ಹತ್ರ 2 ಹಾಕಬೇಡಿ.",
+    "Sink பக்கத்துல 2 வைக்காதீங்க.", "Sink దగ్గర 2 పెట్టకండి.", "Sink-जवळ 2 ठेऊ नका.", "Sink-ന്റെ അടുത്ത് 2 വയ്ക്കരുത്.", "Sink ಹತ್ರ 2 ಹಾಕಬೇಡಿ.", "ಸಿಂಕ್ ಬಳಿ 2 ಅಲ್ಲ.",
   ])("sees the no in %s", (to) => expect(lost("Don't put 2 near the sink.", to)).toEqual([]));
   it.each(["Sink பக்கத்துல 2 வைங்க.", "Sink దగ్గర 2 పెట్టండి.", "Sink-जवळ 2 ठेवा."])("sees that the no is gone in %s", (to) =>
     expect(lost("Don't put 2 near the sink.", to)).toHaveLength(1));

@@ -128,6 +128,9 @@ try {
     assert.deepEqual([await count("items", s), await count("files", s), await count("tasks", s)], [0, 0, 0]);
     assert.ok(Number((await db.query("select count(*) from usage")).rows[0].count) > 0);
   });
+  await test("a reply link can be recorded", async () => {
+    await db.query("insert into items (session_id, kind, id, data) values ($1, 'reply', $2, '{}')", [await board(), id()]);
+  });
   await test("a kept board survives the clearing of old ones", async () => {
     const [saved, old] = [await board(), await board()];
     await db.query("update sessions set keep = true, created_at = now() - interval '3 days' where id = $1", [saved]);

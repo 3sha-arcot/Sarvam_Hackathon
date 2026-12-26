@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import type { Candidate, Proposal } from "@/contracts/extras";
-import type { AppState, TaskDraft } from "@/contracts/types";
+import type { AppState, TaskDraft, Task } from "@/contracts/types";
 import { AddPromise } from "./AddPromise";
 import { api, openBoard, problemIn } from "./api";
 import { Board, inTrouble, type OnAct } from "./Board";
@@ -18,6 +18,8 @@ import { Shell } from "./Shell";
 import { nextDay, nothingToday } from "./story";
 import { TaskDialog } from "./TaskDialog";
 import { Briefing, Teammate, ToCheck, TopBlocker } from "./TodayPanel";
+import { Answered, LinkDialog } from "./Replies";
+import type { Replies } from "@/core/reply-types";
 import { UI } from "./ui-words";
 import { calendarDate, htmlLanguage, MESSAGES } from "./messages";
 import { T, useChoice } from "./Locale";
@@ -41,6 +43,8 @@ export function LiveBoard() {
   const [onlyTrouble, setOnlyTrouble] = useState(false);
   const [map, setMap] = useState(false);
   const [workspace, setWorkspace] = useWorkspace(state !== null);
+  const [replies, setReplies] = useState<Replies | null>(null);
+  const [linking, setLinking] = useState<string | null>(null);
   const signedIn = !!useAccount()?.user; // then your own board is saved, and leaving it loses nothing
   const wide = useWide(); // on a phone the pet would sit on top of the tasks. It has its own page
   const lang = useChoice() ?? workspace?.uiLang ?? "en-IN";
@@ -52,6 +56,16 @@ export function LiveBoard() {
   useEffect(() => {
     if (boardOpen) api<{ candidates: Candidate[] }>("/api/intake/inbox").then(({ candidates }) =>
       setInbox(candidates.filter((c) => c.state === "pending").length), () => {});
+  }, [boardOpen]);
+  function readReplies() {
+    api<Replies>("/api/replies").then(setReplies, () => {});
+  }
+  useEffect(() => { // an answer can arrive while you're away, so look again when you come back
+    if (!boardOpen) return;
+    readReplies();
+    const back = () => { readReplies(); api("/api/state").then(setState, () => {}); };
+    addEventListener("focus", back);
+    return () => removeEventListener("focus", back);
   }, [boardOpen]);
   useEffect(() => { // the jump list can open "Add a promise" from anywhere
     const add = () => setAdding(true);
@@ -98,6 +112,7 @@ export function LiveBoard() {
   const save = async (draft: TaskDraft) => setState(await api("/api/tasks", draft));
   const task = state && calling ? taskIn(state, calling) : undefined;
   const looking = state && open ? taskIn(state, open) : undefined;
+  const linked = state && linking ? taskIn(state, linking) : undefined;
   const own = state?.kind === "own";
   const trouble = state && extras ? state.tasks.filter((t) => inTrouble(state, t)).length : 0;
   const jump = state && !own && nextDay(state);
@@ -128,6 +143,7 @@ export function LiveBoard() {
 
       <div className={mine ? "grid items-start gap-x-14 gap-y-12 lg:grid-cols-[minmax(0,1fr)_21rem] xl:gap-x-20 xl:grid-cols-[minmax(0,1fr)_23rem]" : "flex flex-col gap-10"}>
         <div className="flex min-w-0 flex-col gap-9">
+          {replies?.enabled && <Answered replies={replies} onState={setState} onDone={readReplies} />}
           {state && extras && <TopBlocker state={state} />}
           {state && (trouble > 0 && trouble < state.tasks.length || state.tasks.length > 1) && (
             <div className="-my-1 flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
@@ -141,6 +157,7 @@ export function LiveBoard() {
           {state && map && state.tasks.length > 1 ? <ChainMap state={state} onOpen={extras ? (t) => setOpen(t.id) : undefined}
               onGo={(t) => { setMap(false); setTimeout(() => document.getElementById(`task-${t.id}`)?.scrollIntoView({ block: "center" })); }} />
             : state ? <Board state={state} onAct={act} busy={busy} fresh={fresh} extras={extras ? {
+              ...(replies?.enabled && { links: { sent: replies.sent, open: (t: Task) => setLinking(t.id) } }),
               words: UI[lang], canSpeak: extras.features.dictate.state !== "off", onOpen: (t) => setOpen(t.id), draft, onlyTrouble: onlyTrouble && trouble > 0,
             } : undefined} />
             : !problem && <Opening />}
@@ -189,6 +206,10 @@ export function LiveBoard() {
       {task && (
         <CallDialog key={task.id} task={task} language={extras?.contacts.find((c) => c.id === task.contactId)?.lang} onState={setState}
           onClose={(finished) => { setCalling(null); if (!finished) void change(openBoard); }} />
+      )}
+      {linked && replies && (
+        <LinkDialog key={linked.id} task={linked} again={replies.sent.includes(linked.id)}
+          onClose={() => { setLinking(null); readReplies(); void change(() => api("/api/state")); }} />
       )}
       {looking && extras && state && (
         <TaskDialog key={looking.id} state={state} task={looking} workspace={extras} onWorkspace={setWorkspace} onClose={() => setOpen(null)} />

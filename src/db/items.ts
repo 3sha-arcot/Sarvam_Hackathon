@@ -20,6 +20,8 @@ export interface Data {
   translation: { text: string; warnings: string[]; back?: string };
   preference: { lang?: Lang; uiLang?: Lang; audioLang?: Lang };
   feedback: { about: string; words: string };
+  /** A link the contact can answer on. The record's ID is the call's ID. */
+  reply: { expires: string; repliedOn: string | null };
 }
 
 export interface JobData {

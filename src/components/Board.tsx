@@ -22,6 +22,8 @@ export interface Extras {
   onlyTrouble: boolean;
   /** A draft to put in the answer box. */
   draft: Proposal | null;
+  /** Reply links, where they're set up. `sent` are the tasks still waiting for an answer. */
+  links?: { sent: string[]; open: (task: Task) => void };
 }
 /** Late, or stuck right before its day. Rules decide this, and it never starts a call. */
 export const inTrouble = (s: AppState, t: Task) => ["overdue", "high"].includes(riskOf(s.tasks, s.promises, t.id, s.today).level);
@@ -119,6 +121,10 @@ function Row({ state, task, onAct, busy, fresh, extras, tone }: RowProps) {
   const said = state.promises.findLast((p) => p.taskId === task.id);
   const over = task.status !== "open";
   const acts = step.acts.length > 0;
+  const { t } = useWords();
+  // A link is another way to make today's contact, and stays reachable until they answer it.
+  const linked = !!extras?.links?.sent.includes(task.id);
+  const link = !over && !!extras?.links && (linked || step.acts.some(({ act }) => act === "call" || act === "remind"));
   return (
     <div ref={ref} className={`flex gap-4 sm:gap-6 ${fresh ? "[animation-delay:250ms] motion-safe:animate-settle" : ""}`}>
       <div className="lit relative flex flex-col">
@@ -150,6 +156,10 @@ function Row({ state, task, onAct, busy, fresh, extras, tone }: RowProps) {
                   act === "done" ? msg.done : act === "not_done" ? msg.pending : label}</span></button>
             ))}
           </div>
+        )}
+        {link && (
+          <button className="link mt-1 flex min-h-11 items-center gap-2 self-start font-semibold" onClick={() => extras!.links!.open(task)}>
+            <Icon name="share" size={18} className="-mt-1" />{t(linked ? "replyShow" : "replySend")}<span className="sr-only">: {task.title}</span></button>
         )}
         <More task={task} extras={extras} />
       </div>

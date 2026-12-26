@@ -35,6 +35,13 @@ export function callVariables(s: Snapshot, task: Task, type: CallType, lang: Lan
   };
 }
 
+/** Why a call is typed when it could have been spoken. Without this, a used-up limit looks like something broke. */
+const VOICE_SPENT = {
+  visitor: "You've used your voice minutes for today, so please type. It works the same way, and voice is back at midnight.",
+  address: "This internet connection has used its voice minutes for today, so please type. It works the same way, and voice is back at midnight.",
+  all: "Everyone's voice minutes for today are used up, so please type. It works the same way, and voice is back at midnight.",
+};
+
 function minutesAllowed(value: string | undefined, fallback = 0): number {
   const n = Number(value ?? fallback);
   return Number.isFinite(n) ? n : 0; // a typo must never mean "no limit"
@@ -43,8 +50,8 @@ function minutesAllowed(value: string | undefined, fallback = 0): number {
 export const hashIp = (ip: string) =>
   createHmac("sha256", process.env.SUPABASE_SERVICE_ROLE_KEY ?? "local").update(ip).digest("hex");
 
-/** Books one call. Only calls the planner asked for get through, and each one is counted. */
-export async function reserveCall(sessionId: string, taskId: string, ip: string): Promise<CallStart> {
+/** Books one call. Only calls the planner asked for get through, and each one is counted. A `typed` one uses no voice minutes. */
+export async function reserveCall(sessionId: string, taskId: string, ip: string, { typed = false } = {}): Promise<CallStart> {
   const s = await getSnapshot(sessionId);
   const task = findTask(s, taskId);
   const action = toAppState(s).plan[taskId];
@@ -58,7 +65,8 @@ export async function reserveCall(sessionId: string, taskId: string, ip: string)
 
   const callId = crypto.randomUUID();
   const lang = await contactLang(sessionId, task.contactId);
-  let mode: CallStart["mode"] = process.env.SARVAM_FAKE === "0" && canSpeak(lang) ? "voice" : "text";
+  let mode: CallStart["mode"] = !typed && process.env.SARVAM_FAKE === "0" && canSpeak(lang) ? "voice" : "text";
+  let spent: keyof typeof VOICE_SPENT | null = null;
   // Missing addresses share a bucket, so omitting a header never skips the IP limit.
   const ipHash = hashIp(ip || "unknown");
   await store().addCall({
@@ -73,9 +81,10 @@ export async function reserveCall(sessionId: string, taskId: string, ip: string)
       store().minutesSince(since, { sessionId }),
       store().minutesSince(since, { ipHash }),
     ]);
-    if (all > minutesAllowed(process.env.DAILY_CALL_MINUTES) ||
-        visitor > minutesAllowed(process.env.DAILY_SESSION_MINUTES, 6) ||
-        address > minutesAllowed(process.env.DAILY_IP_MINUTES, 12)) {
+    spent = all > minutesAllowed(process.env.DAILY_CALL_MINUTES) ? "all"
+      : visitor > minutesAllowed(process.env.DAILY_SESSION_MINUTES, 6) ? "visitor"
+      : address > minutesAllowed(process.env.DAILY_IP_MINUTES, 20) ? "address" : null; // people in one office share an address
+    if (spent) {
       mode = "text";
       await store().setCall(callId, { mode, minutes: 0 });
     }
@@ -94,6 +103,7 @@ export async function reserveCall(sessionId: string, taskId: string, ip: string)
   return {
     callId, mode, type, variables, recordingAvailable: hasExtras(),
     ...(lang !== "hi-IN" && { language: lang, greeting: openingLine(variables) }),
-    ...(!canSpeak(lang) && { note: `Our voice agent doesn't speak ${LANGUAGES[lang].name} yet, so this one is typed.` }),
+    ...(spent && { note: VOICE_SPENT[spent] }),
+    ...(!typed && !canSpeak(lang) && { note: `Our voice agent doesn't speak ${LANGUAGES[lang].name} yet, so this one is typed.` }),
   };
 }

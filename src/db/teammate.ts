@@ -50,8 +50,12 @@ export async function runTool(sessionId: string, s: Snapshot, call: Pick<ToolCal
   if (call.name === "read_task_evidence") {
     if (!task) return no("There is no such task.");
     const events = await historyOf(sessionId, s, task.id);
+    // A task may be entered days after the promise. Its original quote can also
+    // be longer than the saved excerpt, so use the first promise for this task.
+    const firstDay = s.promises.filter(p => p.taskId === task.id).map(p => p.saidOn).sort()[0];
     return reply({ taskRef: task.id, evidence: events.filter((e) => e.quote).slice(-8).map((e) =>
-      ({ evidenceRef: e.id, saidBy: saidBy(e) === "you" ? "owner" : "worker", day: e.storyDay, quote: e.quote })) });
+      ({ evidenceRef: e.id, saidBy: saidBy(e) === "you" ? "owner" : "worker",
+        day: e.type === "task_added" && firstDay && firstDay <= e.storyDay ? firstDay : e.storyDay, quote: e.quote })) });
   }
   if (call.name === "read_blocker_impact") {
     if (!task) return no("There is no such task.");

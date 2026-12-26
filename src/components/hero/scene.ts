@@ -108,6 +108,7 @@ export function createScene(canvas: HTMLCanvasElement, anchor: HTMLElement, { fa
   gl.bindFramebuffer(gl.FRAMEBUFFER, lampView);
   gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, dark, 0);
   gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  gl.bindTexture(gl.TEXTURE_2D, prints[0]); // so the shadow picture is never read while it's being drawn
 
   gl.uniform1i(u("face"), 0);
   gl.uniform1i(u("dark"), 1);
@@ -157,14 +158,17 @@ export function createScene(canvas: HTMLCanvasElement, anchor: HTMLElement, { fa
     return [amount * 0.9 * (w * dx + h * dy), w * mix(0.085, 0.2, amount), dx, dy];
   }
 
-  function things(hang: Float32Array) {
+  function things(hang: Float32Array, fromLamp: boolean) {
     const left = -w / 2, top = h / 2, nail = top + h * 0.5;
     const bw = w * 1.12, bh = bw * BACK_RATIO, bt = top + h * 0.3;
     // The string, the nail and the board.
     const hole = bw * 0.3, drop = nail - bt + 10, long = Math.hypot(hole, drop), lean = Math.atan2(hole, drop);
-    for (const side of [-1, 1]) {
-      const m = turn(0, 0, side * lean, [0, nail, 0], [0, 0, 0]);
-      piece(1, -1.4, nail, 2.8, long, 7, times(hang, m), { paint: [0.85, 0.57, 0.04, 1] });
+    // The string is too thin for the shadow picture, so its shadow is a second, fainter string.
+    if (!fromLamp) for (const side of [-1, 1]) {
+      const m = times(hang, turn(0, 0, side * lean, [0, nail, 0], [0, 0, 0]));
+      const fall = turn(0, 0, 0, [0, 0, 0], [4, -5, 0]);
+      for (const [wide, a] of [[7, 0.05], [4, 0.08]]) piece(1, -wide / 2, nail, wide, long, 1, times(fall, m), { paint: [0.05, 0.17, 0.2, a] });
+      piece(1, -1.4, nail, 2.8, long, 7, m, { paint: [0.85, 0.57, 0.04, 1] });
     }
     piece(2, -7, nail + 7, 14, 14, 12, hang, { paint: [0.36, 0.38, 0.4, 1] });
     piece(0, -bw / 2, bt, bw, bh, 4, hang, { print: backing });
@@ -234,7 +238,7 @@ export function createScene(canvas: HTMLCanvasElement, anchor: HTMLElement, { fa
     gl!.clear(gl!.DEPTH_BUFFER_BIT);
     gl!.colorMask(false, false, false, false);
     gl!.uniform1i(u("fromLamp"), 1);
-    things(hang);
+    things(hang, true);
 
     gl!.colorMask(true, true, true, true);
     gl!.bindFramebuffer(gl!.FRAMEBUFFER, null);
@@ -247,7 +251,7 @@ export function createScene(canvas: HTMLCanvasElement, anchor: HTMLElement, { fa
     // Only the wall near the calendar can be in shadow, so only that part costs anything.
     const wall = turn(0, 0, 0, [0, 0, 0], [0, 0, 0]), reach = w * 1.55;
     piece(3, -reach, h * 1.35, reach * 2, h * 3.1, 0, wall);
-    things(hang);
+    things(hang, false);
 
     const settled = !falling.length && !held && pulled === 0 && Math.abs(swing.at) + Math.abs(swing.speed) < 0.0006
       && Math.abs(tilt.toX - tilt.x) + Math.abs(tilt.toY - tilt.y) < 0.004;

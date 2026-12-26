@@ -1,19 +1,12 @@
-import { DisplayLanguage, Label, LocaleFrame } from "@/components/Locale";
 import Link from "next/link";
-import { DateLeaf, Leaf } from "@/components/Leaf";
+import { Drift } from "@/components/Drift";
+import { Calendar } from "@/components/hero/Calendar";
+import { Icon } from "@/components/icons";
+import { Label, LocaleFrame, T } from "@/components/Locale";
+import { Footer, TopBar } from "@/components/Shell";
+import { Showcase } from "@/components/Showcase";
 import { StartOwn } from "@/components/StartOwn";
-
-const HEARD = [
-  { said: "Haan haan, ho jayega", then: "That isn’t a date, so it asks which day." },
-  { said: "Wiring hi nahi hui", then: "It leaves the carpenter alone and asks to call the electrician." },
-  { said: "Switch kahan lagane hain, bataya hi nahi", then: "It stops calling and asks you." },
-];
-
-const WAYS = [
-  { step: "Put in what you have", what: "A quotation, a chat screenshot, a voice note. It finds each promise and shows you the words. You say which are right." },
-  { step: "See what to do first", what: "It follows who waits for whom, and shows the one answer that frees the most work." },
-  { step: "Pass it on in their language", what: "Say your answer out loud and check it. Then share it as text, sound, a page or a dubbed clip." },
-];
+import { KitchenStory } from "@/components/KitchenStory";
 
 /** Your own board needs the new tables. Read at build time, so deploy again after setting DB_EXTRAS. */
 const OWN_BOARDS = process.env.NODE_ENV !== "production" || process.env.DB_EXTRAS === "1";
@@ -21,75 +14,59 @@ const OWN_BOARDS = process.env.NODE_ENV !== "production" || process.env.DB_EXTRA
 export default function Home() {
   return (
     <LocaleFrame>
-    <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-14 px-5 pt-6 pb-12">
-      <DisplayLanguage />
-      <section className="flex flex-col gap-6 md:flex-row-reverse md:items-center md:justify-between md:pt-10">
-        <div aria-hidden className="flex justify-center pt-4 pb-6 md:pr-6">
-          <Leaf big look="none" top="kab?" middle="kal" className="-mr-5 -rotate-6 motion-safe:animate-settle" />
-          <DateLeaf big date="2026-12-30" className="mt-5 rotate-3 [animation-delay:450ms] motion-safe:animate-settle" />
-        </div>
-        <div className="flex max-w-lg flex-col gap-5">
-          <p className="text-lg font-bold">Kal Pakka</p>
-          <h1 className="headline text-[2.9rem] leading-[0.98] md:text-7xl">“Kal ho jayega” isn&rsquo;t a date.</h1>
-          <p className="text-xl leading-snug">
-            Kal Pakka calls the people who said it, finds who is really holding things up, and tells you when it&rsquo;s you.
-          </p>
-          <div className="flex flex-col gap-2 sm:items-start">
-            <div className="flex flex-col gap-2 sm:flex-row">
-              <Link href="/board" className="button sm:px-8"><Label name="story" /></Link>
-              {OWN_BOARDS && <StartOwn />}
+      <Drift />
+      <TopBar bare />
+      <main id="page" tabIndex={-1} className="flex flex-1 flex-col outline-none">
+        <section aria-labelledby="title" className="relative isolate -mt-16 overflow-clip pt-16 [--page:10.5rem] sm:[--page:13rem] lg:[--page:clamp(13rem,min(19vw,31vh),18.5rem)]">
+          <div className="mx-auto grid w-full max-w-[88rem] items-center gap-x-10 gap-y-2 px-4 pb-10 sm:px-6 lg:min-h-[calc(100svh-4rem)] lg:grid-cols-[minmax(0,1.32fr)_minmax(0,1fr)] lg:px-10 lg:pb-14">
+            <div className="flex flex-col items-start pt-8 lg:pt-0">
+              <h1 id="title" className="poster"><T k="heroTitle" /></h1>
+              <p className="mt-6 max-w-xl text-xl leading-snug lg:mt-8 lg:text-2xl lg:leading-snug"><T k="heroText" /></p>
+              <div className="mt-7 flex w-full flex-col gap-3 sm:w-auto sm:flex-row lg:mt-9">
+                <Link href="/board" className="button min-h-14 px-7 text-lg"><span><Label name="story" /></span><Icon name="arrow" className="flips" /></Link>
+                {OWN_BOARDS && <StartOwn />}
+              </div>
+              <p className="mt-4 max-w-md text-sm text-soft"><T k="heroNote" /></p>
+              <Link href="/game" className="link mt-3 py-1 font-semibold"><T k="heroGame" /></Link>
             </div>
-            <p className="text-sm text-soft">No account needed. The kitchen story uses sample data. Calls happen in your browser, so nobody&rsquo;s phone rings.</p>
-            <Link href="/game" className="font-semibold underline underline-offset-4">Or play the Bahana Challenge</Link>
+            <Calendar />
           </div>
-        </div>
-      </section>
+        </section>
 
-      {/* A recorded run, in case a live call doesn't work for someone. */}
-      <section aria-labelledby="recorded" className="max-w-3xl">
-        <h2 id="recorded" className="headline mb-3 text-3xl">Watch a recorded run</h2>
-        <p className="mb-5">
-          79 seconds, with sound. It was recorded on 26 December with sample data: the replies are typed, the waiting is cut out,
-          and the narrator is an AI voice.
-        </p>
-        <video controls playsInline preload="none" poster="/demo.png" width={1280} height={720} className="h-auto w-full rounded-xl bg-black">
-          <source src="/demo.mp4" type="video/mp4" />
-          <track kind="captions" src="/demo.vtt" srcLang="en" label="English" />
-          <a href="/demo.mp4">Download the video</a>
-        </video>
-      </section>
+        <KitchenStory />
+        <Showcase />
 
-      <section aria-labelledby="heard">
-        <h2 id="heard" className="headline mb-5 text-3xl">What it does with an excuse</h2>
-        <dl className="grid gap-6 md:grid-cols-3 md:gap-10">
-          {HEARD.map(({ said, then }) => (
-            <div key={said} className="border-t-2 border-foreground pt-3">
-              <dt className="text-xl leading-tight font-bold">“{said}”</dt>
-              <dd className="mt-2">{then}</dd>
+        {/* A recorded run, in case a live call doesn't work for someone. */}
+        <section aria-labelledby="recorded" className="mx-auto grid w-full max-w-[88rem] items-end gap-x-16 gap-y-7 px-4 pt-24 sm:px-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] lg:px-10 lg:pt-36">
+          <div>
+            <h2 id="recorded" className="title"><T k="runTitle" /></h2>
+            <p className="mt-4 max-w-md text-soft"><T k="runText" /></p>
+          </div>
+          <video controls playsInline preload="none" poster="/demo.png" width={1280} height={720} className="h-auto w-full rounded-sheet bg-black shadow-held">
+            <source src="/demo.mp4" type="video/mp4" />
+            <track kind="captions" src="/demo.vtt" srcLang="en" label="English" />
+            <a href="/demo.mp4"><T k="runSave" /></a>
+          </video>
+        </section>
+
+        <section aria-labelledby="fair" className="mx-auto w-full max-w-[88rem] px-4 pt-24 pb-24 sm:px-6 lg:px-10 lg:pt-36 lg:pb-36">
+          <h2 id="fair" className="title max-w-2xl"><T k="fairTitle" /></h2>
+          <ul className="mt-8 divide-y divide-line border-y border-line text-xl leading-snug sm:text-2xl lg:mt-12 lg:text-3xl lg:leading-snug">
+            {(["fair1", "fair2", "fair3"] as const).map((k) => <li key={k} className="py-5 pt-6 lg:py-7"><T k={k} /></li>)}
+          </ul>
+        </section>
+
+        <section aria-labelledby="dare" className="border-t-[3px] border-thread bg-dado text-dado-ink">
+          <div className="mx-auto flex w-full max-w-[88rem] flex-col items-start gap-8 px-4 pt-16 pb-14 sm:px-6 lg:flex-row lg:items-end lg:justify-between lg:px-10 lg:pt-24 lg:pb-20">
+            <div className="max-w-3xl">
+              <h2 id="dare" className="poster"><T k="dareTitle" /></h2>
+              <p className="mt-6 max-w-xl text-lg leading-snug"><T k="dareText" /></p>
             </div>
-          ))}
-        </dl>
-      </section>
-
-      <section aria-labelledby="ways">
-        <h2 id="ways" className="headline mb-5 text-3xl">From a photo to an answer</h2>
-        <ol className="grid gap-6 md:grid-cols-3 md:gap-10">
-          {WAYS.map(({ step, what }) => (
-            <li key={step} className="border-t-2 border-foreground pt-3">
-              <h3 className="text-xl leading-tight font-bold">{step}</h3><p className="mt-2">{what}</p>
-            </li>
-          ))}
-        </ol>
-      </section>
-
-      <section aria-labelledby="fair" className="max-w-2xl">
-        <h2 id="fair" className="headline mb-3 text-3xl">Fair to the person being called</h2>
-        <p>
-          It says it&rsquo;s an AI and that the call is recorded, in its first sentence. It calls at most three times about one job,
-          and once a day. If they ask not to be called again, it never does.
-        </p>
-      </section>
-    </main>
+            <Link href="/game" className="button min-h-14 shrink-0 bg-thread! px-7 text-lg text-[#14273d]!"><Icon name="phone" /><span><T k="dareGo" /></span></Link>
+          </div>
+        </section>
+      </main>
+      <Footer />
     </LocaleFrame>
   );
 }

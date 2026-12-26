@@ -1,7 +1,6 @@
 "use client";
 import { useEffect, useRef, useState, type PointerEvent } from "react";
 import { Icon } from "../icons";
-import { Leaf } from "../Leaf";
 import { T, useWords } from "../Locale";
 import { useCalm, useTheme } from "../use-look";
 import type { CopyKey } from "../copy";
@@ -16,7 +15,7 @@ const FIRST_WAIT = 2200, NEXT_WAIT = 3600;
  * The 3D one loads after the words can be read, and draws on a canvas behind them.
  */
 export function Calendar() {
-  const canvas = useRef<HTMLCanvasElement>(null);
+  const wall = useRef<HTMLDivElement>(null);
   const anchor = useRef<HTMLDivElement>(null);
   const scene = useRef<Scene | null>(null);
   const [page, setPage] = useState(0);
@@ -30,8 +29,11 @@ export function Calendar() {
 
   useEffect(() => {
     if (calm) return;
-    let gone = false, made: Scene | null = null;
-    const el = canvas.current!;
+    let gone = false, seen = true, made: Scene | null = null;
+    // A new canvas each time, because one that gave its graphics card back can't have it again.
+    const el = document.createElement("canvas");
+    el.className = "size-full";
+    wall.current!.append(el);
     const start = async () => {
       const [{ createScene }] = await Promise.all([import("./scene"), document.fonts.ready]);
       if (gone) return;
@@ -42,21 +44,23 @@ export function Calendar() {
         onPage: setPage, onDead: () => { scene.current = null; setDeep(false); },
       });
       scene.current = made;
+      made?.setAwake(seen);
       setDeep(!!made);
     };
     // Safari has no requestIdleCallback.
     const idle = "requestIdleCallback" in window;
     const later = idle ? requestIdleCallback(() => void start().catch(() => {}), { timeout: 1500 }) : setTimeout(() => void start().catch(() => {}), 300) as unknown as number;
-    const seen = new IntersectionObserver(([e]) => made?.setAwake(e.isIntersecting && !document.hidden));
-    seen.observe(anchor.current!);
+    const sight = new IntersectionObserver(([e]) => { seen = e.isIntersecting; made?.setAwake(seen); });
+    sight.observe(anchor.current!);
     const lean = (e: globalThis.PointerEvent) => { if (e.pointerType === "mouse") made?.lean((e.clientX / innerWidth) * 2 - 1, (e.clientY / innerHeight) * 2 - 1); };
     window.addEventListener("pointermove", lean, { passive: true });
     return () => {
       gone = true;
       if (idle) cancelIdleCallback(later); else clearTimeout(later);
-      seen.disconnect();
+      sight.disconnect();
       window.removeEventListener("pointermove", lean);
       made?.destroy();
+      el.remove();
       scene.current = null;
       setDeep(false);
     };
@@ -73,7 +77,7 @@ export function Calendar() {
   const auto = playing && !calm && FACES[page].look !== "you" && page < 4;
   useEffect(() => {
     if (!auto || !deep) return;
-    const timer = setTimeout(() => { if (!document.hidden) scene.current?.tear(); }, page === 0 ? FIRST_WAIT : NEXT_WAIT);
+    const timer = setTimeout(() => { scene.current?.tear(); }, page === 0 ? FIRST_WAIT : NEXT_WAIT);
     return () => clearTimeout(timer);
   }, [auto, deep, page]);
 
@@ -101,7 +105,7 @@ export function Calendar() {
 
   return (
     <>
-      <canvas ref={canvas} aria-hidden className={`pointer-events-none absolute inset-0 -z-1 size-full transition-opacity duration-500 ${deep ? "" : "opacity-0"}`} />
+      <div ref={wall} aria-hidden className={`pointer-events-none absolute inset-0 -z-1 size-full transition-opacity duration-500 ${deep ? "" : "opacity-0"}`} />
       <div className="flex flex-col items-center">
         <div ref={anchor} aria-hidden onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}
           className="relative mt-[calc(var(--page)*0.62)] aspect-[640/744] w-(--page) cursor-grab touch-pan-y select-none active:cursor-grabbing">
@@ -119,14 +123,24 @@ export function Calendar() {
   );
 }
 
-/** The same calendar in plain CSS, for the first moment, for less motion, and for computers without WebGL. */
+/** The same calendar in plain CSS, for the first moment, for less motion, and for computers without WebGL. Its sizes match scene.ts and faces.ts. */
 function Plain({ face }: { face: number }) {
   const { strip, word, foot, look } = FACES[face];
+  const [bar, ink] = look === "you" ? ["bg-red", "text-red"] : look === "date" ? ["bg-foreground", "text-foreground"] : ["bg-blank", "text-faint"];
   return (
-    <div className="leaf relative size-full">
-      <span className="absolute -inset-x-[6%] -top-[26%] h-[144%] rounded-[3px] bg-[#1f5048] shadow-held outline-2 -outline-offset-8 outline-[#d9920a]" />
-      <span className="headline absolute inset-x-0 -top-[19%] text-center text-[calc(var(--page)*0.135)] leading-none text-[#f3e9cf]">KAL PAKKA</span>
-      <div className="absolute inset-0 text-[calc(var(--page)/4)]"><Leaf look={look} top={strip} middle={word} bottom={foot} className="text-[length:inherit]! [&_div]:shadow-none" /></div>
+    <div className="leaf absolute inset-0 text-center leading-none text-[length:var(--page)]">
+      <svg viewBox="0 0 100 40" className="absolute bottom-[calc(100%+0.33em)] left-1/2 w-[0.68em] -translate-x-1/2 overflow-visible">
+        <path d="M0 42 50 2 100 42" fill="none" stroke="#d9920a" strokeWidth="1.5" /><circle cx="50" cy="2" r="3.6" fill="#5c6166" />
+      </svg>
+      <div className="absolute top-[-0.35em] left-[-0.06em] h-[1.68em] w-[1.12em] bg-[#1f5048] shadow-held">
+        <span className="absolute inset-[0.026em] border-[0.011em] border-[#d9920a]" />
+        <p className="headline absolute inset-x-0 top-[1.2em] text-[0.158em] leading-none text-[#f3e9cf]">KAL PAKKA</p>
+      </div>
+      <div className="absolute inset-0 overflow-hidden rounded-[2px] bg-paper shadow-[0_3px_0_var(--paper-2),0_4px_0_var(--line)]">
+        <p className={`flex h-[16%] items-center justify-center pt-[0.012em] text-on-ink ${bar}`}><span className="text-[0.11em] font-bold">{strip}</span></p>
+        <p className={`absolute inset-x-0 top-[53.5%] -translate-y-1/2 font-extrabold [font-stretch:75%] ${ink} ${word.length > 4 ? "text-[0.42em]" : word.length > 3 ? "text-[0.46em]" : "text-[0.59em]"}`}>{word}</p>
+        <p className="absolute inset-x-0 bottom-[1.4em] text-[0.06em] font-medium text-soft">{foot}</p>
+      </div>
     </div>
   );
 }

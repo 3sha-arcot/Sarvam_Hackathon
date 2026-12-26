@@ -9,6 +9,7 @@
   --dado-ink: light-dark(#eaf4ef, #e3efe9);
   --paper: light-dark(#fffdf8, #1b2d2e);
   --paper-2: light-dark(#eef3ec, #243a3a);
+  --leaf-lit: light-dark(#fffdf8, #dfe3d6); /* bits of paper in the air */
   --ink: light-dark(#14273d, #e9f2ed);
   --on-ink: light-dark(#fffdf8, #0f1d1f);
   --soft: light-dark(#43586a, #a6bbb5);
@@ -135,7 +136,13 @@
   /* A sheet of paper with a perforated top edge. */
   .sheet { @apply rounded-sheet bg-paper; box-shadow: var(--lift-2); }
   /* A calendar page is always lit paper, even at night. */
-  .leaf { color-scheme: light; color: var(--ink); }
+  /* The build works light-dark() out at the root, so changing color-scheme here wouldn't be enough. The colours are said again. */
+  .leaf {
+    --paper: light-dark(#fffdf8, #ece7d9); --paper-2: light-dark(#eef3ec, #d8d5c6);
+    --ink: #14273d; --on-ink: #fffdf8; --soft: #43586a; --line: rgb(20 39 61 / 0.17);
+    --blank: #56706a; --faint: #5f7772; --thread-ink: #7a4e00; --red: #c4202f; --red-ink: #b81a29; --done: #1b6543;
+    color: var(--ink);
+  }
   .torn { --hole: 5px; --gap: 15px;
     mask: radial-gradient(circle at 50% 0, transparent var(--hole), #000 calc(var(--hole) + 0.5px)) 50% 0 / var(--gap) 100% repeat-x; }
   .tag { @apply inline-flex shrink-0 items-center gap-1.5 rounded-full px-2.5 pt-1 pb-0.5 text-xs leading-tight font-semibold; background: color-mix(in srgb, var(--ink) 9%, transparent); }

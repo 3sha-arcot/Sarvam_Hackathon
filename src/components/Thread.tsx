@@ -24,10 +24,10 @@ const Strand = ({ d, tone }: { d: string; tone: Tone }) => (
 export const Hang = ({ tone, className = "" }: { tone: Tone; className?: string }) => (
   <svg aria-hidden viewBox="0 0 10 100" preserveAspectRatio="none" className={`thread block w-2.5 ${className}`}><Strand tone={tone} d="M5 0V100" /></svg>
 );
-/** Thread to the next page: straight down on a phone, with some slack to the side on a wide screen. */
-export const Turn = ({ tone, className = "" }: { tone: Tone; className?: string }) => (
+/** Thread to the next page: straight down on a phone, with some slack to the side on a wide screen. `always` steps to the side everywhere. */
+export const Turn = ({ tone, always = false, className = "" }: { tone: Tone; always?: boolean; className?: string }) => (
   <span aria-hidden className={`pointer-events-none block h-full ${className}`}>
-    <svg viewBox="0 0 10 100" preserveAspectRatio="none" className="thread block h-full w-2.5 -translate-x-1/2 md:hidden rtl:translate-x-1/2"><Strand tone={tone} d="M5 0C9 34 1 66 5 100" /></svg>
-    <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="thread flips hidden h-full w-(--step) md:block"><Strand tone={tone} d="M0 0C0 78 100 40 100 100" /></svg>
+    {!always && <svg viewBox="0 0 10 100" preserveAspectRatio="none" className="thread block h-full w-2.5 -translate-x-1/2 md:hidden rtl:translate-x-1/2"><Strand tone={tone} d="M5 0C9 34 1 66 5 100" /></svg>}
+    <svg viewBox="0 0 100 100" preserveAspectRatio="none" className={`thread flips h-full w-(--step) ${always ? "block" : "hidden md:block"}`}><Strand tone={tone} d="M0 0C0 78 100 40 100 100" /></svg>
   </span>
 );

@@ -108,8 +108,8 @@ void main() {
   }
   float facing = max(dot(n, vec3(lamp[2])), 0.0);
   float through = front ? 0.0 : 0.09; // light comes through thin paper
-  float light = mix(0.66, 0.46, night) + 0.44 * facing + through;
-  light *= 1.0 - hidden * mix(0.34, 0.48, night);
-  vec3 lit = base.rgb * light * mix(vec3(1.0), vec3(1.05, 0.985, 0.88), night);
+  float light = mix(0.77, 0.63, night) + 0.29 * facing + through;
+  light *= 1.0 - hidden * mix(0.3, 0.44, night);
+  vec3 lit = base.rgb * light * mix(vec3(1.0), vec3(1.04, 0.99, 0.91), night);
   colour = vec4(lit * base.a, base.a);
 }`;

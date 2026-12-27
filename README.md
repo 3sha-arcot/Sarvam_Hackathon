@@ -2,7 +2,7 @@
 
 ### Everyone says "kal ho jayega". Kal Pakka finds out who is *really* holding things up, and tells you when it's you.
 
-**[Try it now](https://kal-pakka.vercel.app)**, no account needed (sign in only to keep your board) · **[Watch the 79-second demo](docs/screens/demo.mp4)** · Sarvam Year-End Hackathon, Stop Procrastinating track
+**[Try it now](https://kal-pakka.vercel.app)**, no account needed (sign in only to keep your board) · **[Watch the 2-minute demo, with a real voice call](docs/screens/demo.mp4)** · Sarvam Year-End Hackathon, Stop Procrastinating track
 
 [![The big reveal: the carpenter and the electrician are both waiting for you](docs/screens/demo.png)](docs/screens/demo.mp4)
 

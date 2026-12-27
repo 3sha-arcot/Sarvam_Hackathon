@@ -2,11 +2,11 @@ import type { Lang } from "@/contracts/extras";
 
 // Development translations. Native-speaker review is tracked separately.
 const line = (record: string, stop: string, cancel: string, consent: string, review: string, error: string,
-  send: string, type: string, end: string, sample: string) => ({ record, stop, cancel, consent, review, error, send, type, end, sample });
+  send: string, type: string, end: string, sample: string, noMic = type) => ({ record, stop, cancel, consent, review, error, send, type, end, sample, noMic });
 
 export const labels: Record<Lang, ReturnType<typeof line>> = {
-  "en-IN": line("Record reply", "Stop", "Cancel", "Send audio to Sarvam for text", "Check your reply before sending", "Try again or type", "Send", "Type reply", "End chat", "Sample"),
-  "hi-IN": line("जवाब रिकॉर्ड करें", "रोकें", "रद्द करें", "लिखने के लिए ऑडियो Sarvam को भेजें", "भेजने से पहले जवाब जाँचें", "फिर कोशिश करें या लिखें", "भेजें", "जवाब लिखें", "बात खत्म करें", "नमूना"),
+  "en-IN": line("Record reply", "Stop", "Cancel", "Send audio to Sarvam for text", "Check your reply before sending", "Try again or type", "Send", "Type reply", "End chat", "Sample", "We can’t use your microphone. You can type instead."),
+  "hi-IN": line("जवाब रिकॉर्ड करें", "रोकें", "रद्द करें", "लिखने के लिए ऑडियो Sarvam को भेजें", "भेजने से पहले जवाब जाँचें", "फिर कोशिश करें या लिखें", "भेजें", "जवाब लिखें", "बात खत्म करें", "नमूना", "माइक्रोफ़ोन नहीं चल पा रहा। आप लिखकर बता सकते हैं।"),
   "bn-IN": line("উত্তর রেকর্ড করুন", "থামান", "বাতিল", "লেখার জন্য অডিও Sarvam-এ পাঠান", "পাঠানোর আগে উত্তর দেখুন", "আবার চেষ্টা করুন বা লিখুন", "পাঠান", "উত্তর লিখুন", "কথা শেষ করুন", "নমুনা"),
   "gu-IN": line("જવાબ રેકોર્ડ કરો", "રોકો", "રદ કરો", "લખવા માટે ઑડિયો Sarvam ને મોકલો", "મોકલતા પહેલાં જવાબ તપાસો", "ફરી પ્રયાસ કરો અથવા લખો", "મોકલો", "જવાબ લખો", "વાત પૂરી કરો", "નમૂનો"),
   "kn-IN": line("ಉತ್ತರ ದಾಖಲಿಸಿ", "ನಿಲ್ಲಿಸಿ", "ರದ್ದು", "ಬರೆಯಲು ಧ್ವನಿಯನ್ನು Sarvam ಗೆ ಕಳುಹಿಸಿ", "ಕಳುಹಿಸುವ ಮೊದಲು ಉತ್ತರ ಪರಿಶೀಲಿಸಿ", "ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ ಅಥವಾ ಬರೆಯಿರಿ", "ಕಳುಹಿಸಿ", "ಉತ್ತರ ಬರೆಯಿರಿ", "ಮಾತು ಮುಗಿಸಿ", "ಮಾದರಿ"),
@@ -29,3 +29,7 @@ export const labels: Record<Lang, ReturnType<typeof line>> = {
   "mai-IN": line("उत्तर रेकर्ड करू", "रोकू", "रद्द करू", "लिखबाक लेल ऑडियो Sarvam केँ पठाउ", "पठएबा सँ पहिने उत्तर जाँचू", "फेर प्रयास करू वा लिखू", "पठाउ", "उत्तर लिखू", "बात समाप्त करू", "नमुना"),
   "doi-IN": line("जवाब रिकार्ड करो", "रोको", "रद्द करो", "लिखने लेई ऑडियो Sarvam गी भेजो", "भेजने शा पैह्लें जवाब जाचो", "फी कोशिश करो जां लिखो", "भेजो", "जवाब लिखो", "गल्ल खत्म करो", "नमूना"),
 };
+
+/** What to say when recording won't start. "Try again" can't help without a microphone. */
+export const recordProblem = (err: unknown, words: (typeof labels)[Lang]) =>
+  err instanceof Error && (err.name === "NotAllowedError" || err.name === "NotFoundError") ? words.noMic : words.error;

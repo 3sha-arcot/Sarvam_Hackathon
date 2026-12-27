@@ -52,13 +52,10 @@ export function Calendar() {
     const later = idle ? requestIdleCallback(() => void start().catch(() => {}), { timeout: 1500 }) : setTimeout(() => void start().catch(() => {}), 300) as unknown as number;
     const sight = new IntersectionObserver(([e]) => { seen = e.isIntersecting; made?.setAwake(seen); });
     sight.observe(anchor.current!);
-    const lean = (e: globalThis.PointerEvent) => { if (e.pointerType === "mouse") made?.lean((e.clientX / innerWidth) * 2 - 1, (e.clientY / innerHeight) * 2 - 1); };
-    window.addEventListener("pointermove", lean, { passive: true });
     return () => {
       gone = true;
       if (idle) cancelIdleCallback(later); else clearTimeout(later);
       sight.disconnect();
-      window.removeEventListener("pointermove", lean);
       made?.destroy();
       el.remove();
       scene.current = null;

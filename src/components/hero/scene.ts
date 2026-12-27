@@ -28,8 +28,6 @@ export interface Scene {
   tear: () => void;
   /** 0 is flat and 1 is nearly off. Null lets go: far enough and it tears, or else it falls back. */
   pull: (amount: number | null) => void;
-  /** Where the pointer is, from -1 to 1. */
-  lean: (x: number, y: number) => void;
   setNight: (night: boolean) => void;
   /** Stops the clock while it can't be seen. */
   setAwake: (awake: boolean) => void;
@@ -122,7 +120,6 @@ export function createScene(canvas: HTMLCanvasElement, anchor: HTMLElement, { fa
   // What changes from frame to frame.
   let page = first, pulled = 0, held = false;
   let falling: Falling[] = [];
-  const swing = { at: 0, speed: 0 }, tilt = { x: 0, y: 0, toX: 0, toY: 0 };
   let w = 0, h = 0, cx = 0, cy = 0, tall = 0, across = 0, scale = Math.min(devicePixelRatio, innerWidth < 700 ? 1.5 : 1.75);
   let frame = 0, last = 0, awake = true, slow = 0, dead = false;
 
@@ -181,6 +178,8 @@ export function createScene(canvas: HTMLCanvasElement, anchor: HTMLElement, { fa
     const showing = pulled > 0.002 ? (page + 1) % faces.length : page;
     piece(0, left, top, w, h, z, hang, { print: prints[showing] });
     if (pulled > 0.002) piece(0, left, top, w, h, z + 1.2, hang, { print: prints[page], curl: rolled(pulled) });
+    // A page that came off is always in front, or the board would bite pieces out of it as it turns.
+    if (falling.length && !fromLamp) gl!.clear(gl!.DEPTH_BUFFER_BIT);
     for (const f of falling) sheet(f, left, top, z + 1.6, hang);
   }
 
@@ -216,15 +215,12 @@ export function createScene(canvas: HTMLCanvasElement, anchor: HTMLElement, { fa
     }
     last = now;
 
-    swing.speed += (-46 * swing.at - 2.6 * swing.speed) * step;
-    swing.at += swing.speed * step;
-    tilt.x += (tilt.toX - tilt.x) * Math.min(1, step * 7);
-    tilt.y += (tilt.toY - tilt.y) * Math.min(1, step * 7);
     if (!held && pulled > 0) pulled = pulled < 0.004 ? 0 : pulled * Math.exp(-13 * step);
     for (const f of falling) f.age += step;
     falling = falling.filter((f) => f.age < 3.4);
 
-    const hang = turn(tilt.y * 0.05, tilt.x * 0.09, swing.at, [0, h, 0], [0, 0, 0]);
+    // The board hangs still. Only the pages move.
+    const hang = turn(0, 0, 0, [0, 0, 0], [0, 0, 0]);
     const area: V3 = [Math.max(w * 1.75, h * 1.5), -h * 0.12, w * 2.4];
     gl!.uniform3fv(u("lampArea"), area);
     gl!.uniform2f(u("view"), across, tall);
@@ -249,12 +245,14 @@ export function createScene(canvas: HTMLCanvasElement, anchor: HTMLElement, { fa
     gl!.activeTexture(gl!.TEXTURE1);
     gl!.bindTexture(gl!.TEXTURE_2D, dark);
     // Only the wall near the calendar can be in shadow, so only that part costs anything.
-    const wall = turn(0, 0, 0, [0, 0, 0], [0, 0, 0]), reach = w * 1.55;
-    piece(3, -reach, h * 1.35, reach * 2, h * 3.1, 0, wall);
+    // It can't be seen, so it must not hide a falling page that dips behind it.
+    const reach = w * 1.55;
+    gl!.depthMask(false);
+    piece(3, -reach, h * 1.35, reach * 2, h * 3.1, 0, hang);
+    gl!.depthMask(true);
     things(hang, false);
 
-    const settled = !falling.length && !held && pulled === 0 && Math.abs(swing.at) + Math.abs(swing.speed) < 0.0006
-      && Math.abs(tilt.toX - tilt.x) + Math.abs(tilt.toY - tilt.y) < 0.004;
+    const settled = !falling.length && !held && pulled === 0;
     if (settled) last = 0; else wake();
   }
   function wake() { if (!frame && awake && !dead) frame = requestAnimationFrame(draw); }
@@ -265,7 +263,6 @@ export function createScene(canvas: HTMLCanvasElement, anchor: HTMLElement, { fa
     falling.push({ face: page, age: 0, from, side: page % 2 ? -1 : 1 });
     pulled = 0;
     page = (page + 1) % faces.length;
-    swing.speed += (page % 2 ? 1 : -1) * 0.2;
     onPage(page);
     wake();
   }
@@ -291,7 +288,6 @@ export function createScene(canvas: HTMLCanvasElement, anchor: HTMLElement, { fa
       else if (held) { held = false; if (pulled > 0.32) tear(pulled); }
       wake();
     },
-    lean(x, y) { tilt.toX = x; tilt.toY = y; wake(); },
     setNight(to) { night = to; wake(); },
     setAwake(to) { awake = to; last = 0; if (to) wake(); else { cancelAnimationFrame(frame); frame = 0; } },
   };

@@ -54,8 +54,8 @@ export function pakkuAnswer(state: AppState, goal: Task, topic: Topic, plan: Ret
   if (topic === "compare") return plan ? `A two-day delay would move the finish to ${date(plan.delayed)}. Use What if below to try other changes.` : "Set a target and enter days for each step to compare alternatives below.";
   if (topic === "other") return "I can explain this task’s dates, blockers, risks and next step. I can’t make changes.";
   if (!first) return warnings;
-  if (topic === "blocker") return first.id !== goal.id ? `The first unfinished dependency is “${first.title}”.` :
-    first.owner === "you" ? "This is waiting for your decision." : "There’s no unfinished prerequisite recorded for this task.";
+  if (topic === "blocker") return first.owner === "you" ? `You are. “${first.question || first.title}” needs your answer first.` :
+    first.id !== goal.id ? `“${first.title}”${first.contactName ? ` (${first.contactName})` : ""} has to be finished first.` : "Nothing else has to be finished first.";
   const action = state.plan[first.id];
   if (action === "ask_you_if_done") return `Check whether “${first.title}” is already done before following up.`;
   if (action === "wait") return `Wait on “${first.title}” for now. The board allows no follow-up right now.`;

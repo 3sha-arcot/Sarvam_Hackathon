@@ -42,19 +42,40 @@ test("honours a disabled model without sending a prompt", async () => {
   expect(net).not.toHaveBeenCalled();
 });
 
+const says = (result: object) => Response.json({ choices: [{ message: { content: JSON.stringify(result) } }] });
 const good = { focus: 0, suggestion: "Clear space for the cabinets.", reason: "A clear work area prevents setup delays." };
-test.each([good, { ...good, focus: 2 }, { ...good, suggestion: "Call the carpenter tomorrow." }])(
+test.each([good, { ...good, focus: 2 }, { ...good, suggestion: "Call the carpenter tomorrow." }, { ...good, reason: "..." }])(
   "validates structured recommendations %j", async result => {
     const { me, body, task, state } = await setup();
     vi.stubEnv("SARVAM_FAKE", "0");
-    net.mockResolvedValueOnce(Response.json({ choices: [{ message: { content: JSON.stringify(result) } }] }));
+    net.mockImplementation(async () => says(result));
     const response = await me.call(POST, { body });
-    expect(response.status).toBe(result === good ? 200 : 502);
-    if (response.ok) expect(await response.json()).toEqual({ ...good, sample: false });
+    expect(response.status).toBe(200);
+    expect(net).toHaveBeenCalledTimes(result === good ? 1 : 2);
+    const shown = await response.json();
+    if (result === good) expect(shown).toEqual({ ...good, sample: false });
+    else expect(shown).toMatchObject({ plain: true, focus: 0, suggestion: "Prepare the materials and access needed for the first step." });
     const payload = JSON.parse(String(net.mock.calls[0][1]?.body));
     expect(payload.model).toBe("sarvam-105b");
     expect(JSON.parse(payload.messages[1].content)).toEqual({
-      slackDays: -2, steps: [{ title: task.title, index: 0, days: 3, owner: task.owner }],
+      slackDays: -2, steps: [{ title: task.title, index: 0, days: 3, doneBy: "worker" }],
     });
     expect(await me.now()).toEqual(state);
   });
+
+test("an answer that breaks a rule is asked for again, not shown and not an error", async () => {
+  const { me, body } = await setup();
+  vi.stubEnv("SARVAM_FAKE", "0");
+  // What it really said, when we still told it each step belongs to a "contact".
+  net.mockResolvedValueOnce(says({ ...good, reason: "This addresses the dependency on contact for wiring." })).mockResolvedValueOnce(says(good));
+  const response = await me.call(POST, { body });
+  expect(response.status).toBe(200);
+  expect(await response.json()).toEqual({ ...good, sample: false });
+});
+
+test("when Sarvam is down it says so, instead of passing off our own tip", async () => {
+  const { me, body } = await setup();
+  vi.stubEnv("SARVAM_FAKE", "0");
+  net.mockImplementation(async () => new Response("{}", { status: 503 }));
+  expect((await me.call(POST, { body })).status).toBeGreaterThanOrEqual(500);
+});

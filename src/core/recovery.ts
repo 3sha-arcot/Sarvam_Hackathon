@@ -64,6 +64,8 @@ export function report({ promises, tasks }: AppState) {
 
 export interface RecoveryAdvice {
   sample: boolean;
+  /** Sarvam's answer couldn't be used, so this tip is the app's own. */
+  plain?: true;
   focus: number;
   suggestion: string;
   reason: string;

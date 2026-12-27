@@ -8,6 +8,10 @@ const SOON: Record<Soon, [hi: string, en: string]> = {
   whenever: ["Jab time mile tab jawab dein. Link do din chalega.", "Answer when you have time. The link works for two days."],
 };
 
+/** A day the way people say it: "Friday 1 January". */
+export const sayDay = (iso: string) => new Intl.DateTimeFormat("en-IN", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" })
+  .format(new Date(`${iso}T00:00:00Z`)).replace(",", "");
+
 /** The message, with what you chose to add. Without a choice it stays exactly as it was. */
 export function withLines(message: string, language: string, add: { next?: string | null; soon?: Soon | null }): string {
   if (!canAddLines(language)) return message;

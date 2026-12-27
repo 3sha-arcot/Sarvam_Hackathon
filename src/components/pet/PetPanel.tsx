@@ -12,6 +12,7 @@ import s from "./pet.module.css";
 
 export type View = "home" | "dress" | "keys";
 interface Props {
+  canAsk: boolean;
   view: View; onView: (view: View) => void; onClose: () => void;
   saved: Saved; now: number; items: Item[]; sample: boolean; /** The board is this very page. */ here: boolean; busy: boolean; problem: string;
   /** Your own part of a chain, when someone is waiting for it. */
@@ -59,7 +60,7 @@ const forField = (time: number) => new Date(time - new Date(time).getTimezoneOff
 
 const QUICK = [["10 min", 10 * MIN], ["30 min", 30 * MIN], ["1 ghanta", HOUR], ["3 ghante", 3 * HOUR]] as const;
 
-function Home({ saved, now, items, sample, here, busy, problem, you, onAdd, onPromise, onDone, onRemove, onBoard }: Props) {
+function Home({ saved, now, items, sample, here, busy, problem, you, canAsk, onAdd, onPromise, onDone, onRemove, onBoard }: Props) {
   const id = useId();
   const { t, lang } = useWords();
   const [typed, setTyped] = useState("");
@@ -99,6 +100,7 @@ function Home({ saved, now, items, sample, here, busy, problem, you, onAdd, onPr
       <button type="button" className="button-line mt-2.5 w-full" disabled={busy} onClick={onPromise}><Icon name="mic" /><span className="pt-0.5"><T k="petPromise" /></span></button>
       <p role="alert" className="mt-2 text-sm font-semibold empty:hidden">{problem}</p>
 
+      {canAsk && <button type="button" lang="en" className="link min-h-11" onClick={() => onBoard("/board#ask-pakku")}>Ask Pakku about a task</button>}
       <h3 className="label mt-5 border-t border-line pt-4 text-soft"><T k="petList" /></h3>
       {!items.length && !you && <p className="mt-1"><T k="petEmpty" /></p>}
       <ul className="divide-y divide-line">

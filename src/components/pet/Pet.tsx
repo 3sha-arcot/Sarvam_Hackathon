@@ -130,6 +130,16 @@ function Living({ desk = false, roams = false, board, saved }: Props & { saved: 
   function close() { setView(null); body.current?.focus({ preventScroll: true }); }
   function hide() { setView(null); speak(null); if (mac) tell({ do: "hide" }); else save((x) => ({ hidden: !x.hidden })); }
   function go(path: string) {
+    if (board && path === "/board#ask-pakku") {
+      const panel = document.getElementById("ask-pakku");
+      if (panel instanceof HTMLDetailsElement) {
+        setView(null);
+        panel.open = true;
+        panel.scrollIntoView({ block: "start" });
+        panel.querySelector("summary")?.focus({ preventScroll: true });
+        return;
+      }
+    }
     if (mac) tell({ do: "open", path }); else if (desk) window.open(path, "_blank", "noopener"); else { setView(null); router.push(path); }
   }
 
@@ -445,7 +455,7 @@ function Living({ desk = false, roams = false, board, saved }: Props & { saved: 
 
         {view && (
           <section aria-label={saved.name} data-solid="" className={`${s.panel} sheet`} style={{ width: panelWide, ...panel }}>
-            <PetPanel view={view} onView={setView} onClose={close} saved={saved} now={now} items={items} sample={state?.kind === "story"} here={!!board} busy={busy} problem={problem} you={waiting && { ...waiting, count: priority?.rootId === waiting.id ? priority.downstream.length : 0 }}
+            <PetPanel canAsk={!!state?.tasks.some(task => task.status === "open")} view={view} onView={setView} onClose={close} saved={saved} now={now} items={items} sample={state?.kind === "story"} here={!!board} busy={busy} problem={problem} you={waiting && { ...waiting, count: priority?.rootId === waiting.id ? priority.downstream.length : 0 }}
               onAdd={remind} onPromise={() => void startPromise()} onDone={done} onBoard={go} onHide={hide}
               onRemove={(i) => save((v) => ({ reminders: v.reminders.filter((r) => r.id !== i.key) }))} />
           </section>

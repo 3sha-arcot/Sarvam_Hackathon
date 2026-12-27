@@ -1,5 +1,6 @@
 "use client";
-import { useState } from "react";
+import { AskPakku, WhatIf } from "./AskPakku";
+import { useEffect, useRef, useState } from "react";
 import type { AppState } from "@/contracts/types";
 import { api } from "./api";
 import { useAttempt } from "./hooks";
@@ -52,15 +53,37 @@ export function Recovery({ state, open }: { state: AppState; open: (id: string) 
   const format = new Intl.DateTimeFormat(htmlLanguage(lang), { timeZone: "Asia/Kolkata", calendar: "gregory", dateStyle: "medium" });
   const date = (iso: string) => format.format(new Date(iso + "T00:00:00Z"));
   const first = steps[0];
+  const [chatOpen, setChatOpen] = useState(false);
+  const chat = useRef<HTMLDetailsElement>(null);
+  const available = !!goal;
+  useEffect(() => {
+    function reveal() {
+      if (location.hash !== "#ask-pakku" || !chat.current) return;
+      chat.current.open = true;
+      chat.current.scrollIntoView({ block: "start" });
+    }
+    reveal();
+    window.addEventListener("hashchange", reveal);
+    return () => window.removeEventListener("hashchange", reveal);
+  }, [available]);
   return <section lang="en" dir="ltr" aria-label="Project recovery" className="sheet torn min-w-0 px-4 pt-5 pb-4">
-    {goal && <details>
-      <summary className="cursor-pointer text-lg font-bold">Can I still meet my deadline?</summary>
-      <div className="mt-3 grid min-w-0 gap-3 text-sm">
+    {goal && <>
+      <div className="mb-3 grid text-sm">
         <label>What needs to be ready?
           <select className="field mt-1 w-full min-w-0" value={goal.id} onChange={e => select(e.target.value)}>
             {active.map(t => <option key={t.id} value={t.id}>{t.title}</option>)}
           </select>
         </label>
+      </div>
+      <details id="ask-pakku" ref={chat} onToggle={e => setChatOpen(e.currentTarget.open)} className="scroll-mt-24 border-b border-line pb-3 mb-3">
+        <summary className="cursor-pointer text-lg font-bold">Ask Pakku</summary>
+        <div className="mt-3 text-sm">
+          {chatOpen && <AskPakku key={goal.id} state={state} goal={goal} first={first} plan={plan} date={date} open={open} />}
+        </div>
+      </details>
+      <details>
+      <summary className="cursor-pointer text-lg font-bold">Can I still meet my deadline?</summary>
+      <div className="mt-3 grid min-w-0 gap-3 text-sm">
         {problem ? <p role="status">{problem === "loop" ? "People are waiting for each other. Resolve the loop before estimating." : "A prerequisite is unavailable. Check it before planning."}</p> : <>
           <label>Target date
             <input className="field mt-1 w-full min-w-0" type="date" min={state.today} value={target}
@@ -81,10 +104,11 @@ export function Recovery({ state, open }: { state: AppState; open: (id: string) 
               {steps.length <= 30 && <Advice key={JSON.stringify(request)} slack={plan.slack} request={request} titles={steps.map(t => t.title)} />}
             </> : <p>Choose today or later and fill in every step with 0–365 whole days.</p>}
           </div>
+          {plan && <WhatIf key={goal.id} steps={steps} days={days} plan={plan} date={date} />}
           <p className="text-soft">Estimates stay here until you leave the board. Promises and reminders stay unchanged.</p>
         </>}
       </div>
-    </details>}
+    </details></>}
     <details className={goal ? "mt-3 border-t border-line pt-3" : ""}>
       <summary className="cursor-pointer font-bold">My Kal report</summary>
       <dl className="mt-3 grid gap-2 text-sm">

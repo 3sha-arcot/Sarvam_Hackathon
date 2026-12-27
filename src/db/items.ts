@@ -18,7 +18,7 @@ export interface Data {
   proposal: Pick<Proposal, "kind" | "text" | "why" | "evidence" | "warnings" | "sample"> & { taskIs: string };
   artifact: { kind: "audio"; language: Lang; text: string; sample: boolean };
   translation: { text: string; warnings: string[]; back?: string };
-  preference: { lang?: Lang; uiLang?: Lang; audioLang?: Lang };
+  preference: { scenarios?: import("../core/progress.ts").SavedPlan[]; lang?: Lang; uiLang?: Lang; audioLang?: Lang };
   feedback: { about: string; words: string };
   /** A link the contact can answer on. The record's ID is the call's ID. */
   reply: { proposed?: string; language?: Lang; expires: string; repliedOn: string | null };

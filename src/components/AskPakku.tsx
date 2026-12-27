@@ -1,4 +1,5 @@
 "use client";
+import type { Timing } from "@/core/progress";
 import { useState } from "react";
 import type { AppState, Task } from "@/contracts/types";
 import { compare, delayWarning, margin, pakkuAnswer, type Topic } from "@/core/pakku";
@@ -94,12 +95,11 @@ function Playback({ lang, payload }: { lang: Lang; payload: object }) {
   </div>;
 }
 
-export function WhatIf({ steps, days, plan, date }: {
+export function WhatIf({ steps, days, plan, date, timing, update }: {
+  timing: Timing; update: (value: Timing) => void;
   steps: readonly Task[]; days: Record<string, string>; plan: Plan; date: (iso: string) => string;
 }) {
-  const [wait, delay] = useState(2);
-  const [choice, choose] = useState("");
-  const [reduction, save] = useState(1);
+  const { wait, choice, reduction } = timing;
   const options = steps.filter(t => Number(days[t.id]) > 0);
   const step = options.find(t => t.id === choice) ?? options[0];
   const limit = step ? Number(days[step.id]) : 0;
@@ -109,16 +109,16 @@ export function WhatIf({ steps, days, plan, date }: {
     <summary className="cursor-pointer font-bold">What if I change the timing?</summary>
     <div className="mt-3 grid gap-3">
       <label>Start delay in days · {wait}
-        <input type="range" min="0" max="30" className="block w-full" value={wait} onChange={e => delay(Number(e.target.value))} />
+        <input type="range" min="0" max="30" className="block w-full" value={wait} onChange={e => update({ ...timing, wait: Number(e.target.value) })} />
       </label>
       {step && <>
         <label>Shorten one step
-          <select className="field mt-1 w-full" value={step.id} onChange={e => choose(e.target.value)}>
+          <select className="field mt-1 w-full" value={step.id} onChange={e => update({ ...timing, choice: e.target.value })}>
             {options.map(t => <option key={t.id} value={t.id}>{t.title}</option>)}
           </select>
         </label>
         <label>Days saved · {saved} of {limit}
-          <input type="range" min="0" max={limit} className="block w-full" value={saved} onChange={e => save(Number(e.target.value))} />
+          <input type="range" min="0" max={limit} className="block w-full" value={saved} onChange={e => update({ ...timing, reduction: Number(e.target.value) })} />
         </label>
       </>}
       <dl aria-live="polite" className="divide-y divide-line">

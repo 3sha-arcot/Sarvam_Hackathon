@@ -1,9 +1,9 @@
 "use client";
-import { useEffect, useId, useState, type DragEvent, type SubmitEvent } from "react";
+import { useEffect, useId, useRef, useState, type DragEvent, type SubmitEvent } from "react";
 import Link from "next/link";
 import type { Candidate, JobView, Source } from "@/contracts/extras";
 import type { AppState } from "@/contracts/types";
-import { resolveDate } from "@/core/dates";
+import { addDays, resolveDate } from "@/core/dates";
 import { api, openBoard } from "./api";
 import { useAttempt, useJob, useLoaded, useWorkspace } from "./hooks";
 import { Icon, type IconName } from "./icons";
@@ -28,6 +28,11 @@ const KIND = {
   firm: "A clear promise", estimate: "An estimate", request: "A request", completed: "Already done?", unclear: "Not clear",
 };
 
+const SAMPLE_CHAT = [
+  "Electrician (sample): Wiring kal tak pakka kar dunga.",
+  "Carpenter (sample): Cabinet shayad kal tak ho jayega.",
+].join("\n");
+
 /** Put in a file or a chat, then check each thing it found. Nothing becomes a task by itself. */
 export function InboxView() {
   const { data: inbox, setData, problem: broken, load } = useLoaded<Inbox>("/api/intake/inbox");
@@ -45,6 +50,14 @@ export function InboxView() {
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once, when the page opens
   }, []);
 
+  const showReview = useRef(false);
+  useEffect(() => {
+    if (showReview.current) {
+      showReview.current = false;
+      document.getElementById("found")?.focus();
+    }
+  }, [inbox]);
+
   const pending = inbox?.candidates.filter((c) => c.state === "pending") ?? [];
   const going = !!job && job.waitMs > 0;
   return (
@@ -56,7 +69,11 @@ export function InboxView() {
           <p className="mt-3 text-soft">Add a photo, a PDF, a chat or a recording. You check every promise before it goes on your board.</p>
         </header>
         {inbox && board && <AddSource today={board.today} busy={!!busy || going} allowed={workspace?.features.document.state !== "off"} why={workspace?.features.document.why ?? null}
-          onText={(text, saidOn) => attempt("Reading it…", async () => setData(await api<Inbox>("/api/intake/many", { text, saidOn })))}
+          onText={(text, saidOn) => attempt("Reading it…", async () => {
+            const result = await api<Inbox>("/api/intake/many", { text, saidOn });
+            showReview.current = true;
+            setData(result);
+          })}
           onFile={(form) => attempt("Uploading…", async () => {
             const file = form.get("file") as File;
             if (given) URL.revokeObjectURL(given.url);
@@ -83,7 +100,7 @@ export function InboxView() {
 
         {pending.length > 0 && board && (
           <section aria-labelledby="found" className="flex flex-col gap-5">
-            <h2 id="found" className="title text-[clamp(1.9rem,3vw,2.6rem)]!">Check {pending.length === 1 ? "this one" : `these ${pending.length}`}</h2>
+            <h2 id="found" tabIndex={-1} className="title text-[clamp(1.9rem,3vw,2.6rem)]!">Check {pending.length === 1 ? "this one" : `these ${pending.length}`}</h2>
             {workspace?.features.document.state === "sample" && inbox!.sources.some((s) => s.hasFile) && (
               <p className="-mt-2 font-semibold">Sample: Sarvam didn’t read your file. These lines are made up.</p>
             )}
@@ -188,6 +205,17 @@ function AddSource({ today, busy, allowed, why, onText, onFile }: {
   }
   return (
     <form onSubmit={submit} className="flex flex-col gap-5">
+      <details className="rounded-sheet border border-line bg-paper px-4">
+        <summary className="cursor-pointer py-3 font-semibold">Try a sample WhatsApp chat</summary>
+        <div className="flex flex-col gap-3 pb-4">
+          <p className="text-sm text-soft">Fictional chat · Yesterday on your board · {longDate(addDays(today, -1))}</p>
+          {SAMPLE_CHAT.split("\n").map((line) => (
+            <blockquote key={line} className="border-l-2 border-foreground/30 pl-3">{line}</blockquote>
+          ))}
+          <p className="text-sm">Who promised today? Compare “kal” with “shayad kal”. You’ll review the results before anything goes on your board.</p>
+          <button type="button" className="button-line" disabled={busy} onClick={() => void onText(SAMPLE_CHAT, addDays(today, -1))}>Check sample chat</button>
+        </div>
+      </details>
       <fieldset>
         <legend className="mb-2 text-sm font-semibold">What do you have?</legend>
         <div className="grid grid-cols-2 gap-2.5">

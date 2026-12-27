@@ -6,7 +6,7 @@ import type { AppState } from "@/contracts/types";
 import { addDays } from "@/core/dates";
 import { api } from "./api";
 import { useAttempt } from "./hooks";
-import { forecast, pathTo, report, scenario, type RecoveryAdvice } from "@/core/recovery";
+import { pathTo, report, scenario, timeline, type RecoveryAdvice } from "@/core/recovery";
 import { htmlLanguage } from "./messages";
 import { useWords } from "./Locale";
 
@@ -52,7 +52,7 @@ export function Recovery({ state, audioLang, offers, open }: {
   const goal = active.find(t => t.id === selected) ?? active[0];
   const target = targets[goal?.id] ?? "";
   const { steps, problem } = pathTo(state.tasks, goal?.id);
-  const plan = forecast(state.today, target, steps, days);
+  const plan = timeline(state.today, target, steps, days);
   const request = scenario(state, steps, target, days);
   const counts = report(state);
   const format = new Intl.DateTimeFormat(htmlLanguage(lang), { timeZone: "Asia/Kolkata", calendar: "gregory", dateStyle: "medium" });
@@ -97,11 +97,41 @@ export function Recovery({ state, audioLang, offers, open }: {
               onChange={e => setTargets({ ...targets, [goal.id]: e.target.value })} />
           </label>
           <p>Starting {date(state.today)}, how many calendar days does each step need after the last one? Include waiting time. Use 0 for same day.</p>
-          {steps.map((t, i) => <label key={t.id} className="flex items-center justify-between gap-2">
-            <span>{i + 1}. <bdi className="break-words">{t.title}</bdi></span>
-            <input className="field w-20! shrink-0" type="number" min="0" max="365" step="1" placeholder="Days"
-              value={days[t.id] ?? ""} onChange={e => setDays({ ...days, [t.id]: e.target.value })} />
-          </label>)}
+          {plan && <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line pt-3">
+            <h3 className="font-bold">Project timeline</h3>
+            <span className="border-s-2 border-dashed border-thread-ink ps-2 text-xs font-semibold text-thread-ink">Target {date(target)}</span>
+          </div>}
+          {steps.map((t, i) => {
+            const bar = plan?.bars[i];
+            const duration = Number(days[t.id]);
+            const update = (value: string) => setDays(old => ({ ...old, [t.id]: value }));
+            return <div key={t.id} className="min-w-0">
+              <div className="flex flex-wrap items-center justify-between gap-1">
+                <label className="min-w-0 flex-1 basis-24 break-words font-semibold" htmlFor={`duration-${t.id}`}>
+                  {i + 1}. <bdi>{t.title}</bdi>
+                </label>
+                <div className="flex items-center gap-1">
+                  <button className="button-quiet min-h-11 w-10 px-0!" aria-label={`Shorten ${t.title} by one day`}
+                    disabled={!bar || duration <= 0} onClick={() => update(String(duration - 1))}>−</button>
+                  <input id={`duration-${t.id}`} className="field w-17! px-1! text-center" type="number" min="0" max="365" step="1" placeholder="Days"
+                    value={days[t.id] ?? ""} onChange={e => update(e.target.value)} />
+                  <button className="button-quiet min-h-11 w-10 px-0!" aria-label={`Extend ${t.title} by one day`}
+                    disabled={!bar || duration >= 365} onClick={() => update(String(duration + 1))}>+</button>
+                </div>
+              </div>
+              {plan && bar && <>
+                <div className="relative mx-1 my-2 h-2 rounded-full bg-line" aria-hidden="true">
+                  <div className={bar.duration ? "absolute h-2 rounded-full bg-foreground" : "absolute size-2.5 -translate-x-1/2 rotate-45 bg-foreground"}
+                    style={{ left: `${100 * bar.start / plan.span}%`, ...(bar.duration && { width: `${100 * bar.duration / plan.span}%` }) }} />
+                  <div className="absolute -top-1 h-4 border-s-2 border-dashed border-thread-ink" style={{ left: `${100 * plan.deadline / plan.span}%` }} />
+                </div>
+                <div className="flex flex-wrap justify-between gap-1 text-xs text-soft">
+                  <span>{bar.duration ? `${date(bar.from)} → ${date(bar.until)}` : `Milestone · ${date(bar.from)}`}</span>
+                  {bar.until > target && <strong>Past target</strong>}
+                </div>
+              </>}
+            </div>;
+          })}
           <div aria-live="polite" className="border-t border-line pt-3">
             {plan ? <>
               <p className="text-lg font-bold">{plan.slack < 0 ? "At risk" : plan.slack === 0 ? "Just in time" : "On track"} · {date(plan.finish)}</p>

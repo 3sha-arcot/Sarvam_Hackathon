@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 import { KITCHEN, OTHERS } from "../components/fixtures";
-import { forecast, pathTo, report } from "./recovery";
+import { forecast, pathTo, report, timeline } from "./recovery";
 
 const board = KITCHEN.you;
 const chain = pathTo(board.tasks, "cabinets").steps;
@@ -33,4 +33,19 @@ test("repeating the same deadline is not a reschedule", () => {
   const p = board.promises[0];
   expect(report({ ...board, promises: [p, p] }).rescheduled).toBe(0);
   expect(report({ ...board, promises: [p, { ...p, due: "2027-01-05" }] }).rescheduled).toBe(1);
+});
+
+test("a milestone takes no time and changing wiring moves the cabinets", () => {
+  const original = timeline(board.today, "2027-01-01", chain, days)!;
+  expect(original).toMatchObject({ deadline: 2, span: 3, finish: "2027-01-02" });
+  expect(original.bars.map(b => [b.start, b.duration])).toEqual([[0, 0], [0, 1], [1, 2]]);
+  const later = timeline(board.today, "2027-01-01", chain, { ...days, wiring: "2" })!;
+  expect(later.bars[2]).toMatchObject({ from: "2027-01-01", until: "2027-01-03" });
+  expect(board.tasks[0].due).toBeNull();
+});
+
+test("no guessed bars for unknown time and no division by zero on same-day work", () => {
+  expect(timeline(board.today, board.today, chain, {})).toBeNull();
+  expect(timeline(board.today, board.today, chain, { cabinets: "0", wiring: "0", switches: "0" }))
+    .toMatchObject({ span: 1, deadline: 0, finish: board.today });
 });

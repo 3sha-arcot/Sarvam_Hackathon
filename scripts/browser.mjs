@@ -384,6 +384,17 @@ const JOURNEYS = {
     await press(page, "Yes, that’s me");
     await page.getByLabel("Asli kal: aap").waitFor();
     await shot(page, "asli-kal-aap");
+    const project = page.getByRole("region", { name: "Project recovery" });
+    await project.getByText("Can I still meet my deadline?").click();
+    await project.getByLabel("Target date").fill("2027-01-01");
+    const durations = project.getByRole("spinbutton");
+    for (const [i, days] of ["0", "1", "2"].entries()) await durations.nth(i).fill(days);
+    await project.getByText("31 Dec 2026 → 2 Jan 2027").waitFor();
+    await project.getByRole("button", { name: /Extend Wiring/i }).click();
+    await project.getByText("1 Jan 2027 → 3 Jan 2027").waitFor();
+    await project.getByText("Project timeline").evaluate(el => el.scrollIntoView({ block: "center" }));
+    await shot(page, "timeline");
+    await project.getByText("Can I still meet my deadline?").click();
     await page.getByRole("checkbox", { name: /Show only what needs a look/ }).waitFor();
     await inspect(page, "The board, waiting for you");
 

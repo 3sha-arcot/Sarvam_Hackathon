@@ -65,3 +65,18 @@ export function scenario(state: AppState, steps: readonly Task[], target: string
     steps: steps.map(t => ({ id: t.id, days: days[t.id], due: t.due, action: state.plan[t.id] })),
   };
 }
+
+/** The board uses elapsed days. A zero-day decision is a milestone. */
+export function timeline(today: string, target: string, steps: readonly Task[], days: Record<string, string>) {
+  const plan = forecast(today, target, steps, days);
+  if (!plan) return null;
+  let elapsed = 0;
+  const bars = steps.map(task => {
+    const start = elapsed;
+    const duration = Number(days[task.id]);
+    elapsed += duration;
+    return { task, start, duration, from: addDays(today, start), until: addDays(today, elapsed) };
+  });
+  const deadline = elapsed + plan.slack;
+  return { ...plan, bars, deadline, span: Math.max(1, deadline, elapsed) };
+}

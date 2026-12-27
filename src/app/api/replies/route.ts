@@ -11,6 +11,6 @@ export const GET = (req: NextRequest) => answer(async () => listReplies((await g
 export const POST = (req: NextRequest) => answer(async () => {
   const { id, ip } = await getVisitor(req);
   requireReplies();
-  const { taskId } = z.object({ taskId: z.uuid() }).parse(await req.json());
-  return makeLink(id, taskId, ip, req.nextUrl.origin);
+  const { taskId, proposed } = z.object({ taskId: z.uuid(), proposed: z.iso.date().optional() }).parse(await req.json());
+  return makeLink(id, taskId, ip, req.nextUrl.origin, proposed);
 });

@@ -30,9 +30,9 @@ async function owner(...titles: string[]) {
   return {
     id, state,
     list: async () => (await (await replies.GET(req("replies"))).json()) as Replies,
-    link: async (title: string) => {
+    link: async (title: string, proposed?: string) => {
       const taskId = (await state()).tasks.find((t) => t.title === title)!.id;
-      const res = await replies.POST(req("replies", { taskId }));
+      const res = await replies.POST(req("replies", { taskId, proposed }));
       return { status: res.status, ...((await res.json()) as ReplyLink) };
     },
     confirm: async (callId: string, body: unknown) =>
@@ -149,4 +149,28 @@ test("a made-up or changed link leads nowhere, and nothing is there while it's o
   vi.stubEnv("REPLY_LINKS", "");
   expect((await look(token)).status).toBe(503);
   expect((await me.list()).enabled).toBe(false);
+});
+
+test.each(["2026-12-23", "2026-12-25"])("a chosen date %s needs owner confirmation", async date => {
+  const me = await owner("Shelf");
+  expect((await me.link("Shelf", "2026-12-20")).status).toBe(400);
+  const link = await me.link("Shelf", "2026-12-23");
+  expect(link.message).toContain("2026-12-23");
+  const token = tokenOf(link.url);
+  expect((await look(token)).offer?.day).toBe("2026-12-23");
+  expect((await me.link("Shelf", "2026-12-26")).status).toBe(409);
+  expect(await answerWith(token, { date: "2027-06-01" })).toBe(400);
+  expect(await answerWith(token, { date })).toBe(200);
+  expect((await me.state()).tasks[0].due).toBeNull();
+  const { result } = (await me.list()).waiting[0];
+  expect(result.understanding).toMatchObject({ reply: "firm", quote: date });
+  expect((await me.confirm(result.callId, result.understanding)).status).toBe(200);
+  expect((await me.state()).tasks[0].due).toBe(date);
+});
+test("a plain link rejects structured dates and keeps opt out available", async () => {
+  const me = await owner("Shelf");
+  const token = tokenOf((await me.link("Shelf")).url);
+  expect(await answerWith(token, { date: "2026-12-23" })).toBe(400);
+  expect(await answerWith(token, { stop: true })).toBe(200);
+  expect((await look(token)).state).toBe("stopped");
 });

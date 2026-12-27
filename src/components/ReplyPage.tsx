@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState, type SubmitEvent } from "react";
 import type { ReplyPageView } from "@/core/reply-types";
+import { addDays } from "@/core/dates";
 import { toLang } from "@/core/languages";
 import { htmlLanguage } from "./messages";
 import { labels } from "@/voice/labels";
@@ -24,6 +25,7 @@ export function ReplyPage({ token }: { token: string }) {
   const [view, setView] = useState<ReplyPageView | null>(null);
   const [gone, setGone] = useState("");
   const [text, setText] = useState("");
+  const [alternative, pick] = useState("");
   const [note, setNote] = useState("");
   const [recording, setRecording] = useState(false);
   const [stopping, setStopping] = useState(false);
@@ -49,6 +51,18 @@ export function ReplyPage({ token }: { token: string }) {
           {view.state !== "open" ? <p role="status" className="sheet torn px-4 pt-5 pb-4 text-lg font-bold"><Both hi={DONE[view.state][0]} en={DONE[view.state][1]} /></p> : (
             <form onSubmit={submit} className="flex flex-col gap-4">
               <p dir="auto" lang={htmlLanguage(language)} className="sheet torn px-4 pt-5 pb-4 text-xl leading-snug font-bold">{view.question}</p>
+              {view.offer && <fieldset disabled={!!busy || recording || !!text.trim()} className="grid min-w-0 gap-3 rounded-control border border-line p-3">
+                <legend className="font-semibold">Proposed · सुझाई तारीख़</legend>
+                {view.offer.day >= view.offer.today && <button type="button" className="button"
+                  onClick={() => void send({ date: view.offer!.day })}>हाँ · Agree to {view.offer.day}</button>}
+                <label>Another date · दूसरी तारीख़
+                  <input type="date" min={view.offer.today} max={addDays(view.offer.today, 60)} value={alternative}
+                    onChange={e => pick(e.target.value)} className="field mt-1 w-full" />
+                </label>
+                <button type="button" className="button-line" disabled={!alternative}
+                  onClick={() => void send({ date: alternative })}>तारीख़ भेजें · Offer {alternative || "another date"}</button>
+                <p className="text-sm text-soft">These buttons send your date. To decline or explain, write or speak below.</p>
+              </fieldset>}
               <label className="text-sm font-semibold" htmlFor="answer"><span lang={htmlLanguage(language)}>{language === "hi-IN" ? "आपका जवाब" : labels[language].type}</span> · Your answer</label>
               <textarea id="answer" dir="auto" rows={3} maxLength={500} required value={text} onChange={(e) => setText(e.target.value)}
                 placeholder={language === "hi-IN" ? "Jaise: parso tak ho jayega" : labels[language].type} className="field -mt-2.5" />

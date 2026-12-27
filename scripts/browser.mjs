@@ -77,6 +77,34 @@ const moodOf = (page) => petOn(page).locator("[data-mood]").getAttribute("data-m
 const keptBy = (page) => page.evaluate(() => JSON.parse(localStorage.getItem("kal-pakka-pet") ?? "{}"));
 
 const JOURNEYS = {
+  async "a worker can counter a proposed date before the owner approves it"(visitor) {
+    const owner = await visitor();
+    await dayOfTheCabinets(owner);
+    const panel = owner.getByRole("region", { name: "Project recovery" });
+    await panel.getByText("Can I still meet my deadline?").click();
+    await panel.getByLabel("Target date").fill("2027-01-03");
+    await panel.getByRole("spinbutton").fill("2");
+    await panel.getByRole("button", { name: /Suggest 1 Jan 2027/ }).click();
+    assert.equal(await owner.getByLabel(/Suggest a finish date/).inputValue(), "2027-01-01");
+    await press(owner, "Make the message");
+    const message = await owner.getByRole("dialog").locator("p.sheet").innerText();
+    const link = message.match(/http\S+\/r\/\S+/)[0];
+    await press(owner, "Close");
+    const worker = await visitor({ viewport: { width: 360, height: 800 } });
+    await worker.goto(link, { waitUntil: "networkidle" });
+    await worker.getByRole("button", { name: /Agree to 2027-01-01/ }).waitFor();
+    await worker.getByLabel(/Another date/).fill("2027-01-02");
+    await inspect(worker, "Offer a different date");
+    await shot(worker, "counter");
+    await worker.getByRole("button", { name: /Offer 2027-01-02/ }).click();
+    await worker.getByText("Thank you, your answer is in.").waitFor();
+    await owner.getByRole("heading", { name: "They answered" }).waitFor({ timeout: 30000 });
+    const due = () => owner.evaluate(() => fetch("/api/state").then(r => r.json()).then(s => s.tasks[0].due));
+    assert.equal(await due(), null);
+    await press(owner, "Check it");
+    await press(owner, "Yes, that’s what they meant");
+    await owner.waitForFunction(() => fetch("/api/state").then(r => r.json()).then(s => s.tasks[0].due === "2027-01-02"));
+  },
   async "a deadline estimate never changes the promised date"(visitor) {
     const page = await visitor({ viewport: { width: 360, height: 800 } });
     await dayOfTheCabinets(page);

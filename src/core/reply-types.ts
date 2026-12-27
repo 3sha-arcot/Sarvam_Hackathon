@@ -19,6 +19,7 @@ export interface ReplyPageView {
   state: "open" | "sent" | "closed" | "expired" | "stopped";
   task: string;
   question: string;
+  offer?: { day: string; today: string };
   language: string;
   /** This board is a made-up story. */
   sample: boolean;

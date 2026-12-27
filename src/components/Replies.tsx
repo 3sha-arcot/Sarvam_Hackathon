@@ -3,6 +3,7 @@ import { QRCodeSVG } from "qrcode.react";
 import { useState } from "react";
 import type { AppState, CallResult, Task } from "@/contracts/types";
 import type { Replies, ReplyLink } from "@/core/reply-types";
+import { addDays } from "@/core/dates";
 import { LANGUAGES } from "@/core/languages";
 import type { Lang } from "@/contracts/extras";
 import { htmlLanguage } from "./messages";
@@ -66,8 +67,9 @@ export function Answered({ replies, onState, onDone }: { replies: Replies; onSta
 }
 
 /** Contacting someone needs your yes first. Then you send the message yourself, from any app. */
-export function LinkDialog({ task, again, onClose }: { task: Task; again: boolean; onClose: () => void }) {
+export function LinkDialog({ task, today, again, initial, onClose }: { initial?: string; today: string; task: Task; again: boolean; onClose: () => void }) {
   const [link, setLink] = useState<ReplyLink | null>(null);
+  const [proposed, propose] = useState(initial ?? "");
   const [copied, setCopied] = useState(false);
   const { busy, problem, attempt } = useAttempt();
   const { t } = useWords();
@@ -77,10 +79,15 @@ export function LinkDialog({ task, again, onClose }: { task: Task; again: boolea
         {!link ? (
           <>
             <p><T k={again ? "replyAgain" : "replyAsk"} /></p>
+            {!again && <label className="text-sm">Suggest a finish date (optional)
+              <input className="field mt-1 w-full" type="date" min={today} max={addDays(today, 60)}
+                value={proposed} disabled={!!busy} onChange={e => propose(e.target.value)} />
+              <span className="text-soft">They can agree or pick another date. You review their reply before the board changes.</span>
+            </label>}
             <div className="grid gap-2.5 min-[22rem]:grid-cols-2">
               <button className="button-line" onClick={onClose}><T k="replyNotNow" /></button>
               <button className="button" disabled={!!busy}
-                onClick={() => void attempt("…", async () => setLink(await api<ReplyLink>("/api/replies", { taskId: task.id })))}><T k="replyMake" /></button>
+                onClick={() => void attempt("…", async () => setLink(await api<ReplyLink>("/api/replies", { taskId: task.id, proposed: proposed || undefined })))}><T k="replyMake" /></button>
             </div>
           </>
         ) : (

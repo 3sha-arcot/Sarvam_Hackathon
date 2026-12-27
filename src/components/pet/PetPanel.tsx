@@ -7,7 +7,7 @@ import { Creature, PAPERS, STRIPS, WEARS } from "./Creature";
 import { say, VOICES } from "./lines";
 import { HOUR, leftWords, MIN, type Item } from "./mood";
 import { CROWN_AT, save, SIZES, type Saved } from "./store";
-import { readWhen } from "./when";
+import { clock, readWhen } from "./when";
 import s from "./pet.module.css";
 
 export type View = "home" | "dress" | "keys";
@@ -47,14 +47,6 @@ const Small = ({ icon, label, onClick, className = "" }: { icon: "arrow" | "sett
   <button type="button" aria-label={label} title={label} onClick={onClick} className={`grid size-11 shrink-0 cursor-pointer place-items-center rounded-control text-soft hover:bg-foreground/8 hover:text-foreground ${className}`}><Icon name={icon} /></button>
 );
 
-/** "today at 9:20 pm" */
-function clock(due: number, now: number, lang: string): string {
-  const midnight = (t: number) => new Date(t).setHours(0, 0, 0, 0);
-  const days = Math.round((midnight(due) - midnight(now)) / (24 * HOUR));
-  const time = new Intl.DateTimeFormat(lang, { hour: "numeric", minute: "2-digit" }).format(due);
-  const day = days < 2 ? new Intl.RelativeTimeFormat(lang, { numeric: "auto" }).format(days, "day") : new Intl.DateTimeFormat(lang, { weekday: "short", day: "numeric", month: "short" }).format(due);
-  return `${day}, ${time}`;
-}
 /** What a date and time field wants: local time without a zone. */
 const forField = (time: number) => new Date(time - new Date(time).getTimezoneOffset() * MIN).toISOString().slice(0, 16);
 

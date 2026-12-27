@@ -3,6 +3,7 @@ import { briefFacts, briefText } from "@/core/brief";
 import { accounts, savedBoard, type Account } from "@/db/accounts";
 import { indianToday } from "@/db/clock";
 import { upToDate } from "@/db/session";
+import { SNOOZES } from "@/core/pet-copy";
 import { getSnapshot, getState } from "@/db/state";
 import { say } from "./telegram";
 
@@ -21,7 +22,11 @@ async function ring(account: Account, now: Date): Promise<number> {
     for (const r of account.pet?.reminders ?? []) {
       const key = `r:${r.id}:${r.due}`;
       if (r.due > now.getTime() || now.getTime() - r.due > LATE || sent.has(key)) continue;
-      await say(chat, `⏰ ${r.text}`, [[["Ho gaya ✅", `rang:${r.id}`], ["10 min aur", `later:${r.id}`]]]);
+      const saved = r.taskId ? await savedBoard(account) : null;
+      const task = saved && (await getSnapshot(saved)).tasks.find((t) => t.id === r.taskId);
+      if (!task || task.status === "open") { // you may have answered it already
+        await say(chat, `⏰ ${r.text}`, [[task ? ["Answer it", `answer:${task.id}`] : ["Ho gaya ✅", `rang:${r.id}`], (r.snoozes ?? 0) < SNOOZES ? ["10 min aur", `later:${r.id}`] : ["Rehne do", `drop:${r.id}`]]]);
+      }
       sent.add(key);
     }
 

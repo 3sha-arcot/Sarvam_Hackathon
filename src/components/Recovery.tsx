@@ -7,7 +7,8 @@ import type { Lang } from "@/contracts/extras";
 import type { AppState } from "@/contracts/types";
 import { addDays } from "@/core/dates";
 import { api } from "./api";
-import { useAttempt } from "./hooks";
+import { useAttempt, useLoaded } from "./hooks";
+import { usualSlip } from "@/core/slip";
 import { pathTo, report, scenario, timeline, type RecoveryAdvice } from "@/core/recovery";
 import { htmlLanguage } from "./messages";
 import { useWords } from "./Locale";
@@ -42,6 +43,15 @@ function Advice({ request, titles, slack }: { slack: number; request: ReturnType
   </div>;
 }
 
+/** How long people wait for you, from your own answers. */
+function YourWait() {
+  const { data } = useLoaded<{ wait: { days: number; answers: number } | null }>("/api/state/waits");
+  if (!data?.wait) return null;
+  const { days, answers } = data.wait;
+  return <p className="mt-3 text-sm"><strong>{days ? `People usually wait ${days} ${days === 1 ? "day" : "days"} for your answer.` : "You usually answer the same day."}</strong>
+    {" "}<span className="text-soft">From your last {answers} answers. Only you see this.</span></p>;
+}
+
 export function Recovery({ state, audioLang, offers, open }: {
   state: AppState; audioLang: Lang; open: (id: string) => void;
   offers?: { sent: string[]; propose: (id: string, day: string) => void };
@@ -59,6 +69,9 @@ export function Recovery({ state, audioLang, offers, open }: {
   const plan = timeline(state.today, target, steps, days);
   const request = scenario(state, steps, target, days);
   const counts = report(state);
+  const slip = usualSlip(state), end = steps.at(-1);
+  const [padded, setPadded] = useState<Record<string, boolean>>({});
+  const [reportOpen, setReportOpen] = useState(false);
   const format = new Intl.DateTimeFormat(htmlLanguage(lang), { timeZone: "Asia/Kolkata", calendar: "gregory", dateStyle: "medium" });
   const date = (iso: string) => format.format(new Date(iso + "T00:00:00Z"));
   const first = steps[0];
@@ -142,6 +155,14 @@ export function Recovery({ state, audioLang, offers, open }: {
               <p className="text-lg font-bold">{plan.slack < 0 ? "At risk" : plan.slack === 0 ? "Just in time" : "On track"} · {date(plan.finish)}</p>
               <p>{plan.slack < 0 ? `Save ${-plan.slack} ${plan.slack === -1 ? "day" : "days"} or move the target.` : `Start by ${date(plan.latestStart)}.`}</p>
               <p>Start two days later and finish {date(plan.delayed)}.</p>
+              {slip && slip.days > 0 && end && <div className="my-2 rounded-control bg-paper p-3">
+                <p>Your last {slip.tasks} finished tasks usually moved {slip.days} {slip.days === 1 ? "day" : "days"}.</p>
+                {padded[goal.id] ? <p role="status" className="font-semibold">Added to <bdi>{end.title}</bdi>. No promise changed.</p>
+                  : Number(days[end.id]) + slip.days <= 365 && <button className="link min-h-11 font-semibold" onClick={() => {
+                    setDays(old => ({ ...old, [end.id]: String(Number(old[end.id]) + slip.days) }));
+                    setPadded(old => ({ ...old, [goal.id]: true }));
+                  }}>Add {slip.days} {slip.days === 1 ? "day" : "days"} to this estimate</button>}
+              </div>}
               <button className="link min-h-11 text-start font-semibold" onClick={() => open(first.id)}>First step · <bdi>{first.question || first.title}</bdi></button>
               {proposed && offers && !offers.sent.includes(first.id) &&
                 <button className="button-line mb-2 w-full" onClick={() => offers.propose(first.id, proposed)}>
@@ -167,7 +188,7 @@ export function Recovery({ state, audioLang, offers, open }: {
         calculator.current.scrollIntoView({ block: "center" });
       }
     }} />
-    <details className={goal ? "mt-3 border-t border-line pt-3" : ""}>
+    <details onToggle={e => setReportOpen(e.currentTarget.open)} className={goal ? "mt-3 border-t border-line pt-3" : ""}>
       <summary className="cursor-pointer font-bold">My Kal report</summary>
       <dl className="mt-3 grid gap-2 text-sm">
         {Object.entries({ "Promises marked kept": counts.kept, "Marked missed": counts.missed,
@@ -175,6 +196,7 @@ export function Recovery({ state, audioLang, offers, open }: {
           "Decisions waiting for you": counts.decisions }).map(([label, n]) =>
           <div className="flex justify-between gap-2" key={label}><dt>{label}</dt><dd className="font-bold tabular-nums">{n}</dd></div>)}
       </dl>
+      {reportOpen && <YourWait />}
       <Weekly state={state} />
     </details>
   </section>;

@@ -1,5 +1,6 @@
 // How the pet feels, and when it speaks up. Plain code decides both, from the time that is left.
 import type { AppState } from "@/contracts/types";
+import { SNOOZES } from "@/core/pet-copy";
 
 export type Mood = "asleep" | "sleepy" | "happy" | "alert" | "nervous" | "panic" | "late" | "party" | "loved" | "dizzy" | "hanging";
 
@@ -7,9 +8,13 @@ export type Mood = "asleep" | "sleepy" | "happy" | "alert" | "nervous" | "panic"
 export interface Item {
   key: string; kind: "reminder" | "promise";
   title: string; who: string | null; words: string | null;
-  from: number; due: number; taskId?: string;
+  from: number; due: number; taskId?: string; snoozes?: number;
 }
-export interface Reminder { id: string; text: string; from: number; due: number }
+/** `taskId` is set when it's about a question only you can answer. */
+export interface Reminder { id: string; text: string; from: number; due: number; taskId?: string; snoozes?: number }
+/** Ten more minutes, twice. After that it's a choice, not another ring. */
+export const canSnooze = (r: Pick<Reminder, "snoozes">) => (r.snoozes ?? 0) < SNOOZES;
+export const snoozed = (r: Reminder, now: number): Reminder => ({ ...r, from: now, due: now + 10 * MIN, snoozes: (r.snoozes ?? 0) + 1 });
 
 export const MIN = 60_000, HOUR = 60 * MIN, DAY = 24 * HOUR;
 const INDIA = 5.5 * HOUR, EVENING = 18 * HOUR, MORNING = 9 * HOUR;
@@ -31,7 +36,7 @@ export function promisesOn(state: AppState | null, now: number): Item[] {
   });
 }
 export const remindersAsItems = (list: Reminder[]): Item[] =>
-  list.map((r) => ({ key: r.id, kind: "reminder", title: r.text, who: null, words: null, from: r.from, due: r.due }));
+  list.map((r) => ({ key: r.id, kind: "reminder", title: r.text, who: null, words: null, from: r.from, due: r.due, ...(r.taskId && { taskId: r.taskId }), ...(r.snoozes && { snoozes: r.snoozes }) }));
 
 /** The most urgent one first. */
 export const byTime = (items: Item[]) => items.toSorted((a, b) => a.due - b.due);

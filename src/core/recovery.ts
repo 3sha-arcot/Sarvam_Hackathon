@@ -20,6 +20,17 @@ export function pathTo(tasks: Task[], id: string) {
   return { problem: null, steps } as const;
 }
 
+/** How much of a chain is finished. Only real steps count. `pathTo` leaves the finished ones out. */
+export function progressOf(tasks: Task[], id: string): { done: number; all: number } {
+  const seen = new Set<string>();
+  let done = 0;
+  for (let t = tasks.find(x => x.id === id); t && !seen.has(t.id); t = tasks.find(x => x.id === t!.blockedBy)) {
+    seen.add(t.id);
+    if (t.status === "done") done++;
+  }
+  return { done, all: seen.size };
+}
+
 export function forecast(today: string, target: string, steps: readonly Task[], days: Record<string, string>) {
   if (!steps.length || !/^\d{4}-\d\d-\d\d$/.test(target) || !Number.isFinite(Date.parse(target)) ||
       addDays(target, 0) !== target || target < today) return null;

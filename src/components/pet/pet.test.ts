@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 import type { AppState, Task } from "@/contracts/types";
-import { bedAfter, byTime, DAY, HOUR, indianDayStart, isNight, leftWords, MIN, moodFor, popsPassed, promisesOn, restFor, type Item } from "./mood";
+import { bedAfter, byTime, canSnooze, DAY, HOUR, indianDayStart, isNight, leftWords, MIN, moodFor, popsPassed, promisesOn, remindersAsItems, restFor, snoozed, type Item, type Reminder } from "./mood";
 import { fill, say, VOICES } from "./lines";
 import { readWhen } from "./when";
 
@@ -32,6 +32,14 @@ describe("when it speaks up", () => {
     const due = indianDayStart(NOON) + 18 * HOUR, promise: Item = { ...item, kind: "promise", due };
     expect([8, 10, 17, 19, 90].map((h) => popsPassed(promise, indianDayStart(NOON) + h * HOUR))).toEqual([0, 1, 1, 2, 2]);
   });
+});
+
+test("ten more minutes twice, and a third is never offered", () => {
+  const first: Reminder = { id: "a", text: "Tank", from: 0, due: MIN, taskId: "t" };
+  const twice = snoozed(snoozed(first, 2 * MIN), 20 * MIN);
+  expect([first, snoozed(first, 2 * MIN), twice].map(canSnooze)).toEqual([true, true, false]);
+  expect(twice).toEqual({ ...first, from: 20 * MIN, due: 30 * MIN, snoozes: 2 });
+  expect(remindersAsItems([twice]).map(canSnooze)).toEqual([false]);
 });
 
 describe("promises on the board", () => {

@@ -29,11 +29,21 @@ Put your `SARVAM_API_KEY` in `.env.local`, then run any of these with `node --co
 | `evals/alone.ts` | Prism against `sarvam-105b` alone, on the 12 replies above and 72 in `replies-more.jsonl` |
 | `evals/edges.ts` | "Not Friday but Monday", work that's already done, other numerals, and orders to the AI |
 | `evals/memory.ts` | Finding what was said, by words or by meaning. Add `live` for meaning. Without it, it's free |
+| `evals/options.ts` | "Do raaste": two answers when you have a choice, and none when only you can know |
+| `evals/parts.ts` | "Ek ek karke": does a long question split into its real parts, and a single one stay whole? |
 | `evals/blockers.ts` | Finding the blocker first against calling everyone who is late. Free, no model runs |
 
 Except where it says free, they use real credits, even with `SARVAM_FAKE=1`, but very little. Leave a minute between runs, because Sarvam allows 60 chat requests a minute.
 
-`days.ts` and `chains.ts` have 12 examples to tune on and 20 to report, and `drafts.ts` has 30 and 18. Add `report` at the end to score the held-back ones. **Never change a prompt because of something you saw in those**, or the score stops meaning anything.
+`days.ts` and `chains.ts` have 12 examples to tune on and 20 to report, `drafts.ts` has 30 and 18, and `options.ts` has 20 and 10. Add `report` at the end to score the held-back ones. **Never change a prompt because of something you saw in those**, or the score stops meaning anything.
+
+## Results on Dec 27
+
+With a real key, on code that wasn't committed yet. Claude wrote every question, so this shows that it works and not how well it does with real people.
+
+**Do raaste** (`options.ts`). On the 20 we tuned on: two answers for 10 of 10 choices, and none for 10 of 10 facts. On the 10 held back: 5 of 5 and 5 of 5. The first prompt suggested nothing for any of the 10 choices, so we rewrote it and added checks in code.
+
+**Ek ek karke** (`parts.ts`). 10 of 10 long questions split into the right number of parts, and 5 of 5 single questions stayed whole. It was 4 of 5 at first: "लाल और सफ़ेद में से कौन सा रंग चाहिए?" was cut after "लाल". We added a rule in code for it and ran the same 15 again. None were held back.
 
 ## Results on Dec 26
 

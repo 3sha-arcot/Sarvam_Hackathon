@@ -92,11 +92,15 @@ const JOURNEYS = {
     await press(owner, "Close");
     const worker = await visitor({ viewport: { width: 360, height: 800 } });
     await worker.goto(link, { waitUntil: "networkidle" });
-    await worker.getByRole("button", { name: /Agree to 2027-01-01/ }).waitFor();
-    await worker.getByLabel(/Another date/).fill("2027-01-02");
+    await worker.getByText("They asked if Friday 1 January is possible.").waitFor();
+    assert.equal(await worker.getByRole("button", { name: /Send my promise/ }).count(), 0); // nothing is chosen for them
+    await worker.getByRole("button", { name: /2 Jan/ }).click();
+    await worker.getByText("My promise: this will be done by Saturday 2 January.").waitFor();
+    await worker.getByRole("radio", { name: /I need an answer from you/ }).check();
+    await worker.getByLabel(/What do you need/).fill("Handle kaunsa lagana hai?");
     await inspect(worker, "Offer a different date");
     await shot(worker, "counter");
-    await worker.getByRole("button", { name: /Offer 2027-01-02/ }).click();
+    await worker.getByRole("button", { name: /Send my promise/ }).click();
     await worker.getByText("Thank you, your answer is in.").waitFor();
     await owner.getByRole("heading", { name: "They answered" }).waitFor({ timeout: 30000 });
     const due = () => owner.evaluate(() => fetch("/api/state").then(r => r.json()).then(s => s.tasks[0].due));
@@ -104,6 +108,16 @@ const JOURNEYS = {
     await press(owner, "Check it");
     await press(owner, "Yes, that’s what they meant");
     await owner.waitForFunction(() => fetch("/api/state").then(r => r.json()).then(s => s.tasks[0].due === "2027-01-02"));
+    await owner.getByRole("dialog").getByRole("button", { name: /Back/ }).click();
+    await owner.getByText("They gave a day, but something may be in the way.").waitFor();
+    await shot(owner, "still-needs");
+    await press(owner, "Add it to my board");
+    await inspect(owner, "Adding what they still need");
+    assert.equal(await owner.getByLabel("What do they need to know from you?").inputValue(), "Handle kaunsa lagana hai?");
+    await owner.getByRole("dialog").getByRole("button", { name: "Add it to my board" }).click();
+    await owner.getByLabel("Asli kal: aap").getByText("Handle kaunsa lagana hai?").waitFor(); // days before the promise, not after it
+    const board = await owner.evaluate(() => fetch("/api/state").then(r => r.json()));
+    assert.ok(board.today < "2027-01-02" && board.tasks[0].due === "2027-01-02" && board.tasks[0].blockedBy);
   },
   async "a deadline estimate never changes the promised date"(visitor) {
     const page = await visitor({ viewport: { width: 360, height: 800 } });
@@ -448,6 +462,204 @@ const JOURNEYS = {
     await page.getByRole("dialog").waitFor({ state: "hidden" });
   },
 
+  ...Object.fromEntries([["a computer", { width: 1360, height: 900 }], ["a phone", { width: 360, height: 780 }]].map(([where, viewport]) => [
+    `putting off your own answer gets you help, on ${where}`, async (visitor) => {
+      const page = await visitor({ viewport });
+      await dayOfTheCabinets(page);
+      await talk(page, "Call the carpenter", ["Wiring hi nahi hui, main kaise lagaun?", "Electrician ke paas."]);
+      await press(page, "Yes, ask the electrician");
+      await talk(page, "Call the electrician", ["Switch kahan lagane hain, kisi ne bataya hi nahi.", "Customer ke paas hi."]);
+      await press(page, "Yes, that’s me");
+      const you = page.getByLabel("Asli kal: aap"), box = page.getByPlaceholder("Fridge ke paas, do switch");
+      await box.fill("Mera apna jawab");
+      await you.getByRole("button", { name: "Abhi nahi" }).click();
+      const help = page.getByRole("region", { name: "Kya rok raha hai?" });
+      await inspect(page, `What is in the way, on ${where}`);
+
+      await help.getByRole("button", { name: "Sawaal samajh nahi aaya" }).click();
+      await help.getByText("Customer ke paas hi.").waitFor({ timeout: 20_000 }); // the first look compiles this route
+
+      await help.getByRole("button", { name: "Decide nahi ho raha" }).click();
+      await help.getByText("Sample suggestions").waitFor();
+      await help.getByRole("button", { name: "Counter ke upar" }).click();
+      assert.equal(await box.inputValue(), "Counter ke upar");
+      await sees(page, "Sample draft, not your words");
+      await shot(page, `stuck-decide-${viewport.width}`);
+      await press(page, "Put my own words back");
+      assert.equal(await box.inputValue(), "Mera apna jawab");
+
+      await page.clock.install();
+      await help.getByRole("button", { name: "Kuch dekhna padega" }).click();
+      await help.getByRole("button", { name: "Bas do minute" }).click();
+      await page.reload(); // the two minutes go on
+      await help.getByRole("timer").waitFor();
+      await page.clock.runFor(121_000);
+      await help.getByText("Do minute ho gaye").waitFor();
+      await help.getByRole("button", { name: "Baad mein" }).click();
+
+      await help.getByRole("button", { name: "khaane ke baad" }).click();
+      const time = help.getByLabel("At what time?");
+      await time.fill("baad mein kabhi");
+      await time.press("Enter"); // no time, so it asks. It must not send the answer either
+      await help.getByRole("alert").filter({ hasText: "Type a time" }).waitFor();
+      await time.fill("1 ghanta");
+      await inspect(page, `Picking your own time, on ${where}`);
+      await help.getByRole("button", { name: "Remind me then" }).click();
+      await help.getByText("Pakku will remind you").waitFor();
+      await shot(page, `stuck-time-${viewport.width}`);
+      const [kept] = (await keptBy(page)).reminders;
+      assert.match(kept.text, /^khaane ke baad, jawab: /);
+
+      await help.getByRole("button", { name: "Bas mann nahi hai" }).click();
+      await help.getByText("Sample suggestions").waitFor();
+      await shot(page, `stuck-mood-${viewport.width}`);
+      if (viewport.width > 900) {
+        await page.clock.runFor(61 * 60_000);
+        await page.getByRole("button", { name: "Jawab do" }).waitFor();
+        await shot(page, "stuck-rings");
+      }
+      await box.fill("Fridge ke paas");
+      await press(page, "Send my answer");
+      await you.waitFor({ state: "detached" });
+      await page.waitForFunction(() => JSON.parse(localStorage.getItem("kal-pakka-pet") ?? "{}").reminders?.length === 0); // answered, so it won't ring
+    },
+  ])),
+
+  async "old answers around New Year, one small question at a time, and what helped"(visitor) {
+    const page = await visitor({ viewport: { width: 1360, height: 900 } });
+    await dayOfTheCabinets(page);
+    // Two questions only you can answer. The first one holds up two tasks.
+    const post = (path, body) => page.evaluate(async ([p, b]) => {
+      const res = await fetch(p, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(b) });
+      if (!res.ok) throw new Error(await res.text());
+      return res.json();
+    }, [path, body]);
+    const by = (s, title) => s.tasks.find((t) => t.title === title);
+    let board = await page.evaluate(() => fetch("/api/state").then((r) => r.json()));
+    const cabinets = by(board, "Kitchen cabinets");
+    board = await post("/api/tasks/link", { forTaskId: cabinets.id, title: "Wiring", owner: "contact", contactName: "Electrician", question: null });
+    board = await post("/api/tasks/link", { forTaskId: by(board, "Wiring").id, title: "Switch", owner: "you", contactName: null, question: "Switch kahan, kitne, aur kaunsa colour?" });
+    board = await post("/api/tasks", { title: "Table", contactName: "Welder", words: "", saidOn: board.today, day: { word: null, inDays: null, dayOfMonth: null, tense: "unclear" }, due: null });
+    board = await post("/api/tasks/link", { forTaskId: by(board, "Table").id, title: "Size", owner: "you", contactName: null, question: "Table kitni badi?" });
+    const mine = by(board, "Switch");
+    await post("/api/scenarios", { action: "save", name: "Kitchen", goal: cabinets.id, target: "2027-01-10",
+      days: { [mine.id]: "1", [by(board, "Wiring").id]: "2", [cabinets.id]: "3" } });
+    await page.reload();
+
+    const card = page.getByRole("region", { name: "Purana saal, purane kal" });
+    await card.waitFor();
+    assert.deepEqual(await card.getByRole("link").allTextContents(), ["Switch kahan, kitne, aur kaunsa colour?", "Table kitni badi?"]);
+    await inspect(page, "Old answers around New Year");
+    await shot(page, "new-year");
+    await card.getByRole("button", { name: "Not now" }).click();
+    await page.reload();
+    const you = page.locator(`#task-${mine.id}`);
+    await you.getByRole("button", { name: "Abhi nahi" }).click();
+    assert.equal(await card.count(), 0); // closed stays closed
+
+    // Wednesday 30 December, and six days of work you guessed yourself.
+    await you.getByText("Kitchen cabinets: Tuesday 5 January").waitFor({ timeout: 20_000 });
+    await you.getByText("Thursday 7 January").waitFor();
+    await you.getByRole("button", { name: "Kuch dekhna padega" }).click();
+    await shot(page, "price");
+
+    await you.getByRole("button", { name: "Ek ek karke jawab do" }).click();
+    await you.getByLabel("Switch kahan?", { exact: true }).fill("Fridge ke paas");
+    await inspect(page, "One question at a time");
+    await shot(page, "one-by-one");
+    await you.getByLabel("Switch kahan?", { exact: true }).press("Enter"); // the next one. It must not send anything
+    await you.getByRole("button", { name: "Skip this one" }).click();
+    await you.getByLabel("kaunsa colour?", { exact: true }).fill("Safed");
+    await you.getByRole("button", { name: "Put it in my answer" }).click();
+    assert.equal(await you.getByPlaceholder("Fridge ke paas, do switch").inputValue(), "Switch kahan: Fridge ke paas. kaunsa colour: Safed.");
+    await you.getByRole("button", { name: "Send my answer" }).click();
+
+    const helped = page.getByRole("region", { name: "Kis se kaam bana?" });
+    await helped.waitFor();
+    assert.deepEqual(await helped.getByRole("button").allTextContents(), ["Do minute diye", "Bas kar diya"]);
+    await page.getByText("3 mein se 1 ho gaya").waitFor();
+    await inspect(page, "What helped");
+    await shot(page, "helped");
+    await helped.getByRole("button", { name: "Do minute diye" }).click();
+    await helped.waitFor({ state: "detached" });
+    await page.goto(`${HOME}/help`);
+    await page.getByText("Do minute diye · 1").waitFor();
+    await press(page, "Forget what helped me");
+    await sees(page, "Forgotten.");
+  },
+
+  async "your usual delay, how long people wait for you, and Pakku asks what's in the way"(visitor) {
+    const page = await visitor({ viewport: { width: 1360, height: 900 } });
+    await dayOfTheCabinets(page);
+    const link = (body) => page.evaluate(async (b) => {
+      const { tasks: [first] } = await fetch("/api/state").then((r) => r.json());
+      const res = await fetch("/api/tasks/link", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ forTaskId: first.id, owner: "you", contactName: null, ...b }) });
+      return (await res.json()).tasks.find((t) => t.title === b.title).id;
+    }, body);
+    const answer = (id, text) => page.evaluate(([i, t]) => fetch(`/api/tasks/${i}/answer`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ text: t }) }).then((r) => r.ok), [id, text]);
+    assert.ok(await answer(await link({ title: "Handle", question: "Handle kaunsa?" }), "Steel"));
+    assert.ok(await answer(await link({ title: "Rang", question: "Kaunsa rang?" }), "Safed"));
+    const mine = await link({ title: "Switch", question: "Switch kahan lagane hain?" });
+    await page.evaluate((taskId) => {
+      const now = Date.now(), pet = JSON.parse(localStorage.getItem("kal-pakka-pet") ?? "{}");
+      localStorage.setItem("kal-pakka-pet", JSON.stringify({ ...pet, met: true, sound: false, reminders: [{ id: "a", text: "jawab: Switch", from: now - 60_000, due: now - 1000, snoozes: 2, taskId }] }));
+    }, mine);
+    // Three finished jobs that each moved two days. Real ones need days of calls, so these are only put in what the page reads.
+    await page.route("**/api/state", async (route) => {
+      const res = await route.fetch(), s = await res.json();
+      for (const n of [1, 2, 3]) {
+        s.tasks.push({ ...s.tasks[0], id: `old-${n}`, title: `Old job ${n}`, status: "done", blockedBy: null, due: "2026-12-22" });
+        s.plan[`old-${n}`] = "nothing";
+        s.root[`old-${n}`] = null;
+        s.promises.push(...["2026-12-20", "2026-12-22"].map((due, i) => ({ id: `p-${n}-${i}`, taskId: `old-${n}`, words: "", saidOn: "2026-12-18", due, kept: null })));
+      }
+      await route.fulfill({ response: res, json: s });
+    });
+    await page.goto(`${HOME}/pet`); // from another page, so the question has to be remembered
+    await page.getByRole("button", { name: "Kya rok raha hai?" }).click();
+    await page.getByRole("region", { name: "Kya rok raha hai?" }).waitFor({ timeout: 20_000 });
+
+    const panel = page.getByRole("region", { name: "Project recovery" });
+    await panel.getByText("Can I still meet my deadline?").click();
+    await panel.getByLabel("Target date").fill("2027-01-10");
+    const days = panel.getByPlaceholder("Days");
+    for (const box of await days.all()) await box.fill("1");
+    await panel.getByText("Your last 3 finished tasks usually moved 2 days.").waitFor();
+    await panel.getByRole("button", { name: "Add 2 days to this estimate" }).click();
+    await panel.getByText("No promise changed.").waitFor();
+    assert.equal(await days.last().inputValue(), "3");
+    await panel.getByText("My Kal report").click();
+    await panel.getByText("You usually answer the same day.").waitFor({ timeout: 20_000 });
+    await inspect(page, "Your usual delay");
+    await panel.getByText("Your last 3 finished tasks").scrollIntoViewIfNeeded();
+    await shot(page, "slip");
+  },
+
+  async "a reminder can be put off twice, and then Pakku lets you choose"(visitor) {
+    const page = await visitor({ viewport: { width: 1360, height: 900 } });
+    await page.goto(`${HOME}/pet`);
+    await page.evaluate(() => {
+      const now = Date.now(), pet = JSON.parse(localStorage.getItem("kal-pakka-pet") ?? "{}");
+      localStorage.setItem("kal-pakka-pet", JSON.stringify({ ...pet, met: true, sound: false, reminders: [{ id: "a", text: "Dawai lena", from: now - 60_000, due: now - 1000, snoozes: 1 }] }));
+    });
+    await page.reload();
+    await press(page, "10 min aur");
+    await page.evaluate(() => {
+      const pet = JSON.parse(localStorage.getItem("kal-pakka-pet"));
+      const [ring] = pet.reminders; // ten minutes later
+      localStorage.setItem("kal-pakka-pet", JSON.stringify({ ...pet, said: {}, reminders: [{ ...ring, from: ring.from - 660_000, due: ring.due - 660_000 }] }));
+    });
+    await page.reload();
+    await page.getByRole("button", { name: "Rehne do" }).waitFor();
+    assert.equal(await page.getByRole("button", { name: "10 min aur" }).count(), 0);
+    await inspect(page, "No third snooze");
+    await shot(page, "no-third-snooze");
+    await press(page, "Rehne do");
+    assert.deepEqual((await keptBy(page)).reminders, []);
+    await press(page, "Galti se? Wapas karo");
+    assert.equal((await keptBy(page)).reminders[0].snoozes, 2);
+  },
+
   async "a chat becomes several tasks at once, on your own board"(visitor) {
     const page = await visitor();
     await page.goto(HOME);
@@ -512,6 +724,12 @@ const JOURNEYS = {
     await press(page, /^Jump to/);
     await press(page, "Yes, it’s done");
     await page.waitForFunction(() => fetch("/api/state").then((r) => r.json()).then((s) => s.tasks.some((t) => t.status === "done")));
+    const thanks = page.getByRole("region", { name: "Shukriya" }); // on its own day, so in time
+    await thanks.getByText(/Shukriya Carpenter ji/).waitFor();
+    await inspect(page, "Saying thank you");
+    await shot(page, "shukriya");
+    await press(page, "Not now");
+    await thanks.waitFor({ state: "detached" });
   },
 
   async "a slow server and a used-up feature both say so"(visitor) {

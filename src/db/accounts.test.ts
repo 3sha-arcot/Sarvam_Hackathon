@@ -102,6 +102,15 @@ test("with the board's cookie gone, a signed-in browser still finds its board", 
   expect((await me.state()).body.kind).toBe("own");
 });
 
+test("a reminder keeps the question it's about on another device", async () => {
+  const phone = browser(), laptop = browser();
+  await phone.signIn();
+  const reminder = { id: "a", text: "jawab", from: 1, due: 2, taskId: "5e0a4e1c-6f0f-4d0e-9a53-0b7f3a1c2d11" };
+  expect((await phone.savePet(0, pet({ at: 2, reminders: [reminder] }))).saved).toBe(true);
+  await laptop.signIn();
+  expect((await laptop.me()).user?.pet?.reminders).toEqual([reminder]);
+});
+
 test("signing out forgets you, and deleting the account removes the board", async () => {
   const me = browser();
   await me.signIn();

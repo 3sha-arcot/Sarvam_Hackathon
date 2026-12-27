@@ -3,7 +3,7 @@ import type { CallResult, Task, Understanding } from "@/contracts/types";
 import { asksToStop, CALL_WORDS } from "@/core/call-words";
 import { addDays, resolveDate } from "@/core/dates";
 import { toLang } from "@/core/languages";
-import type { Replies, ReplyLink, ReplyPageView } from "@/core/reply-types";
+import type { Need, Needs, Replies, ReplyLink, ReplyPageView } from "@/core/reply-types";
 import { NO_DAY } from "@/understand/day";
 import { SAID_NOTHING, understand } from "@/understand/understand";
 import { isLive } from "@/voice/sarvam";
@@ -63,11 +63,14 @@ export async function makeLink(sessionId: string, taskId: string, ip: string, si
     await commit(sessionId, [], [add("reply", data, { id: callId, key: callId, taskId, state: "sent" })]);
     record = (await byKey(sessionId, "reply", callId))!;
   }
-  const task = findTask(await getSnapshot(sessionId), taskId);
+  const s = await getSnapshot(sessionId);
+  const task = findTask(s, taskId);
+  const next = s.tasks.find((t) => t.blockedBy === taskId && t.status === "open" && t.owner === "contact")?.title ?? null;
   const { variables } = await getCall(sessionId, record.id);
   const url = urlFor(site, sessionId, record);
-  const message = invite(task.contactName, task.title, url, variables.language ?? "hi-IN");
-  return { url, message: record.data.proposed ? `क्या यह तारीख़ ठीक है? Can you finish by ${record.data.proposed}?\n${message}` : message };
+  const language = variables.language ?? "hi-IN";
+  const message = invite(task.contactName, task.title, url, language);
+  return { url, language, next, message: record.data.proposed ? `क्या यह तारीख़ ठीक है? Can you finish by ${record.data.proposed}?\n${message}` : message };
 }
 
 /** The day they spoke of, counted from today, however long you took to look. */
@@ -78,10 +81,10 @@ function fromToday(u: Understanding, saidOn: string, today: string): Understandi
 }
 
 export async function listReplies(sessionId: string): Promise<Replies> {
-  if (!repliesOn()) return { enabled: false, waiting: [], sent: [] };
+  if (!repliesOn()) return { enabled: false, waiting: [], needs: [], sent: [] };
   const state = await getState(sessionId);
   const openTask = (id: string | null) => state.tasks.find((t) => t.id === id && t.status === "open");
-  const waiting: Replies["waiting"] = [], sent: string[] = [];
+  const waiting: Replies["waiting"] = [], needs: Replies["needs"] = [], sent: string[] = [];
   for (const r of await all(sessionId, "reply")) {
     const task: Task | undefined = openTask(r.taskId);
     if (!task) continue;
@@ -90,12 +93,22 @@ export async function listReplies(sessionId: string): Promise<Replies> {
       continue;
     }
     const call = await store().loadCall(sessionId, r.id);
+    const need = r.data.settled ? null : r.data.need ?? null;
+    if (need && call?.result?.outcome === "save_new_date" && !openTask(task.blockedBy)) needs.push({ ...need, callId: r.id, task });
     if (call?.result?.outcome !== "check_with_you") continue; // you've dealt with it
     const understanding = fromToday(call.result.understanding, r.data.repliedOn ?? state.today, state.today);
     const result: CallResult = { callId: r.id, ...call.result, understanding, state };
-    waiting.push({ task, result, language: r.data.language ?? null });
+    waiting.push({ task, result, need, language: r.data.language ?? null });
   }
-  return { enabled: true, waiting, sent };
+  return { enabled: true, waiting, needs, sent };
+}
+
+/** You've seen what they still need, and put it on the board or decided it's fine. */
+export async function settleNeed(sessionId: string, callId: string): Promise<void> {
+  requireReplies();
+  const record = await byKey(sessionId, "reply", callId);
+  if (!record?.data.need) throw new UserError(404, "We couldn't find that. It may have been removed.");
+  if (!record.data.settled) await commit(sessionId, [], [edit(record, { data: { ...record.data, settled: true } })]);
 }
 
 /** Everything a token leads to. A link we didn't make, or whose board is gone, leads nowhere. */
@@ -119,6 +132,7 @@ async function follow(token: string) {
   const state: ReplyPageView["state"] = stopped ? "stopped" : call.endedAt ? "sent" : task.status !== "open" ? "closed"
     : sealed.expires < Date.now() ? "expired" : "open";
   const view: ReplyPageView = { state, task: task.title, question: question(task.title, language), language, sample: snapshot.kind !== "own" };
+  if (state === "open") view.today = today;
   if (state === "open" && record.data.proposed) view.offer = { day: record.data.proposed, today };
   return { sessionId, task, record, today, view };
 }
@@ -136,20 +150,22 @@ function checkDay(date: string, today: string) {
   if (date < today || date > addDays(today, 60)) throw new UserError(400, "Choose today or a day in the next 60 days.");
 }
 
-export async function sendReply(token: string, response: string | { date: string }, ip: string): Promise<void> {
+/** A day they picked, and what they may still be waiting for. */
+export interface Picked { date: string; needs?: Needs; note?: string }
+
+export async function sendReply(token: string, response: string | Picked, ip: string): Promise<void> {
   const { sessionId, task, record, today, view } = await openLink(token);
   const picked = typeof response === "string" ? null : response.date;
-  if (picked) {
-    if (!view.offer) throw new UserError(400, "This link has no proposed date.");
-    checkDay(picked, today);
-  }
+  if (picked) checkDay(picked, today);
+  const need: Need | null = typeof response !== "string" && response.needs ? { needs: response.needs, note: response.note || null } : null;
   const text = typeof response === "string" ? response : response.date;
+  const stops = need?.note && asksToStop(need.note) ? need.note : null; // "don't call me" counts wherever they write it
   const turns = [{ who: "agent" as const, text: view.question }, { who: "contact" as const, text }];
   const language = toLang(view.language) ?? undefined;
   const read = () => understand({ task: task.title, lastPromise: null, turns, today, language });
   // "Don't message me" is obeyed for free, even when today's budget is spent.
   // Only an explicit date choice uses this path. Free text still goes through understanding.
-  const u: Understanding = picked ? {
+  const u: Understanding = stops ? { ...SAID_NOTHING, reply: "opt_out", quote: stops } : picked ? {
     ...SAID_NOTHING, reply: "firm", stuckWith: "contact", quote: picked,
     day: { ...NO_DAY, tense: "future", inDays: (Date.parse(picked) - Date.parse(today)) / 86400000 },
   } : asksToStop(text) || !isLive() ? await read()
@@ -159,7 +175,7 @@ export async function sendReply(token: string, response: string | { date: string
     turns, understanding: u.reply === "opt_out" ? u : { ...u, p: 0, stuckP: 0 },
     ...(u.reply !== "opt_out" && { detail: "They answered your link. Check what we understood." }),
   });
-  await commit(sessionId, [], [edit(record, { state: "answered", data: { ...record.data, language, repliedOn: today } })]);
+  await commit(sessionId, [], [edit(record, { state: "answered", data: { ...record.data, language, repliedOn: today, ...(need && !stops && { need }) } })]);
 }
 
 /** "Don't contact me again." It works even after the link has run out or been answered. */

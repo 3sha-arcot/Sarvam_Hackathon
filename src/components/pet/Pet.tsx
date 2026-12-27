@@ -1,4 +1,5 @@
 "use client";
+import { impacts } from "@/core/impact";
 import { useRouter } from "next/navigation";
 import { useEffect, useEffectEvent, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from "react";
 import type { AppState, TaskDraft } from "@/contracts/types";
@@ -62,7 +63,9 @@ function Living({ desk = false, roams = false, board, saved }: Props & { saved: 
   const state = board ? board.state : mine;
   const setState = board ? board.set : setMine;
   const items = byTime([...remindersAsItems(saved.reminders), ...promisesOn(state, now)]);
-  const waiting = state?.tasks.find((x) => x.owner === "you" && x.status === "open" && !x.answer) ?? null;
+  const priority = state && impacts(state.tasks, state.today).find(item => item.yours && item.kind === "root");
+  const waiting = state?.tasks.find(x => x.id === priority?.rootId && !x.answer)
+    ?? state?.tasks.find(x => x.owner === "you" && x.status === "open" && !x.answer) ?? null;
   // Something long past stays on the list, but the pet doesn't cry about it all day.
   const top = items.find((i) => now - i.due < (i.kind === "reminder" ? 2 : 6) * HOUR);
   const width = SIZES[saved.size], height = width * TALL;
@@ -442,7 +445,7 @@ function Living({ desk = false, roams = false, board, saved }: Props & { saved: 
 
         {view && (
           <section aria-label={saved.name} data-solid="" className={`${s.panel} sheet`} style={{ width: panelWide, ...panel }}>
-            <PetPanel view={view} onView={setView} onClose={close} saved={saved} now={now} items={items} sample={state?.kind === "story"} here={!!board} busy={busy} problem={problem} you={waiting}
+            <PetPanel view={view} onView={setView} onClose={close} saved={saved} now={now} items={items} sample={state?.kind === "story"} here={!!board} busy={busy} problem={problem} you={waiting && { ...waiting, count: priority?.rootId === waiting.id ? priority.downstream.length : 0 }}
               onAdd={remind} onPromise={() => void startPromise()} onDone={done} onBoard={go} onHide={hide}
               onRemove={(i) => save((v) => ({ reminders: v.reminders.filter((r) => r.id !== i.key) }))} />
           </section>

@@ -18,6 +18,7 @@ import { Shell } from "./Shell";
 import { nextDay, nothingToday } from "./story";
 import { TaskDialog } from "./TaskDialog";
 import { Briefing, Teammate, ToCheck, TopBlocker } from "./TodayPanel";
+import { Recovery } from "./Recovery";
 import { Answered, LinkDialog } from "./Replies";
 import type { Replies } from "@/core/reply-types";
 import { UI } from "./ui-words";
@@ -188,6 +189,11 @@ export function LiveBoard() {
         {mine && (
           <aside aria-label="Your day" className="flex flex-col gap-9 lg:sticky lg:top-24">
             <ToCheck state={state} inbox={inbox} />
+            <Recovery state={state} open={(id) => {
+              setOnlyTrouble(false);
+              setMap(false);
+              setTimeout(() => document.getElementById(`task-${id}`)?.scrollIntoView({ block: "center" }));
+            }} />
             <Briefing state={state} workspace={extras} />
             <Teammate state={state} workspace={extras} onUse={(d) => { setMap(false); setDraft(d); setTimeout(() => document.getElementById(`task-${d.taskId}`)?.scrollIntoView({ block: "center" })); }} />
           </aside>

@@ -1,0 +1,64 @@
+"use client";
+import { useState } from "react";
+import type { AppState } from "@/contracts/types";
+import { forecast, pathTo, report } from "@/core/recovery";
+import { htmlLanguage } from "./messages";
+import { useWords } from "./Locale";
+
+export function Recovery({ state, open }: { state: AppState; open: (id: string) => void }) {
+  const { lang } = useWords();
+  const [selected, select] = useState("");
+  const [targets, setTargets] = useState<Record<string, string>>({});
+  const [days, setDays] = useState<Record<string, string>>({});
+  const active = state.tasks.filter(t => t.status === "open");
+  const goal = active.find(t => t.id === selected) ?? active[0];
+  const target = targets[goal?.id] ?? "";
+  const { steps, problem } = pathTo(state.tasks, goal?.id);
+  const plan = forecast(state.today, target, steps, days);
+  const counts = report(state);
+  const format = new Intl.DateTimeFormat(htmlLanguage(lang), { timeZone: "Asia/Kolkata", calendar: "gregory", dateStyle: "medium" });
+  const date = (iso: string) => format.format(new Date(iso + "T00:00:00Z"));
+  const first = steps[0];
+  return <section lang="en" dir="ltr" aria-label="Project recovery" className="sheet torn min-w-0 px-4 pt-5 pb-4">
+    {goal && <details>
+      <summary className="cursor-pointer text-lg font-bold">Can I still meet my deadline?</summary>
+      <div className="mt-3 grid min-w-0 gap-3 text-sm">
+        <label>What needs to be ready?
+          <select className="field mt-1 w-full min-w-0" value={goal.id} onChange={e => select(e.target.value)}>
+            {active.map(t => <option key={t.id} value={t.id}>{t.title}</option>)}
+          </select>
+        </label>
+        {problem ? <p role="status">{problem === "loop" ? "People are waiting for each other. Resolve the loop before estimating." : "A prerequisite is unavailable. Check it before planning."}</p> : <>
+          <label>Target date
+            <input className="field mt-1 w-full min-w-0" type="date" min={state.today} value={target}
+              onChange={e => setTargets({ ...targets, [goal.id]: e.target.value })} />
+          </label>
+          <p>Starting {date(state.today)}, how many calendar days does each step need after the last one? Include waiting time. Use 0 for same day.</p>
+          {steps.map((t, i) => <label key={t.id} className="flex items-center justify-between gap-2">
+            <span>{i + 1}. <bdi className="break-words">{t.title}</bdi></span>
+            <input className="field w-20! shrink-0" type="number" min="0" max="365" step="1" placeholder="Days"
+              value={days[t.id] ?? ""} onChange={e => setDays({ ...days, [t.id]: e.target.value })} />
+          </label>)}
+          <div aria-live="polite" className="border-t border-line pt-3">
+            {plan ? <>
+              <p className="text-lg font-bold">{plan.slack < 0 ? "At risk" : plan.slack === 0 ? "Just in time" : "On track"} · {date(plan.finish)}</p>
+              <p>{plan.slack < 0 ? `Save ${-plan.slack} ${plan.slack === -1 ? "day" : "days"} or move the target.` : `Start by ${date(plan.latestStart)}.`}</p>
+              <p>Start two days later and finish {date(plan.delayed)}.</p>
+              <button className="link min-h-11 text-start font-semibold" onClick={() => open(first.id)}>First step · <bdi>{first.question || first.title}</bdi></button>
+            </> : <p>Choose today or later and fill in every step with 0–365 whole days.</p>}
+          </div>
+          <p className="text-soft">Estimates stay here until you leave the board. Promises and reminders stay unchanged.</p>
+        </>}
+      </div>
+    </details>}
+    <details className={goal ? "mt-3 border-t border-line pt-3" : ""}>
+      <summary className="cursor-pointer font-bold">My Kal report</summary>
+      <dl className="mt-3 grid gap-2 text-sm">
+        {Object.entries({ "Promises marked kept": counts.kept, "Marked missed": counts.missed,
+          "Not yet verified": counts.unverified, "Tasks promised multiple dates": counts.rescheduled, "Tasks waiting on other work": counts.waiting,
+          "Decisions waiting for you": counts.decisions }).map(([label, n]) =>
+          <div className="flex justify-between gap-2" key={label}><dt>{label}</dt><dd className="font-bold tabular-nums">{n}</dd></div>)}
+      </dl>
+    </details>
+  </section>;
+}

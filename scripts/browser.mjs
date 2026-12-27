@@ -77,6 +77,20 @@ const moodOf = (page) => petOn(page).locator("[data-mood]").getAttribute("data-m
 const keptBy = (page) => page.evaluate(() => JSON.parse(localStorage.getItem("kal-pakka-pet") ?? "{}"));
 
 const JOURNEYS = {
+  async "a deadline estimate never changes the promised date"(visitor) {
+    const page = await visitor({ viewport: { width: 360, height: 800 } });
+    await dayOfTheCabinets(page);
+    const panel = page.getByRole("region", { name: "Project recovery" });
+    await panel.getByText("Can I still meet my deadline?").click();
+    await panel.getByLabel("Target date").fill("2027-01-01");
+    await panel.getByRole("spinbutton").fill("3");
+    await panel.getByText(/At risk/).waitFor();
+    await panel.getByText("My Kal report").click();
+    await inspect(page, "Deadline calculator and progress at 360px");
+    await panel.scrollIntoViewIfNeeded();
+    await shot(page, "deadline");
+    assert.equal(await page.evaluate(() => fetch("/api/state").then(r => r.json()).then(s => s.tasks[0].due)), null);
+  },
   async "a link lets the other person answer, and nothing changes until you check it"(visitor) {
     const owner = await visitor({ viewport: { width: 1360, height: 860 } });
     await dayOfTheCabinets(owner);

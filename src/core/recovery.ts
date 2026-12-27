@@ -1,0 +1,52 @@
+import type { AppState, Task } from "../contracts/types.ts";
+import { addDays } from "./dates.ts";
+
+/** A task has at most one prerequisite, so the critical path to a selected
+ * deliverable is its unfinished chain. A duration is elapsed calendar days. */
+export function pathTo(tasks: Task[], id: string) {
+  const byId = new Map(tasks.map(t => [t.id, t]));
+  const seen = new Set<string>();
+  const steps: Task[] = [];
+  let next: string | null = id;
+  while (next) {
+    if (seen.has(next)) return { problem: "loop", steps: [] } as const;
+    seen.add(next);
+    const task = byId.get(next);
+    if (!task || task.status === "stopped") return { problem: "blocked", steps: [] } as const;
+    if (task.status === "done") break;
+    steps.unshift(task);
+    next = task.blockedBy;
+  }
+  return { problem: null, steps } as const;
+}
+
+export function forecast(today: string, target: string, steps: readonly Task[], days: Record<string, string>) {
+  if (!steps.length || !/^\d{4}-\d\d-\d\d$/.test(target) || !Number.isFinite(Date.parse(target)) ||
+      addDays(target, 0) !== target || target < today) return null;
+  let total = 0;
+  for (const task of steps) {
+    const value = days[task.id];
+    if (!value || !/^\d{1,3}$/.test(value) || Number(value) > 365) return null;
+    total += Number(value);
+  }
+  const finish = addDays(today, total);
+  const slack = (Date.parse(target) - Date.parse(finish)) / 86400000;
+  return { finish, slack, latestStart: addDays(target, -total), delayed: addDays(finish, 2) };
+}
+
+export function report({ promises, tasks }: AppState) {
+  const kept = promises.filter(p => p.kept === true).length;
+  const missed = promises.filter(p => p.kept === false).length;
+  const open = tasks.filter(t => t.status === "open");
+  const dates = new Map<string, Set<string>>();
+  for (const p of promises) {
+    if (!p.due) continue;
+    const history = dates.get(p.taskId) ?? new Set<string>();
+    history.add(p.due);
+    dates.set(p.taskId, history);
+  }
+  const rescheduled = [...dates.values()].filter(history => history.size > 1).length;
+  return { kept, missed, rescheduled, unverified: promises.length - kept - missed,
+    decisions: open.filter(t => t.owner === "you" && !t.answer).length,
+    waiting: open.filter(t => open.some(parent => parent.id === t.blockedBy)).length };
+}

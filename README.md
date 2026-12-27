@@ -4,6 +4,8 @@
 
 **[Try it now](https://kal-pakka.vercel.app)**, no account needed (sign in only to keep your board) · **[Watch the 2-minute demo, with a real voice call](docs/screens/demo.mp4)** · Sarvam Year-End Hackathon, Stop Procrastinating track
 
+**Try chat extraction** in [Inbox](https://kal-pakka.vercel.app/inbox). Choose **Try a sample WhatsApp chat** → **Check sample chat**. See why yesterday’s “kal” is due today and “shayad kal” stays open. [Design notes](docs/REPO_RESEARCH.md)
+
 [![The big reveal: the carpenter and the electrician are both waiting for you](docs/screens/demo.png)](docs/screens/demo.mp4)
 
 Your kitchen is late. You blame the carpenter. The carpenter is waiting for the electrician. The electrician is waiting for someone to say where the switches go.

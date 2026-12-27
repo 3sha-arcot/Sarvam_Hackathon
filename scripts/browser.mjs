@@ -660,6 +660,33 @@ const JOURNEYS = {
     assert.equal((await keptBy(page)).reminders[0].snoozes, 2);
   },
 
+  async "sample chat separates yesterday’s kal from an estimate"(visitor) {
+    const page = await visitor({ viewport: { width: 390, height: 844 } });
+    await page.goto(`${HOME}/inbox`);
+    await page.getByText("Pasted chat").click();
+    const draft = page.getByLabel("The chat");
+    const state = () => page.evaluate(() => fetch("/api/state").then(r => r.json()));
+    const before = await state();
+    await draft.fill("Private unfinished draft");
+    await page.getByText("Try a sample WhatsApp chat").click();
+    const request = page.waitForRequest(r => r.url().endsWith("/api/intake/many"));
+    await press(page, "Check sample chat");
+    const body = (await request).postDataJSON();
+    assert.ok(!body.text.includes("Private"));
+    await sees(page, "Check these 2");
+    await page.locator("#found:focus").waitFor();
+    assert.equal(await draft.inputValue(), "Private unfinished draft");
+    const due = words => page.locator("form").filter({ hasText: words }).locator('input[type=date]').last().inputValue();
+    const tomorrow = new Date(body.saidOn);
+    tomorrow.setUTCDate(tomorrow.getUTCDate() + 1);
+    assert.equal(tomorrow.toISOString().slice(0, 10), before.today);
+    assert.equal(await due("Wiring kal"), before.today);
+    assert.equal(await due("Cabinet shayad"), "");
+    await shot(page, "sample-chat");
+    await inspect(page, "Sample chat review");
+    assert.deepEqual((await state()).tasks, before.tasks);
+  },
+
   async "a chat becomes several tasks at once, on your own board"(visitor) {
     const page = await visitor();
     await page.goto(HOME);

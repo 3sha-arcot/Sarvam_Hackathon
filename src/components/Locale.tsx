@@ -45,7 +45,9 @@ export function LocaleFrame({ children, saved }: { children: ReactNode; saved?: 
     root.dir = dir;
     return () => { root.lang = "en"; root.dir = "ltr"; };
   }, [dir, tag]);
-  return <Context.Provider value={lang}>{children}</Context.Provider>;
+  // One box around the whole page. Next.js scrolls to every top-level part of a new page in turn, and a bar that
+  // sticks to the top never brings it back up, so the home page opened at its footer.
+  return <Context.Provider value={lang}><div className="flex flex-1 flex-col">{children}</div></Context.Provider>;
 }
 
 export function DisplayLanguage() {

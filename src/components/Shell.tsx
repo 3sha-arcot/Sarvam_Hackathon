@@ -7,35 +7,33 @@ import { Icon, Mark, type IconName } from "./icons";
 import { JumpButton } from "./JumpList";
 import { DisplayLanguage, LocaleFrame, T, useChoice, useWords } from "./Locale";
 import { htmlLanguage } from "./messages";
-import type { Words } from "./ui-words";
 
-export const PAGES = [["today", "/board", "today"], ["inbox", "/inbox", "inbox"], ["memory", "/memory", "search"], ["help", "/help", "settings"]] as const satisfies
-  readonly (readonly [keyof Words, string, IconName])[];
+type Place = "today" | "inbox" | "memory" | "pet" | "game" | "help";
+const PLACES: readonly (readonly [Place, string, IconName])[] = [["today", "/board", "today"], ["inbox", "/inbox", "inbox"], ["memory", "/memory", "search"],
+  ["pet", "/pet", "clock"], ["game", "/game", "phone"], ["help", "/help", "settings"]];
 export const CODE = "https://github.com/3sha-arcot/Sarvam_Hackathon";
 
-/** The top of every page. The four places sit in it on a wide screen, and along the bottom on a phone. */
-export function TopBar({ here, bare = false }: { here?: keyof Words; /** Over the hero, with no background and no places. */ bare?: boolean }) {
+/** The top of every page. The places sit in it on a laptop, and along the bottom on a phone or tablet. */
+export function TopBar({ here }: { here?: Place }) {
   const { lang, words, t } = useWords();
   return (
-    <header style={{ viewTransitionName: "bar" }} className={bare ? "relative z-20" : "sticky top-0 z-20 border-b border-line bg-background"}>
+    <header style={{ viewTransitionName: "bar" }} className="sticky top-0 z-20 border-b border-line bg-background">
       <a href="#page" className="button sr-only start-3 top-2 focus:not-sr-only focus:absolute focus:z-10 focus:px-5"><T k="skip" /></a>
       <div className="mx-auto flex h-16 w-full max-w-[88rem] items-center gap-2 px-4 sm:gap-4 sm:px-6 lg:px-10">
         <Link href="/" aria-label={t("home")} className="flex shrink-0 items-center gap-2 rounded-control py-1 pe-1">
           <Mark /><span lang="en" className="headline pt-1.5 text-[1.35rem] leading-none whitespace-nowrap">Kal Pakka</span>
         </Link>
-        {!bare && (
-          <nav aria-label="Main" lang={htmlLanguage(lang)}
-            className="tabs flex max-sm:fixed max-sm:inset-x-0 max-sm:bottom-0 max-sm:z-20 max-sm:border-t max-sm:border-line max-sm:bg-paper max-sm:pb-[env(safe-area-inset-bottom)] sm:h-full sm:gap-1 lg:ms-6">
-            {PAGES.map(([name, href, icon]) => (
-              <Link key={name} href={href} aria-current={name === here ? "page" : undefined}
-                className={`relative flex items-center justify-center text-center leading-tight -outline-offset-3 transition-colors max-sm:h-16 max-sm:min-w-0 max-sm:flex-1 max-sm:flex-col max-sm:gap-1 max-sm:px-1 max-sm:text-xs sm:px-3 sm:pt-1.5 ${name === here ? "font-bold" : "text-soft hover:text-foreground"}`}>
-                <Icon name={icon} className="sm:hidden" />
-                <span className="max-w-full max-sm:truncate max-sm:leading-[1.3]">{words[name]}</span>
-                {name === here && <span aria-hidden className="absolute inset-x-3 top-0 h-[3px] bg-thread sm:top-auto sm:-bottom-px" />}
-              </Link>
-            ))}
-          </nav>
-        )}
+        <nav aria-label="Main" lang={htmlLanguage(lang)}
+          className="tabs flex max-lg:fixed max-lg:inset-x-0 max-lg:bottom-0 max-lg:z-20 max-lg:border-t max-lg:border-line max-lg:bg-paper max-lg:pb-[env(safe-area-inset-bottom)] lg:ms-3 lg:h-full xl:ms-6 xl:gap-1">
+          {PLACES.map(([name, href, icon]) => (
+            <Link key={name} href={href} aria-current={name === here ? "page" : undefined}
+              className={`relative flex items-center justify-center text-center leading-tight -outline-offset-3 transition-colors max-lg:h-16 max-lg:min-w-0 max-lg:flex-1 max-lg:flex-col max-lg:gap-1 max-lg:px-px max-lg:text-xs max-sm:text-[0.6875rem] lg:px-2.5 lg:pt-1.5 xl:px-3 ${name === here ? "font-bold" : "text-soft hover:text-foreground"}`}>
+              <Icon name={icon} className="lg:hidden" />
+              <span className="max-w-full max-lg:truncate max-lg:leading-[1.3]">{name === "pet" ? <T k="menuPet" /> : name === "game" ? <T k="menuGame" /> : words[name]}</span>
+              {name === here && <span aria-hidden className="absolute inset-x-3 top-0 h-[3px] bg-thread lg:top-auto lg:-bottom-px" />}
+            </Link>
+          ))}
+        </nav>
         <div className="ms-auto flex min-w-0 items-center gap-1">
           <JumpButton />
           <DisplayLanguage />
@@ -47,7 +45,7 @@ export function TopBar({ here, bare = false }: { here?: keyof Words; /** Over th
 }
 
 /** The same frame on every page of the app, and one honest line when Sarvam is off. */
-export function Shell({ here, workspace, children }: { here?: keyof Words; workspace: Workspace | null; children: ReactNode }) {
+export function Shell({ here, workspace, children }: { here?: Place; workspace: Workspace | null; children: ReactNode }) {
   const lang = useChoice() ?? workspace?.uiLang ?? "en-IN";
   const sample = workspace && Object.values(workspace.features).some((f) => f.state === "sample");
   return (

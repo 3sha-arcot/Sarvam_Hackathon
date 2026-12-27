@@ -51,7 +51,7 @@ export function PetPage() {
   }
 
   return (
-    <Shell workspace={null}>
+    <Shell here="pet" workspace={null}>
       <main className="flex flex-1 flex-col gap-14 pb-40">
         <header className="flex max-w-3xl flex-col items-start gap-5">
           <h1 className="title"><T k="petTitle" /></h1>

@@ -5,6 +5,8 @@ const COPY = {
   // The frame around every page
   home: ["Kal Pakka, home", "Kal Pakka, मुख्य पेज"],
   skip: ["Skip to the page", "सीधे पेज पर जाएँ"],
+  menuPet: ["Pakku", "पक्कू"],
+  menuGame: ["Game", "गेम"],
   jumpTo: ["Go anywhere", "कहीं भी जाएँ"],
   sampleTitle: ["Sample mode.", "सैंपल मोड।"],
   sampleText: ["Sarvam is off here, so what it would read, say or translate is made up.", "यहाँ Sarvam बंद है, इसलिए जो वह पढ़ता, बोलता या अनुवाद करता, वह बनावटी है।"],

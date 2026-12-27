@@ -3,13 +3,18 @@ import { Drift } from "@/components/Drift";
 import { Calendar } from "@/components/hero/Calendar";
 import { Icon } from "@/components/icons";
 import { Label, LocaleFrame, T } from "@/components/Locale";
+import { Reach } from "@/components/Reach";
 import { Footer, TopBar } from "@/components/Shell";
 import { Showcase } from "@/components/Showcase";
 import { StartOwn } from "@/components/StartOwn";
 import { KitchenStory } from "@/components/KitchenStory";
 
-/** Your own board needs the new tables. Read at build time, so deploy again after setting DB_EXTRAS. */
-const OWN_BOARDS = process.env.NODE_ENV !== "production" || process.env.DB_EXTRAS === "1";
+// What this deployment has switched on. Read at build time, so deploy again after changing one.
+const { NODE_ENV, DB_EXTRAS, REPLY_LINKS, ACCOUNTS, TELEGRAM_BOT_TOKEN, TELEGRAM_WEBHOOK_SECRET } = process.env;
+const DEV = NODE_ENV !== "production";
+const OWN_BOARDS = DEV || DB_EXTRAS === "1"; // your own board needs the new tables
+const LINKS = DEV || (OWN_BOARDS && REPLY_LINKS === "1");
+const TELEGRAM = DEV || (ACCOUNTS === "1" && !!TELEGRAM_BOT_TOKEN && !!TELEGRAM_WEBHOOK_SECRET);
 
 export default function Home() {
   return (
@@ -34,6 +39,7 @@ export default function Home() {
         </section>
 
         <KitchenStory />
+        {LINKS && <Reach telegram={TELEGRAM} />}
         <Showcase />
 
         {/* A recorded run, in case a live call doesn't work for someone. */}

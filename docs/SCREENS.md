@@ -56,7 +56,7 @@ The app speaks simple English, and the key moments stay in Hinglish. The Hinglis
 | English | Hinglish |
 |---|---|
 | "Kal ho jayega" isn't a date. | "Kal ho jayega" koi date nahi hai. |
-| Kal Pakka calls the people who said it, finds who is really holding things up, and tells you when it's you. | Kal Pakka unhe call karta hai, pata lagata hai ki kaam sach mein kiske paas ruka hai, aur agar aap ho toh aapko bhi batata hai. |
+| Your New Year resolution is stuck on other people's "kal". Kal Pakka calls them, finds who is really holding things up, and tells you when it's you. | Aapka New Year resolution doosron ke "kal" par atka hai. Kal Pakka unhe call karta hai, pata lagata hai ki kaam sach mein kiske paas ruka hai, aur agar aap ho toh aapko bhi batata hai. |
 | Start the kitchen story | Kitchen ki kahani shuru karein |
 | Sample data. No account needed. | Yeh sample data hai. Account ki zaroorat nahi. |
 

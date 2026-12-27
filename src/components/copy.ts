@@ -88,7 +88,7 @@ const COPY = {
 
   // Home: the first screen
   heroTitle: ["“Kal ho jayega” isn’t a date.", "“कल हो जाएगा” कोई तारीख नहीं है।"],
-  heroText: ["Kal Pakka calls the people who said it, finds who is really holding things up, and tells you when it’s you.", "जिसने यह कहा, कल पक्का उसे कॉल करता है, पता लगाता है कि काम असल में कहाँ अटका है, और बताता है जब बात आप पर रुकी हो।"],
+  heroText: ["Your New Year resolution is stuck on other people’s “kal”. Kal Pakka calls them, finds who is really holding things up, and tells you when it’s you.", "आपका नए साल का संकल्प दूसरों के “कल” पर अटका है। कल पक्का उन्हें कॉल करता है, पता लगाता है कि काम असल में कहाँ रुका है, और बताता है जब बात आप पर हो।"],
   heroNote: ["No account needed. The kitchen story uses sample data, and calls happen in your browser, so nobody’s phone rings.", "अकाउंट की ज़रूरत नहीं। रसोई की कहानी सैंपल डेटा पर है, और कॉल आपके ब्राउज़र में होती है, इसलिए किसी का फ़ोन नहीं बजता।"],
   heroGame: ["Or play the Bahana Challenge", "या बहाना चैलेंज खेलें"],
   tear: ["Tear off a page", "एक पन्ना फाड़ें"],
@@ -127,6 +127,17 @@ const COPY = {
   st5t: ["Your part is done. The wiring and the cabinets are not, so they stay open.", "आपका काम हो गया। वायरिंग और कैबिनेट का नहीं, इसलिए वे खुले रहते हैं।"],
   st6: ["Now there’s a day", "अब एक तारीख है"],
   st6t: ["It passes your answer on, and the electrician names a day. The cabinets come after that.", "यह आपका जवाब पहुँचाता है, और बिजली वाला एक दिन बताता है। कैबिनेट उसके बाद।"],
+
+  // Home: reaching someone who isn't in the room
+  reachTitle: ["Real carpenter? Send a link", "असली बढ़ई? लिंक भेजिए"],
+  reachText: ["Kal Pakka writes the message, and you send it on WhatsApp or anywhere else. They answer on their own phone, by typing or speaking, with no account.", "मैसेज कल पक्का लिखता है, और आप उसे WhatsApp या कहीं भी भेजते हैं। वे अपने फ़ोन पर, बिना अकाउंट के, लिखकर या बोलकर जवाब देते हैं।"],
+  reachNote: ["A sample. The message is the one the app writes, and the answer is made up.", "यह एक सैंपल है। मैसेज वही है जो ऐप लिखता है, जवाब बनावटी है।"],
+  reachYou: ["You send this", "यह आप भेजते हैं"],
+  reachThem: ["The carpenter answers", "बढ़ई का जवाब"],
+  reachCheck: ["You check what they meant. Only then does the date go up.", "उनका मतलब आप जाँचते हैं। तारीख उसके बाद ही लगती है।"],
+  reachBot: ["It’s on Telegram too", "यह Telegram पर भी है"],
+  reachBotText: ["Sign in, connect it, and send a promise as a message or a voice note. It asks before it saves anything.", "साइन इन करके इसे जोड़िए, और कोई वादा मैसेज या वॉइस नोट में भेजिए। सेव करने से पहले यह पूछता है।"],
+  reachBotGo: ["Connect it in Settings", "सेटिंग में जोड़ें"],
 
   // Home: what else it does
   readTitle: ["It reads the paper, and stays suspicious", "यह काग़ज़ पढ़ता है, और शक भी करता है"],

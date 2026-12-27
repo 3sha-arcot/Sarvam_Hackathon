@@ -479,7 +479,7 @@ function Living({ desk = false, roams = false, board, saved }: Props & { saved: 
       </div>
       {adding && state && (
         <div className="pointer-events-auto">
-          <AddPromise localized={!!workspace && workspace.features.document.why !== "This isn't set up here yet."} today={state.today} read={(form) => api<TaskDraft>("/api/intake", form)}
+          <AddPromise listening={workspace?.audioLang} localized={!!workspace && workspace.features.document.why !== "This isn't set up here yet."} today={state.today} read={(form) => api<TaskDraft>("/api/intake", form)}
             save={async (draft) => { setState(await api("/api/tasks", draft)); squish(); sound("add"); feel("loved", "Likh liya", 2000); }} onClose={() => setAdding(false)} />
         </div>
       )}

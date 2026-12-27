@@ -724,6 +724,38 @@ const JOURNEYS = {
     assert.equal(await b.evaluate((id) => fetch(`/api/tasks/${id}/history`).then((r) => r.status), tasks[0]), 404);
   },
 
+  async "spoken review follows edits without saving the promise"(visitor) {
+    const page = await visitor({ viewport: { width: 390, height: 844 } });
+    await page.goto(`${HOME}/board`);
+    await press(page, "Add a promise");
+    await page.getByPlaceholder(/budhvaar tak pakka/).fill("Tailor: blouse parso tak pakka");
+    await press(page, "Read it");
+    const dialog = page.getByRole("dialog");
+    await dialog.getByLabel("The work").fill("Blouse");
+    await dialog.getByLabel("Who promised it").fill("Tailor");
+    const tasks = () => page.evaluate(() => fetch("/api/state").then(r => r.json()).then(s => s.tasks));
+    const before = await tasks();
+    await dialog.getByText(/Listen before saving/).click();
+    await dialog.getByLabel("Read aloud in").selectOption("bn-IN");
+    await press(page, "Read this promise");
+    await sees(page, "Sample audio");
+    await dialog.getByText(/তারিখ: /).waitFor();
+    await dialog.locator('input[type=date]').fill("");
+    assert.equal(await dialog.locator("audio").count(), 0);
+    await press(page, "Read this promise");
+    await sees(page, "তারিখ এখনও ঠিক হয়নি");
+    await shot(page, "spoken-review");
+    await dialog.getByLabel("The work").fill("Shirt");
+    assert.equal(await dialog.locator("audio").count(), 0);
+    assert.deepEqual(await tasks(), before);
+    await page.route("**/api/media/review", r => r.fulfill({ status: 429, json: { error: "Voice limit reached" } }));
+    await press(page, "Read this promise");
+    await sees(page, "Voice limit reached");
+    await press(page, "Yes, save it");
+    await dialog.waitFor({ state: "hidden" });
+    assert.ok((await tasks()).some(t => t.title === "Shirt" && t.due === null));
+  },
+
   async "a blocked microphone still leaves typing"(visitor) {
     const page = await visitor();
     await page.addInitScript(() => { navigator.mediaDevices.getUserMedia = () => Promise.reject(new DOMException("no", "NotAllowedError")); });

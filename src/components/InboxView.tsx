@@ -1,9 +1,10 @@
 "use client";
 import { useEffect, useId, useRef, useState, type DragEvent, type SubmitEvent } from "react";
 import Link from "next/link";
-import type { Candidate, JobView, Source } from "@/contracts/extras";
+import type { Candidate, JobView, Lang, Source } from "@/contracts/extras";
 import type { AppState } from "@/contracts/types";
 import { addDays, resolveDate } from "@/core/dates";
+import { SpokenReview } from "./SpokenReview";
 import { api, openBoard } from "./api";
 import { useAttempt, useJob, useLoaded, useWorkspace } from "./hooks";
 import { Icon, type IconName } from "./icons";
@@ -106,7 +107,7 @@ export function InboxView() {
             )}
             <Together key={pending.map((c) => c.id).join()} list={pending.filter(isClear)} onSaved={(state) => { if (state) setBoard(state); void load(); }} />
             {pending.map((c) => (
-              <Review key={c.id} c={c} source={inbox!.sources.find((s) => s.id === c.sourceId)} board={board}
+              <Review listening={workspace?.audioLang} key={c.id} c={c} source={inbox!.sources.find((s) => s.id === c.sourceId)} board={board}
                 onSaved={(state) => { setBoard(state); void load(); }} />
             ))}
           </section>
@@ -267,7 +268,7 @@ function AddSource({ today, busy, allowed, why, onText, onFile }: {
   );
 }
 
-function Review({ c, source, board, onSaved }: { c: Candidate; source?: Source; board: AppState; onSaved: (state: AppState) => void }) {
+function Review({ listening, c, source, board, onSaved }: { listening?: Lang; c: Candidate; source?: Source; board: AppState; onSaved: (state: AppState) => void }) {
   const { busy, problem, attempt } = useAttempt();
   const [title, setTitle] = useState(c.draft.title);
   const [name, setName] = useState(c.draft.contactName ?? "");
@@ -306,6 +307,7 @@ function Review({ c, source, board, onSaved }: { c: Candidate; source?: Source; 
         <label className={label}>Written or said on<input type="date" required max={board.today} value={saidOn} onChange={(e) => writtenOn(e.target.value)} className="field mt-1 font-normal" /></label>
         <label className={label}><Label name="due" /><input type="date" min={saidOn} value={due} onChange={(e) => setDue(e.target.value)} className="field mt-1 font-normal" /></label>
       </div>
+      <SpokenReview preferred={listening ?? "en-IN"} name={name} title={title} due={due || null} />
       {!due && <p className="-mt-2 text-sm text-soft">No clear day. Leave it empty, and we’ll ask them.</p>}
       <div className="grid gap-2.5 min-[22rem]:grid-cols-2">
         <button type="button" className="button-line" disabled={!!busy} onClick={() => void decide({ do: "reject" })}>Not a promise</button>

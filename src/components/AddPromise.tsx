@@ -1,6 +1,8 @@
 "use client";
 import { useId, useState, type SubmitEvent } from "react";
 import type { TaskDraft } from "@/contracts/types";
+import { SpokenReview } from "./SpokenReview";
+import { toLang } from "@/core/languages";
 import { problemIn } from "./api";
 import { toWav } from "./audio";
 import { Dialog } from "./Dialog";
@@ -16,6 +18,7 @@ const MAX_BYTES = 4_000_000;
 
 interface Props {
   localized?: boolean;
+  listening?: Lang;
   today: string;
   /** Reads words or sound. The form has `text` or `audio`, plus `saidOn`, as in /api/intake. */
   read: (form: FormData) => Promise<TaskDraft>;
@@ -24,7 +27,7 @@ interface Props {
 }
 
 /** Speak, type or upload a promise, then check it. Nothing is saved until you say it's right. */
-export function AddPromise({ localized = false, today, read, save, onClose }: Props) {
+export function AddPromise({ localized = false, listening, today, read, save, onClose }: Props) {
   const id = useId();
   const { lang, msg, words, review } = useWords();
   const [language, setLanguage] = useState<Lang>("hi-IN");
@@ -124,6 +127,8 @@ export function AddPromise({ localized = false, today, read, save, onClose }: Pr
             <input dir="auto" id={`${id}-due`} type="date" min={draft.saidOn} value={draft.due ?? ""}
               onChange={(e) => edit({ due: e.target.value || null })} className="field mt-1 font-normal" />
           </label>
+          {localized && <SpokenReview preferred={toLang(draft.localizedEvidence?.originalLocale ?? draft.localizedEvidence?.detectedLocale) ?? (automatic ? listening ?? lang : language)}
+            name={draft.contactName ?? ""} title={draft.title} due={draft.due} />}
           {!draft.due && <p className="-mt-3 text-sm text-soft">{lang === "en-IN" ? "They didn’t give a clear day. Leave it empty and we’ll ask them." : msg.noDate}</p>}
           <div className="grid gap-2.5 min-[22rem]:grid-cols-2">
             <button type="button" className="button-line" disabled={!!busy} onClick={() => setDraft(null)}>{msg.back}</button>

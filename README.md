@@ -6,6 +6,8 @@
 
 **Try chat extraction** in [Inbox](https://kal-pakka.vercel.app/inbox). Choose **Try a sample WhatsApp chat** → **Check sample chat**. See why yesterday’s “kal” is due today and “shayad kal” stays open. [Design notes](docs/REPO_RESEARCH.md)
 
+**Listen before saving** in Add a promise or Inbox. Pick one of 11 voices and press **Read this promise**. Sarvam Bulbul reads the current name and work as entered, with a localized date or a notice that no date is confirmed. Editing a field clears the preview. Sample mode plays a beep.
+
 [![The big reveal: the carpenter and the electrician are both waiting for you](docs/screens/demo.png)](docs/screens/demo.mp4)
 
 Your kitchen is late. You blame the carpenter. The carpenter is waiting for the electrician. The electrician is waiting for someone to say where the switches go.

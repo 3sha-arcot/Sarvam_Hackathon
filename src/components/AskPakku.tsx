@@ -1,8 +1,10 @@
 "use client";
 import { useState } from "react";
 import type { AppState, Task } from "@/contracts/types";
-import { compare, delayWarning, type Topic } from "@/core/pakku";
+import { compare, delayWarning, margin, pakkuAnswer, type Topic } from "@/core/pakku";
 import type { forecast } from "@/core/recovery";
+import { LANGUAGES } from "@/core/languages";
+import type { Artifact, Lang } from "@/contracts/extras";
 import { labels } from "@/voice/labels";
 import { RecordedReply } from "@/voice/RecordedReply";
 import { useWords } from "./Locale";
@@ -15,9 +17,9 @@ const shortcuts = [
   ["blocker", "Who’s blocking me?"], ["next", "What first?"], ["deadline", "When?"], ["risk", "Why at risk?"], ["compare", "What if?"],
 ] as const;
 
-export function AskPakku({ state, goal, first, plan, date, open }: {
+export function AskPakku({ state, goal, first, plan, audioLang, days, target, open }: {
   state: AppState; goal: Task; first?: Task; plan: Plan | null;
-  date: (iso: string) => string; open: (id: string) => void;
+  audioLang: Lang; days: Record<string, string>; target: string; open: (id: string) => void;
 }) {
   const { lang } = useWords();
   const [question, type] = useState("");
@@ -40,22 +42,7 @@ export function AskPakku({ state, goal, first, plan, date, open }: {
       type(""); setNote("");
     });
   }
-  function reply(topic: Topic) {
-    if (topic === "risk") return `${risk.task.title} · ${warnings}`;
-    if (topic === "deadline") return plan
-      ? `Your estimate finishes on ${date(plan.finish)}. ${margin(plan.slack)}.`
-      : (goal.due ? `The promised date is ${date(goal.due)}. ` : "No confirmed date. ") + "Add a target and step durations below to estimate completion.";
-    if (topic === "compare") return plan ? `A two-day delay would move the finish to ${date(plan.delayed)}. Use What if below to try other changes.` : "Set a target and enter days for each step to compare alternatives below.";
-    if (topic === "other") return "I can explain this task’s dates, blockers, risks and next step. I can’t make changes.";
-    if (!first) return warnings;
-    if (topic === "blocker") return first.id !== goal.id ? `The first unfinished dependency is “${first.title}”.` :
-      first.owner === "you" ? "This is waiting for your decision." : "There’s no unfinished prerequisite recorded for this task.";
-    const action = state.plan[first.id];
-    if (action === "ask_you_if_done") return `Check whether “${first.title}” is already done before following up.`;
-    if (action === "wait") return `Wait on “${first.title}” for now. The board allows no follow-up right now.`;
-    if (action === "ask_you_for_input") return first.question || `Resolve “${first.title}” first.`;
-    return `Review “${first.title}” first. The board shows the actions available for it.`;
-  }
+  const reply = (topic: Topic) => pakkuAnswer(state, goal, topic, plan);
   return <div className="grid min-w-0 gap-3">
     <div className="rounded-control bg-paper p-3">
       <p className="font-bold">{{ high: "High delay risk", overdue: "Overdue", attention: "Watch this step", none: "No delay flags" }[risk.level]} · <bdi>{risk.task.title}</bdi></p>
@@ -71,6 +58,9 @@ export function AskPakku({ state, goal, first, plan, date, open }: {
         <p>{turn.sample && "Sample · "}{reply(turn.topic)}</p>
       </div>)}
     </div>
+    {latest && !recording && <Playback key={JSON.stringify([latest.topic, reply(latest.topic), audioLang])}
+      lang={audioLang} payload={{ id: goal.id, topic: latest.topic, expected: reply(latest.topic),
+        estimate: plan && { target, days } }} />}
     {latest && first && ["next", "blocker"].includes(latest.topic) &&
       <button type="button" className="link text-start" onClick={() => open(first.id)}>Go to <bdi>{first.title}</bdi></button>}
     <label>Question about <bdi>{goal.title}</bdi>
@@ -87,8 +77,21 @@ export function AskPakku({ state, goal, first, plan, date, open }: {
   </div>;
 }
 
-function margin(days: number) {
-  return days === 0 ? "On target" : `${Math.abs(days)} ${Math.abs(days) === 1 ? "day" : "days"} ${days < 0 ? "late" : "early"}`;
+function Playback({ lang, payload }: { lang: Lang; payload: object }) {
+  const [clip, setClip] = useState<Artifact | null>(null);
+  const { busy, problem, attempt } = useAttempt();
+  if (!LANGUAGES[lang].voice) return <p>Text only in {LANGUAGES[lang].name}. Change Listening in Settings for audio.</p>;
+  return <div className="grid min-w-0 gap-1">
+    {clip ? <>
+      <p dir="auto">{clip.sample ? "Sample audio · a beep only" : clip.text}</p>
+      <audio className="w-full min-w-0" controls src={clip.url} aria-label="Pakku’s answer" />
+    </> : <button type="button" className="button-line" disabled={!!busy}
+      onClick={() => void attempt("Preparing audio…", async () => setClip(await api("/api/pakku/speak", { ...payload, lang })))}>
+      {busy || `Listen to Pakku · ${LANGUAGES[lang].own}`}
+    </button>}
+    {!clip && <p className="text-xs text-soft">In live mode Sarvam reads the answer. Audio is saved on this board.</p>}
+    {problem && <p role="alert">{problem}</p>}
+  </div>;
 }
 
 export function WhatIf({ steps, days, plan, date }: {

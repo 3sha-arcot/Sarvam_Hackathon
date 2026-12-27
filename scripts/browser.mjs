@@ -98,6 +98,8 @@ const JOURNEYS = {
     await panel.getByLabel(/Question about Kitchen cabinets/).fill("Kab tak ready hoga?");
     await panel.getByRole("button", { name: "Ask Pakku", exact: true }).last().click();
     await panel.getByText(/Your estimate finishes on/).waitFor();
+    await panel.getByRole("button", { name: /Listen to Pakku/ }).click();
+    await panel.getByText(/Sample audio/).waitFor();
     await panel.getByRole("button", { name: "Why at risk?" }).click();
     await panel.getByRole("button", { name: "Why at risk?" }).evaluate(el => el.scrollIntoView({ block: "center" }));
     await shot(page, "ask-pakku");

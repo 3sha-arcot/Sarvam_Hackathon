@@ -1,7 +1,7 @@
 import type { AppState, Task } from "../contracts/types.ts";
 import { addDays } from "./dates.ts";
 import { riskOf } from "./risk.ts";
-import { pathTo } from "./recovery.ts";
+import { pathTo, type forecast } from "./recovery.ts";
 
 export const topics = ["deadline", "risk", "next", "blocker", "compare", "other"] as const;
 export type Topic = typeof topics[number];
@@ -36,4 +36,29 @@ export function compare(finish: string, slack: number, wait: number, saved: numb
   return [0, wait, -saved, wait - saved].map(delta => ({
     finish: addDays(finish, delta), slack: slack - delta,
   }));
+}
+
+export function margin(days: number) {
+  return days === 0 ? "On target" : `${Math.abs(days)} ${Math.abs(days) === 1 ? "day" : "days"} ${days < 0 ? "late" : "early"}`;
+}
+
+export function pakkuAnswer(state: AppState, goal: Task, topic: Topic, plan: ReturnType<typeof forecast>) {
+  const first = pathTo(state.tasks, goal.id).steps[0];
+  const risk = delayWarning(state, goal);
+  const warnings = risk.reasons.join(" ") || "No current warning. Completion still needs confirmation.";
+  const date = (iso: string) => new Intl.DateTimeFormat("en-IN", { dateStyle: "medium", timeZone: "Asia/Kolkata" }).format(new Date(iso + "T00:00:00Z"));
+  if (topic === "risk") return `${risk.task.title} · ${warnings}`;
+  if (topic === "deadline") return plan
+    ? `Your estimate finishes on ${date(plan.finish)}. ${margin(plan.slack)}.`
+    : (goal.due ? `The promised date is ${date(goal.due)}. ` : "No confirmed date. ") + "Add a target and step durations below to estimate completion.";
+  if (topic === "compare") return plan ? `A two-day delay would move the finish to ${date(plan.delayed)}. Use What if below to try other changes.` : "Set a target and enter days for each step to compare alternatives below.";
+  if (topic === "other") return "I can explain this task’s dates, blockers, risks and next step. I can’t make changes.";
+  if (!first) return warnings;
+  if (topic === "blocker") return first.id !== goal.id ? `The first unfinished dependency is “${first.title}”.` :
+    first.owner === "you" ? "This is waiting for your decision." : "There’s no unfinished prerequisite recorded for this task.";
+  const action = state.plan[first.id];
+  if (action === "ask_you_if_done") return `Check whether “${first.title}” is already done before following up.`;
+  if (action === "wait") return `Wait on “${first.title}” for now. The board allows no follow-up right now.`;
+  if (action === "ask_you_for_input") return first.question || `Resolve “${first.title}” first.`;
+  return `Review “${first.title}” first. The board shows the actions available for it.`;
 }

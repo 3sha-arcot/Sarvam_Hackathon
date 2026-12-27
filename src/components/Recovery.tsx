@@ -1,9 +1,41 @@
 "use client";
 import { useState } from "react";
 import type { AppState } from "@/contracts/types";
-import { forecast, pathTo, report } from "@/core/recovery";
+import { api } from "./api";
+import { useAttempt } from "./hooks";
+import { forecast, pathTo, report, scenario, type RecoveryAdvice } from "@/core/recovery";
 import { htmlLanguage } from "./messages";
 import { useWords } from "./Locale";
+
+function Advice({ request, titles, slack }: { slack: number; request: ReturnType<typeof scenario>; titles: string[] }) {
+  const [advice, setAdvice] = useState<RecoveryAdvice | null>(null);
+  const { busy, problem, attempt } = useAttempt();
+  const duration = advice ? Number(request.steps[advice.focus].days) : 0;
+  const needed = Math.max(0, -slack);
+  const saving = Math.min(needed, duration);
+  const left = needed - saving;
+  return <div className="mt-2 rounded-control bg-paper p-3">
+    {advice ? <>
+      <p className="font-bold">{advice.sample ? "Sample suggestion" : "Sarvam suggestion"}</p>
+      <p className="mt-1 font-semibold"><bdi>{titles[advice.focus]}</bdi></p>
+      <p>{advice.suggestion}</p>
+      <p className="mt-2 text-soft">{advice.reason}</p>
+      {saving > 0 && <p className="mt-2">
+        If you can safely shorten this step from {duration} to {duration - saving} days, {left > 0
+          ? `you still need to save ${left} more ${left === 1 ? "day" : "days"} elsewhere.`
+          : "the estimate meets your target."}
+      </p>}
+      <p className="mt-2 text-xs">Review before acting. Nothing has been sent or rescheduled.</p>
+    </> : <>
+      <button type="button" className="button" disabled={!!busy}
+        onClick={() => void attempt("Planning…", async () => setAdvice(await api("/api/recovery", request)))}>
+        {busy || "Suggest a recovery plan"}
+      </button>
+      <p className="mt-2 text-xs text-soft">In live mode Sarvam reads the step titles, who owns each step, estimated days and time margin.</p>
+      {problem && <p role="alert" className="mt-2">{problem}</p>}
+    </>}
+  </div>;
+}
 
 export function Recovery({ state, open }: { state: AppState; open: (id: string) => void }) {
   const { lang } = useWords();
@@ -15,6 +47,7 @@ export function Recovery({ state, open }: { state: AppState; open: (id: string) 
   const target = targets[goal?.id] ?? "";
   const { steps, problem } = pathTo(state.tasks, goal?.id);
   const plan = forecast(state.today, target, steps, days);
+  const request = scenario(state, steps, target, days);
   const counts = report(state);
   const format = new Intl.DateTimeFormat(htmlLanguage(lang), { timeZone: "Asia/Kolkata", calendar: "gregory", dateStyle: "medium" });
   const date = (iso: string) => format.format(new Date(iso + "T00:00:00Z"));
@@ -45,6 +78,7 @@ export function Recovery({ state, open }: { state: AppState; open: (id: string) 
               <p>{plan.slack < 0 ? `Save ${-plan.slack} ${plan.slack === -1 ? "day" : "days"} or move the target.` : `Start by ${date(plan.latestStart)}.`}</p>
               <p>Start two days later and finish {date(plan.delayed)}.</p>
               <button className="link min-h-11 text-start font-semibold" onClick={() => open(first.id)}>First step · <bdi>{first.question || first.title}</bdi></button>
+              {steps.length <= 30 && <Advice key={JSON.stringify(request)} slack={plan.slack} request={request} titles={steps.map(t => t.title)} />}
             </> : <p>Choose today or later and fill in every step with 0–365 whole days.</p>}
           </div>
           <p className="text-soft">Estimates stay here until you leave the board. Promises and reminders stay unchanged.</p>

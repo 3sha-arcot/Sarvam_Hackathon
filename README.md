@@ -83,7 +83,7 @@ The New Year resolution is "this year I'll get it done". But the kitchen, the bl
 
 ## Beyond the board
 
-- **Can I still meet my deadline?** Choose an open task and a target date. Enter the time each unfinished step needs, including any waiting. Compare starting today with starting two days later. This temporary estimate never edits a promise.
+- **Can I still meet my deadline?** Choose an open task and a target date. Enter the time each unfinished step needs, including any waiting. Compare starting today with starting two days later. Choose **Suggest a recovery plan** for a practical step and the reason behind it. In live mode Sarvam 105B sees the task titles, owner roles, durations and time margin for up to 30 steps. The calculator checks any time savings independently. Changing the estimate clears the suggestion. Nothing is sent to your contacts or rescheduled.
 - **My Kal report.** Check kept, missed and unverified promises separately, see which tasks changed dates and count the decisions waiting for you.
 - **Ask by link.** Send a private link or let the person scan the QR code on your screen. Leave the board open to see new replies. They answer on their own phone, by typing or speaking, with no account. Nothing changes until you check what they meant.
 - **Telegram.** Sign in, connect [@KalPakka_bot](https://t.me/KalPakka_bot), and add a promise by sending a message. It asks before saving anything.

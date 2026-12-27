@@ -12,7 +12,9 @@ import { JobLine } from "./JobLine";
 import { Player } from "./Player";
 import { htmlLanguage, MESSAGES } from "./messages";
 import { capability, normalizeLocale } from "@/core/languages";
-import { useWords } from "./Locale";
+import { T, useWords } from "./Locale";
+import { yearEnd } from "@/core/new-year";
+import { forgetTried, HELP, itHelped, triedFor } from "./stuck-store";
 
 /** The one thing worth doing first, and why. It only points at the button. The board has the button. */
 export function TopBlocker({ state }: { state: AppState }) {
@@ -31,6 +33,41 @@ export function TopBlocker({ state }: { state: AppState }) {
         {later > 0 && `${top.direct.length} can go on after that, and ${later} may follow. `}{top.overdue > 0 && `${top.overdue} already past the promised day.`}
       </p>
       <a href={`#task-${root.id}`} className="link mt-2 inline-flex min-h-11 items-center gap-2 font-semibold"><span className="pt-1">Go to {root.title}</span><Icon name="down" size={18} /></a>
+    </section>
+  );
+}
+
+/** Around New Year: the answers you still owe, the one that frees the most first. Closing it is remembered here. */
+export function NewYear({ state }: { state: AppState }) {
+  const found = yearEnd(state);
+  const key = `new-year:${found?.year}:${state.kind}`;
+  const [closed, setClosed] = useState(() => { try { return localStorage.getItem(key) !== null; } catch { return false; } });
+  if (!found || closed) return null;
+  return (
+    <section aria-label="Purana saal, purane kal" className="sheet torn max-w-3xl px-5 pt-7 pb-4">
+      <h2 lang="hi-Latn" className="headline text-2xl leading-none">Purana saal, purane kal</h2>
+      <p className="mt-2"><T k="yearLine" /></p>
+      <ol className="mt-2 list-decimal ps-5">
+        {found.owed.slice(0, 5).map((t) => <li key={t.id}><a href={`#task-${t.id}`} className="link inline-flex min-h-11 items-center font-semibold"><bdi>{t.question ?? t.title}</bdi></a></li>)}
+      </ol>
+      <button className="button-quiet" onClick={() => { try { localStorage.setItem(key, "1"); } catch { /* Closed for this visit. */ } setClosed(true); }}><T k="yearClose" /></button>
+    </section>
+  );
+}
+
+/** Asked once, after you answered something you'd put off. */
+export function WhatHelped({ taskId, onDone }: { taskId: string; onDone: () => void }) {
+  const [opened] = useState(() => triedFor(taskId));
+  const over = () => { forgetTried(taskId); onDone(); };
+  if (!opened.length) return null;
+  return (
+    <section aria-label="Kis se kaam bana?" className="sheet flex max-w-3xl flex-col gap-3 px-4 py-4">
+      <h2 lang="hi-Latn" className="headline text-2xl leading-none">Kis se kaam bana?</h2>
+      <div lang="hi-Latn" className="flex flex-wrap gap-2.5">
+        {opened.map((w) => <button key={w} className="button-line" onClick={() => { itHelped(w); over(); }}>{HELP[w]}</button>)}
+        <button className="button-quiet" onClick={over}>Bas kar diya</button>
+      </div>
+      <p className="text-sm text-soft"><T k="helpedWhy" /></p>
     </section>
   );
 }

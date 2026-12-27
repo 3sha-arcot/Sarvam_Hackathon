@@ -11,12 +11,13 @@ import { T, useWords } from "../Locale";
 import { useCalm } from "../use-look";
 import { Creature, STRIPS } from "./Creature";
 import { say, type Moment } from "./lines";
-import { bedAfter, byTime, HOUR, isNight, leftWords, MIN, moodFor, popsFor, popsPassed, promisesOn, remindersAsItems, restFor, type Item, type Mood } from "./mood";
+import { bedAfter, byTime, canSnooze, HOUR, isNight, leftWords, MIN, moodFor, popsFor, popsPassed, promisesOn, remindersAsItems, restFor, snoozed, type Item, type Mood } from "./mood";
 import { PetPanel, type View } from "./PetPanel";
 import { FROM_MAC, onMac, tell, type FromMac } from "./shell";
 import { play } from "./sounds";
 import { usePetSync } from "./sync";
-import { CROWN_AT, FIRST, read, save, SIZES, useSaved, type Place, type Saved, type Spot } from "./store";
+import { askWhy } from "../stuck-store";
+import { CROWN_AT, FIRST, read, save, SIZES, useAnswered, useSaved, type Place, type Saved, type Spot } from "./store";
 import s from "./pet.module.css";
 
 interface Props {
@@ -62,12 +63,15 @@ function Living({ desk = false, roams = false, board, saved }: Props & { saved: 
 
   const state = board ? board.state : mine;
   const setState = board ? board.set : setMine;
+  useAnswered(state?.tasks);
   const items = byTime([...remindersAsItems(saved.reminders), ...promisesOn(state, now)]);
   const priority = state && impacts(state.tasks, state.today).find(item => item.yours && item.kind === "root");
   const waiting = state?.tasks.find(x => x.id === priority?.rootId && !x.answer)
     ?? state?.tasks.find(x => x.owner === "you" && x.status === "open" && !x.answer) ?? null;
   // Something long past stays on the list, but the pet doesn't cry about it all day.
   const top = items.find((i) => now - i.due < (i.kind === "reminder" ? 2 : 6) * HOUR);
+  /** A reminder about a question that is still open on this board. */
+  const toAnswer = (i: Item) => i.kind === "reminder" && !!state?.tasks.some((x) => x.id === i.taskId && x.status === "open");
   const width = SIZES[saved.size], height = width * TALL;
   const place: Place = board ? "board" : desk ? "desk" : "page", narrow = room.w < 640;
   const at = saved.spots[place] ?? (narrow ? FIRST.board : FIRST[place]); // on a phone it starts on the floor, out of the way
@@ -186,15 +190,21 @@ function Living({ desk = false, roams = false, board, saved }: Props & { saved: 
     speak(null); setFlash(null); setScraps(0);
     save((x) => ({
       onTime: Math.max(0, x.onTime - (counted ? 1 : 0)),
-      reminders: [...x.reminders, { id: item.key, text: item.title, from: item.from, due: item.due }],
+      reminders: [...x.reminders, { id: item.key, text: item.title, from: item.from, due: item.due, ...(item.taskId && { taskId: item.taskId }), ...(item.snoozes && { snoozes: item.snoozes }) }],
     }));
   }
   function snooze(item: Item | undefined) {
     if (item?.kind !== "reminder") { tickle(); return; }
+    if (!canSnooze(item)) { squish(); return speak({ text: line("enough", item), ask: item }); }
     const from = Date.now(), due = from + 10 * MIN;
-    save((x) => ({ reminders: x.reminders.map((r) => (r.id === item.key ? { ...r, from, due } : r)), said: { ...x.said, [item.key]: 0 } }));
+    save((x) => ({ reminders: x.reminders.map((r) => (r.id === item.key ? snoozed(r, from) : r)), said: { ...x.said, [item.key]: 0 } }));
     setNow(from); sound("add");
     speak({ text: line("added", { title: item.title, due }) });
+  }
+  /** Letting it go is fine too. */
+  function letGoOf(item: Item) {
+    save((x) => ({ reminders: x.reminders.filter((r) => r.id !== item.key) }));
+    speak({ text: "Theek hai, yaad nahi dilaunga.", undo: () => undo(item, false) }, 8000);
   }
   function notYet(item: Item) {
     if (item.kind === "reminder" || Date.now() < item.due) return speak(null);
@@ -442,8 +452,14 @@ function Living({ desk = false, roams = false, board, saved }: Props & { saved: 
             {(bubble.ask || bubble.undo || bubble.path) && (
               <div lang="hi-Latn" className="mt-2 flex flex-wrap gap-1.5">
                 {bubble.ask && <>
-                  <button type="button" disabled={busy} onClick={() => void finish(bubble.ask!)} className="button min-h-11 flex-1 px-3 text-sm whitespace-nowrap">Ho gaya!</button>
-                  {bubble.ask.kind === "reminder" && bubble.ask.due <= now && <button type="button" onClick={() => snooze(bubble.ask)} className="button-line min-h-11 flex-1 px-3 text-sm whitespace-nowrap">10 min aur</button>}
+                  {toAnswer(bubble.ask)
+                    ? <button type="button" onClick={() => { speak(null); go(`/board#task-${bubble.ask!.taskId}`); }} className="button min-h-11 flex-1 px-3 text-sm whitespace-nowrap">Jawab do</button>
+                    : <button type="button" disabled={busy} onClick={() => void finish(bubble.ask!)} className="button min-h-11 flex-1 px-3 text-sm whitespace-nowrap">Ho gaya!</button>}
+                  {bubble.ask.kind === "reminder" && !canSnooze(bubble.ask) && <>
+                    {toAnswer(bubble.ask) && <button type="button" onClick={() => { const { taskId } = bubble.ask!; speak(null); askWhy(taskId!); go(`/board#task-${taskId}`); }} className="button-line min-h-11 flex-1 px-3 text-sm whitespace-nowrap">Kya rok raha hai?</button>}
+                    <button type="button" onClick={() => letGoOf(bubble.ask!)} className="button-line min-h-11 flex-1 px-3 text-sm whitespace-nowrap">Rehne do</button>
+                  </>}
+                  {bubble.ask.kind === "reminder" && canSnooze(bubble.ask) && bubble.ask.due <= now && <button type="button" onClick={() => snooze(bubble.ask)} className="button-line min-h-11 flex-1 px-3 text-sm whitespace-nowrap">10 min aur</button>}
                   <button type="button" onClick={() => notYet(bubble.ask!)} className="button-quiet min-h-11 text-sm whitespace-nowrap">Abhi nahi</button>
                 </>}
                 {bubble.path && <button type="button" onClick={() => { speak(null); go(bubble.path!); }} className="button min-h-11 flex-1 px-3 text-sm"><T k={board ? "petShow" : "petBoard"} /></button>}

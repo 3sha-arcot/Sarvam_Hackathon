@@ -1,4 +1,5 @@
 import "server-only";
+import { SNOOZES } from "@/core/pet-copy";
 import { z } from "zod";
 import { briefFacts, briefText } from "@/core/brief";
 import type { Snapshot } from "@/core/changes";
@@ -196,14 +197,17 @@ async function pressed(me: Ready, data: string) {
     await me.remember({ waiting: { kind: "answer", taskId: id } });
     return void await say(me.chat, `${task.question ?? task.title}\n\nType your answer, or send a voice note.`, [[["Cancel", "no"]]]);
   }
-  if (what === "rang" || what === "later") { // a reminder of Pakku's
+  if (what === "rang" || what === "later" || what === "drop") { // a reminder of Pakku's
     const account = await accounts().find("id", me.account.id);
     const pet = account?.pet, ring = pet?.reminders.find((r) => r.id === id);
     if (!pet || !ring) return void await say(me.chat, "That reminder is already gone.");
     const now = Date.now(), inTime = now - ring.due <= 2 * 60_000; // the same two minutes as on the site
-    const reminders = what === "rang" ? pet.reminders.filter((r) => r.id !== id)
-      : pet.reminders.map((r) => (r.id === id ? { ...r, from: now, due: now + 10 * 60_000 } : r));
+    if (what === "later" && (ring.snoozes ?? 0) >= SNOOZES) { // an old message can still have the button
+      return void await say(me.chat, "Do baar taal diya. Ab kar lein, ya rehne dein?", [[ring.taskId ? ["Answer it", `answer:${ring.taskId}`] : ["Ho gaya ✅", `rang:${id}`], ["Rehne do", `drop:${id}`]]]);
+    }
+    const reminders = what !== "later" ? pet.reminders.filter((r) => r.id !== id)
+      : pet.reminders.map((r) => (r.id === id ? { ...r, from: now, due: now + 10 * 60_000, snoozes: (r.snoozes ?? 0) + 1 } : r));
     await accounts().update(me.account.id, { pet: { ...pet, reminders, at: now, ...(what === "rang" && inTime && { onTime: pet.onTime + 1 }) } });
-    return void await say(me.chat, what === "rang" ? "Ho gaya! ✅" : "Theek hai, 10 minute aur.");
+    return void await say(me.chat, what === "rang" ? "Ho gaya! ✅" : what === "drop" ? "Theek hai, yaad nahi dilaunga." : "Theek hai, 10 minute aur.");
   }
 }

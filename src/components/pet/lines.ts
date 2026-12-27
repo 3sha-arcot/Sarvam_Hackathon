@@ -1,6 +1,6 @@
 // What the pet says. Three ways of talking, picked in "Dress up". Hinglish, like the app's other key moments.
 export type Voice = "sweet" | "filmy" | "mummy";
-export type Moment = "hello" | "boop" | "free" | "calm" | "soon" | "due" | "late" | "sure" | "early" | "onTime" | "doneLate" | "added" | "missed" | "you" | "hang" | "dizzy" | "wake";
+export type Moment = "hello" | "boop" | "free" | "calm" | "soon" | "due" | "late" | "sure" | "early" | "onTime" | "doneLate" | "added" | "missed" | "you" | "hang" | "dizzy" | "wake" | "stuck" | "enough";
 type Lines = Record<Moment, string[]>;
 
 export const VOICES: Record<Voice, { name: string; about: string; says: Lines }> = {
@@ -24,6 +24,8 @@ export const VOICES: Record<Voice, { name: string; about: string; says: Lines }>
       hang: ["Arre! Dhaage se pakdiye!", "Wheee!"],
       dizzy: ["Sab ghoom raha hai...", "Chakkar aa gaya!"],
       wake: ["Neend? Kaisi neend?", "Subah ho gayi?"],
+      enough: ["Do baar taal diya. Ab kar lein, ya rehne dein?"],
+      stuck: ["Koi baat nahi. Bas ek chhoti si line likh dijiye, kaam phir chal padega.", "Mann nahi hai? Hota hai. Ek chhota jawab bhi kaafi hai, wahi likh dijiye."],
     },
   },
   filmy: {
@@ -46,6 +48,8 @@ export const VOICES: Record<Voice, { name: string; about: string; says: Lines }>
       hang: ["Stunt double kahan hai?!", "Udaan bhar li!"],
       dizzy: ["Camera kyun ghoom raha hai?"],
       wake: ["Kya hua? Scene shuru?"],
+      enough: ["Do interval ho gaye, boss. Climax ya The End?"],
+      stuck: ["Hero bhi thakta hai. Bas ek dialogue likh do, picture phir chal padegi.", "Interval le liya? Ab ek chhota sa dialogue likh do."],
     },
   },
   mummy: {
@@ -68,6 +72,8 @@ export const VOICES: Record<Voice, { name: string; about: string; says: Lines }>
       hang: ["Neeche rakho mujhe! Abhi ke abhi!"],
       dizzy: ["Bas! Khilona nahi hoon main!"],
       wake: ["So nahi rahi thi. Aankhein band karke soch rahi thi."],
+      enough: ["Do baar bola hai. Ab kar lo, ya rehne do."],
+      stuck: ["Theek hai, mann nahi hai. Ek line likh do, phir aaram karo.", "Thak gaye? Paani piyo, phir ek line likh do."],
     },
   },
 };

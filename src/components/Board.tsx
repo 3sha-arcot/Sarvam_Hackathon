@@ -2,12 +2,15 @@
 import { useEffect, useId, useRef, useState, type CSSProperties, type SubmitEvent } from "react";
 import type { Proposal } from "@/contracts/extras";
 import type { AppState, Task } from "@/contracts/types";
+import { progressOf } from "@/core/recovery";
 import { riskOf } from "@/core/risk";
 import { Icon } from "./icons";
 import { Leaf, TaskLeaf } from "./Leaf";
 import { SpeakAnswer } from "./SpeakAnswer";
+import { OneByOne } from "./OneByOne";
+import { Stuck } from "./Stuck";
 import { Hang, toneOf, Turn, type Tone } from "./Thread";
-import { useWords } from "./Locale";
+import { T, useWords } from "./Locale";
 import { calendarDate } from "./messages";
 import type { Words } from "./ui-words";
 import { chains, nextStep, waitingForYou, who, type Act } from "./words";
@@ -49,8 +52,11 @@ export function Board({ state, onAct, busy = false, fresh = [], extras }: {
       {found && <Spotlight key={found.id} />}
       {shown.map(({ tasks, backTo }) => {
         const from = tasks.findIndex((t) => t.id === lit);
+        const { done, all } = progressOf(state.tasks, tasks[0].id);
         return (
-          <ol key={tasks[0].id} className="flex flex-col" onPointerLeave={() => setLit(null)}>
+          <div key={tasks[0].id}>
+          {all > 1 && done > 0 && <p lang="hi-Latn" className="mb-3 font-semibold text-soft tabular-nums">{all} mein se {done} ho {done === 1 ? "gaya" : "gaye"}</p>}
+          <ol className="flex flex-col" onPointerLeave={() => setLit(null)}>
             {tasks.map((task, i) => {
               const isNew = fresh.includes(task.id);
               const last = i === tasks.length - 1 && !backTo;
@@ -72,6 +78,7 @@ export function Board({ state, onAct, busy = false, fresh = [], extras }: {
             })}
             {backTo && <li style={indent(tasks.length)} className="ms-[calc(var(--i)*var(--step))] ps-3 font-semibold"><bdi>{backTo.title}</bdi>, shown above</li>}
           </ol>
+          </div>
         );
       })}
     </div>
@@ -175,12 +182,21 @@ function You({ state, task, onAct, busy, fresh, extras, tone }: RowProps) {
   const [draft, setDraft] = useState(suggested);
   const kept = `answer:${task.id}`; // an answer you haven't sent stays in this tab, even if you leave the page
   const [text, setText] = useState(() => suggested?.text ?? (typeof window === "undefined" ? "" : sessionStorage.getItem(kept) ?? ""));
+  const [picked, setPicked] = useState<{ sample: boolean; before: string } | null>(null); // a suggestion, and what it replaced
+  const box = useRef<HTMLInputElement>(null);
   const id = useId();
   function write(words: string) {
     setText(words);
     sessionStorage.setItem(kept, words);
   }
-  const nextPerson = state.tasks.find((t) => t.blockedBy === task.id)?.contactName;
+  const next = state.tasks.find((t) => t.blockedBy === task.id && t.status === "open");
+  const nextPerson = next?.contactName;
+  function pick(words: string, sample: boolean) {
+    setPicked({ sample, before: picked ? picked.before : text });
+    setDraft(null);
+    write(words);
+    box.current?.focus();
+  }
   function send(e: SubmitEvent) {
     e.preventDefault();
     if (!text.trim()) return;
@@ -193,26 +209,31 @@ function You({ state, task, onAct, busy, fresh, extras, tone }: RowProps) {
         {fresh ? <TurningLeaf title={task.title} /> : <YouLeaf title={task.title} />}
         {tone && <Hang tone={tone} className="ms-[1.6875rem] min-h-3 flex-1 max-sm:hidden" />}
       </div>
-      <form onSubmit={send} className={`sheet flex w-full max-w-xl min-w-0 flex-1 flex-col gap-3.5 px-4 pt-5 pb-4 sm:px-6 ${fresh ? "motion-safe:animate-rise" : ""}`}>
-        <h2 className="headline text-3xl leading-[1.05]">
-          <span className="sr-only">Asli kal: aap. </span>{waitingForYou(state, task)}
-        </h2>
-        <label htmlFor={id} className="text-lg leading-snug font-bold">{task.question ?? `What should we tell them about “${task.title}”?`}</label>
-        {extras?.canSpeak && <SpeakAnswer taskId={task.id} label={extras.words.speak} disabled={busy}
-          onDraft={(d) => { setDraft(d); write(d.text); }} />}
-        {draft && <DraftNote draft={draft} />}
-        <input dir="auto" id={id} className="field" autoComplete="off" maxLength={300} value={text}
-          onChange={(e) => write(e.target.value)} placeholder="Fridge ke paas, do switch" />
-        <button className="button" disabled={busy || !text.trim()}>{words.send}</button>
+      <div className={`sheet flex w-full max-w-xl min-w-0 flex-1 flex-col gap-3.5 px-4 pt-5 pb-4 sm:px-6 ${fresh ? "motion-safe:animate-rise" : ""}`}>
+        <form onSubmit={send} className="flex flex-col gap-3.5">
+          <h2 className="headline text-3xl leading-[1.05]">
+            <span className="sr-only">Asli kal: aap. </span>{waitingForYou(state, task)}
+          </h2>
+          <label htmlFor={id} className="text-lg leading-snug font-bold">{task.question ?? `What should we tell them about “${task.title}”?`}</label>
+          {extras?.canSpeak && <SpeakAnswer taskId={task.id} label={extras.words.speak} disabled={busy}
+            onDraft={(d) => { setDraft(d); setPicked(null); write(d.text); }} />}
+          {extras && task.question && <OneByOne taskId={task.id} question={task.question} onDone={(words) => pick(words, false)} />}
+          {(draft || picked) && <DraftNote draft={draft ?? { sample: picked!.sample, why: "", warnings: [] }} />}
+          <input ref={box} dir="auto" id={id} className="field" autoComplete="off" maxLength={300} value={text}
+            onChange={(e) => write(e.target.value)} placeholder="Fridge ke paas, do switch" />
+          {picked?.before && <button type="button" className="link min-h-11 self-start text-sm" onClick={() => { write(picked.before); setPicked(null); }}><T k="stuckUndo" /></button>}
+          <button className="button" disabled={busy || !text.trim()}>{words.send}</button>
+        </form>
         {nextPerson && <p className="text-sm text-soft">We&rsquo;ll tell {who(nextPerson)} on the next call.</p>}
+        <Stuck task={task} waiting={next} full={!!extras} state={state} busy={busy} onPick={pick} onWrite={() => box.current?.focus()} />
         <More task={task} extras={extras} />
-      </form>
+      </div>
     </section>
   );
 }
 
 /** Reminds you that this is a draft, and shows what to look at before you send it. */
-const DraftNote = ({ draft }: { draft: Proposal }) => (
+const DraftNote = ({ draft }: { draft: Pick<Proposal, "sample" | "why" | "warnings"> }) => (
   <div className="rounded-control border border-dashed border-foreground/40 bg-paper-2 px-4 pt-3 pb-2 text-sm">
     <p className="font-semibold">{draft.sample ? "Sample draft, not your words. Change it below." : "This is a draft. Check it and change it below."}</p>
     {draft.why && <p className="text-soft">We heard: “{draft.why}”</p>}

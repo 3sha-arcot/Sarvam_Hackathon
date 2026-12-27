@@ -9,7 +9,7 @@ import type { AppState } from "@/contracts/types";
 import type { Replies, ReplyLink, ReplyPageView } from "@/core/reply-types";
 import { setContactLang } from "./preferences";
 import { CALL_WORDS } from "@/core/call-words";
-import { addTask } from "./apply";
+import { addTask, linkTask } from "./apply";
 
 beforeEach(() => { vi.stubEnv("REPLY_LINKS", "1"); vi.useFakeTimers({ toFake: ["Date"] }); vi.setSystemTime(new Date("2026-12-21T10:00:00+05:30")); });
 afterEach(() => { vi.unstubAllEnvs(); vi.useRealTimers(); });
@@ -35,6 +35,7 @@ async function owner(...titles: string[]) {
       const res = await replies.POST(req("replies", { taskId, proposed }));
       return { status: res.status, ...((await res.json()) as ReplyLink) };
     },
+    settle: async (callId: string) => (await replies.POST(req("replies", { settled: callId }))).status,
     confirm: async (callId: string, body: unknown) =>
       confirm.POST(req(`calls/${callId}/confirm`, body), { params: Promise.resolve({ id: callId }) }),
   };
@@ -167,10 +168,62 @@ test.each(["2026-12-23", "2026-12-25"])("a chosen date %s needs owner confirmati
   expect((await me.confirm(result.callId, result.understanding)).status).toBe(200);
   expect((await me.state()).tasks[0].due).toBe(date);
 });
-test("a plain link rejects structured dates and keeps opt out available", async () => {
+test("any open link takes a day they pick, and a date that makes no sense is refused", async () => {
   const me = await owner("Shelf");
   const token = tokenOf((await me.link("Shelf")).url);
-  expect(await answerWith(token, { date: "2026-12-23" })).toBe(400);
+  expect((await look(token)).today).toBe("2026-12-21");
+  expect(await answerWith(token, { date: "2026-12-20" })).toBe(400);
+  expect(await answerWith(token, { date: "2026-12-23", needs: "money" })).toBe(400);
+  expect(await answerWith(token, { date: "2026-12-23" })).toBe(200);
+  expect((await me.state()).tasks[0].due).toBeNull(); // still yours to confirm
+  expect((await me.list()).waiting[0]).toMatchObject({ need: null });
   expect(await answerWith(token, { stop: true })).toBe(200);
   expect((await look(token)).state).toBe("stopped");
+});
+
+test("what they still need is shown to you, and only you put it on the board", async () => {
+  const me = await owner("Cabinets");
+  const token = tokenOf((await me.link("Cabinets")).url);
+  expect(await answerWith(token, { date: "2026-12-23", needs: "you", note: "Switch kahan lagane hain?" })).toBe(200);
+  const need = { needs: "you", note: "Switch kahan lagane hain?" };
+  const { waiting, needs } = await me.list();
+  expect(waiting[0].need).toEqual(need);
+  expect(needs).toEqual([]); // first you check the day
+  await me.confirm(waiting[0].result.callId, waiting[0].result.understanding);
+  const after = await me.list();
+  expect(after.needs).toMatchObject([{ ...need, task: { title: "Cabinets", due: "2026-12-23" } }]);
+  expect((await me.state()).tasks).toHaveLength(1);
+  const { tasks } = await linkTask(me.id, { forTaskId: after.needs[0].task.id, title: "Your answer", owner: "you", contactName: null, question: need.note });
+  expect(tasks.find((x) => x.title === "Cabinets")).toMatchObject({ due: "2026-12-23", blockedBy: tasks.find((x) => x.owner === "you")!.id });
+  expect((await me.list()).needs).toEqual([]);
+});
+
+test("a need you've sorted out stays away, and only its owner can settle it", async () => {
+  const me = await owner("Cabinets"), other = await owner("Table");
+  const token = tokenOf((await me.link("Cabinets")).url);
+  await answerWith(token, { date: "2026-12-23", needs: "goods" });
+  const { result } = (await me.list()).waiting[0];
+  await me.confirm(result.callId, result.understanding);
+  expect((await me.list()).needs).toMatchObject([{ needs: "goods", note: null }]);
+  expect(await other.settle(result.callId)).toBe(404);
+  expect(await me.settle(result.callId)).toBe(200);
+  expect((await me.list()).needs).toEqual([]);
+});
+
+test("asking to stop is obeyed in the note too", async () => {
+  const me = await owner("Cabinets");
+  const token = tokenOf((await me.link("Cabinets")).url);
+  await answerWith(token, { date: "2026-12-23", needs: "other", note: "mujhe dobara phone mat karna" });
+  expect((await me.state()).tasks[0].status).toBe("stopped");
+  expect((await me.list())).toMatchObject({ waiting: [], needs: [] });
+});
+
+test("the owner learns which work comes next, and the person with the link doesn't", async () => {
+  const me = await owner("Cabinets");
+  const [cabinets] = (await me.state()).tasks;
+  await linkTask(me.id, { forTaskId: cabinets.id, title: "Wiring", owner: "contact", contactName: "Electrician", question: null });
+  const link = await me.link("Wiring");
+  expect(link.next).toBe("Cabinets");
+  expect(link.message).not.toContain("Cabinets");
+  expect(JSON.stringify(await look(tokenOf(link.url)))).not.toContain("Cabinets");
 });

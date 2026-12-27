@@ -5,6 +5,9 @@ import { readAccount } from "../account";
 import { api } from "../api";
 import { copyOf, forgetPet, FRESH_COPY, read, save, watch } from "./store";
 
+/** For a board that has no room to show the pet: its reminders still reach your account. */
+export function PetSync() { usePetSync(); return null; }
+
 /** Keeps Pakku the same on every device you're signed in on. A visitor's pet never leaves the browser. */
 export function usePetSync() {
   useEffect(() => {

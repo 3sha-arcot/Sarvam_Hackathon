@@ -17,15 +17,18 @@ import { useSlow, useWorkspace } from "./hooks";
 import { Shell } from "./Shell";
 import { nextDay, nothingToday } from "./story";
 import { TaskDialog } from "./TaskDialog";
-import { Briefing, Teammate, ToCheck, TopBlocker } from "./TodayPanel";
+import { Briefing, NewYear, Teammate, ToCheck, TopBlocker, WhatHelped } from "./TodayPanel";
 import { Recovery } from "./Recovery";
-import { Answered, LinkDialog } from "./Replies";
+import { Answered, LinkDialog, ShareMessage } from "./Replies";
 import type { Replies } from "@/core/reply-types";
+import { thanks } from "@/core/reply-words";
 import { UI } from "./ui-words";
 import { calendarDate, htmlLanguage, MESSAGES } from "./messages";
 import { T, useChoice } from "./Locale";
 import { useAccount } from "./account";
 import { Pet } from "./pet/Pet";
+import { useAnswered } from "./pet/store";
+import { PetSync } from "./pet/sync";
 import { useWide } from "./use-look";
 
 const TOO_LONG = 30_000;
@@ -42,6 +45,8 @@ export function LiveBoard() {
   const [draft, setDraft] = useState<Proposal | null>(null);
   const [inbox, setInbox] = useState(0);
   const [onlyTrouble, setOnlyTrouble] = useState(false);
+  const [kept, setKept] = useState<Task | null>(null); // someone finished in time
+  const [answered, setAnswered] = useState<string | null>(null);
   const [map, setMap] = useState(false);
   const [workspace, setWorkspace] = useWorkspace(state !== null);
   const [replies, setReplies] = useState<Replies | null>(null);
@@ -53,6 +58,7 @@ export function LiveBoard() {
   const extras = workspace?.features.document.why !== "This isn't set up here yet." ? workspace : null;
 
   useEffect(() => { openBoard().then(setState, (err) => setProblem(problemIn(err))); }, []);
+  useAnswered(state?.tasks);
   const boardOpen = state !== null;
   useEffect(() => {
     if (boardOpen) api<{ candidates: Candidate[] }>("/api/intake/inbox").then(({ candidates }) =>
@@ -125,9 +131,17 @@ export function LiveBoard() {
 
   const act: OnAct = (task, what, text, draftId) => {
     if (what === "call" || what === "remind") setCalling(task.id);
-    else if (what === "answer") void change(() => api(`/api/tasks/${task.id}/answer`, { text, ...(draftId && { draftId }) }));
+    else if (what === "answer") void change(async () => {
+      const next = await api<AppState>(`/api/tasks/${task.id}/answer`, { text, ...(draftId && { draftId }) });
+      setAnswered(task.id);
+      return next;
+    });
     else if (what === "unblock") void change(() => api(`/api/tasks/${task.id}/unblock`, {}));
-    else void change(() => api(`/api/tasks/${task.id}/done`, { done: what === "done" }));
+    else void change(async () => {
+      const next = await api(`/api/tasks/${task.id}/done`, { done: what === "done" });
+      setKept(what === "done" && task.contactName && task.due && task.due >= next.today ? task : null);
+      return next;
+    });
   };
   const save = async (draft: TaskDraft) => setState(await api("/api/tasks", draft));
   const task = state && calling ? taskIn(state, calling) : undefined;
@@ -165,6 +179,19 @@ export function LiveBoard() {
         <div className="flex min-w-0 flex-col gap-9">
           <div aria-live="polite" className="sr-only">{!!replies?.waiting.length && <T k="replyIn" />}</div>
           {replies?.enabled && <Answered replies={replies} onState={setState} onDone={readReplies} />}
+          {kept && (
+            <section aria-label="Shukriya" className="sheet flex flex-col gap-3 px-4 py-4">
+              <h2 className="headline text-2xl leading-none"><T k="thanksTitle" /></h2>
+              <p dir="auto" className="font-semibold">{thanks(kept.contactName, kept.title, extras?.contacts.find((c) => c.id === kept.contactId)?.lang ?? "hi-IN")}</p>
+              <div className="flex flex-wrap items-center gap-2.5">
+                <ShareMessage message={thanks(kept.contactName, kept.title, extras?.contacts.find((c) => c.id === kept.contactId)?.lang ?? "hi-IN")} />
+                <button className="button-quiet" onClick={() => setKept(null)}><T k="replyNotNow" /></button>
+              </div>
+              <p className="text-sm text-soft"><T k="thanksWhy" /></p>
+            </section>
+          )}
+          {answered && <WhatHelped key={answered} taskId={answered} onDone={() => setAnswered(null)} />}
+          {state && <NewYear key={`${state.kind}:${state.today}`} state={state} />}
           {state && extras && <TopBlocker state={state} />}
           {state && (trouble > 0 && trouble < state.tasks.length || state.tasks.length > 1) && (
             <div className="-my-1 flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
@@ -242,6 +269,7 @@ export function LiveBoard() {
       {looking && extras && state && (
         <TaskDialog key={looking.id} state={state} task={looking} workspace={extras} onWorkspace={setWorkspace} onClose={() => setOpen(null)} />
       )}
+      {!wide && state && <PetSync />}
       {wide && state && <Pet board={{ state, set: setState, add: () => setAdding(true) }} />}
     </main>
     </Shell>

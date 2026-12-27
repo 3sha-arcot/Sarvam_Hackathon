@@ -11,7 +11,7 @@ const Body = z.object({
   pet: z.object({
     at: z.number(), name: z.string().max(16), strip: word, paper: word, wear: word, size: word, voice: word,
     sound: z.boolean(), roam: z.boolean(), onTime: z.number().int().min(0).max(100_000),
-    reminders: z.array(z.object({ id: z.string().max(60), text: z.string().max(80), from: z.number(), due: z.number() })).max(30),
+    reminders: z.array(z.object({ id: z.string().max(60), text: z.string().max(80), from: z.number(), due: z.number(), taskId: z.uuid().optional(), snoozes: z.number().int().min(0).max(99).optional() })).max(30),
   }),
 });
 

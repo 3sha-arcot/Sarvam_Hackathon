@@ -6,6 +6,7 @@ import * as link from "@/app/api/account/telegram/route";
 import * as hook from "@/app/api/telegram/route";
 import * as timer from "@/app/api/telegram/tick/route";
 import { accounts, type Account } from "@/db/accounts";
+import { linkTask } from "@/db/apply";
 import { getState } from "@/db/state";
 import { handle, type Update } from "./handle";
 import { tick } from "./reminders";
@@ -145,6 +146,56 @@ test("a reminder rings once, and its button finishes it", async () => {
   expect(pet!.reminders.map((r) => r.id)).toEqual(["b"]);
   expect(pet!.onTime).toBe(1);
   expect(pet!.at).toBeGreaterThan(1); // so the site takes this copy over its own
+});
+
+test("a reminder about a question opens it, and stays quiet once it's answered", async () => {
+  await connected();
+  await send("Tailor: blouse parso tak pakka");
+  await press(button(/Yes/));
+  const board = (await me()).sessionId!;
+  const [task] = (await getState(board)).tasks;
+  const { tasks } = await linkTask(board, { forTaskId: task.id, title: "Colour", owner: "you", contactName: null, question: "Kaunsa colour?" });
+  const mine = tasks.find((x) => x.owner === "you")!;
+  const now = Date.now();
+  const remind = async (id: string, due: number) => accounts().update((await me()).id, { pet: {
+    at: 1, name: "Pakku", strip: "ink", paper: "cream", wear: "none", size: "medium", voice: "sweet", sound: true, roam: true, onTime: 0,
+    reminders: [{ id, text: "chai ke saath, jawab: Kaunsa colour?", from: 1, due, taskId: mine.id }],
+  } });
+  const rings = () => sent.filter((s) => s.text.startsWith("⏰"));
+  await remind("a", now - 1000);
+  await tick(new Date(now));
+  expect(button(/Answer it/, rings()[0])).toBe(`answer:${mine.id}`);
+  await press(button(/10 min/, rings()[0]));
+  expect((await me()).pet!.reminders[0].taskId).toBe(mine.id);
+  await press(button(/Answer it/, rings()[0]));
+  await send("Neela");
+  expect((await getState(board)).tasks.find((x) => x.id === mine.id)).toMatchObject({ status: "done", answer: "Neela" });
+  await remind("b", now - 500);
+  await tick(new Date(now));
+  expect(rings()).toHaveLength(1);
+});
+
+test("a reminder can be put off twice, and then it's done or let go", async () => {
+  await connected();
+  const now = Date.now();
+  await accounts().update((await me()).id, { pet: {
+    at: 1, name: "Pakku", strip: "ink", paper: "cream", wear: "none", size: "medium", voice: "sweet", sound: true, roam: true, onTime: 0,
+    reminders: [{ id: "a", text: "Chai", from: 1, due: now - 1000 }],
+  } });
+  const rings = () => sent.filter((s) => s.text.startsWith("⏰"));
+  await tick(new Date(now));
+  const old = button(/10 min/, rings()[0]);
+  await press(old);
+  await press(old);
+  const { due, snoozes } = (await me()).pet!.reminders[0];
+  expect(snoozes).toBe(2);
+  await press(old); // the first message still has its button
+  expect((await me()).pet!.reminders[0]).toMatchObject({ due, snoozes: 2 });
+  await tick(new Date(due + 1000));
+  const last = rings().at(-1)!;
+  expect(JSON.stringify(last.reply_markup)).not.toContain("10 min");
+  await press(button(/Rehne do/, last));
+  expect((await me()).pet).toMatchObject({ reminders: [], onTime: 0 });
 });
 
 test("one message that fails doesn't make the others ring again", async () => {

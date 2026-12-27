@@ -1,4 +1,5 @@
-import { useSyncExternalStore } from "react";
+import { useEffect, useSyncExternalStore } from "react";
+import type { Task } from "@/contracts/types";
 import { PAPERS, STRIPS, WEARS, type Paper, type Strip, type Wear } from "./Creature";
 import type { PetCopy } from "@/core/pet-copy";
 import { VOICES, type Voice } from "./lines";
@@ -20,6 +21,8 @@ export interface Saved {
   /** How often it has already spoken about each thing. */
   said: Record<string, number>;
   onTime: number;
+  /** What got you to answer after you'd put it off. It never leaves this browser. */
+  helped: Partial<Record<string, number>>;
   /** When something your account keeps was last changed. */
   at: number;
   /** The account this pet belongs to, and the `at` of the account's copy we last saw. */
@@ -28,7 +31,7 @@ export interface Saved {
 }
 const FRESH: Saved = {
   name: "Pakku", strip: "ink", paper: "cream", wear: "none", size: "medium", voice: "sweet",
-  sound: true, roam: true, hidden: false, met: false, spots: {}, reminders: [], said: {}, onTime: 0,
+  sound: true, roam: true, hidden: false, met: false, spots: {}, reminders: [], said: {}, onTime: 0, helped: {},
   at: 0, owner: null, base: 0,
 };
 /** What your account keeps. */
@@ -48,6 +51,7 @@ function parse(text: string | null): Saved {
     if (!(got.voice in VOICES)) got.voice = FRESH.voice;
     if (typeof got.spots !== "object" || !got.spots) got.spots = {};
     if (!Array.isArray(got.reminders)) got.reminders = [];
+    if (typeof got.helped !== "object" || !got.helped) got.helped = {};
     return got;
   } catch { return FRESH; }
 }
@@ -72,6 +76,19 @@ function listen(notify: () => void) {
   return () => { window.removeEventListener(CHANGED, notify); window.removeEventListener("storage", notify); };
 }
 export const useSaved = () => useSyncExternalStore(listen, read, () => null);
+/** Reminds you of a question at the time you picked. A new time replaces the old one. */
+export function remindToAnswer(taskId: string, text: string, due: number) {
+  const item = { id: crypto.randomUUID(), text: text.slice(0, 80), from: Date.now(), due, taskId };
+  save((x) => ({ reminders: [...x.reminders.filter((r) => r.taskId !== taskId), item].slice(-30) }));
+}
+/** Once a question is answered, its reminder goes too. */
+export function useAnswered(tasks: Task[] | undefined) {
+  useEffect(() => {
+    const over = new Set(tasks?.filter((t) => t.status !== "open").map((t) => t.id));
+    const gone = (r: Reminder) => !!r.taskId && over.has(r.taskId);
+    if (read().reminders.some(gone)) save((x) => ({ reminders: x.reminders.filter((r) => !gone(r)) }));
+  }, [tasks]);
+}
 /** For code that isn't drawing anything. Returns how to stop. */
 export const watch = listen;
 /** Back to a new pet, such as after signing out. */

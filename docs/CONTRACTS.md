@@ -226,6 +226,9 @@ The types are in [`src/contracts/extras.ts`](../src/contracts/extras.ts). None o
 | `POST /api/intake/document`, `/many` | Takes a file or a pasted chat, and finds promises in it |
 | `GET /api/intake/inbox`, `POST /api/intake/candidates/{id}` | What was found. Accept needs the version you saw, so an old tab can't save over a new one |
 | `GET, DELETE /api/intake/sources/{id}` | Your own file. Deleting it also deletes what you didn't accept |
+| `POST /api/intake/options` | `{ taskId }`, your own open question → `{ options, sample }`: two short answers to start from, or none when only you can know. Saves nothing |
+| `POST /api/intake/parts` | `{ taskId }` → `{ parts, sample }`: a long question as two or three parts in the asker's own words, or none. Saves nothing |
+| `GET /api/state/waits` | `{ wait: { days, answers } \| null }`: how long people usually wait for your answers. Null before the second answer |
 | `POST /api/intake/dictate` | A draft of your spoken answer. Only `/api/tasks/{id}/answer` saves an answer |
 | `GET /api/jobs`, `GET, DELETE /api/jobs/{id}` | Long work. Asking moves it on. Wait `waitMs` before you ask again |
 | `POST /api/language`, `/api/memory` | Translate, detect or spell out some words. Search this board |
@@ -294,10 +297,10 @@ The owner sends a link to the person they're waiting for, who answers without an
 
 | Route | What it does |
 |---|---|
-| `GET /api/replies` | The owner's `{ enabled, waiting: [{ task, result }], sent: [taskId] }`. Confirm a waiting answer with `POST /api/calls/{callId}/confirm` |
-| `POST /api/replies` | `{ taskId }` → `{ url, message }` |
-| `GET /api/reply/{token}` | For the person answering: `{ state, task, question, language, sample }`, and nothing else from the board |
-| `POST /api/reply/{token}` | `{ text }` once, or `{ stop: true }` |
+| `GET /api/replies` | The owner's `{ enabled, waiting: [{ task, result, need }], needs: [{ callId, task, needs, note }], sent: [taskId] }`. `needs` are days you accepted where they may still wait for something (`you`, `other` or `goods`). Confirm a waiting answer with `POST /api/calls/{callId}/confirm` |
+| `POST /api/replies` | `{ taskId, proposed? }` → `{ url, message, language, next }`. `next` is only the title of the work that waits for this. Or `{ settled: callId }` once you've dealt with what they need → the same as `GET` |
+| `GET /api/reply/{token}` | For the person answering: `{ state, task, question, language, sample, today?, offer? }`, and nothing else from the board |
+| `POST /api/reply/{token}` | `{ text }` or `{ date, needs?, note? }` once, or `{ stop: true }`. A note never adds a task or contacts anyone, and asking to stop is obeyed there too |
 | `POST /api/reply/{token}/listen` | A short WAV and `consent=yes` → the words, to read before sending |
 
 The token is the board and call IDs with an expiry, encrypted. It works for two days.

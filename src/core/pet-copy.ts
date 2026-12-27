@@ -1,4 +1,6 @@
 // What of Pakku follows you to another device. Where it stands, and what it already said, stay on each device.
+/** After this many snoozes there isn't another: you do it, or you let it go. */
+export const SNOOZES = 2;
 export interface PetCopy {
   /** When it was last changed, in milliseconds. The newer copy wins. */
   at: number;
@@ -10,7 +12,7 @@ export interface PetCopy {
   voice: string;
   sound: boolean;
   roam: boolean;
-  reminders: { id: string; text: string; from: number; due: number }[];
+  reminders: { id: string; text: string; from: number; due: number; taskId?: string; snoozes?: number }[];
   onTime: number;
 }
 

@@ -21,7 +21,9 @@ export interface Data {
   preference: { scenarios?: import("../core/progress.ts").SavedPlan[]; lang?: Lang; uiLang?: Lang; audioLang?: Lang };
   feedback: { about: string; words: string };
   /** A link the contact can answer on. The record's ID is the call's ID. */
-  reply: { proposed?: string; language?: Lang; expires: string; repliedOn: string | null };
+  reply: { proposed?: string; language?: Lang; expires: string; repliedOn: string | null;
+    /** What they still need, and whether you've dealt with it. */
+    need?: import("../core/reply-types.ts").Need; settled?: true };
 }
 
 export interface JobData {

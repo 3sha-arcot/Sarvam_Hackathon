@@ -13,7 +13,9 @@ import type { CopyKey } from "./copy";
 import { setAir, setTheme, useAir, useTheme, type Air, type Theme } from "./use-look";
 import { htmlLanguage } from "./messages";
 import { LangPicker } from "./LangPicker";
+import { save, useSaved } from "./pet/store";
 import { Shell } from "./Shell";
+import { HELP, type Why } from "./stuck-store";
 
 const NAMES: Record<Feature, string> = {
   document: "Reading photos and PDFs", translate: "Translation", memory: "Search by meaning", dictate: "Speaking your answer",
@@ -71,6 +73,7 @@ export function HelpView() {
               </ul>
             </Part>
             {account && <AccountPart account={account} part={(body) => <Part id="account" name={<T k="accountTitle" />}>{body}</Part>} />}
+            <Helped />
             <Part id="mine" name="Your data">
               <p>{signedIn ? "Your board is saved to your account, and stays until you delete it."
                 : <>{account?.enabled ? "You’re not signed in." : "There is no account."} Your board lives behind a cookie in this browser, and everything on it is deleted after {until}.</>}
@@ -104,6 +107,22 @@ export function HelpView() {
         </Dialog>
       )}
     </Shell>
+  );
+}
+
+/** What you said helped you answer. Shown once there is something to forget. */
+function Helped() {
+  const saved = useSaved();
+  const [gone, setGone] = useState(false);
+  const list = (Object.keys(HELP) as Why[]).filter((w) => saved?.helped[w]);
+  if (!list.length && !gone) return null;
+  return (
+    <Part id="helped" name={<T k="helpedTitle" />}>
+      {list.length > 0 ? <>
+        <ul lang="hi-Latn">{list.map((w) => <li key={w}>{HELP[w]} · {saved!.helped[w]}</li>)}</ul>
+        <button className="button-line self-start" onClick={() => { save({ helped: {} }); setGone(true); }}><T k="helpedReset" /></button>
+      </> : <p role="status"><T k="helpedGone" /></p>}
+    </Part>
   );
 }
 

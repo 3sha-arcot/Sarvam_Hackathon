@@ -2,6 +2,15 @@
 // You always see the time before it is saved. If there is none, it asks.
 import { HOUR, MIN } from "./mood";
 
+/** "today at 9:20 pm" */
+export function clock(due: number, now: number, lang: string): string {
+  const midnight = (t: number) => new Date(t).setHours(0, 0, 0, 0);
+  const days = Math.round((midnight(due) - midnight(now)) / (24 * HOUR));
+  const time = new Intl.DateTimeFormat(lang, { hour: "numeric", minute: "2-digit" }).format(due);
+  const day = days < 2 ? new Intl.RelativeTimeFormat(lang, { numeric: "auto" }).format(days, "day") : new Intl.DateTimeFormat(lang, { weekday: "short", day: "numeric", month: "short" }).format(due);
+  return `${day}, ${time}`;
+}
+
 const NUMBER: Record<string, number> = { aadha: 0.5, aadhe: 0.5, half: 0.5, ek: 1, dedh: 1.5, do: 2, dhai: 2.5, teen: 3, chaar: 4, paanch: 5, das: 10, pandrah: 15, bees: 20, tees: 30 };
 const COUNT = `(\\d{1,3}|${Object.keys(NUMBER).join("|")})`;
 const AFTER = "(?:\\s+(?:mein|me|main|baad|ke baad|later))?";

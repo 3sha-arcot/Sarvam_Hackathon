@@ -144,7 +144,7 @@ const COPY = {
   askSaid: ["Carpenter, on Monday 28 December", "बढ़ई, सोमवार 28 दिसंबर को"],
 
   runTitle: ["Watch a recorded run", "रिकॉर्ड किया हुआ डेमो देखें"],
-  runText: ["79 seconds, with sound. It was recorded on 26 December with sample data: the replies are typed, the waiting is cut out, and the narrator is an AI voice.", "79 सेकंड, आवाज़ के साथ। 26 दिसंबर को सैंपल डेटा पर रिकॉर्ड हुआ: जवाब टाइप किए गए हैं, इंतज़ार काट दिया गया है, और आवाज़ AI की है।"],
+  runText: ["2 minutes, with sound. Recorded on 27 December with sample data. The voice call is real and not cut. The carpenter and the narrator are computer voices, and everywhere else the waiting is cut out.", "2 मिनट, आवाज़ के साथ। 27 दिसंबर को सैंपल डेटा पर रिकॉर्ड हुआ। वॉइस कॉल असली है और बीच में काटी नहीं गई। बढ़ई और कहानी सुनाने वाली, दोनों कंप्यूटर की आवाज़ें हैं। बाकी जगह इंतज़ार काट दिया गया है।"],
   runSave: ["Download the video", "वीडियो डाउनलोड करें"],
 
   fairTitle: ["Fair to the person being called", "जिसे कॉल जाती है, उसके साथ भी इंसाफ़"],

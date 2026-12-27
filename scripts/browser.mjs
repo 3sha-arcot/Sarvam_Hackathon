@@ -87,6 +87,8 @@ const JOURNEYS = {
     const link = message.match(/http\S+\/r\/\S+/)[0];
     await inspect(owner, "The message to send");
     assert.match(await owner.getByRole("link", { name: "Open WhatsApp" }).getAttribute("href"), /^https:\/\/wa\.me\/\?text=/);
+    await owner.locator("summary").filter({ hasText: "Scan to reply on another phone" }).click();
+    await owner.locator("details[open] svg").first().waitFor();
     await shot(owner, "reply-link");
     await press(owner, "Close");
 
@@ -104,8 +106,8 @@ const JOURNEYS = {
     await carpenter.getByRole("button", { name: /Send/ }).click();
     await carpenter.getByText("Thank you, your answer is in.").waitFor();
 
-    await owner.reload({ waitUntil: "networkidle" });
-    await owner.getByRole("heading", { name: "They answered" }).waitFor();
+    // Keep the board open. No reload or focus event should be needed.
+    await owner.getByRole("heading", { name: "They answered" }).waitFor({ timeout: 25000 });
     assert.equal(await owner.evaluate(() => fetch("/api/state").then((r) => r.json()).then((s) => s.tasks.find((t) => t.title === "Kitchen cabinets").due)), null);
     await shot(owner, "reply-answered");
     await press(owner, "Check it");

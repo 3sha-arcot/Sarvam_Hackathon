@@ -56,6 +56,8 @@ const COPY = {
   replyCopy: ["Copy the message", "मैसेज कॉपी करें"],
   replyCopied: ["Copied", "कॉपी हो गया"],
   replyAfter: ["The link works for two days. When they answer, you check it here before anything changes.", "लिंक दो दिन चलता है। जवाब आने पर, कुछ बदलने से पहले आप यहाँ जाँचते हैं।"],
+  replyScan: ["Scan to reply on another phone", "दूसरे फ़ोन से जवाब देने के लिए स्कैन करें"],
+  replyPrivate: ["Only show this code to the person you want to answer. Anyone who scans it can reply.", "यह कोड सिर्फ़ उन्हें दिखाएँ जिनसे जवाब चाहिए। इसे स्कैन करके कोई भी जवाब दे सकता है।"],
   replyIn: ["They answered", "जवाब आया है"],
   replyCheck: ["Check it", "जाँचें"],
 

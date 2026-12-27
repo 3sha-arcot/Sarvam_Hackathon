@@ -20,6 +20,7 @@
     "@sarvam/voice-agents-sdk": "^0.0.42",
     "@supabase/supabase-js": "^2.121.0",
     "next": "16.5.3",
+    "qrcode.react": "^4.2.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "server-only": "^0.0.1",

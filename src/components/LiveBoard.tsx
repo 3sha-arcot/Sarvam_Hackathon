@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { Candidate, Proposal } from "@/contracts/extras";
 import type { AppState, TaskDraft, Task } from "@/contracts/types";
 import { AddPromise } from "./AddPromise";
@@ -57,9 +57,28 @@ export function LiveBoard() {
     if (boardOpen) api<{ candidates: Candidate[] }>("/api/intake/inbox").then(({ candidates }) =>
       setInbox(candidates.filter((c) => c.state === "pending").length), () => {});
   }, [boardOpen]);
+  const replyRequest = useRef(0);
+  const pendingLinks = (replies?.sent.length ?? 0) > 0;
   function readReplies() {
-    api<Replies>("/api/replies").then(setReplies, () => {});
+    const request = ++replyRequest.current;
+    return api<Replies>("/api/replies").then(data => {
+      if (request === replyRequest.current) setReplies(data);
+    }, () => {});
   }
+  useEffect(() => {
+    if (!pendingLinks) return;
+    let cancelled = false;
+    let delay = 5000;
+    let timer = window.setTimeout(poll, delay);
+    async function poll() {
+      if (!document.hidden) {
+        await readReplies();
+        delay = Math.min(60000, delay + 5000);
+      }
+      if (!cancelled) timer = window.setTimeout(poll, delay);
+    }
+    return () => { cancelled = true; window.clearTimeout(timer); };
+  }, [pendingLinks]);
   useEffect(() => { // an answer can arrive while you're away, so look again when you come back
     if (!boardOpen) return;
     readReplies();
@@ -143,6 +162,7 @@ export function LiveBoard() {
 
       <div className={mine ? "grid items-start gap-x-14 gap-y-12 lg:grid-cols-[minmax(0,1fr)_21rem] xl:gap-x-20 xl:grid-cols-[minmax(0,1fr)_23rem]" : "flex flex-col gap-10"}>
         <div className="flex min-w-0 flex-col gap-9">
+          <div aria-live="polite" className="sr-only">{!!replies?.waiting.length && <T k="replyIn" />}</div>
           {replies?.enabled && <Answered replies={replies} onState={setState} onDone={readReplies} />}
           {state && extras && <TopBlocker state={state} />}
           {state && (trouble > 0 && trouble < state.tasks.length || state.tasks.length > 1) && (

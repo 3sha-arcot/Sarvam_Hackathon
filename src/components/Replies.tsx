@@ -1,4 +1,5 @@
 "use client";
+import { QRCodeSVG } from "qrcode.react";
 import { useState } from "react";
 import type { AppState, CallResult, Task } from "@/contracts/types";
 import type { Replies, ReplyLink } from "@/core/reply-types";
@@ -62,6 +63,11 @@ export function LinkDialog({ task, again, onClose }: { task: Task; again: boolea
         ) : (
           <>
             <p dir="auto" className="sheet torn px-4 pt-5 pb-3.5 break-words">{link.message}</p>
+            <details className="text-sm">
+              <summary className="link cursor-pointer"><T k="replyScan" /></summary>
+              <QRCodeSVG className="mx-auto my-2 max-w-full" value={link.url} size={208} marginSize={4} title={t("replyScan")} />
+              <T k="replyPrivate" />
+            </details>
             <a className="button" target="_blank" rel="noreferrer" href={`https://wa.me/?text=${encodeURIComponent(link.message)}`}><Icon name="share" /><T k="replyWhatsApp" /></a>
             <button className="button-line" onClick={() => void navigator.clipboard.writeText(link.message).then(() => setCopied(true), () => {})}>
               <Icon name={copied ? "check" : "copy"} /><T k={copied ? "replyCopied" : "replyCopy"} /></button>

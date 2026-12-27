@@ -1,6 +1,7 @@
 "use client";
 import { AskPakku, WhatIf } from "./AskPakku";
 import { useEffect, useRef, useState } from "react";
+import type { Lang } from "@/contracts/extras";
 import type { AppState } from "@/contracts/types";
 import { api } from "./api";
 import { useAttempt } from "./hooks";
@@ -38,7 +39,7 @@ function Advice({ request, titles, slack }: { slack: number; request: ReturnType
   </div>;
 }
 
-export function Recovery({ state, open }: { state: AppState; open: (id: string) => void }) {
+export function Recovery({ state, audioLang, open }: { state: AppState; audioLang: Lang; open: (id: string) => void }) {
   const { lang } = useWords();
   const [selected, select] = useState("");
   const [targets, setTargets] = useState<Record<string, string>>({});
@@ -78,7 +79,7 @@ export function Recovery({ state, open }: { state: AppState; open: (id: string) 
       <details id="ask-pakku" ref={chat} onToggle={e => setChatOpen(e.currentTarget.open)} className="scroll-mt-24 border-b border-line pb-3 mb-3">
         <summary className="cursor-pointer text-lg font-bold">Ask Pakku</summary>
         <div className="mt-3 text-sm">
-          {chatOpen && <AskPakku key={goal.id} state={state} goal={goal} first={first} plan={plan} date={date} open={open} />}
+          {chatOpen && <AskPakku key={goal.id} state={state} goal={goal} first={first} plan={plan} audioLang={audioLang} target={target} days={Object.fromEntries(steps.map(t => [t.id, days[t.id]]))} open={open} />}
         </div>
       </details>
       <details>

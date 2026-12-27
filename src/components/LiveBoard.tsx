@@ -189,7 +189,7 @@ export function LiveBoard() {
         {mine && (
           <aside aria-label="Your day" className="flex flex-col gap-9 lg:sticky lg:top-24">
             <ToCheck state={state} inbox={inbox} />
-            <Recovery state={state} open={(id) => {
+            <Recovery state={state} audioLang={extras.audioLang} open={(id) => {
               setOnlyTrouble(false);
               setMap(false);
               setTimeout(() => document.getElementById(`task-${id}`)?.scrollIntoView({ block: "center" }));

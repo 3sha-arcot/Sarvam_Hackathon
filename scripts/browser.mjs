@@ -85,10 +85,16 @@ const JOURNEYS = {
     await panel.getByLabel("Target date").fill("2027-01-01");
     await panel.getByRole("spinbutton").fill("3");
     await panel.getByText(/At risk/).waitFor();
+    await panel.getByRole("button", { name: "Suggest a recovery plan" }).click();
+    await panel.getByText("Sample suggestion").waitFor();
+    await panel.getByText(/from 3 to 2 days/).waitFor();
     await panel.getByText("My Kal report").click();
     await inspect(page, "Deadline calculator and progress at 360px");
     await panel.scrollIntoViewIfNeeded();
+    await panel.getByText("Sample suggestion").scrollIntoViewIfNeeded();
     await shot(page, "deadline");
+    await panel.getByRole("spinbutton").fill("2");
+    assert.equal(await panel.getByText("Sample suggestion").count(), 0);
     assert.equal(await page.evaluate(() => fetch("/api/state").then(r => r.json()).then(s => s.tasks[0].due)), null);
   },
   async "a link lets the other person answer, and nothing changes until you check it"(visitor) {

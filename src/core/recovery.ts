@@ -50,3 +50,18 @@ export function report({ promises, tasks }: AppState) {
     decisions: open.filter(t => t.owner === "you" && !t.answer).length,
     waiting: open.filter(t => open.some(parent => parent.id === t.blockedBy)).length };
 }
+
+export interface RecoveryAdvice {
+  sample: boolean;
+  focus: number;
+  suggestion: string;
+  reason: string;
+}
+
+/** The browser sends only the assumptions. Titles and dependencies come from the owner's board. */
+export function scenario(state: AppState, steps: readonly Task[], target: string, days: Record<string, string>) {
+  return {
+    today: state.today, target,
+    steps: steps.map(t => ({ id: t.id, days: days[t.id], due: t.due, action: state.plan[t.id] })),
+  };
+}

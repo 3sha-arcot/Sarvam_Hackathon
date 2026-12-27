@@ -5,7 +5,7 @@ import { Icon } from "@/components/icons";
 import { Level, useLevel } from "@/components/Level";
 import type { Lang } from "@/contracts/extras";
 import { LANGUAGES, toLang } from "@/core/languages";
-import type { labels } from "./labels";
+import { recordProblem, type labels } from "./labels";
 
 type Stage = "idle" | "permission" | "recording" | "encoding" | "review" | "sending";
 type Props = { language: Lang; words: (typeof labels)[Lang]; disabled: boolean; onBusy: (value: boolean) => void;
@@ -61,7 +61,7 @@ export function RecordedReply({ callId, to = `/api/calls/${callId}/listen`, lang
       pending.stop = finish;
       pending.timer = window.setTimeout(stop, 27000);
       setStage("recording");
-    } catch { if (pending === current.current) reset(l.error); }
+    } catch (err) { if (pending === current.current) reset(recordProblem(err, l)); }
   }
 
   async function listen() {

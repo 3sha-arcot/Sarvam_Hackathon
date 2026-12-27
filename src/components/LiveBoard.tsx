@@ -247,7 +247,7 @@ export function LiveBoard() {
       )}
 
       {state && adding && (
-        <AddPromise localized={!!extras} today={state.today} read={(form) => api<TaskDraft>("/api/intake", form)} save={save} onClose={() => setAdding(false)} />
+        <AddPromise listening={extras?.audioLang} localized={!!extras} today={state.today} read={(form) => api<TaskDraft>("/api/intake", form)} save={save} onClose={() => setAdding(false)} />
       )}
       {restarting && (
         <Dialog title="Start again?" onClose={() => setRestarting(false)}>

@@ -94,7 +94,7 @@ That is 22.2% fewer calls, and 52.8% fewer to someone who can't do anything yet.
 | **Ten spoken promises on the live site** | 8 right, 2 with no date, **0 wrong dates**. A synthetic voice, not real people. See [phase-2.md](phase-2.md) |
 | **The kitchen story by voice on the live site** | 3 of 3 runs, 9 calls. The same synthetic voice. See [phase-3.md](phase-3.md) |
 | Dates, 20 to report | 18 right, 2 with no date so the app asks, **0 wrong dates** |
-| Stuck with whom, 20 to report | Historical culprit-only score of 19 right, with 13 right and sure. The current check also scores the reply type and has yet to be run live |
+| Stuck with whom, 20 to report | Historical culprit-only score of 19 right, with 13 right and sure. The current check also scores the reply type. Live on Dec 27: 17 of 20 right, 14 of them sure. The 3 wrong ones were all low confidence, so the app asks you |
 | Whole conversations | 9 of 9 in five of six runs, and 8 of 9 in the other. We tuned on these |
 | Drafts, 18 to report | 18 right. The 30 we tuned on: 28 right |
 | WhatsApp-style voice notes | 4 synthetic Hindi clips in Opus, each as `.ogg` and `.opus`: all 8 gave the right date, or none when none was said. A 31-second one also worked in the browser. No real WhatsApp note yet |

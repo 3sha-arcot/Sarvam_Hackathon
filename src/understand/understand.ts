@@ -12,6 +12,7 @@ import { contactLines } from "./quote.ts";
 import { askJson, blank, filled } from "./sarvam.ts";
 import { conflicts, needsBridge } from "./bridge.ts";
 import { translate } from "./translate.ts";
+import { workerNamed } from "./worker.ts";
 
 const Why = z.object({ reason: z.string() });
 
@@ -41,12 +42,17 @@ question: the one question to ask the customer, in simple Hinglish in Roman lett
 type Blocker = Pick<Understanding, "blockerTitle" | "blockerContact" | "question">;
 const NO_BLOCKER: Blocker = { blockerTitle: null, blockerContact: null, question: null };
 
-async function findBlocker(judged: Judged, call: string, task: string): Promise<Blocker> {
+async function findBlocker(judged: Judged, call: string, task: string, lines: string[]): Promise<Blocker> {
   // Work can't wait for itself. If the model names the same task, we leave the name out.
   const other = (title: string) => (title.trim().toLowerCase() === task.trim().toLowerCase() ? null : blank(title));
   if (judged.reply !== "blocked") return NO_BLOCKER;
   if (judged.stuckWith === "another_worker") {
-    const { title, worker } = await askJson(Worker, WORKER, call);
+    // If the model fails, "Electrician ka kaam baaki hai" still says who it is. You approve the name either way.
+    const { title, worker } = await askJson(Worker, WORKER, call).catch((err: Error) => {
+      const named = workerNamed(lines);
+      if (!named) throw err;
+      return named;
+    });
     return { blockerTitle: other(title), blockerContact: blank(worker), question: null };
   }
   if (judged.stuckWith === "customer") { // the next person is "you", so there is nobody else to call
@@ -78,7 +84,7 @@ export async function understand(input: Input): Promise<Understanding> {
   const [judged, why, blocker] = await Promise.all([
     judging,
     askJson(Why, WHY, call).catch(without({ reason: "" })),
-    judging.then((j) => findBlocker(j, call, input.task).catch(without(NO_BLOCKER))),
+    judging.then((j) => findBlocker(j, call, input.task, lines).catch(without(NO_BLOCKER))),
   ]);
   return { ...judged, day: readDay(judged.day, lines.join("\n"), input.today, conversation).day, ...blocker, reason: blank(why.reason) };
 }

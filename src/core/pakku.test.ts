@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 import { KITCHEN } from "../components/fixtures";
-import { compare, delayWarning, sampleTopic } from "./pakku";
+import { compare, delayWarning, pakkuAnswer, sampleTopic } from "./pakku";
 
 test("a decision further up the chain can be the highest risk", () => {
   const board = KITCHEN.you;
@@ -24,4 +24,12 @@ test("sample Hinglish questions and followups", () => {
   expect(sampleTopic("Kab tak?")).toBe("deadline");
   expect(sampleTopic("Ab kya karu?")).toBe("next");
   expect(sampleTopic("more", "risk")).toBe("risk");
+});
+test("who's blocking it is answered with a person, and says so when it's you", () => {
+  const ask = (board: typeof KITCHEN.you) => pakkuAnswer(board, board.tasks[0], "blocker", null);
+  expect(ask(KITCHEN.you)).toBe("You are. “Switch kahan lagane hain?” needs your answer first.");
+  const { tasks, ...rest } = KITCHEN.you;
+  expect(ask({ ...rest, tasks: tasks.filter((t) => t.owner !== "you").map((t) => t.blockedBy === "switches" ? { ...t, blockedBy: null } : t) }))
+    .toBe("“Wiring” (Electrician) has to be finished first.");
+  expect(ask(KITCHEN.promised)).toBe("Nothing else has to be finished first.");
 });

@@ -23,7 +23,7 @@ function Advice({ request, titles, slack }: { slack: number; request: ReturnType
   const left = needed - saving;
   return <div className="mt-2 rounded-control bg-paper p-3">
     {advice ? <>
-      <p className="font-bold">{advice.sample ? "Sample suggestion" : "Sarvam suggestion"}</p>
+      <p className="font-bold">{advice.sample ? "Sample suggestion" : advice.plain ? "A simple tip from Kal Pakka" : "Sarvam suggestion"}</p>
       <p className="mt-1 font-semibold"><bdi>{titles[advice.focus]}</bdi></p>
       <p>{advice.suggestion}</p>
       <p className="mt-2 text-soft">{advice.reason}</p>

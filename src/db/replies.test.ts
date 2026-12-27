@@ -152,11 +152,11 @@ test("a made-up or changed link leads nowhere, and nothing is there while it's o
   expect((await me.list()).enabled).toBe(false);
 });
 
-test.each(["2026-12-23", "2026-12-25"])("a chosen date %s needs owner confirmation", async date => {
+test.each([["2026-12-23", "Wednesday 23 December"], ["2026-12-25", "Friday 25 December"]])("a chosen date %s needs owner confirmation", async (date, said) => {
   const me = await owner("Shelf");
   expect((await me.link("Shelf", "2026-12-20")).status).toBe(400);
   const link = await me.link("Shelf", "2026-12-23");
-  expect(link.message).toContain("2026-12-23");
+  expect(link.message).toMatch(/^Namaste Carpenter ji, “Shelf” ke baare mein ek chhota sawaal: kya yeh Wednesday 23 December tak ho sakta hai\? Yahan jawab dein/);
   const token = tokenOf(link.url);
   expect((await look(token)).offer?.day).toBe("2026-12-23");
   expect((await me.link("Shelf", "2026-12-26")).status).toBe(409);
@@ -164,7 +164,7 @@ test.each(["2026-12-23", "2026-12-25"])("a chosen date %s needs owner confirmati
   expect(await answerWith(token, { date })).toBe(200);
   expect((await me.state()).tasks[0].due).toBeNull();
   const { result } = (await me.list()).waiting[0];
-  expect(result.understanding).toMatchObject({ reply: "firm", quote: date });
+  expect(result.understanding).toMatchObject({ reply: "firm", quote: said });
   expect((await me.confirm(result.callId, result.understanding)).status).toBe(200);
   expect((await me.state()).tasks[0].due).toBe(date);
 });

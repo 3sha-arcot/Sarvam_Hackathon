@@ -4,6 +4,7 @@ import { asksToStop, CALL_WORDS } from "@/core/call-words";
 import { addDays, resolveDate } from "@/core/dates";
 import { toLang } from "@/core/languages";
 import type { Need, Needs, Replies, ReplyLink, ReplyPageView } from "@/core/reply-types";
+import { sayDay } from "@/core/reply-words";
 import { NO_DAY } from "@/understand/day";
 import { SAID_NOTHING, understand } from "@/understand/understand";
 import { isLive } from "@/voice/sarvam";
@@ -36,12 +37,12 @@ const localizedQuestion = (task: string, language: string) => {
 const english = (language: string) => language === "en-IN";
 const question = (task: string, language: string) => localizedQuestion(task, language) ?? (english(language)
   ? `Hello. When will “${task}” be done?` : `Namaste. “${task}” ka kaam kab tak ho jayega?`);
-const invite = (name: string | null, task: string, url: string, language: string) => {
+const invite = (name: string | null, task: string, url: string, language: string, day: string | null) => {
   const ask = localizedQuestion(task, language);
-  if (ask) return `${ask}\n${url}`;
+  if (ask) return [ask, ...(day ? [`Is ${day} possible?`] : []), url].join("\n");
   return english(language)
-    ? `Hello${name ? ` ${name}` : ""}, a quick question about “${task}”. You can answer here, by typing or speaking: ${url}`
-    : `Namaste${name ? ` ${name} ji` : ""}, “${task}” ke baare mein ek chhota sawaal. Yahan jawab dein, likhkar ya bolkar: ${url}`;
+    ? `Hello${name ? ` ${name}` : ""}, a quick question about “${task}”${day ? `: could it be done by ${day}?` : "."} You can answer here, by typing or speaking: ${url}`
+    : `Namaste${name ? ` ${name} ji` : ""}, “${task}” ke baare mein ek chhota sawaal${day ? `: kya yeh ${day} tak ho sakta hai?` : "."} Yahan jawab dein, likhkar ya bolkar: ${url}`;
 };
 
 const urlFor = (site: string, sessionId: string, record: Of<"reply">) =>
@@ -69,8 +70,8 @@ export async function makeLink(sessionId: string, taskId: string, ip: string, si
   const { variables } = await getCall(sessionId, record.id);
   const url = urlFor(site, sessionId, record);
   const language = variables.language ?? "hi-IN";
-  const message = invite(task.contactName, task.title, url, language);
-  return { url, language, next, message: record.data.proposed ? `क्या यह तारीख़ ठीक है? Can you finish by ${record.data.proposed}?\n${message}` : message };
+  const { proposed: asked } = record.data;
+  return { url, language, next, message: invite(task.contactName, task.title, url, language, asked ? sayDay(asked) : null) };
 }
 
 /** The day they spoke of, counted from today, however long you took to look. */
@@ -158,7 +159,7 @@ export async function sendReply(token: string, response: string | Picked, ip: st
   const picked = typeof response === "string" ? null : response.date;
   if (picked) checkDay(picked, today);
   const need: Need | null = typeof response !== "string" && response.needs ? { needs: response.needs, note: response.note || null } : null;
-  const text = typeof response === "string" ? response : response.date;
+  const text = typeof response === "string" ? response : sayDay(response.date);
   const stops = need?.note && asksToStop(need.note) ? need.note : null; // "don't call me" counts wherever they write it
   const turns = [{ who: "agent" as const, text: view.question }, { who: "contact" as const, text }];
   const language = toLang(view.language) ?? undefined;
@@ -166,7 +167,7 @@ export async function sendReply(token: string, response: string | Picked, ip: st
   // "Don't message me" is obeyed for free, even when today's budget is spent.
   // Only an explicit date choice uses this path. Free text still goes through understanding.
   const u: Understanding = stops ? { ...SAID_NOTHING, reply: "opt_out", quote: stops } : picked ? {
-    ...SAID_NOTHING, reply: "firm", stuckWith: "contact", quote: picked,
+    ...SAID_NOTHING, reply: "firm", stuckWith: "contact", quote: text,
     day: { ...NO_DAY, tense: "future", inDays: (Date.parse(picked) - Date.parse(today)) / 86400000 },
   } : asksToStop(text) || !isLive() ? await read()
     : await paid({ sessionId, ip }, "read", 1, read).catch((err) => { throw explain(err, "Please try again in a while."); });

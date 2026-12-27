@@ -27,7 +27,7 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     // The script below sets the saved theme on <html> before anything is painted, so React must not mind the difference.
-    <html lang="en" className={`${fonts} h-full antialiased`} suppressHydrationWarning>
+    <html data-scroll-behavior="smooth" lang="en" className={`${fonts} h-full antialiased`} suppressHydrationWarning>
       <body className="flex min-h-full flex-col">
         <script dangerouslySetInnerHTML={{ __html: LOOK_SCRIPT }} />
         {children}

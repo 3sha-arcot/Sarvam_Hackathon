@@ -562,6 +562,20 @@ const JOURNEYS = {
     }));
   },
 
+  async "every page opens at its top, even from the bottom of a long one"(visitor) {
+    await Promise.all([1360, 390].map(async (width) => {
+      const page = await visitor({ viewport: { width, height: 700 }, reducedMotion: "no-preference" }); // the drifting paper is one of the parts
+      await page.goto(`${HOME}/pet`);
+      for (const path of ["/", "/help", "/", "/game", "/", "/privacy", "/", "/board", "/", "/inbox", "/", "/memory", "/pet"]) {
+        await page.evaluate(() => scrollTo({ top: document.body.scrollHeight, behavior: "instant" }));
+        await page.locator(`a[href="${path}"]:visible`).first().press("Enter");
+        await page.waitForURL(`${HOME}${path}`);
+        await page.waitForTimeout(500);
+        assert.equal(await page.evaluate(() => Math.round(scrollY)), 0, `${path} didn't open at its top at ${width}px`);
+      }
+    }));
+  },
+
   async "how it looks is remembered, with no flash of the other theme"(visitor) {
     const page = await visitor();
     await page.goto(`${HOME}/help`, { waitUntil: "networkidle" });

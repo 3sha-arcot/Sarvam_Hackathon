@@ -3,6 +3,7 @@ import { AskPakku, WhatIf } from "./AskPakku";
 import { useEffect, useRef, useState } from "react";
 import type { Lang } from "@/contracts/extras";
 import type { AppState } from "@/contracts/types";
+import { addDays } from "@/core/dates";
 import { api } from "./api";
 import { useAttempt } from "./hooks";
 import { forecast, pathTo, report, scenario, type RecoveryAdvice } from "@/core/recovery";
@@ -39,7 +40,10 @@ function Advice({ request, titles, slack }: { slack: number; request: ReturnType
   </div>;
 }
 
-export function Recovery({ state, audioLang, open }: { state: AppState; audioLang: Lang; open: (id: string) => void }) {
+export function Recovery({ state, audioLang, offers, open }: {
+  state: AppState; audioLang: Lang; open: (id: string) => void;
+  offers?: { sent: string[]; propose: (id: string, day: string) => void };
+}) {
   const { lang } = useWords();
   const [selected, select] = useState("");
   const [targets, setTargets] = useState<Record<string, string>>({});
@@ -55,6 +59,8 @@ export function Recovery({ state, audioLang, open }: { state: AppState; audioLan
   const date = (iso: string) => format.format(new Date(iso + "T00:00:00Z"));
   const first = steps[0];
   const [chatOpen, setChatOpen] = useState(false);
+  const proposed = plan && first && state.plan[first.id] === "call_them" && Number(days[first.id]) <= 60
+    ? addDays(state.today, Number(days[first.id])) : null;
   const chat = useRef<HTMLDetailsElement>(null);
   const available = !!goal;
   useEffect(() => {
@@ -102,6 +108,10 @@ export function Recovery({ state, audioLang, open }: { state: AppState; audioLan
               <p>{plan.slack < 0 ? `Save ${-plan.slack} ${plan.slack === -1 ? "day" : "days"} or move the target.` : `Start by ${date(plan.latestStart)}.`}</p>
               <p>Start two days later and finish {date(plan.delayed)}.</p>
               <button className="link min-h-11 text-start font-semibold" onClick={() => open(first.id)}>First step · <bdi>{first.question || first.title}</bdi></button>
+              {proposed && offers && !offers.sent.includes(first.id) &&
+                <button className="button-line mb-2 w-full" onClick={() => offers.propose(first.id, proposed)}>
+                  Suggest {date(proposed)} for <bdi>{first.title}</bdi>
+                </button>}
               {steps.length <= 30 && <Advice key={JSON.stringify(request)} slack={plan.slack} request={request} titles={steps.map(t => t.title)} />}
             </> : <p>Choose today or later and fill in every step with 0–365 whole days.</p>}
           </div>

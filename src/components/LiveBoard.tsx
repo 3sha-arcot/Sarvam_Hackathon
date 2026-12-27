@@ -45,7 +45,7 @@ export function LiveBoard() {
   const [map, setMap] = useState(false);
   const [workspace, setWorkspace] = useWorkspace(state !== null);
   const [replies, setReplies] = useState<Replies | null>(null);
-  const [linking, setLinking] = useState<string | null>(null);
+  const [linking, setLinking] = useState<{ id: string; proposed?: string } | null>(null);
   const signedIn = !!useAccount()?.user; // then your own board is saved, and leaving it loses nothing
   const wide = useWide(); // on a phone the pet would sit on top of the tasks. It has its own page
   const lang = useChoice() ?? workspace?.uiLang ?? "en-IN";
@@ -132,7 +132,7 @@ export function LiveBoard() {
   const save = async (draft: TaskDraft) => setState(await api("/api/tasks", draft));
   const task = state && calling ? taskIn(state, calling) : undefined;
   const looking = state && open ? taskIn(state, open) : undefined;
-  const linked = state && linking ? taskIn(state, linking) : undefined;
+  const linked = state && linking ? taskIn(state, linking.id) : undefined;
   const own = state?.kind === "own";
   const trouble = state && extras ? state.tasks.filter((t) => inTrouble(state, t)).length : 0;
   const jump = state && !own && nextDay(state);
@@ -178,7 +178,7 @@ export function LiveBoard() {
           {state && map && state.tasks.length > 1 ? <ChainMap state={state} onOpen={extras ? (t) => setOpen(t.id) : undefined}
               onGo={(t) => { setMap(false); setTimeout(() => document.getElementById(`task-${t.id}`)?.scrollIntoView({ block: "center" })); }} />
             : state ? <Board state={state} onAct={act} busy={busy} fresh={fresh} extras={extras ? {
-              ...(replies?.enabled && { links: { sent: replies.sent, open: (t: Task) => setLinking(t.id) } }),
+              ...(replies?.enabled && { links: { sent: replies.sent, open: (t: Task) => setLinking({ id: t.id }) } }),
               words: UI[lang], canSpeak: extras.features.dictate.state !== "off", onOpen: (t) => setOpen(t.id), draft, onlyTrouble: onlyTrouble && trouble > 0,
             } : undefined} />
             : !problem && <Opening />}
@@ -189,7 +189,9 @@ export function LiveBoard() {
         {mine && (
           <aside aria-label="Your day" className="flex flex-col gap-9 lg:sticky lg:top-24">
             <ToCheck state={state} inbox={inbox} />
-            <Recovery state={state} audioLang={extras.audioLang} open={(id) => {
+            <Recovery state={state} offers={replies?.enabled ? {
+              sent: replies.sent, propose: (id, proposed) => setLinking({ id, proposed }),
+            } : undefined} audioLang={extras.audioLang} open={(id) => {
               setOnlyTrouble(false);
               setMap(false);
               setTimeout(() => document.getElementById(`task-${id}`)?.scrollIntoView({ block: "center" }));
@@ -233,8 +235,8 @@ export function LiveBoard() {
         <CallDialog key={task.id} task={task} language={extras?.contacts.find((c) => c.id === task.contactId)?.lang} onState={setState}
           onClose={(finished) => { setCalling(null); if (!finished) void change(openBoard); }} />
       )}
-      {linked && replies && (
-        <LinkDialog key={linked.id} task={linked} again={replies.sent.includes(linked.id)}
+      {linked && replies && state && (
+        <LinkDialog initial={linking?.proposed} today={state.today} key={linked.id} task={linked} again={replies.sent.includes(linked.id)}
           onClose={() => { setLinking(null); readReplies(); void change(() => api("/api/state")); }} />
       )}
       {looking && extras && state && (

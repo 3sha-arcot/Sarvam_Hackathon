@@ -1,4 +1,6 @@
 "use client";
+import { defaultTiming, type Timing } from "@/core/progress";
+import { Scenarios, Weekly } from "./Progress";
 import { AskPakku, WhatIf } from "./AskPakku";
 import { useEffect, useRef, useState } from "react";
 import type { Lang } from "@/contracts/extras";
@@ -45,11 +47,13 @@ export function Recovery({ state, audioLang, offers, open }: {
   offers?: { sent: string[]; propose: (id: string, day: string) => void };
 }) {
   const { lang } = useWords();
+  const [timings, setTimings] = useState<Record<string, Timing>>({});
   const [selected, select] = useState("");
   const [targets, setTargets] = useState<Record<string, string>>({});
   const [days, setDays] = useState<Record<string, string>>({});
   const active = state.tasks.filter(t => t.status === "open");
   const goal = active.find(t => t.id === selected) ?? active[0];
+  const timing = timings[goal?.id] ?? defaultTiming;
   const target = targets[goal?.id] ?? "";
   const { steps, problem } = pathTo(state.tasks, goal?.id);
   const plan = timeline(state.today, target, steps, days);
@@ -61,6 +65,7 @@ export function Recovery({ state, audioLang, offers, open }: {
   const [chatOpen, setChatOpen] = useState(false);
   const proposed = plan && first && state.plan[first.id] === "call_them" && Number(days[first.id]) <= 60
     ? addDays(state.today, Number(days[first.id])) : null;
+  const calculator = useRef<HTMLDetailsElement>(null);
   const chat = useRef<HTMLDetailsElement>(null);
   const available = !!goal;
   useEffect(() => {
@@ -88,7 +93,7 @@ export function Recovery({ state, audioLang, offers, open }: {
           {chatOpen && <AskPakku key={goal.id} state={state} goal={goal} first={first} plan={plan} audioLang={audioLang} target={target} days={Object.fromEntries(steps.map(t => [t.id, days[t.id]]))} open={open} />}
         </div>
       </details>
-      <details>
+      <details ref={calculator}>
       <summary className="cursor-pointer text-lg font-bold">Can I still meet my deadline?</summary>
       <div className="mt-3 grid min-w-0 gap-3 text-sm">
         {problem ? <p role="status">{problem === "loop" ? "People are waiting for each other. Resolve the loop before estimating." : "A prerequisite is unavailable. Check it before planning."}</p> : <>
@@ -145,11 +150,23 @@ export function Recovery({ state, audioLang, offers, open }: {
               {steps.length <= 30 && <Advice key={JSON.stringify(request)} slack={plan.slack} request={request} titles={steps.map(t => t.title)} />}
             </> : <p>Choose today or later and fill in every step with 0–365 whole days.</p>}
           </div>
-          {plan && <WhatIf key={goal.id} steps={steps} days={days} plan={plan} date={date} />}
-          <p className="text-soft">Estimates stay here until you leave the board. Promises and reminders stay unchanged.</p>
+          {plan && <WhatIf timing={timing} update={v => setTimings({ ...timings, [goal.id]: v })} key={goal.id} steps={steps} days={days} plan={plan} date={date} />}
+          <p className="text-soft">Save this estimate below to keep it. Promises and reminders stay unchanged.</p>
         </>}
       </div>
     </details></>}
+    <Scenarios state={state} draft={plan && steps.length <= 30 ? {
+      goal: goal.id, target, timing: { ...timing, choice: steps.some(t => t.id === timing.choice) ? timing.choice : "" }, days: Object.fromEntries(steps.map(t => [t.id, days[t.id]])),
+    } : null} restore={p => {
+      select(p.goal);
+      setTargets(old => ({ ...old, [p.goal]: p.target }));
+      setDays(p.days);
+      setTimings(old => ({ ...old, [p.goal]: p.timing }));
+      if (calculator.current) {
+        calculator.current.open = true;
+        calculator.current.scrollIntoView({ block: "center" });
+      }
+    }} />
     <details className={goal ? "mt-3 border-t border-line pt-3" : ""}>
       <summary className="cursor-pointer font-bold">My Kal report</summary>
       <dl className="mt-3 grid gap-2 text-sm">
@@ -158,6 +175,7 @@ export function Recovery({ state, audioLang, offers, open }: {
           "Decisions waiting for you": counts.decisions }).map(([label, n]) =>
           <div className="flex justify-between gap-2" key={label}><dt>{label}</dt><dd className="font-bold tabular-nums">{n}</dd></div>)}
       </dl>
+      <Weekly state={state} />
     </details>
   </section>;
 }

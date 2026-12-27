@@ -113,11 +113,22 @@ const JOURNEYS = {
     await panel.getByLabel("Target date").fill("2027-01-01");
     await panel.getByRole("spinbutton").fill("3");
     await panel.getByText(/At risk/).waitFor();
+    await panel.getByText("What if I change the timing?").click();
+    await panel.getByLabel(/Start delay in days/).press("ArrowRight");
+    await panel.getByText(/Saved scenarios/).click();
+    await panel.getByLabel("Scenario name").fill("Winter");
+    await press(page, "Save scenario");
+    await panel.getByText("Scenario saved.").waitFor();
+    await page.reload();
+    await panel.getByText(/Saved scenarios/).click();
+    await press(page, "Restore");
+    assert.equal(await panel.getByRole("spinbutton").inputValue(), "3");
+    assert.equal(await panel.getByLabel("Target date").inputValue(), "2027-01-01");
     await panel.getByRole("button", { name: "Suggest a recovery plan" }).click();
     await panel.getByText("Sample suggestion").waitFor();
     await panel.getByText(/from 3 to 2 days/).waitFor();
     await panel.getByText("What if I change the timing?").click();
-    await panel.getByLabel(/Start delay in days/).press("ArrowRight");
+    assert.equal(await panel.getByLabel(/Start delay in days/).inputValue(), "3");
     await panel.getByText("4 days late").waitFor();
     await panel.getByText("Both changes").scrollIntoViewIfNeeded();
     await shot(page, "what-if");
@@ -132,6 +143,14 @@ const JOURNEYS = {
     await panel.getByRole("button", { name: "Why at risk?" }).evaluate(el => el.scrollIntoView({ block: "center" }));
     await shot(page, "ask-pakku");
     await panel.getByText("My Kal report").click();
+    await press(page, "Preview progress card");
+    for (const [label, ext] of [["Download weekly CSV", ".csv"], ["Download PNG", ".png"]]) {
+      const download = page.waitForEvent("download");
+      await panel.getByRole("link", { name: label }).click();
+      const file = await download;
+      assert.ok(file.suggestedFilename().endsWith(ext));
+      if (shots) await file.saveAs(shots + "/week" + ext);
+    }
     await inspect(page, "Deadline calculator and progress at 360px");
     await panel.scrollIntoViewIfNeeded();
     await panel.getByText("Sample suggestion").scrollIntoViewIfNeeded();

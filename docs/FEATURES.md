@@ -26,6 +26,8 @@ The [README](../README.md) has the short version. This page is for when you want
 
 **What if?** After entering durations, compare the baseline with postponing the start, shortening one step, or both. The sliders only change the comparison.
 
+**Resolve a blocker today.** For a project with at least two unfinished steps, the calculator compares your estimate with finishing the first prerequisite today. Move the resolution date slider to try a later day. Expand **Compare step finish dates** to see which dates shift. For example, cutting a three-day decision to zero moves a 5 January finish to 2 January, still one day past a 1 January target. The preview keeps all later durations fixed and resets when you change the estimate.
+
 **Saved scenarios.** Save up to ten named estimates on your board, including target, durations and what-if settings. Restore recalculates from the current board day and shows the original estimate for comparison. Saved plans expire with their board.
 
 ## Looking back

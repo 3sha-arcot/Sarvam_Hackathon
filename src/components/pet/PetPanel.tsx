@@ -106,7 +106,7 @@ function Home({ saved, now, items, sample, here, busy, problem, you, canAsk, onA
           <li key={item.key} className="flex items-center gap-1 py-1.5">
             <div className="min-w-0 flex-1 pt-1 leading-tight">
               <bdi className="font-semibold">{item.title}</bdi>{item.who && <span className="text-soft"> · <bdi>{item.who}</bdi></span>}
-              <br /><span className="text-sm text-soft"><span lang="hi-Latn">{leftWords(item.due - now)}</span> <T k={item.due > now ? "petLeft" : "petLate"} /></span>
+              <br /><span className="text-sm text-soft"><span lang="hi-Latn">{leftWords(item.due, now)}</span> <T k={item.due > now ? "petLeft" : "petLate"} /></span>
               {sample && item.kind === "promise" && <span className="tag ms-2 align-middle"><T k="petSample" /></span>}
             </div>
             {item.kind === "reminder" && <Small icon="trash" label={`${t("petRemove")}: ${item.title}`} onClick={() => onRemove(item)} />}

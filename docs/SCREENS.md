@@ -22,7 +22,7 @@ Red means "it's you" and nothing else, so it still surprises people. The one exc
 
 ## The four tabs
 
-![Three phone screens in sample mode: the board, the inbox, and the moment it's you](screens/expansion.png)
+![Three phone screens from the live site: the link the carpenter sees, help when you can't decide, and the timeline](screens/phones.png)
 
 | Tab | What it's for |
 |---|---|

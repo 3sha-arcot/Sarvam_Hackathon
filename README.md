@@ -2,21 +2,15 @@
 
 ### Everyone says "kal ho jayega". Kal Pakka finds out who is *really* holding things up, and tells you when it's you.
 
-**[Try it now](https://kal-pakka.vercel.app)**, no account needed (sign in only to keep your board) · **[Watch the 2-minute demo, with a real voice call](docs/screens/demo.mp4)** · Sarvam Year-End Hackathon, Stop Procrastinating track
-
-**Try chat extraction** in [Inbox](https://kal-pakka.vercel.app/inbox). Choose **Try a sample WhatsApp chat** → **Check sample chat**. See why yesterday’s “kal” is due today and “shayad kal” stays open. [Design notes](docs/REPO_RESEARCH.md)
-
-**Listen before saving** in Add a promise or Inbox. Pick one of 11 voices and press **Read this promise**. Sarvam Bulbul reads the current name and work as entered, with a localized date or a notice that no date is confirmed. Editing a field clears the preview. Sample mode plays a beep.
-
-**[Ask Pakku about the whole board](https://kal-pakka.vercel.app/board#ask-pakku)** with an open task. Try “Mere saare kaam mein sabse bada blocker kaun hai?” or choose a shortcut. Expand **Related tasks** to see the work behind the answer. Pakku counts direct and indirect dependencies by contact and shows ties. Stopped or circular chains stay separate.
+**[Try it now](https://kal-pakka.vercel.app)**, no account needed · **[Watch the 2-minute demo, with a real voice call](docs/screens/demo.mp4)** · Sarvam Year-End Hackathon, Stop Procrastinating track
 
 [![The big reveal: the carpenter and the electrician are both waiting for you](docs/screens/demo.png)](docs/screens/demo.mp4)
 
-Your kitchen is late. You blame the carpenter. The carpenter is waiting for the electrician. The electrician is waiting for someone to say where the switches go.
+**The New Year resolution is "this year, I'll get it done".** But your kitchen isn't stuck on your willpower. You blame the carpenter. The carpenter is waiting for the electrician. The electrician is waiting for someone to say where the switches go.
 
 **That someone is you.**
 
-A to-do app would have reminded you to "follow up on the kitchen" every day for a month. Kal Pakka asks around, follows the chain from person to person, and puts one red page in front of you: **ASLI KAL: AAP**. Answer one question, and everyone can move.
+A to-do app would have reminded you to "follow up on the kitchen" every day for a month. Kal Pakka asks around by voice, follows the chain from person to person, and puts one red page in front of you: **ASLI KAL: AAP**. Answer one question, and everyone can move.
 
 | | |
 |---|---|
@@ -29,7 +23,11 @@ A to-do app would have reminded you to "follow up on the kitchen" every day for 
 
 ## Does it work?
 
-**Yes, from start to finish, on the live site.** Try the main story in about a minute:
+**Yes, from start to finish, on the live site.** Three ways to see it, quickest first.
+
+**In ten seconds: does it know "kal" from "shayad kal"?** Open the [Inbox](https://kal-pakka.vercel.app/inbox), then **Try a sample WhatsApp chat** and **Check sample chat**. "Kal tak pakka" gets a date. "Shayad kal" doesn't, because it isn't a promise.
+
+**In about a minute: the whole story.**
 
 1. Open the [board](https://kal-pakka.vercel.app/board) and press **Jump to** the promised day. The kitchen cabinets are due. Press **No, not yet**.
 2. Press **Call the carpenter**, then **Start call** or **Type instead**. You play the carpenter. Say *"Haan ji, boliye."* and then *"Electrician ka kaam baaki hai. Uski wiring ke baad hi cabinet lagega."*
@@ -39,7 +37,9 @@ A to-do app would have reminded you to "follow up on the kitchen" every day for 
 
 Not sure what to say? Tap one of the answers it offers. Or be difficult: be vague, refuse, answer in English, or say "don't call me again". It handles those too, and asks you when it isn't sure.
 
-Behind it are more than 890 automated tests, over 20 walkthroughs in a real browser, and checks on a real database.
+**With a real person.** Press **Or ask by link** on a card and send the message on WhatsApp. They pick a day, type or speak on their own phone, with no account. Their answer appears on your open board, and nothing is saved until you say that's what they meant.
+
+Behind it are more than 1,000 automated tests, about 40 walkthroughs in a real browser, and checks on a real database.
 
 ## Sarvam at the heart of it
 
@@ -48,14 +48,14 @@ Take Sarvam out, and Kal Pakka can't hear, speak, read, translate or tell a prom
 | Product | Its job here |
 |---|---|
 | **Voice Agents** | Holds the call with whoever said "kal" |
-| **Saaras** | Writes down voice notes, spoken promises and long recordings, with speaker labels |
+| **Saaras** | Writes down voice notes, spoken promises, questions to Pakku and long recordings, with speaker labels |
 | **Sarvam Prism** | The judge. Firm, vague, stuck, done, refused or "don't call me"? Which day? Stuck with whom? |
-| **Sarvam 105B** | Pulls out the details, chats in typed calls and answers searches |
+| **Sarvam 105B** | Pulls out who and what, chats in typed calls, answers searches, and helps you when you can't decide |
 | **Document AI** | Turns photos, PDFs and quotations into promises to check, and translates the page you share |
 | **Token Factory** | EmbeddingGemma finds what was said by meaning, not only by matching words |
 | **Dictate** | Turns your spoken answer into a clean draft |
 | **Mayura / Sarvam Translate** | Carries your answer into their language, then back into yours so you can check it |
-| **Bulbul** | Reads out your answer and the day's summary |
+| **Bulbul** | Reads out your answer, Pakku's replies and the day's summary |
 | **Content Studio** | Dubs a clip of you explaining the job, with subtitles |
 | **Managed Agents** | "Plan my day": a hosted agent that reads your board and drafts next steps. It has no way to change anything |
 
@@ -80,26 +80,16 @@ flowchart LR
 
 ## Why it's useful
 
-The New Year resolution is "this year I'll get it done". But the kitchen, the blouse and the wedding cards aren't stuck on your willpower. They're stuck on other people, and sometimes those people are stuck on you.
-
 - **It does the chasing,** so you stop being the person who calls five people every evening.
 - **It calls the right person.** In our simulation, calls to people who couldn't do anything yet fell by 52.8%.
+- **It helps when you're the one stuck.** Press **Abhi nahi** on the red page and it asks what's in the way. Then it gives you two answers to start from, one small question at a time, or a reminder at a time you pick. It draws on [published research](docs/PROCRASTINATION_RESEARCH.md), including the studies that found no effect.
+- **It tells you if you can still make it.** Say how many days each step needs, and see the timeline, what's late and what to do first.
 - **It speaks their language.** Answer in yours, and pass it on in theirs as text, a page, sound or a dubbed clip. [What works in which language](docs/languages/CAPABILITIES.md).
 - **It's kind to the people it calls.** It says it's an AI, never calls more than once a day or three times for a task, and "don't call me again" is permanent.
 
-## Beyond the board
+![Three phone screens from the live site: the carpenter picks a day on their own phone, the red page helps you decide, and the timeline shows what is late](docs/screens/phones.png)
 
-- **Ask Pakku.** On a board with an open task, select the job and open Ask Pakku. Try “Kab tak ready hoga?” or “What first?” Type or record a question, review the transcript and send it. Sarvam classifies the question using the previous topic. The browser answers in English from the selected task and its dependencies. Quick questions work without inference. Listen to Pakku generates audio on request in your Listening language. Closing the panel clears the chat, while the audio stays on your board.
-- **Delay warnings.** Pakku highlights the most urgent step in the chain. Two missed promises or three distinct promised dates raise a watch flag to high risk. These are rules, not calibrated probabilities.
-- **What if?** After entering durations, compare the baseline with postponing the start, shortening one step, or both. The sliders only change the comparison.
-- **Can I still meet my deadline?** Choose an open task and a target date. Enter the time each unfinished step needs, including any waiting. The timeline shows the unfinished steps in order. Use plus or minus to shift one step and everything after it. A diamond marks a same-day decision and the dashed line marks the target. Compare starting today with starting two days later. Choose **Suggest a recovery plan** for a practical step and the reason behind it. In live mode Sarvam 105B sees the task titles, owner roles, durations and time margin for up to 30 steps. The calculator checks any time savings independently. Changing the estimate clears the suggestion. Nothing is sent to your contacts or rescheduled.
-- **Resolve a blocker today.** For a project with at least two unfinished steps, the calculator compares your estimate with finishing the first prerequisite today. Move the resolution date slider to try a later day. Expand **Compare step finish dates** to see which dates shift. For example, cutting a three-day decision to zero moves a 5 January finish to 2 January, still one day past a 1 January target. The preview keeps all later durations fixed and resets when you change the estimate.
-- **Saved scenarios.** Save up to ten named estimates on your board, including target, durations and what-if settings. Restore recalculates from the current board day and shows the original estimate for comparison. Saved plans expire with their board.
-- **Weekly exports.** Open My Kal report for a seven-day CSV or a shareable PNG. Both summarize promises by the date they were made and use their current outcome. Names, task titles and quotes stay out of both files.
-- **My Kal report.** Check kept, missed and unverified promises separately, see which tasks changed dates and count the decisions waiting for you.
-- **Ask by link.** Optionally suggest a date within 60 days. They can accept, offer another date or explain. Only your confirmation saves a date. Send a private link or let the person scan the QR code on your screen. Leave the board open to see new replies. They answer on their own phone, by typing or speaking, with no account. Nothing changes until you check what they meant.
-- **Telegram.** Sign in, connect [@KalPakka_bot](https://t.me/KalPakka_bot), and add a promise by sending a message. It asks before saving anything.
-- **Sign in with Google, if you want to.** Your board and Pakku are then saved, and follow you to another device.
+<sub>The live site, in the sample story. The carpenter picks a day from your link · you can't decide, so it helps · can I still make it?</sub>
 
 ## What's new about it
 
@@ -114,16 +104,17 @@ Reminder apps assume that **you** are the one procrastinating. Kal Pakka starts 
 
 - **One idea to learn:** every promise is a page on a tear-off calendar. Grey means "kal", dark means a real date, and red means it's you.
 - **Nothing to set up:** no account and no app to install, on a phone or a computer. You can always type instead of talking.
+- **Ask in your own words:** "Kab tak ready hoga?" or "Sabse bada blocker kaun hai?" Sarvam works out what you asked, and the answer comes from your board.
 - **You stay in charge:** you check every promise before it's saved, and you say yes before anyone new is called.
 - **Clear about what's made up:** sample data says "Sample", and when something is used up or off, the app says why.
 
-![Three phone screens in sample mode: a promise that is due, a photo turned into promises to check, and the moment it's you](docs/screens/expansion.png)
+**Also there:** promises by [Telegram](https://t.me/KalPakka_bot), sign in with Google to keep your board on every device, "what if" comparisons, a weekly report, and hearing a promise in any of 11 languages before you save it. [Every feature, in detail](docs/FEATURES.md).
 
 ## What isn't done yet
 
 We'd rather tell you than have you find out:
 
-- Calls happen in the browser, and you play the other person. No real phone rings. A reply link reaches the real person, but you send it yourself.
+- Calls happen in the browser, and you play the other person. No real phone rings. A link does reach the real person, but you send it yourself.
 - We haven't tested it with enough real people.
 - Voice calls are in Hindi and Hinglish. No native speaker has checked the other languages yet, and some screens are only in English.
 - Voice, photos, dubbing and the rest share small daily limits, for all visitors together. When one runs out, the app says so and tells you what still works. It comes back the next day.

@@ -119,6 +119,29 @@ const JOURNEYS = {
     const board = await owner.evaluate(() => fetch("/api/state").then(r => r.json()));
     assert.ok(board.today < "2027-01-02" && board.tasks[0].due === "2027-01-02" && board.tasks[0].blockedBy);
   },
+  async "Pakku answers whole board questions and links the evidence"(visitor) {
+    const page = await visitor({ viewport: { width: 390, height: 844 } });
+    await dayOfTheCabinets(page);
+    const panel = page.getByRole("region", { name: "Project recovery" });
+    await panel.locator("summary").filter({ hasText: "Ask Pakku" }).click();
+    await panel.getByLabel(/Question about Kitchen cabinets/).fill("Mere saare kaam mein sabse bada blocker kaun hai?");
+    await panel.getByRole("button", { name: "Ask Pakku", exact: true }).last().click();
+    await sees(page, "No single blocker found");
+    await panel.getByRole("button", { name: "No date?", exact: true }).click();
+    await sees(page, "Without a confirmed date: 1.");
+    await panel.getByRole("button", { name: /Listen to Pakku/ }).click();
+    await panel.getByText(/Sample audio/).waitFor();
+    await panel.getByText("Related tasks (1)").click();
+    const task = panel.getByRole("button", { name: /Kitchen cabinets ·/ });
+    await task.evaluate(el => el.scrollIntoView({ block: "center" }));
+    await shot(page, "pakku-board");
+    await task.click();
+    await page.waitForFunction(() => {
+      const rect = document.querySelector('[id^="task-"]')?.getBoundingClientRect();
+      return rect && rect.bottom > 0 && rect.top < innerHeight;
+    });
+  },
+
   async "a deadline estimate never changes the promised date"(visitor) {
     const page = await visitor({ viewport: { width: 360, height: 800 } });
     await dayOfTheCabinets(page);
@@ -423,6 +446,23 @@ const JOURNEYS = {
     const durations = project.getByRole("spinbutton");
     for (const [i, days] of ["0", "1", "2"].entries()) await durations.nth(i).fill(days);
     await project.getByText("31 Dec 2026 → 2 Jan 2027").waitFor();
+    await project.getByText(/Resolving it today saves 0 days/).waitFor();
+    const tasks = () => page.evaluate(() => fetch("/api/state").then(r => r.json()).then(s => s.tasks));
+    const before = await tasks();
+    await durations.first().fill("3");
+    const simulation = project.getByRole("region", { name: "Blocker simulation" });
+    await simulation.getByText("3 days saved").waitFor();
+    await simulation.getByText("1 day late").waitFor();
+    await simulation.getByText("Compare step finish dates").click();
+    await simulation.getByText("5 Jan 2027 → 2 Jan 2027").waitFor();
+    await simulation.evaluate(el => el.scrollIntoView({ block: "center" }));
+    await shot(page, "resolve-today");
+    await simulation.getByRole("slider").press("ArrowRight");
+    await simulation.getByText("2 days saved").waitFor();
+    await simulation.getByText("5 Jan 2027 → 3 Jan 2027").waitFor();
+    assert.equal(await durations.first().inputValue(), "3");
+    assert.deepEqual(await tasks(), before);
+    await durations.first().fill("0");
     await project.getByRole("button", { name: /Extend Wiring/i }).click();
     await project.getByText("1 Jan 2027 → 3 Jan 2027").waitFor();
     await project.getByText("Project timeline").evaluate(el => el.scrollIntoView({ block: "center" }));

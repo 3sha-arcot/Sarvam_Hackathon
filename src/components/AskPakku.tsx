@@ -2,6 +2,7 @@
 import type { Timing } from "@/core/progress";
 import { useState } from "react";
 import type { AppState, Task } from "@/contracts/types";
+import { boardAnswer, isBoardTopic } from "@/core/board-questions";
 import { compare, delayWarning, margin, pakkuAnswer, type Topic } from "@/core/pakku";
 import type { forecast } from "@/core/recovery";
 import { LANGUAGES } from "@/core/languages";
@@ -14,6 +15,10 @@ import { useAttempt } from "./hooks";
 
 type Plan = NonNullable<ReturnType<typeof forecast>>;
 type Turn = { question: string; topic: Topic; sample?: boolean };
+const boardShortcuts = [
+  ["boardBlocker", "Biggest blocker?"], ["boardLate", "Overdue?"], ["boardToday", "Due today?"],
+  ["boardMine", "Waiting on me?"], ["boardUndated", "No date?"],
+] as const;
 const shortcuts = [
   ["blocker", "Who’s blocking me?"], ["next", "What first?"], ["deadline", "When?"], ["risk", "Why at risk?"], ["compare", "What if?"],
 ] as const;
@@ -31,6 +36,7 @@ export function AskPakku({ state, goal, first, plan, audioLang, days, target, op
   const risk = delayWarning(state, goal);
   const warnings = risk.reasons.join(" ") || "No current warning. Completion still needs confirmation.";
   const latest = turns.at(-1);
+  const evidence = latest && isBoardTopic(latest.topic) ? boardAnswer(state, latest.topic).tasks : [];
   function add(turn: Turn) {
     setTurns(old => [...old.slice(-2), turn]);
     setProblem("");
@@ -50,21 +56,38 @@ export function AskPakku({ state, goal, first, plan, audioLang, days, target, op
       <p>{warnings}</p>
     </div>
     <div className="flex flex-wrap gap-x-4 gap-y-2">
+      <p className="w-full font-bold">This task</p>
       {shortcuts.map(([topic, text]) => <button type="button" className="link min-h-8" key={topic}
+        disabled={!!busy || recording} onClick={() => add({ topic, question: text })}>{text}</button>)}
+    </div>
+    <div className="flex flex-wrap gap-x-4 gap-y-2 rounded-control border border-line p-3">
+      <p className="w-full font-bold">Whole board</p>
+      {boardShortcuts.map(([topic, text]) => <button type="button" className="link min-h-8" key={topic}
         disabled={!!busy || recording} onClick={() => add({ topic, question: text })}>{text}</button>)}
     </div>
     <div aria-live="polite" className="grid gap-2 empty:hidden">
       {turns.map((turn, i) => <div key={i} className="border-s-2 border-line ps-3 break-words">
         <p dir="auto" className="font-semibold">{turn.question}</p>
-        <p>{turn.sample && "Sample · "}{reply(turn.topic)}</p>
+        <p>{isBoardTopic(turn.topic) && <strong>Whole board · </strong>}{turn.sample && "Sample · "}{reply(turn.topic)}</p>
       </div>)}
     </div>
+    {evidence.length > 0 && <details key={latest?.topic}>
+      <summary className="cursor-pointer font-semibold">Related tasks ({evidence.length})</summary>
+      <ul className="divide-y divide-line">
+        {evidence.map(task => <li key={task.id}>
+          <button type="button" className="link w-full py-2 text-start break-words" onClick={() => open(task.id)}>
+            <bdi>{task.title}</bdi> · <bdi>{task.owner === "you" ? "You" : task.contactName || "Unassigned"}</bdi>
+            {task.due && " · " + task.due}
+          </button>
+        </li>)}
+      </ul>
+    </details>}
     {latest && !recording && <Playback key={JSON.stringify([latest.topic, reply(latest.topic), audioLang])}
       lang={audioLang} payload={{ id: goal.id, topic: latest.topic, expected: reply(latest.topic),
-        estimate: plan && { target, days } }} />}
+        estimate: isBoardTopic(latest.topic) ? null : plan && { target, days } }} />}
     {latest && first && ["next", "blocker"].includes(latest.topic) &&
       <button type="button" className="link text-start" onClick={() => open(first.id)}>Go to <bdi>{first.title}</bdi></button>}
-    <label>Question about <bdi>{goal.title}</bdi>
+    <label>Question about <bdi>{goal.title}</bdi> or your whole board
       <input className="field mt-1 w-full" maxLength={500} dir="auto" disabled={!!busy || recording}
         placeholder="Kab tak ready hoga?" value={question} onChange={e => type(e.target.value)}
         onKeyDown={e => { if (e.key === "Enter" && !e.nativeEvent.isComposing) ask(); }} />

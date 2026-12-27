@@ -1,6 +1,7 @@
 "use client";
 import { defaultTiming, type Timing } from "@/core/progress";
 import { Scenarios, Weekly } from "./Progress";
+import { ResolveToday } from "./ResolveToday";
 import { AskPakku, WhatIf } from "./AskPakku";
 import { useEffect, useRef, useState } from "react";
 import type { Lang } from "@/contracts/extras";
@@ -171,6 +172,8 @@ export function Recovery({ state, audioLang, offers, open }: {
               {steps.length <= 30 && <Advice key={JSON.stringify(request)} slack={plan.slack} request={request} titles={steps.map(t => t.title)} />}
             </> : <p>Choose today or later and fill in every step with 0–365 whole days.</p>}
           </div>
+          {plan && steps.length > 1 && <ResolveToday key={JSON.stringify([target, plan.bars.map(b => [b.task.id, b.duration])])}
+            plan={plan} date={date} />}
           {plan && <WhatIf timing={timing} update={v => setTimings({ ...timings, [goal.id]: v })} key={goal.id} steps={steps} days={days} plan={plan} date={date} />}
           <p className="text-soft">Save this estimate below to keep it. Promises and reminders stay unchanged.</p>
         </>}

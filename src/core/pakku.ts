@@ -1,13 +1,19 @@
 import type { AppState, Task } from "../contracts/types.ts";
+import { boardAnswer, boardTopics, isBoardTopic } from "./board-questions.ts";
 import { addDays } from "./dates.ts";
 import { riskOf } from "./risk.ts";
 import { pathTo, type forecast } from "./recovery.ts";
 
-export const topics = ["deadline", "risk", "next", "blocker", "compare", "other"] as const;
+export const topics = ["deadline", "risk", "next", "blocker", "compare", "other", ...boardTopics] as const;
 export type Topic = typeof topics[number];
 
 export function sampleTopic(question: string, previous?: Topic): Topic {
   const q = question.toLowerCase();
+  if (/biggest|most work|sabse bada|सबसे बड़ा|all projects|saare kaam/.test(q) && /block|stuck|kaun|who|कौन|रुका/.test(q)) return "boardBlocker";
+  if (/overdue|past due|late tasks|late hai|लेट है/.test(q)) return "boardLate";
+  if (/due today|today.*due|aaj.*(due|kaam)|आज.*काम/.test(q)) return "boardToday";
+  if (/waiting (on|for) me|need(s)? my (input|answer)|mere pe|mujhpe|मेरे जवाब/.test(q)) return "boardMine";
+  if (/no date|undated|without.*date|date nahi/.test(q)) return "boardUndated";
   if (/what if|delay by|later|earlier|compare|what-if/.test(q)) return "compare";
   if (/risk|late|delay|miss|why|kyu|देर/.test(q)) return "risk";
   if (/who|block|stuck|kaun|kispe|कौन/.test(q)) return "blocker";
@@ -43,6 +49,7 @@ export function margin(days: number) {
 }
 
 export function pakkuAnswer(state: AppState, goal: Task, topic: Topic, plan: ReturnType<typeof forecast>) {
+  if (isBoardTopic(topic)) return boardAnswer(state, topic).text;
   const first = pathTo(state.tasks, goal.id).steps[0];
   const risk = delayWarning(state, goal);
   const warnings = risk.reasons.join(" ") || "No current warning. Completion still needs confirmation.";

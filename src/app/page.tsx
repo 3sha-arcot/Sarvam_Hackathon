@@ -15,7 +15,7 @@ export default function Home() {
   return (
     <LocaleFrame>
       <Drift />
-      <TopBar bare />
+      <TopBar />
       <main id="page" tabIndex={-1} className="flex flex-1 flex-col outline-none">
         <section aria-labelledby="title" className="relative isolate -mt-16 overflow-clip pt-16 [--page:10.5rem] sm:[--page:13rem] lg:[--page:clamp(13rem,min(19vw,31vh),18.5rem)]">
           <div className="mx-auto grid w-full max-w-[88rem] items-center gap-x-10 gap-y-2 px-4 pb-10 sm:px-6 lg:min-h-[calc(100svh-4rem)] lg:grid-cols-[minmax(0,1.32fr)_minmax(0,1fr)] lg:px-10 lg:pb-14">

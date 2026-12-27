@@ -203,8 +203,8 @@ input[type="date"], input[type="url"], input[type="email"] { direction: ltr; }
 .window::backdrop { background: rgb(8 20 24 / 0.62); }
 @media (max-width: 639px) { .window { margin: auto 0 0; width: 100%; max-width: 100%; border-radius: 14px 14px 0 0; padding-bottom: calc(1.25rem + env(safe-area-inset-bottom)); } }
 
-/* The phone's tab bar. */
-@media (max-width: 639px) { :root:has(.tabs) { --bar: calc(4rem + env(safe-area-inset-bottom)); } }
+/* The tab bar on phones and tablets. */
+@media (max-width: 1023px) { :root:has(.tabs) { --bar: calc(4rem + env(safe-area-inset-bottom)); } }
 
 /* "Asli kal: aap": the room dims and the chain stays lit. It never blocks a click. */
 /* It stays under the header (z 20), so the thread passes behind it. The header gets its own shade, below. */
@@ -220,7 +220,7 @@ input[type="date"], input[type="url"], input[type="email"] { direction: ltr; }
   .sways { transform-origin: 50% 0; animation: breathe 6s ease-in-out infinite; }
   .spotlight { animation: spotlight 3400ms ease both; }
   body:has(.spotlight) :is(header, .tabs)::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: rgb(6 16 20 / 0.74); animation: spotlight 3400ms ease both; }
-  @media (min-width: 40rem) { body:has(.spotlight) .tabs::after { content: none; } }
+  @media (min-width: 64rem) { body:has(.spotlight) .tabs::after { content: none; } }
 }
 @keyframes drop { from { opacity: 0; transform: translateY(-22px) rotate(-0.6deg); } }
 @keyframes climb { from { transform: translateY(60%); opacity: 0.4; } }

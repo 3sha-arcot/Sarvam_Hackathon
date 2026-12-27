@@ -113,7 +113,7 @@ export function GameView() {
 
   const caught = card?.verdict === "pinned_down";
   return (
-    <Shell workspace={null}>
+    <Shell here="game" workspace={null}>
     <main className={`mx-auto flex w-full flex-1 flex-col gap-8 ${stage === "pick" ? "max-w-5xl lg:pt-8" : "max-w-xl"}`}>
       {stage === "pick" ? (
         <>

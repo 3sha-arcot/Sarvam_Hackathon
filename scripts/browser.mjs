@@ -548,6 +548,20 @@ const JOURNEYS = {
     assert.equal(await box.inputValue(), "Fridge ke paas");
   },
 
+  async "the same menu is on every page, and says where you are"(visitor) {
+    const places = [["Today", "/board"], ["Inbox", "/inbox"], ["Search", "/memory"], ["Pakku", "/pet"], ["Game", "/game"], ["Settings", "/help"]];
+    await Promise.all([1360, 390].map(async (width) => {
+      const page = await visitor({ viewport: { width, height: 800 } });
+      await page.goto(HOME);
+      const menu = page.getByRole("navigation", { name: "Main" });
+      for (const [name, path] of places) {
+        await menu.getByRole("link", { name, exact: true }).press("Enter"); // the dev badge covers the first tab, so no click
+        await page.waitForURL(`${HOME}${path}`);
+        await menu.locator('[aria-current="page"]', { hasText: name }).waitFor();
+      }
+    }));
+  },
+
   async "how it looks is remembered, with no flash of the other theme"(visitor) {
     const page = await visitor();
     await page.goto(`${HOME}/help`, { waitUntil: "networkidle" });

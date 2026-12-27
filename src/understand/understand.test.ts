@@ -7,6 +7,7 @@ import { exactQuote } from "./quote";
 import { transcribe } from "./transcribe";
 import { understand } from "./understand";
 import { writeWav } from "./wav";
+import { workerNamed } from "./worker";
 
 const upstream = vi.fn();
 const turns: Turn[] = [
@@ -61,12 +62,39 @@ test("work never waits for itself", async () => {
     .toMatchObject({ blockerTitle: null, blockerContact: "Electrician" });
 });
 
-test("a name with no letters in it is asked for again", async () => {
+const unnamed: Turn[] = [turns[0], { who: "contact", text: "Bhaiya, pehle doosra kaam khatam ho." }, turns[2], { who: "contact", text: "Pata nahi." }];
+
+test("a name with no letters in it is asked for again, a little differently", async () => {
   sarvamSays(details, { blocker: { title: "...", worker: "..." } });
   vi.spyOn(console, "error").mockImplementation(() => {});
-  expect(await understand({ task: "Kitchen cabinets", lastPromise: null, turns })).toMatchObject({ reply: "blocked", blockerTitle: null });
-  expect(upstream.mock.calls.filter(([, init]) => init.body.includes('"worker"'))).toHaveLength(2);
+  expect(await understand({ task: "Kitchen cabinets", lastPromise: null, turns: unnamed }))
+    .toMatchObject({ reply: "blocked", blockerTitle: null, blockerContact: null });
+  const asked = upstream.mock.calls.filter(([, init]) => init.body.includes('"worker"'));
+  expect(asked.map(([, init]) => JSON.parse(init.body).temperature)).toEqual([0, 0.3]);
 });
+
+test.each([["leaves the form empty", 200], ["is down", 500]])("if 105B %s, the worker they named is still found", async (_, status) => {
+  sarvamSays(details, { blocker: { title: "", worker: "" } });
+  const answer = upstream.getMockImplementation()!;
+  upstream.mockImplementation(async (url: string, init) =>
+    status === 500 && url.includes("chat") ? new Response("", { status }) : answer(url, init));
+  vi.spyOn(console, "error").mockImplementation(() => {});
+  vi.spyOn(console, "warn").mockImplementation(() => {});
+  expect(await understand({ task: "Kitchen cabinets", lastPromise: null, turns }))
+    .toMatchObject({ reply: "blocked", blockerTitle: "Wiring", blockerContact: "Electrician" });
+});
+
+test.each([
+  [["Electrician ka kaam baaki hai. Uski wiring ke baad hi cabinet lagega."], "Electrician"],
+  [["Bijli wale bhaiya ne line nahi kheenchi abhi."], "Electrician"],
+  [["Plumber ne pipe ka kaam poora nahi kiya, deewar geeli hai."], "Plumber"],
+  [["इलेक्ट्रीशियन का काम बाकी है।"], "Electrician"],
+  [["इलेक्ट्रिशियन ने वायरिंग नहीं की।"], "Electrician"],
+  [["Electrician aa gaya tha, ab tile wala baaki hai."], undefined], // the electrician is finished
+  [["Main toh carpenter hoon, wiring baaki hai."], undefined], // that's them
+  [["Pehle plumber aayega, phir electrician."], undefined], // two people, so you say which
+  [["Mistri ne deewar mein chhed nahi kiya."], undefined], // a mistri can be any trade
+])("the only trade named in %j is %s", (lines, worker) => expect(workerNamed(lines)?.worker).toBe(worker));
 
 test("only blocked work is asked about a blocker", async () => {
   sarvamSays(details, { reply: "vague" });

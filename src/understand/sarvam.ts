@@ -26,7 +26,8 @@ export async function askJson<T>(form: z.ZodType<T>, system: string, user: strin
     },
   };
   for (let attempt = 1; ; attempt++) {
-    const text = Chat.parse(await sarvam("/v2/chat/completions", body)).choices[0].message.content;
+    // At 0 the same question gets the same bad answer, so the second try has a little freedom.
+    const text = Chat.parse(await sarvam("/v2/chat/completions", { ...body, temperature: attempt === 1 ? 0 : 0.3 })).choices[0].message.content;
     try {
       return form.parse(JSON.parse(text ?? ""));
     } catch {

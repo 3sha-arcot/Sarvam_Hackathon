@@ -15,7 +15,7 @@ interface Props {
   view: View; onView: (view: View) => void; onClose: () => void;
   saved: Saved; now: number; items: Item[]; sample: boolean; /** The board is this very page. */ here: boolean; busy: boolean; problem: string;
   /** Your own part of a chain, when someone is waiting for it. */
-  you: { id: string; title: string } | null;
+  you: { id: string; title: string; count: number } | null;
   onAdd: (text: string, due: number) => void; onPromise: () => void;
   onDone: (item: Item) => void; onRemove: (item: Item) => void; onBoard: (path: string) => void; onHide: () => void;
 }
@@ -105,7 +105,7 @@ function Home({ saved, now, items, sample, here, busy, problem, you, onAdd, onPr
         {you && (
           <li className="flex items-center gap-3 py-2.5">
             <span lang="hi-Latn" className="tag bg-red! text-white!">aap</span>
-            <button type="button" onClick={() => onBoard(`/board#task-${you.id}`)} className="link min-h-11 min-w-0 flex-1 text-start leading-tight"><bdi className="font-semibold">{you.title}</bdi><br /><span className="text-sm"><T k="petYou" /></span></button>
+            <button type="button" onClick={() => onBoard(`/board#task-${you.id}`)} className="link min-h-11 min-w-0 flex-1 text-start leading-tight"><bdi className="font-semibold">{you.title}</bdi><br /><span className="text-sm"><T k="petYou" />{you.count > 0 && <span lang="en"> · {you.count} {you.count === 1 ? "task" : "tasks"} waiting</span>}</span></button>
           </li>
         )}
         {items.slice(0, 6).map((item) => (

@@ -43,6 +43,8 @@ Behind it are more than 1,000 automated tests, about 40 walkthroughs in a real b
 
 ## Sarvam at the heart of it
 
+[Explore eight workflows and their source code](https://kal-pakka.vercel.app/pipeline). Try “Kal tak pakka” at 74% and 75% confidence, then “Dobara call mat karna” at 0%. The simulator runs the app’s decision rules on labelled examples without spending credits.
+
 Take Sarvam out, and Kal Pakka can't hear, speak, read, translate or tell a promise from an excuse. Each product has its own job:
 
 | Product | Its job here |

@@ -77,6 +77,44 @@ const moodOf = (page) => petOn(page).locator("[data-mood]").getAttribute("data-m
 const keptBy = (page) => page.evaluate(() => JSON.parse(localStorage.getItem("kal-pakka-pet") ?? "{}"));
 
 const JOURNEYS = {
+  async "Sarvam pipeline explains each workflow without running paid actions"(visitor) {
+    const page = await visitor({ viewport: { width: 1150, height: 980 } });
+    const writes = [];
+    page.on("request", r => { if (r.url().includes("/api/") && r.method() !== "GET") writes.push(r.url()); });
+    await page.goto(`${HOME}/pipeline`);
+    await sees(page, "Site mode · Sample mode");
+    const demo = page.getByRole("region", { name: "Reply simulator" });
+    await demo.getByText("Ask who needs to finish the wiring.").waitFor();
+    await press(page, "Kal tak pakka");
+    await sees(page, "2026-12-24");
+    await shot(page, "pipeline");
+    await inspect(page, "Sarvam walkthrough");
+    const slider = demo.getByRole("slider");
+    for (let i = 0; i < 15; i++) await slider.press("ArrowLeft");
+    await sees(page, "2026-12-24");
+    await slider.press("ArrowLeft");
+    await sees(page, "Ask you to check the reply");
+    await slider.press("Home");
+    await press(page, "Dobara call mat karna");
+    await sees(page, "Stop calling this contact");
+    await page.setViewportSize({ width: 360, height: 800 });
+    await inspect(page, "Mobile reply simulator");
+    const select = page.getByLabel("Explore a feature");
+    assert.equal(await select.locator("option").count(), 8);
+    for (let i = 0; i < 8; i++) {
+      await select.selectOption(String(i));
+      const sources = await page.locator('main ol a').evaluateAll(links => links.map(a => a.href));
+      assert.ok(sources.length >= 3);
+      for (const source of sources) {
+        assert.ok(source.includes("/blob/main/src/"));
+        assert.ok(readFileSync("src/" + source.split("/blob/main/src/")[1]).length > 0);
+      }
+    }
+    await inspect(page, "Mobile sharing workflow");
+    await press(page, "Try the call simulator");
+    await demo.waitFor();
+    assert.deepEqual(writes, []);
+  },
   async "a worker can counter a proposed date before the owner approves it"(visitor) {
     const owner = await visitor();
     await dayOfTheCabinets(owner);
@@ -1003,7 +1041,7 @@ const JOURNEYS = {
   async "nothing is wider than the screen, from 320 to 1920px"(visitor) {
     const page = await visitor();
     await dayOfTheCabinets(page);
-    for (const path of ["/", "/board", "/inbox", "/memory", "/help", "/game"]) {
+    for (const path of ["/", "/board", "/inbox", "/memory", "/help", "/game", "/pipeline"]) {
       await page.goto(HOME + path, { waitUntil: "networkidle" });
       for (const width of [320, 375, 390, 430, 768, 1024, 1440, 1920]) {
         await page.setViewportSize({ width, height: 900 });
@@ -1019,7 +1057,7 @@ const JOURNEYS = {
     `every page fits and can be read at ${width}px, ${colorScheme}`, async (visitor) => {
       const page = await visitor({ colorScheme, viewport: { width, height: 900 } });
       await dayOfTheCabinets(page);
-      for (const path of ["/", "/board", "/inbox", "/memory", "/help", "/game"]) {
+      for (const path of ["/", "/board", "/inbox", "/memory", "/help", "/game", "/pipeline"]) {
         await page.goto(HOME + path, { waitUntil: "networkidle" });
         await inspect(page, `${path} at ${width}px, ${colorScheme}`);
         await shot(page, `${path.slice(1) || "home"}-${width}-${colorScheme}`);

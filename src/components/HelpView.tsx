@@ -1,5 +1,6 @@
 "use client";
 import { useState, type ReactNode } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import type { Feature, Workspace } from "@/contracts/extras";
 import { useAccount } from "./account";
@@ -60,6 +61,7 @@ export function HelpView() {
             </Part>
             <Looks />
             <Part id="works" name="What works here today">
+              <Link href="/pipeline" className="link font-semibold">Explore how Kal Pakka uses Sarvam</Link>
               <ul className="-mt-2 flex flex-col">
                 {(Object.keys(NAMES) as Feature[]).map((f) => {
                   const c = w.features[f];

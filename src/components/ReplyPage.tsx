@@ -2,6 +2,7 @@
 import { useEffect, useState, type SubmitEvent } from "react";
 import type { ReplyPageView } from "@/core/reply-types";
 import { toLang } from "@/core/languages";
+import { htmlLanguage } from "./messages";
 import { labels } from "@/voice/labels";
 import { RecordedReply } from "@/voice/RecordedReply";
 import { api, problemIn } from "./api";
@@ -47,14 +48,14 @@ export function ReplyPage({ token }: { token: string }) {
           <h1 dir="auto" className="headline text-3xl leading-tight">{view.task}</h1>
           {view.state !== "open" ? <p role="status" className="sheet torn px-4 pt-5 pb-4 text-lg font-bold"><Both hi={DONE[view.state][0]} en={DONE[view.state][1]} /></p> : (
             <form onSubmit={submit} className="flex flex-col gap-4">
-              <p dir="auto" className="sheet torn px-4 pt-5 pb-4 text-xl leading-snug font-bold">{view.question}</p>
-              <label className="text-sm font-semibold" htmlFor="answer"><span lang="hi">आपका जवाब</span> · Your answer</label>
+              <p dir="auto" lang={htmlLanguage(language)} className="sheet torn px-4 pt-5 pb-4 text-xl leading-snug font-bold">{view.question}</p>
+              <label className="text-sm font-semibold" htmlFor="answer"><span lang={htmlLanguage(language)}>{language === "hi-IN" ? "आपका जवाब" : labels[language].type}</span> · Your answer</label>
               <textarea id="answer" dir="auto" rows={3} maxLength={500} required value={text} onChange={(e) => setText(e.target.value)}
-                placeholder="Jaise: parso tak ho jayega" className="field -mt-2.5" />
+                placeholder={language === "hi-IN" ? "Jaise: parso tak ho jayega" : labels[language].type} className="field -mt-2.5" />
               {note && <p className="-mt-2 text-sm text-soft">{note}</p>}
               <RecordedReply to={`${url}/listen`} language={language} words={labels[language]} disabled={!!busy} onBusy={setRecording}
                 onDraft={(heard, about) => { setText(heard); setNote(about); }} />
-              <button className="button" disabled={!!busy || recording || !text.trim()}><span lang="hi">भेजें</span> · Send</button>
+              <button className="button" disabled={!!busy || recording || !text.trim()}><span lang={htmlLanguage(language)}>{labels[language].send}</span>{language !== "en-IN" && " · Send"}</button>
             </form>
           )}
           <p role="alert" className="text-sm font-semibold empty:hidden">{problem}</p>

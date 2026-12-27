@@ -123,6 +123,9 @@ const JOURNEYS = {
     // Keep the board open. No reload or focus event should be needed.
     await owner.getByRole("heading", { name: "They answered" }).waitFor({ timeout: 25000 });
     assert.equal(await owner.evaluate(() => fetch("/api/state").then((r) => r.json()).then((s) => s.tasks.find((t) => t.title === "Kitchen cabinets").due)), null);
+    await owner.getByRole("button", { name: /Translation · English/ }).click();
+    await owner.getByText(/Sample story · Translation/).waitFor();
+    await owner.getByText("“Parso tak ho jayega pakka”").waitFor();
     await shot(owner, "reply-answered");
     await press(owner, "Check it");
     await inspect(owner, "Checking an answer");

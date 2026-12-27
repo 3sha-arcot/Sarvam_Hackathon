@@ -1,6 +1,6 @@
 import "server-only";
 import type { CallResult, Task, Understanding } from "@/contracts/types";
-import { asksToStop } from "@/core/call-words";
+import { asksToStop, CALL_WORDS } from "@/core/call-words";
 import { resolveDate } from "@/core/dates";
 import { toLang } from "@/core/languages";
 import type { Replies, ReplyLink, ReplyPageView } from "@/core/reply-types";
@@ -28,12 +28,21 @@ export function requireReplies(): void {
   if (!repliesOn()) throw new UserError(503, "This isn't set up here yet.");
 }
 
+const localizedQuestion = (task: string, language: string) => {
+  const tag = toLang(language);
+  return tag && tag !== "hi-IN" && tag !== "en-IN"
+    ? CALL_WORDS[tag].when.replace("{task}", () => task) : null;
+};
 const english = (language: string) => language === "en-IN";
-const question = (task: string, language: string) => (english(language)
+const question = (task: string, language: string) => localizedQuestion(task, language) ?? (english(language)
   ? `Hello. When will “${task}” be done?` : `Namaste. “${task}” ka kaam kab tak ho jayega?`);
-const invite = (name: string | null, task: string, url: string, language: string) => (english(language)
-  ? `Hello${name ? ` ${name}` : ""}, a quick question about “${task}”. You can answer here, by typing or speaking: ${url}`
-  : `Namaste${name ? ` ${name} ji` : ""}, “${task}” ke baare mein ek chhota sawaal. Yahan jawab dein, likhkar ya bolkar: ${url}`);
+const invite = (name: string | null, task: string, url: string, language: string) => {
+  const ask = localizedQuestion(task, language);
+  if (ask) return `${ask}\n${url}`;
+  return english(language)
+    ? `Hello${name ? ` ${name}` : ""}, a quick question about “${task}”. You can answer here, by typing or speaking: ${url}`
+    : `Namaste${name ? ` ${name} ji` : ""}, “${task}” ke baare mein ek chhota sawaal. Yahan jawab dein, likhkar ya bolkar: ${url}`;
+};
 
 const urlFor = (site: string, sessionId: string, record: Of<"reply">) =>
   new URL(`/r/${seal({ sessionId, callId: record.id, expires: Date.parse(record.data.expires) })}`, site).href;
@@ -78,7 +87,7 @@ export async function listReplies(sessionId: string): Promise<Replies> {
     if (call?.result?.outcome !== "check_with_you") continue; // you've dealt with it
     const understanding = fromToday(call.result.understanding, r.data.repliedOn ?? state.today, state.today);
     const result: CallResult = { callId: r.id, ...call.result, understanding, state };
-    waiting.push({ task, result });
+    waiting.push({ task, result, language: r.data.language ?? null });
   }
   return { enabled: true, waiting, sent };
 }
@@ -129,7 +138,7 @@ export async function sendReply(token: string, text: string, ip: string): Promis
     turns, understanding: u.reply === "opt_out" ? u : { ...u, p: 0, stuckP: 0 },
     ...(u.reply !== "opt_out" && { detail: "They answered your link. Check what we understood." }),
   });
-  await commit(sessionId, [], [edit(record, { state: "answered", data: { ...record.data, repliedOn: today } })]);
+  await commit(sessionId, [], [edit(record, { state: "answered", data: { ...record.data, language, repliedOn: today } })]);
 }
 
 /** "Don't contact me again." It works even after the link has run out or been answered. */

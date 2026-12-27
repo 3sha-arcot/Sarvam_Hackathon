@@ -3,6 +3,9 @@ import { QRCodeSVG } from "qrcode.react";
 import { useState } from "react";
 import type { AppState, CallResult, Task } from "@/contracts/types";
 import type { Replies, ReplyLink } from "@/core/reply-types";
+import { LANGUAGES } from "@/core/languages";
+import type { Lang } from "@/contracts/extras";
+import { htmlLanguage } from "./messages";
 import { api } from "./api";
 import { CallOutcome } from "./CallOutcome";
 import { Dialog } from "./Dialog";
@@ -11,10 +14,28 @@ import { Icon } from "./icons";
 import { T, useWords } from "./Locale";
 import { who } from "./words";
 
+/** A reading aid only. CallOutcome always receives the unchanged result. */
+function ReadReply({ text, from, to }: { text: string; from: Lang; to: Lang }) {
+  const { msg } = useWords();
+  const { busy, problem, attempt } = useAttempt();
+  const [reading, show] = useState<{ text: string; warnings: string[]; sample: boolean } | null>(null);
+  return <div className="mt-1 text-sm">
+    {reading ? <>
+      <p className="font-semibold">{reading.sample && `${msg.sample} · `}{msg.translation}</p>
+      <p dir="auto" lang={htmlLanguage(to)}>{reading.text}</p>
+      {reading.warnings.length > 0 && <p>{msg.review} · {reading.warnings.join(" ")}</p>}
+    </> : <button type="button" className="link min-h-11" disabled={!!busy}
+      onClick={() => void attempt("…", async () => show(await api("/api/language", { text, from, to })))}>
+      {busy || `${msg.translation} · ${LANGUAGES[to].own}`}
+    </button>}
+    {problem && <p role="alert">{problem}</p>}
+  </div>;
+}
+
 /** Answers that came in on your links. Nothing on the board has changed yet. */
 export function Answered({ replies, onState, onDone }: { replies: Replies; onState: (s: AppState) => void; onDone: () => void }) {
   const [looking, setLooking] = useState<{ task: Task; result: CallResult } | null>(null);
-  const { t } = useWords();
+  const { t, lang } = useWords();
   const close = () => { setLooking(null); onDone(); };
   if (!replies.waiting.length && !looking) return null;
   return (
@@ -25,7 +46,9 @@ export function Answered({ replies, onState, onDone }: { replies: Replies; onSta
           <li key={r.result.callId} className="sheet flex flex-wrap items-center justify-between gap-3 px-4 py-3.5">
             <div className="min-w-0">
               <p className="font-bold"><bdi>{who(r.task.contactName)}</bdi> · <bdi>{r.task.title}</bdi></p>
-              <p dir="auto">“{r.result.understanding.quote}”</p>
+              <p dir="auto" lang={r.language ? htmlLanguage(r.language) : undefined}>“{r.result.understanding.quote}”</p>
+              {r.language && r.language !== lang && r.result.understanding.quote &&
+                <ReadReply key={lang} text={r.result.understanding.quote} from={r.language} to={lang} />}
             </div>
             <button className="button" onClick={() => setLooking(r)}><T k="replyCheck" /></button>
           </li>

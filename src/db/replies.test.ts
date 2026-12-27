@@ -7,6 +7,8 @@ import * as sessionRoute from "@/app/api/session/route";
 import * as stateRoute from "@/app/api/state/route";
 import type { AppState } from "@/contracts/types";
 import type { Replies, ReplyLink, ReplyPageView } from "@/core/reply-types";
+import { setContactLang } from "./preferences";
+import { CALL_WORDS } from "@/core/call-words";
 import { addTask } from "./apply";
 
 beforeEach(() => { vi.stubEnv("REPLY_LINKS", "1"); vi.useFakeTimers({ toFake: ["Date"] }); vi.setSystemTime(new Date("2026-12-21T10:00:00+05:30")); });
@@ -57,6 +59,22 @@ test("a link is that day's one contact, and asking again gives the same link", a
   expect((await me.link("Cabinets")).url.length).toBe(first.url.length);
   expect((await me.state()).tasks.find((t) => t.title === "Cabinets")!.calls).toBe(1);
   expect((await me.link("Table")).status).toBe(409); // same person, same day
+});
+
+test.each(["bn-IN", "kn-IN", "ta-IN"] as const)("a %s link keeps its language and original reply", async language => {
+  const me = await owner("Cabinets");
+  const contact = (await me.state()).tasks[0].contactId!;
+  await setContactLang(me.id, contact, language);
+  const link = await me.link("Cabinets");
+  const token = tokenOf(link.url);
+  await setContactLang(me.id, contact, "en-IN");
+  const prompt = CALL_WORDS[language].when.replace("{task}", "Cabinets");
+  expect(link.message).toContain(prompt);
+  expect(await look(token)).toMatchObject({ language, question: prompt });
+  const text = CALL_WORDS[language].day;
+  expect(await answerWith(token, { text })).toBe(200);
+  expect((await me.list()).waiting[0]).toMatchObject({ language, result: { understanding: { quote: text } } });
+  expect((await me.state()).tasks[0].due).toBeNull();
 });
 
 test("the person with the link sees the job and nothing else", async () => {

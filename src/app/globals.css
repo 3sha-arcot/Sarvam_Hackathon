@@ -179,6 +179,13 @@ input[type="date"], input[type="url"], input[type="email"] { direction: ltr; }
 .lang { @apply min-h-11 max-w-44 min-w-0 cursor-pointer rounded-control border-[1.5px] border-transparent ps-2 pe-2 pt-1 font-semibold; background: transparent; }
 .lang:hover { border-color: var(--line); background: var(--paper); }
 .lang option { color: var(--ink); background: var(--paper); }
+.lang-fit { display: contents; }
+/* Firefox and older browsers make a select as wide as its longest option. Here an unseen copy of the chosen one sets the width. */
+@supports not (appearance: base-select) {
+  .lang-fit { display: inline-grid; min-width: 0; max-width: 11rem; font-size: 1rem; }
+  .lang-fit::after { content: attr(data-now); grid-area: 1 / 1; height: 0; visibility: hidden; white-space: nowrap; padding-inline: 0.5rem 2rem; }
+  .lang-fit > .lang { grid-area: 1 / 1; width: 0; min-width: 100%; }
+}
 @supports (appearance: base-select) {
   .lang, .lang::picker(select), select.field, select.field::picker(select) { appearance: base-select; }
   .lang, select.field { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }

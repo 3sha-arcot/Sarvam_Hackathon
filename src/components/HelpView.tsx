@@ -68,7 +68,7 @@ export function HelpView() {
                   return (
                     <li key={f} className="flex items-baseline justify-between gap-4 border-b border-line pt-3 pb-2 last:border-0">
                       <span>{NAMES[f]}{c.state === "off" && <span className="block text-sm text-soft">{c.why} {c.instead}</span>}</span>
-                      <span className="shrink-0 text-end font-semibold"><span className={`tag ${c.state === "live" ? "bg-done/15! text-done" : c.state === "off" ? "text-soft" : ""}`}>{STATE[c.state]}</span>{c.state !== "off" && c.left !== null && <span className="block text-sm font-normal text-soft">{c.left} left today</span>}</span>
+                      <span className="shrink-0 text-end font-semibold"><span className={`tag ${c.state === "live" ? "bg-paper! text-done" : c.state === "off" ? "text-soft" : ""}`}>{STATE[c.state]}</span>{c.state !== "off" && c.left !== null && <span className="block text-sm font-normal text-soft">{c.left} left today</span>}</span>
                     </li>
                   );
                 })}

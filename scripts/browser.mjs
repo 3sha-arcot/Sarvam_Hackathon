@@ -44,6 +44,8 @@ const shot = async (page, name) => { if (shots) await page.screenshot({ path: `$
 
 /** Accessibility rules, and nothing wider than the screen. */
 async function inspect(page, name) {
+  // A button that is still fading in has colours nobody gets to read, so let fades end first.
+  await page.evaluate(() => Promise.race([Promise.allSettled(document.getAnimations().filter((a) => a instanceof CSSTransition).map((a) => a.finished)), new Promise((r) => setTimeout(r, 1500))]).then(() => {}));
   await page.evaluate(AXE);
   const found = await page.evaluate(() => globalThis.axe.run(document, { runOnly: ["wcag2a", "wcag2aa", "wcag21aa"] }));
   for (const v of found.violations) problems.push(`${name}: ${v.id}, ${v.nodes.length} times. ${v.nodes[0].html.slice(0, 120)} ${v.nodes[0].any[0]?.message ?? ""}`);
@@ -1034,7 +1036,7 @@ const JOURNEYS = {
     await page.goto(`${HOME}/help`, { waitUntil: "networkidle" });
     await page.getByRole("radio", { name: "Night" }).check({ force: true });
     await page.goto(HOME, { waitUntil: "commit" });
-    await page.waitForFunction(() => document.body);
+    await page.waitForFunction(() => document.body?.children.length > 1); // the first thing in the body sets the theme, before anything is drawn
     assert.equal(await page.evaluate(() => document.documentElement.dataset.theme), "dark");
   },
 
@@ -1062,6 +1064,16 @@ const JOURNEYS = {
         await inspect(page, `${path} at ${width}px, ${colorScheme}`);
         await shot(page, `${path.slice(1) || "home"}-${width}-${colorScheme}`);
       }
+      // These tests run on sample data, but on the live site this list says "Works" in green.
+      await page.route("**/api/workspace", async (r) => {
+        const res = await r.fetch(), body = await res.json();
+        for (const f of Object.values(body.features)) f.state = "live";
+        await r.fulfill({ response: res, json: body });
+      });
+      await page.goto(`${HOME}/help`, { waitUntil: "networkidle" });
+      await page.getByText("Works", { exact: true }).first().waitFor();
+      await inspect(page, `/help with everything on at ${width}px, ${colorScheme}`);
+      await shot(page, `help-on-${width}-${colorScheme}`);
     },
   ])),
 };

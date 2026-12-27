@@ -61,7 +61,11 @@ describe("promises on the board", () => {
 });
 
 test("says how long is left", () => {
-  expect([500, 42_000, 12 * MIN, HOUR, 3 * HOUR, 2 * DAY, -5 * MIN].map(leftWords)).toEqual(["1 sec", "42 sec", "12 min", "1 ghanta", "3 ghante", "2 din", "5 min"]);
+  expect([500, 42_000, 12 * MIN, HOUR, 3 * HOUR, 2 * DAY, -5 * MIN].map((ms) => leftWords(NOON + ms, NOON))).toEqual(["1 sec", "42 sec", "12 min", "1 ghanta", "3 ghante", "2 din", "5 min"]);
+});
+test.each([["00:00", "1 din"], ["00:20", "1 din"], ["05:59", "1 din"], ["06:00", "1 din"], ["12:00", "1 din"], ["17:59", "1 din"], ["20:00", "22 ghante"], ["23:59", "18 ghante"]])("counts days on the calendar at %s", (time, tomorrow) => {
+  const now = Date.parse(`2026-12-28T${time}:00+05:30`), evening = (day: string) => Date.parse(`2026-12-${day}T18:00:00+05:30`);
+  expect(["29", "30", "31", "26"].map((day) => leftWords(evening(day), now))).toEqual([tomorrow, "2 din", "3 din", "2 din"]); // the last one is two days late
 });
 test("knows when it's night in India", () => {
   expect(["23:30", "03:00", "06:00", "22:59"].map((t) => isNight(Date.parse(`2026-12-26T${t}:00+05:30`)))).toEqual([true, true, false, false]);

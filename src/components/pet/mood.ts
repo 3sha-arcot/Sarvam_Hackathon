@@ -60,14 +60,14 @@ export function popsFor(item: Item): number[] {
 /** How many of those moments have passed. If the pet was away for several, it still speaks only once. */
 export const popsPassed = (item: Item, now: number) => popsFor(item).filter((t) => t <= now).length;
 
-/** "42 sec", "12 min", "3 ghante", "2 din". */
-export function leftWords(ms: number): string {
-  const left = Math.abs(ms);
+/** "42 sec", "12 min", "3 ghante", "2 din". Days are counted on the calendar in India, so just after midnight "kal" is still 1 din away. */
+export function leftWords(due: number, now: number): string {
+  const left = Math.abs(due - now);
   if (left < MIN) return `${Math.max(1, Math.ceil(left / 1000))} sec`;
   if (left < HOUR) return `${Math.round(left / MIN)} min`;
   const hours = Math.round(left / HOUR);
   if (hours < 24) return `${hours} ${hours === 1 ? "ghanta" : "ghante"}`;
-  return `${Math.round(left / DAY)} din`;
+  return `${Math.max(1, Math.abs(indianDayStart(due) - indianDayStart(now)) / DAY)} din`;
 }
 
 /** Left alone, it makes its bed and then sleeps in it. At night it doesn't wait long. */

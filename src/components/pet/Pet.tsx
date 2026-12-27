@@ -79,6 +79,7 @@ function Living({ desk = false, roams = false, board, saved }: Props & { saved: 
   const hidden = saved.hidden && !mac;
   const pinned = mac ? macPinned : at.up > 0 && !hidden;
 
+  const timeLeft = top ? leftWords(top.due, now) : "";
   const feeling: Mood = top ? moodFor(top, now) : "happy";
   const base: Mood = feeling !== "happy" ? feeling : waiting ? "alert" : isNight(now) && !view && !bubble ? "asleep" : "happy";
   const urgent = feeling === "nervous" || feeling === "panic" || feeling === "late";
@@ -88,7 +89,7 @@ function Living({ desk = false, roams = false, board, saved }: Props & { saved: 
   const mood: Mood = grabbed ? "hanging" : flash?.mood ?? (bed === "making" ? "sleepy" : bed ? "asleep" : base);
   const isYou = !!waiting && !urgent && !flash && !grabbed;
   const today = new Intl.DateTimeFormat("en-IN", { timeZone: "Asia/Kolkata", weekday: "short", day: "numeric" }).format(now);
-  const label = grabbed ? "Arre!" : flash?.label || (isYou ? "Aap" : top ? (top.due > now ? leftWords(top.due - now) : "Ho gaya?") : today);
+  const label = grabbed ? "Arre!" : flash?.label || (isYou ? "Aap" : top ? (top.due > now ? timeLeft : "Ho gaya?") : today);
 
   // --- What it says and how it looks for a moment
   const stir = () => { setTouched(Date.now()); setSent(null); };
@@ -99,8 +100,8 @@ function Living({ desk = false, roams = false, board, saved }: Props & { saved: 
     setBubble(next && { ...next, since: Date.now() });
     if (next && ms) timers.current.quiet = window.setTimeout(() => setBubble(null), ms);
   }
-  const line = (moment: Moment, item?: Pick<Item, "title" | "due">, left?: number) => say(saved.voice, moment,
-    { name: saved.name, title: item?.title, left: item && leftWords(left ?? item.due - Date.now()), who: "Kisi ko" }, Math.random, bubble?.text);
+  const line = (moment: Moment, item?: Pick<Item, "title" | "due">, at?: number) => say(saved.voice, moment,
+    { name: saved.name, title: item?.title, left: item && leftWords(item.due, at ?? Date.now()), who: "Kisi ko" }, Math.random, bubble?.text);
   function feel(next: Mood, words: string, ms: number) {
     clearTimeout(timers.current.flash);
     stir();
@@ -182,7 +183,7 @@ function Living({ desk = false, roams = false, board, saved }: Props & { saved: 
       timers.current.scraps = window.setTimeout(() => setScraps(0), 3400);
     }
     speak({
-      text: line(late ? "doneLate" : early ? "early" : "onTime", item, left) + (crown ? " Aur crown bhi mil gaya!" : ""),
+      text: line(late ? "doneLate" : early ? "early" : "onTime", item, at) + (crown ? " Aur crown bhi mil gaya!" : ""),
       undo: item.kind === "reminder" ? () => undo(item, !late) : undefined,
     }, 8000);
   }
@@ -429,7 +430,7 @@ function Living({ desk = false, roams = false, board, saved }: Props & { saved: 
     : above >= up || above >= 600 ? { bottom: height + 10, left: beside(panelWide), maxHeight: Math.max(240, above - 20) }
     : { top: height + 8, left: beside(panelWide), maxHeight: up - 18 };
   const tellUp = above > 150;
-  const status = top ? `${top.title}: ${leftWords(top.due - now)} ${t(top.due > now ? "petLeft" : "petLate")}` : t("petEmpty");
+  const status = top ? `${top.title}: ${timeLeft} ${t(top.due > now ? "petLeft" : "petLate")}` : t("petEmpty");
 
   return (
     <aside aria-label={saved.name} ref={layer} className="pointer-events-none fixed inset-x-0 top-0 bottom-(--bar) z-[15] overflow-clip" onKeyDown={key}>

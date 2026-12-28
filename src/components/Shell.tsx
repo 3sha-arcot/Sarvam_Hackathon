@@ -17,20 +17,20 @@ export const CODE = "https://github.com/3sha-arcot/Sarvam_Hackathon";
 export function TopBar({ here }: { here?: Place }) {
   const { lang, words, t } = useWords();
   return (
-    <header style={{ viewTransitionName: "bar" }} className="sticky top-0 z-20 border-b border-line bg-background">
+    <header style={{ viewTransitionName: "bar" }} className="top sticky top-0 z-20">
       <a href="#page" className="button sr-only start-3 top-2 focus:not-sr-only focus:absolute focus:z-10 focus:px-5"><T k="skip" /></a>
       <div className="mx-auto flex h-16 w-full max-w-[88rem] items-center gap-2 px-4 sm:gap-4 sm:px-6 lg:px-10">
         <Link href="/" aria-label={t("home")} className="flex shrink-0 items-center gap-2 rounded-control py-1 pe-1">
-          <Mark /><span lang="en" className="headline pt-1.5 text-[1.35rem] leading-none whitespace-nowrap">Kal Pakka</span>
+          <Mark /><span lang="en" translate="no" className="show pt-1.5 text-[1.6rem] max-sm:text-[1.2rem] max-[22rem]:hidden leading-none whitespace-nowrap">Kal Pakka</span>
         </Link>
         <nav aria-label="Main" lang={htmlLanguage(lang)}
-          className="tabs flex max-lg:fixed max-lg:inset-x-0 max-lg:bottom-0 max-lg:z-20 max-lg:border-t max-lg:border-line max-lg:bg-paper max-lg:pb-[env(safe-area-inset-bottom)] lg:ms-3 lg:h-full xl:ms-6 xl:gap-1">
+          className="tabs flex max-lg:fixed max-lg:inset-x-0 max-lg:bottom-0 max-lg:z-20 max-lg:pb-[env(safe-area-inset-bottom)] lg:ms-3 lg:h-full xl:ms-6 xl:gap-1">
           {PLACES.map(([name, href, icon]) => (
             <Link key={name} href={href} aria-current={name === here ? "page" : undefined}
               className={`relative flex items-center justify-center text-center leading-tight -outline-offset-3 transition-colors max-lg:h-16 max-lg:min-w-0 max-lg:flex-1 max-lg:flex-col max-lg:gap-1 max-lg:px-px max-lg:text-xs max-sm:text-[0.6875rem] lg:px-2.5 lg:pt-1.5 xl:px-3 ${name === here ? "font-bold" : "text-soft hover:text-foreground"}`}>
               <Icon name={icon} className="lg:hidden" />
-              <span className="max-w-full max-lg:truncate max-lg:leading-[1.3]">{name === "pet" ? <T k="menuPet" /> : name === "game" ? <T k="menuGame" /> : words[name]}</span>
-              {name === here && <span aria-hidden className="absolute inset-x-3 top-0 h-[3px] bg-thread lg:top-auto lg:-bottom-px" />}
+              <span className="max-w-full lg:whitespace-nowrap max-lg:truncate max-lg:leading-[1.3]">{name === "pet" ? <T k="menuPet" /> : name === "game" ? <T k="menuGame" /> : words[name]}</span>
+              {name === here && <span aria-hidden className="absolute inset-x-3 top-0 h-[5px] rounded-b bg-thread lg:top-auto lg:bottom-0 lg:rounded-t lg:rounded-b-none" />}
             </Link>
           ))}
         </nav>
@@ -67,10 +67,10 @@ export function Shell({ here, workspace, children }: { here?: Place; workspace: 
 /** The painted band along the bottom of the wall. */
 export function Footer() {
   return (
-    <footer className="border-t-[3px] border-thread bg-dado pb-(--bar) text-dado-ink">
+    <footer className="apron pb-(--bar)">
       <div className="mx-auto flex w-full max-w-[88rem] flex-wrap items-end justify-between gap-x-12 gap-y-6 px-4 py-9 sm:px-6 lg:px-10">
         <div className="max-w-lg">
-          <p lang="en" className="headline text-2xl">Kal Pakka</p>
+          <p lang="en" translate="no" className="show text-3xl text-[#ffe3a6]">Kal Pakka</p>
           <p className="mt-1"><T k="footPromise" /></p>
           <p className="mt-3 text-sm opacity-85"><T k="footBuilt" /></p>
         </div>

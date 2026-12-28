@@ -68,7 +68,7 @@ export function AskPakku({ state, goal, first, plan, audioLang, days, target, op
     <div aria-live="polite" className="grid gap-2 empty:hidden">
       {turns.map((turn, i) => <div key={i} className="border-s-2 border-line ps-3 break-words">
         <p dir="auto" className="font-semibold">{turn.question}</p>
-        <p>{isBoardTopic(turn.topic) && <strong>Whole board · </strong>}{turn.sample && "Sample · "}{reply(turn.topic)}</p>
+        <p>{isBoardTopic(turn.topic) && <><strong>Whole board</strong> · </>}{turn.sample && <><span>Sample</span> · </>}<span>{reply(turn.topic)}</span></p>
       </div>)}
     </div>
     {evidence.length > 0 && <details key={latest?.topic}>
@@ -86,8 +86,8 @@ export function AskPakku({ state, goal, first, plan, audioLang, days, target, op
       lang={audioLang} payload={{ id: goal.id, topic: latest.topic, expected: reply(latest.topic),
         estimate: isBoardTopic(latest.topic) ? null : plan && { target, days } }} />}
     {latest && first && ["next", "blocker"].includes(latest.topic) &&
-      <button type="button" className="link text-start" onClick={() => open(first.id)}>Go to <bdi>{first.title}</bdi></button>}
-    <label>Question about <bdi>{goal.title}</bdi> or your whole board
+      <button type="button" className="link text-start" onClick={() => open(first.id)}>{`Go to ${first.title}`}</button>}
+    <label>{`Question about ${goal.title} or your whole board`}
       <input className="field mt-1 w-full" maxLength={500} dir="auto" disabled={!!busy || recording}
         placeholder="Kab tak ready hoga?" value={question} onChange={e => type(e.target.value)}
         onKeyDown={e => { if (e.key === "Enter" && !e.nativeEvent.isComposing) ask(); }} />

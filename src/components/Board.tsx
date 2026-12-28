@@ -13,6 +13,7 @@ import { Hang, toneOf, Turn, type Tone } from "./Thread";
 import { T, useWords } from "./Locale";
 import { calendarDate } from "./messages";
 import type { Words } from "./ui-words";
+import { Mug, puppetFor } from "./Mug";
 import { chains, nextStep, waitingForYou, who, type Act } from "./words";
 
 /** Called when someone presses a button. `text` is your answer, and `draftId` is the draft it came from. */
@@ -76,7 +77,7 @@ export function Board({ state, onAct, busy = false, fresh = [], extras }: {
                 </li>
               );
             })}
-            {backTo && <li style={indent(tasks.length)} className="ms-[calc(var(--i)*var(--step))] ps-3 font-semibold"><bdi>{backTo.title}</bdi>, shown above</li>}
+            {backTo && <li style={indent(tasks.length)} className="ms-[calc(var(--i)*var(--step))] ps-3 font-semibold">{`${backTo.title}, shown above`}</li>}
           </ol>
           </div>
         );
@@ -131,6 +132,7 @@ function Row({ state, task, onAct, busy, fresh, extras, tone }: RowProps) {
   const { t } = useWords();
   // A link is another way to make today's contact, and stays reachable until they answer it.
   const linked = !!extras?.links?.sent.includes(task.id);
+  const puppet = puppetFor(task.contactName);
   const link = !over && !!extras?.links && (linked || step.acts.some(({ act }) => act === "call" || act === "remind"));
   return (
     <div ref={ref} className={`flex gap-4 sm:gap-6 ${fresh ? "[animation-delay:250ms] motion-safe:animate-settle" : ""}`}>
@@ -138,8 +140,9 @@ function Row({ state, task, onAct, busy, fresh, extras, tone }: RowProps) {
         <TaskLeaf task={task} />
         {tone && <Hang tone={tone} className="ms-[1.6875rem] min-h-3 flex-1" />}
       </div>
-      <div className={`flex min-w-0 flex-1 flex-col gap-1 ${acts ? "sheet mb-1 max-w-2xl px-4 pt-4 pb-3.5 sm:px-5" : "max-w-xl pt-1"}`}>
-        <h2 className={`headline text-2xl leading-[1.08] ${over ? "text-soft" : ""}`}><bdi>{task.title}</bdi></h2>
+      <div className={`sheet relative mb-1 flex min-w-0 max-w-2xl flex-1 flex-col gap-1 px-4 pt-4 pb-3.5 sm:px-5 ${acts ? "" : "bg-paper-2!"}`}>
+        {puppet && <Mug who={puppet} joy={task.status === "done" || (!!task.due && !over)} className="absolute! end-2.5 -top-6 w-20! sm:end-4 sm:w-26!" />}
+        <h2 className={`headline text-2xl leading-[1.08] ${puppet ? "pe-20 sm:pe-28" : ""} ${over ? "text-soft" : ""}`}><bdi>{task.title}</bdi></h2>
         {task.contactName && <p className="text-soft"><bdi>{task.contactName}</bdi></p>}
         {said && !over && (
           <p dir="ltr" lang="en" className="text-soft">{said.kept === false ? "Missed: " : "Promised: "}<bdi className={said.kept === false ? "line-through decoration-[1.5px]" : ""}>“{said.words}”</bdi></p>

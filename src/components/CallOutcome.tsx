@@ -130,7 +130,7 @@ function Check({ task, result, busy, save }: {
         {(Object.keys(MEANINGS) as Meaning[]).map((m) => (
           <label key={m} className="flex cursor-pointer items-center gap-3 border-b border-line py-2.5 last:border-0">
             <input type="radio" name={`${id}-meaning`} checked={c.meaning === m} onChange={() => edit({ meaning: m })} className="check" />
-            <span className="pt-1">{review[m]}{lang !== "en-IN" && <small className="block text-soft" lang="en" dir="ltr">{MEANINGS[m]}</small>}</span>
+            <span className="pt-1">{review[m]}</span>
           </label>
         ))}
       </fieldset>

@@ -1,11 +1,14 @@
 // Walks through the whole app in a real browser, in sample mode. It costs nothing and never reaches Sarvam.
 // Run: npm run test:browser [-- --shots folder]     needs Google Chrome on this computer
+// ONLY=words runs the tests whose name has those words. TABS=1 is for a busy computer; it runs 3 at a time otherwise.
+// EVERY_LANGUAGE=1 reads the pages in all of them, not only in Tamil and Urdu.
 // It also checks every page with axe (accessibility rules) and at three screen sizes.
 import { spawn } from "node:child_process";
-import { mkdirSync, readFileSync } from "node:fs";
+import { mkdirSync, readdirSync, readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import assert from "node:assert/strict";
 import { chromium } from "playwright-core";
+import { NAMES } from "./words/names.mjs";
 
 const PORT = 3230, HOME = `http://localhost:${PORT}`;
 const AXE = readFileSync(createRequire(import.meta.url).resolve("axe-core/axe.min.js"), "utf8");
@@ -40,6 +43,13 @@ async function dayOfTheCabinets(page) {
   await press(page, NOT_DONE);
   await page.getByRole("button", { name: "Call the carpenter" }).waitFor();
 }
+/** Words still in Roman letters, in the text and in what a screen reader says. */
+const IN_LATIN = (names) => {
+  const said = [], walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT), out = "script,style,noscript,code,option,nextjs-portal,[translate=no]";
+  for (let n; (n = walk.nextNode());) if (!n.parentElement.closest(out)) said.push(n.nodeValue.trim());
+  for (const e of document.querySelectorAll("[aria-label],[title],[placeholder],[alt]")) if (!e.closest(out)) for (const a of ["aria-label", "title", "placeholder", "alt"]) said.push(e.getAttribute(a) ?? "");
+  return [...new Set(said)].filter((t) => /[A-Za-z]{2,}/.test(t.replace(new RegExp(names, "g"), ""))).map((t) => t.slice(0, 140));
+};
 const shot = async (page, name) => { if (shots) await page.screenshot({ path: `${shots}/${name}.png` }); };
 
 /** Accessibility rules, and nothing wider than the screen. */
@@ -921,24 +931,49 @@ const JOURNEYS = {
     await page.getByRole("button", { name: "Close" }).first().click();
   },
 
-  async "the calendar on the first page tears, with and without motion"(visitor) {
-    for (const reducedMotion of ["reduce", "no-preference"]) {
+  async "the puppet show can be walked step by step, with and without motion"(visitor) {
+    await Promise.all(["reduce", "no-preference"].map(async (reducedMotion) => {
       const page = await visitor({ reducedMotion });
       await page.goto(HOME, { waitUntil: "networkidle" });
-      await sees(page, "“Kal,” says the carpenter.");
-      await press(page, "Tear off a page");
-      await sees(page, "“Jaldi” isn’t a day either.");
-      await press(page, "Tear off a page");
-      await sees(page, "He’s stuck, because the wiring isn’t done.");
-      assert.equal(await page.getByRole("button", { name: "Stop the pages" }).count(), 0, "It still turns by itself after you took over");
-    }
+      await page.getByRole("heading", { level: 1, name: "“Kal ho jayega” isn’t a date." }).waitFor();
+      if (reducedMotion === "reduce") return void await page.getByRole("heading", { name: "Who is holding up the kitchen?" }).waitFor(); // only the words
+      const show = page.getByRole("group", { name: "Move through the story" }), now = (name) => show.locator('[aria-current="step"]').and(page.getByRole("button", { name, exact: true })).waitFor();
+      await show.getByRole("button", { name: "Next" }).click();
+      await now("Carpenter");
+      await show.getByRole("button", { name: "Next" }).click();
+      await now("Electrician");
+      await show.getByRole("button", { name: "Back" }).click();
+      await now("Carpenter");
+      await show.getByRole("button", { name: "Skip" }).click();
+      await page.waitForFunction(() => Math.abs(document.getElementById("rest").getBoundingClientRect().top) < 200);
+    }));
   },
+
+  ...Object.fromEntries((process.env.EVERY_LANGUAGE ? readdirSync("src/components/translations").map((f) => f.slice(0, -5)) : ["ta-IN", "ur-IN"]).map((lang) => [lang, /^(ur|ks|sd)/.test(lang) ? "rtl" : "ltr"]).map(([lang, dir]) => [`everything on the screen is in the chosen language, ${lang}`, async (visitor) => {
+    const page = await visitor();
+    await dayOfTheCabinets(page);
+    await page.evaluate((l) => localStorage.setItem("kal-pakka-ui", l), lang);
+    for (const path of ["/", "/board", "/inbox", "/memory", "/pet", "/game", "/help", "/pipeline", "/privacy"]) {
+      await page.goto(HOME + path, { waitUntil: "networkidle" });
+      await page.waitForFunction((d) => document.documentElement.dir === d || document.querySelector(`[dir="${d}"]`), dir);
+      await page.evaluate(() => document.querySelectorAll("details").forEach((d) => { d.open = true; }));
+      await page.waitForTimeout(600);
+      for (const text of await page.evaluate(IN_LATIN, NAMES.source)) problems.push(`${path} in ${lang} still says: ${text}`);
+      for (const width of [360, 1024, 1280]) {
+        await page.setViewportSize({ width, height: 780 });
+        await page.waitForTimeout(150);
+        const wide = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+        if (wide > 0) problems.push(`${path} in ${lang}: ${wide}px wider than ${width}px`);
+      }
+      await page.setViewportSize({ width: 1000, height: 900 });
+    }
+  }])),
 
   async "the home page can be read without scripts"(visitor) {
     const page = await visitor({ javaScriptEnabled: false });
     await page.goto(HOME);
     await page.getByRole("heading", { level: 1 }).waitFor();
-    await page.getByRole("heading", { name: "The thread ends at you" }).waitFor();
+    await page.getByRole("heading", { name: "Who is holding up the kitchen?" }).waitFor();
     assert.equal(await page.getByRole("link", { name: "See the kitchen story" }).first().getAttribute("href"), "/board");
   },
 
@@ -1019,7 +1054,7 @@ const JOURNEYS = {
 
   async "every page opens at its top, even from the bottom of a long one"(visitor) {
     await Promise.all([1360, 390].map(async (width) => {
-      const page = await visitor({ viewport: { width, height: 700 }, reducedMotion: "no-preference" }); // the drifting paper is one of the parts
+      const page = await visitor({ viewport: { width, height: 700 }, reducedMotion: "no-preference" }); // the stage is one of the parts
       await page.goto(`${HOME}/pet`);
       for (const path of ["/", "/help", "/", "/game", "/", "/privacy", "/", "/board", "/", "/inbox", "/", "/memory", "/pet"]) {
         await page.evaluate(() => scrollTo({ top: document.body.scrollHeight, behavior: "instant" }));
@@ -1097,7 +1132,7 @@ try {
     console.log(`${error ? "FAIL" : "PASS"}  ${name} (${((Date.now() - started) / 1000).toFixed(1)}s)${error ? `\n      ${error.message.split("\n").filter((l) => !/Call log/.test(l)).slice(0, 9).join("\n      ")}` : ""}`);
     await Promise.all(pages.map((p) => p.context().close()));
   }
-  while (journeys.length) await Promise.all(journeys.splice(0, 3).map(run));
+  while (journeys.length) await Promise.all(journeys.splice(0, Number(process.env.TABS ?? 3)).map(run));
 } finally {
   await browser?.close();
   try { process.kill(-server.pid); } catch { /* it had already stopped */ }

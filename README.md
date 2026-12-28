@@ -118,7 +118,7 @@ We'd rather tell you than have you find out:
 
 - Calls happen in the browser, and you play the other person. No real phone rings. A link does reach the real person, but you send it yourself.
 - We haven't tested it with enough real people.
-- Voice calls are in Hindi and Hinglish. No native speaker has checked the other languages yet, and some screens are only in English.
+- Voice calls are in Hindi and Hinglish. The screens are in all 23 languages. Sarvam translated them, and no native speaker has checked them yet.
 - Voice, photos, dubbing and the rest share small daily limits, for all visitors together. When one runs out, the app says so and tells you what still works. It comes back the next day.
 - Search finds the right words in its first three results for 25 of 30 questions. We want 90%.
 - A model can still misread something. That is why you check each promise, and why an unclear day stays empty.

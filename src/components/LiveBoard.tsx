@@ -154,7 +154,7 @@ export function LiveBoard() {
   const mine = state && extras && state.tasks.length > 0;
   const story = state && jump && (
     <section aria-label="Skip ahead" className={`flex flex-col items-start gap-2.5 ${nothingToday(state) ? "sheet torn max-w-xl px-5 pt-6 pb-4" : "border-t border-line pt-5"}`}>
-      <p lang="en" dir="ltr">{nothingToday(state) ? "Nothing more to do today. " : ""}This is a sample story, so you can skip ahead.</p>
+      <p lang="en" dir="ltr">{nothingToday(state) && <span>Nothing more to do today. </span>}<span>This is a sample story, so you can skip ahead.</span></p>
       <button className={nothingToday(state) ? "button" : "button-line"} disabled={busy}
         onClick={() => void change(() => api("/api/today", { date: jump }))}><Icon name="calendar" /><span>{msg.jump} <bdi>{calendarDate(jump, lang)}</bdi></span></button>
     </section>
@@ -169,7 +169,7 @@ export function LiveBoard() {
             : <Leaf look="none" top="kab?" middle="…" />}
           <div className="min-w-0">
             <h1 dir="auto" className="headline text-3xl leading-none">{own ? "Who said kal?" : "Kitchen kab banega?"}</h1>
-            <p className="mt-1 text-soft">{!state ? "One moment…" : own ? calendarDate(state.today, lang) : `${lang === "en-IN" ? "Sample story, set on" : msg.sample} ${calendarDate(state.today, lang)}`}</p>
+            <p className="mt-1 text-soft">{!state ? "One moment…" : own ? calendarDate(state.today, lang) : `Sample story, set on ${calendarDate(state.today, lang)}`}</p>
           </div>
         </div>
         {state && <button className={`${own && state.tasks.length === 0 ? "button" : "button-line"} max-sm:hidden`} lang={htmlLanguage(lang)} onClick={() => setAdding(true)}><Icon name="plus" />{UI[lang].add}</button>}

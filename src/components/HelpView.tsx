@@ -11,7 +11,7 @@ import { useAttempt, useLoaded } from "./hooks";
 import { Icon, type IconName } from "./icons";
 import { chooseUI, T, useChoice } from "./Locale";
 import type { CopyKey } from "./copy";
-import { setAir, setTheme, useAir, useTheme, type Air, type Theme } from "./use-look";
+import { setMotion, setTheme, useMotion, useTheme, type Motion, type Theme } from "./use-look";
 import { htmlLanguage } from "./messages";
 import { LangPicker } from "./LangPicker";
 import { save, useSaved } from "./pet/store";
@@ -40,7 +40,7 @@ export function HelpView() {
   });
   const choice = useChoice();
   const ready = w?.features.document.why !== "This isn't set up here yet."; // both need the new tables
-  const until = w && new Intl.DateTimeFormat(htmlLanguage(choice ?? w.uiLang), { timeZone: "Asia/Kolkata", weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" }).format(new Date(w.expiresAt));
+  const until = w && new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Kolkata", weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" }).format(new Date(w.expiresAt)).replace(/,? at |, (?=\d{2}:)/, " ");
   return (
     <Shell here="help" workspace={w}>
       <main className="mx-auto flex w-full max-w-5xl flex-col lg:pt-4">
@@ -57,7 +57,7 @@ export function HelpView() {
                   <LangPicker key={c.id} label={`${c.name} speaks`} value={c.lang} disabled={!!busy} onPick={(lang) => void save({ contactId: c.id, lang })} />
                 ))}
               </div>
-              <p className="text-sm text-soft">Menus and key actions change language. Some explanations are in English. Native speakers haven’t checked these words yet, so tell us if one is wrong.</p>
+              <p className="text-sm text-soft">Everything on the screen changes language. Sarvam translated it, and native speakers haven’t checked these words yet, so tell us if one is wrong. What people really said stays in their own words.</p>
             </Part>
             <Looks />
             <Part id="works" name="What works here today">
@@ -137,14 +137,14 @@ const Part = ({ id, name, children }: { id: string; name: ReactNode; children: R
 );
 
 const THEMES = [["system", "auto", "themeAuto"], ["light", "sun", "themeLight"], ["dark", "moon", "themeDark"]] as const;
-const AIRS = [["paper", "bits", "airPaper"], ["snow", "snow", "airSnow"], ["still", "still", "airStill"]] as const;
-/** Light, dark, and what drifts through the air. It changes at once. */
+const MOTIONS = [["on", "play", "motionOn"], ["still", "still", "motionOff"]] as const;
+/** Light, dark, and whether things move. It changes at once. */
 function Looks() {
-  const theme = useTheme(), air = useAir();
+  const theme = useTheme(), motion = useMotion();
   return (
     <Part id="looks" name={<T k="look" />}>
       <Choices<Theme> name="theme" options={THEMES} value={theme} onPick={setTheme} />
-      <Choices<Air> name="air" options={AIRS} value={air} onPick={setAir} />
+      <Choices<Motion> name="motion" options={MOTIONS} value={motion} onPick={setMotion} />
       <p className="text-sm text-soft"><T k="lookNote" /></p>
     </Part>
   );

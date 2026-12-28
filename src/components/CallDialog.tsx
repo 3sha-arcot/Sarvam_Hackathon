@@ -5,6 +5,7 @@ import type { AppState, CallResult, Task } from "@/contracts/types";
 import { CallPanel } from "@/voice/CallPanel";
 import { CallOutcome } from "./CallOutcome";
 import { Dialog } from "./Dialog";
+import { Mug, puppetFor } from "./Mug";
 import { whatChanged } from "./outcomes";
 import { scriptsToTry } from "./story";
 import { useWords } from "./Locale";
@@ -27,7 +28,7 @@ export function CallDialog({ task: before, language, onState, onClose }: Props) 
     <Dialog title={result ? whatChanged(result, task).title : `${msg.call} ${lang === "en-IN" ? them : task.contactName ?? ""}`} careful={!result} onClose={() => onClose(result !== null)}>
       {result ? <CallOutcome key={result.outcome} task={task} result={result} onState={onState} onResult={show} onClose={() => onClose(true)} /> : (
         <>
-          <p lang="en" dir="ltr" className="mb-5">This is a demo, so nobody’s phone rings. <strong>You play <bdi>{them}</bdi></strong> and answer about <bdi>{task.title}</bdi>.</p>
+          <div className="booth mb-5"><Mug who={puppetFor(task.contactName) ?? "carp"} className="w-24! shrink-0 sm:w-32!" /><p lang="en" dir="ltr">This is a demo, so nobody’s phone rings. {`You play ${them} and answer about ${task.title}.`}</p></div>
           <CallPanel taskId={task.id} language={language} suggestions={scriptsToTry(task)} onResult={show} />
         </>
       )}

@@ -5,6 +5,7 @@ import type { MemoryResult } from "@/contracts/extras";
 import type { AppState } from "@/contracts/types";
 import { api } from "./api";
 import { useAttempt, useLoaded, useWorkspace } from "./hooks";
+import { PuppetPakku } from "./Mug";
 import { Shell } from "./Shell";
 import { longDate } from "./words";
 
@@ -25,9 +26,10 @@ export function MemoryView() {
   return (
     <Shell here="memory" workspace={workspace}>
       <main className="mx-auto flex w-full max-w-3xl flex-col gap-7 lg:pt-6">
-        <header>
-          <h1 className="title">What did they say?</h1>
-          <p className="mt-3 text-soft">Ask in any language. We look through what was promised on this board, and nowhere else.</p>
+        <header className="flex items-center gap-6">
+          <div className="min-w-0 flex-1"><h1 className="title">What did they say?</h1>
+          <p className="mt-3 text-soft">Ask in any language. We look through what was promised on this board, and nowhere else.</p></div>
+          <PuppetPakku word="kab?" className="w-36! max-sm:hidden!" />
         </header>
         <form onSubmit={submit} className="flex gap-2.5 max-[26rem]:flex-col">
           <label className="sr-only" htmlFor="question">Your question</label>
@@ -54,7 +56,7 @@ export function MemoryView() {
               {result.got.hits.map((h) => (
                 <li key={h.id} className="motion-safe:animate-arrive">
                   <blockquote dir="auto" className="sheet torn px-5 pt-7 pb-4 text-2xl leading-snug font-bold">“{h.quote}”</blockquote>
-                  <p className="mt-2 text-soft">{h.contactName ?? "You"}{h.saidOn && `, on ${longDate(h.saidOn)}`}, about <Link className="link" href={`/board#task-${h.taskId}`}>{h.title}</Link>
+                  <p className="mt-2 text-soft"><bdi>{h.contactName ?? "You"}</bdi>{h.saidOn && <> · <bdi>{longDate(h.saidOn)}</bdi></>} · <Link className="link" href={`/board#task-${h.taskId}`}>{h.title}</Link>
                     {result.got.answer?.from.includes(h.id) && <strong className="text-foreground"> Used in the answer</strong>}</p>
                 </li>
               ))}

@@ -1,33 +1,34 @@
 @import "tailwindcss";
 
-/* The look is in docs/frontend/DESIGN_SYSTEM.md: a painted wall, paper, and thread. */
+/* The look is in docs/frontend/DESIGN_SYSTEM.md: a handmade puppet theatre. Thick paper, brass pins, thread and lamp light. */
 :root {
   color-scheme: light dark;
-  --wall: light-dark(#c5ddd4, #0f1d1f);
-  --wall-lit: light-dark(#dcece4, #1a2f31);
-  --dado: light-dark(#24574f, #0a1416);
-  --dado-ink: light-dark(#eaf4ef, #e3efe9);
-  --paper: light-dark(#fffdf8, #1b2d2e);
-  --paper-2: light-dark(#eef3ec, #243a3a);
-  --leaf-lit: light-dark(#fffdf8, #dfe3d6); /* bits of paper in the air */
-  --ink: light-dark(#14273d, #e9f2ed);
-  --on-ink: light-dark(#fffdf8, #0f1d1f);
-  --soft: light-dark(#43586a, #a6bbb5);
+  --wall: light-dark(#d3e6d6, #0f3336);
+  --wall-lit: light-dark(#e3f0e4, #174449);
+  --dado: light-dark(#17605a, #0a2628);
+  --dado-ink: light-dark(#fff8e8, #f1ead8);
+  --paper: light-dark(#fffdf6, #194044);
+  --paper-2: light-dark(#eaf2e4, #15373b);
+  --ink: light-dark(#14273d, #f3f1e4);
+  --on-ink: light-dark(#fffdf6, #0f2c30);
+  --soft: light-dark(#43586a, #bdd6ce);
   --line: light-dark(rgb(20 39 61 / 0.17), rgb(233 242 237 / 0.18));
-  --blank: light-dark(#56706a, #45625d); /* the strip on a page with no date */
+  --blank: light-dark(#5a7469, #4c6a64); /* the strip on a page with no date */
   --faint: light-dark(#6d8580, #7f9a93); /* the word "kal" on that page */
-  --thread: light-dark(#d9920a, #f0b13c);
-  --thread-ink: light-dark(#7a4e00, #f0b13c);
-  --red: light-dark(#c4202f, #d8404d); /* only for "it's you" */
-  --red-ink: light-dark(#b81a29, #ff8b92);
-  --done: light-dark(#1b6543, #6cc79a);
+  --thread: light-dark(#e39a14, #f5b02c);
+  --thread-ink: light-dark(#7a4e00, #ffc95e);
+  --red: light-dark(#c01a28, #d3323f); /* only for "it's you" */
+  --red-ink: light-dark(#a01220, #ffa3a8);
+  --done: light-dark(#17605a, #7fd3b4);
 
   /* Light comes from the top left, so every shadow falls down and to the right. */
   --shade: light-dark(20 39 61, 0 0 0);
   --cast: light-dark(rgb(20 39 61 / 0.2), rgb(0 0 0 / 0.5));
   --cast-soft: light-dark(rgb(20 39 61 / 0.13), rgb(0 0 0 / 0.38));
+  --bar-paper: light-dark(#fff6e2, #14393d);
+  --grain: url(/theatre/grain.webp);
   --lift-1: 0 1px 0 var(--cast), 1px 2px 3px var(--cast-soft);
-  --lift-2: 0 1px 0 var(--cast), 3px 6px 10px -2px var(--cast-soft), 7px 16px 26px -10px var(--cast);
+  --lift-2: inset 0 1.5px 0 light-dark(#ffffffd9, #ffffff1f), 0 1px 1px var(--cast-soft), 0 5px 7px -1px var(--cast-soft), 0 20px 30px -14px var(--cast);
   --lift-3: 0 1px 0 var(--cast), 6px 14px 22px -6px var(--cast-soft), 18px 38px 60px -20px var(--cast);
 
   --t-fast: 120ms;
@@ -64,9 +65,11 @@
   --shadow-pinned: var(--lift-1);
   --shadow-hung: var(--lift-2);
   --shadow-held: var(--lift-3);
-  --radius-page: 4px;
-  --radius-sheet: 6px;
-  --radius-control: 10px;
+  --radius-page: 9px;
+  --radius-sheet: 20px;
+  --radius-control: 14px;
+  --font-show: var(--font-yatra), var(--font-anek), var(--font-devanagari), var(--font-bangla), var(--font-gujarati), var(--font-gurmukhi), var(--font-kannada),
+    var(--font-malayalam), var(--font-odia), var(--font-tamil), var(--font-telugu), var(--font-olchiki), var(--font-meetei), var(--font-arabic), system-ui, serif;
   --font-sans: var(--font-anek), var(--font-devanagari), var(--font-bangla), var(--font-gujarati), var(--font-gurmukhi), var(--font-kannada),
     var(--font-malayalam), var(--font-odia), var(--font-tamil), var(--font-telugu), var(--font-olchiki), var(--font-meetei),
     var(--font-arabic), system-ui, sans-serif;
@@ -91,14 +94,13 @@
 
 @layer base {
   html { scroll-padding-block: 5.5rem calc(var(--bar) + 1.5rem); -webkit-tap-highlight-color: transparent; }
-  body { background: var(--wall); color: var(--ink); font-family: var(--font-sans); font-size: 1.0625rem; line-height: 1.5; }
-  /* Daylight on the wall. It sits behind everything and never moves with the page. */
-  body::before { content: ""; position: fixed; inset: 0; z-index: -2; pointer-events: none;
-    background: radial-gradient(90rem 60rem at 12% -18%, var(--wall-lit), transparent 68%); }
+  body { background: var(--wall) var(--grain) 0 0 / 420px; background-blend-mode: multiply; color: var(--ink); font-family: var(--font-sans); font-size: 1.0625rem; line-height: 1.5; }
+  /* A language that isn't English is put in place before anyone sees the page. Locale.tsx lifts this, and the script in look.ts does after 2.5 seconds. */
+  html[data-wait] body { opacity: 0; }
   h1, h2, h3 { text-wrap: balance; }
   p { text-wrap: pretty; }
   :focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
-  ::selection { background: var(--thread); color: #14273d; }
+  ::selection { background: #ffd873; color: #14273d; }
   summary { cursor: pointer; }
   audio { width: 100%; height: 2.75rem; }
   input[type="range"] { accent-color: var(--ink); }
@@ -110,12 +112,13 @@
     @apply inline-flex min-h-12 cursor-pointer items-center justify-center gap-2.5 rounded-control px-5 pt-1.5 text-center leading-tight font-semibold select-none disabled:cursor-default aria-disabled:cursor-default;
     transition: transform var(--t-fast) var(--ease-paper), box-shadow var(--t-fast) var(--ease-paper), background-color var(--t-base), border-color var(--t-base), opacity var(--t-base);
   }
-  .button { background: var(--ink); color: var(--on-ink); box-shadow: 0 3px 0 color-mix(in srgb, var(--ink) 55%, var(--thread)), 2px 8px 14px -6px var(--cast); }
-  .button:hover:not(:disabled) { background: color-mix(in srgb, var(--ink) 90%, var(--thread)); }
-  .button:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 0 0 transparent; }
-  .button-line { background: var(--paper); border: 1.5px solid var(--line); box-shadow: 0 2px 0 var(--line); }
-  .button-line:hover:not(:disabled) { border-color: var(--ink); }
-  .button-line:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 0 0 transparent; }
+  /* Thick card, cut out and painted. It goes down when it's pressed. */
+  .button { background: linear-gradient(#ffc551, #f2a51d); color: #14273d; box-shadow: inset 0 1.5px 0 #fff3c9, inset 0 -2px 0 #c97f0c55, 0 3px 0 #a5670a, 0 5px 5px var(--cast), 0 14px 20px -8px var(--cast); }
+  .button:hover:not(:disabled) { transform: translateY(-2px); box-shadow: inset 0 1.5px 0 #fff3c9, inset 0 -2px 0 #c97f0c55, 0 5px 0 #a5670a, 0 8px 8px var(--cast), 0 20px 26px -8px var(--cast); }
+  .button:active:not(:disabled) { transform: translateY(3px); box-shadow: inset 0 1px 0 #fff3c9, 0 0 0 #a5670a, 0 2px 4px var(--cast); }
+  .button-line { background: var(--paper); color: var(--ink); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--ink) 30%, transparent), 0 3px 0 color-mix(in srgb, var(--ink) 22%, transparent), 0 6px 8px -2px var(--cast-soft); }
+  .button-line:hover:not(:disabled) { transform: translateY(-1px); box-shadow: inset 0 0 0 2px var(--ink), 0 4px 0 color-mix(in srgb, var(--ink) 30%, transparent), 0 9px 12px -2px var(--cast-soft); }
+  .button-line:active:not(:disabled) { transform: translateY(3px); box-shadow: inset 0 0 0 2px var(--ink); }
   .button-quiet { @apply px-2 underline decoration-[1.5px] underline-offset-4; text-decoration-color: var(--line); }
   .button-quiet:hover:not(:disabled) { text-decoration-color: currentColor; }
   .button:disabled, .button-line:disabled, .button-quiet:disabled, .is-off { opacity: 0.5; box-shadow: none; }
@@ -131,21 +134,25 @@
   .label { @apply text-sm font-semibold; }
 
   .headline { font-stretch: 82%; @apply font-extrabold tracking-[-0.01em]; }
-  .poster { font-stretch: 75%; font-size: clamp(3.4rem, 8.6vw, 8.2rem); line-height: 0.86; letter-spacing: -0.022em; @apply font-extrabold; }
-  .title { font-stretch: 78%; font-size: clamp(2.1rem, 4.4vw, 3.9rem); line-height: 0.96; letter-spacing: -0.015em; @apply font-extrabold; }
+  /* Big letters like a painted sign. Yatra has one weight; the scripts it lacks use Anek at its heaviest. */
+  .show, .poster, .title, h1.headline { font-family: var(--font-show); font-weight: 800; font-synthesis: none; font-stretch: normal; letter-spacing: 0; }
+  .poster { font-size: clamp(2.8rem, 6.6vw, 6rem); line-height: 1.02; }
+  .title { font-size: clamp(2.1rem, 4.4vw, 3.9rem); line-height: 1.08; }
 
-  /* A sheet of paper with a perforated top edge. */
-  .sheet { @apply rounded-sheet bg-paper; box-shadow: var(--lift-2); }
+  /* A piece of thick paper. */
+  .sheet { @apply rounded-sheet; background: var(--paper) var(--grain) 0 0 / 420px; background-blend-mode: multiply; box-shadow: var(--lift-2); }
   /* A calendar page is always lit paper, even at night. */
   /* The build works light-dark() out at the root, so changing color-scheme here wouldn't be enough. The colours are said again. */
   .leaf {
-    --paper: light-dark(#fffdf8, #ece7d9); --paper-2: light-dark(#eef3ec, #d8d5c6);
+    --paper: light-dark(#fffdf6, #f3ecd9); --paper-2: light-dark(#eaf2e4, #ddd6c2);
     --ink: #14273d; --on-ink: #fffdf8; --soft: #43586a; --line: rgb(20 39 61 / 0.17);
     --blank: #56706a; --faint: #5f7772; --thread-ink: #7a4e00; --red: #c4202f; --red-ink: #b81a29; --done: #1b6543;
     color: var(--ink);
   }
-  .torn { --hole: 5px; --gap: 15px;
-    mask: radial-gradient(circle at 50% 0, transparent var(--hole), #000 calc(var(--hole) + 0.5px)) 50% 0 / var(--gap) 100% repeat-x; }
+  .torn { border-top: 3px dotted color-mix(in srgb, var(--thread) 70%, transparent); }
+  /* The brass pin a page hangs from. */
+  .leaf:not(.bill)::before { content: ""; position: absolute; z-index: 1; left: 50%; top: -11px; width: 16px; height: 16px; margin-left: -8px; border-radius: 50%; pointer-events: none;
+    background: radial-gradient(circle at 35% 30%, #fff3cf, #e0a52f 45%, #80530f); box-shadow: 1px 3px 3px rgb(12 51 52 / 0.4); }
   .tag { @apply inline-flex shrink-0 items-center gap-1.5 rounded-full px-2.5 pt-1 pb-0.5 text-xs leading-tight font-semibold; background: color-mix(in srgb, var(--ink) 9%, transparent); }
   .check { @apply size-5 shrink-0 cursor-pointer; accent-color: var(--ink); }
   .skeleton { @apply rounded-control; background: linear-gradient(100deg, var(--line) 30%, color-mix(in srgb, var(--paper) 60%, transparent) 50%, var(--line) 70%) 0 0 / 200% 100%; }
@@ -162,6 +169,68 @@
   .thread path { vector-effect: non-scaling-stroke; }
 }
 
+/* The frame: a strip of thick paper above, and the front of the stage below. */
+.top { background: var(--bar-paper) var(--grain) 0 0 / 420px; background-blend-mode: multiply; box-shadow: inset 0 1px 0 light-dark(#fff, #ffffff1a), 0 2px 0 light-dark(#cdb98c, #0a2628), 0 4px 4px var(--cast), 0 14px 22px -8px var(--cast); }
+@media (max-width: 1023px) { .top .tabs { background: var(--bar-paper) var(--grain) 0 0 / 420px; background-blend-mode: multiply; box-shadow: 0 -2px 0 light-dark(#cdb98c, #0a2628), 0 -8px 18px var(--cast); } }
+.apron { position: relative; color: #fff8e8; background: linear-gradient(#082526cc, #082526e6), url(/theatre/apron.webp) 50% 0 / 700px 100%; padding-top: 0.75rem; margin-top: 14px; }
+.apron::before { content: ""; position: absolute; inset: -14px 0 auto; height: 28px; background: url(/theatre/trim.webp) 50% 0 / 112px 28px repeat-x; filter: drop-shadow(0 4px 4px #0007); pointer-events: none; }
+.apron :focus-visible, .panel-deep :focus-visible { outline-color: #ffb52e; }
+
+/* The home page under the stage: sheets of coloured card laid over one another. */
+.wide { width: 100%; max-width: 80rem; margin-inline: auto; padding-inline: clamp(1rem, 4vw, 3rem); }
+.panel { position: relative; padding-block: clamp(3.75rem, 8vw, 7rem) calc(clamp(3.75rem, 8vw, 7rem) + 34px); border-radius: 34px 34px 0 0; margin-top: -34px; }
+.panels > .panel:first-child { margin-top: 0; border-radius: 0; }
+.panel + .panel { box-shadow: 0 -10px 20px -6px rgb(4 32 36 / 0.33); }
+.panel-mint, .panel-cream { background-size: 420px; background-image: var(--grain); background-blend-mode: multiply; }
+.panel-mint { background-color: var(--wall); }
+.panel-cream { background-color: light-dark(#fbeed3, #143a3e); }
+.panel-deep { color: #fff8e8; background: linear-gradient(#0b3536cc, #0b3536cc), url(/theatre/apron.webp) 50% 0 / 900px 100%; }
+.panel-deep .title { color: #ffe3a6; }
+.panel .note { color: var(--soft); }
+.panel-deep .note { color: #c3ddd4; }
+.panels + * { margin-top: 0; }
+.phone { position: relative; display: grid; gap: 0.9rem; width: 100%; max-width: 29rem; margin-inline: auto; padding: 2rem 1.6rem 1.5rem; border-radius: 30px; transform: rotate(1.4deg);
+  background: var(--paper) var(--grain) 0 0 / 420px; background-blend-mode: multiply; box-shadow: inset 0 0 0 9px #14273d, var(--lift-2), 0 40px 50px -26px var(--cast); }
+.peek { position: absolute; inset-inline-end: 1.6rem; bottom: calc(100% - 3px); height: 132px; overflow: hidden; }
+.peek .mug { width: 158px; }
+.panel:has(.peek) { isolation: isolate; padding-top: clamp(9rem, 11vw, 11rem); }
+@media (min-width: 64rem) { .panel:has(.peek) { padding-top: clamp(5rem, 9vw, 9rem); } }
+.bill { padding: 1.9rem 1.5rem 2.6rem; background: var(--paper) var(--grain) 0 0 / 420px; background-blend-mode: multiply; --z: 16px;
+  mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% 100% / var(--z) 100%; }
+.said { display: flex; align-items: center; gap: clamp(0.9rem, 2.4vw, 1.75rem); }
+.said .mug { width: clamp(92px, 14vw, 190px); flex: none; }
+.said p { position: relative; flex: 1 1 auto; min-height: 5.6em; display: flex; align-items: center; padding: 1.1em 1.2em 0.9em; border-radius: 24px; color: #14273d; background: #fffdf6 var(--grain) 0 0 / 420px; background-blend-mode: multiply;
+  font-size: clamp(1.2rem, 2.3vw, 1.95rem); font-weight: 600; line-height: 1.4; box-shadow: 0 5px 7px -1px #0003, 0 22px 34px -14px #0007; }
+.fair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); gap: 0.5rem 1.6rem; margin-top: 2rem; }
+.fair li { position: relative; aspect-ratio: 1.402; display: grid; align-items: center; padding-inline: 32% 9%; direction: ltr; background: url(/theatre/tag.webp) 50% / 100% 100% no-repeat; color: #14273d; font-size: clamp(1.05rem, 1.5vw, 1.25rem); font-weight: 700; line-height: 1.26; }
+.fair li:nth-child(odd) { transform: rotate(-2deg); } .fair li:nth-child(2) { transform: rotate(1.8deg); }
+.fair li span { direction: inherit; unicode-bidi: plaintext; }
+.trio { display: flex; justify-content: center; gap: clamp(0px, 3vw, 50px); width: 100%; height: clamp(110px, 17vw, 240px); margin-top: 2.2rem; overflow: hidden; }
+.trio .mug { width: clamp(118px, 21vw, 290px); flex: none; }
+
+/* A corner of the kitchen behind a puppet: on the game's cards, and at the top of a call. */
+.nook { position: relative; display: block; width: 100%; height: 16rem; padding-top: 2.6rem; overflow: hidden; background: linear-gradient(#0a2c3c1a, #0a2c3c80), url(/theatre/room.webp) 30% 74% / 980px; box-shadow: inset 0 10px 16px -4px #04202488, inset 0 -5px 0 #c98f35; }
+.nook::after { content: ""; position: absolute; inset: auto 0 0; height: 15px; background: url(/theatre/trim.webp) 50% 0 / 60px 15px repeat-x; }
+button:nth-child(2) > .nook { background-position: 62% 74%; } button:nth-child(3) > .nook { background-position: 86% 74%; }
+.booth { display: flex; align-items: center; gap: 1.1rem; padding: 0.9rem 1.1rem; border-radius: 18px; color: #fff8e8; background: linear-gradient(#0a2c3cb8, #0a2c3ce0), url(/theatre/room.webp) 30% 66% / 1150px; }
+
+/* The puppets, as portraits. */
+.mug { position: relative; display: block; width: 7.5rem; aspect-ratio: 1; pointer-events: none; }
+.mug.bare { aspect-ratio: 340 / 322; }
+.mug img, .pk img { max-width: none; }
+.doll { position: relative; display: block; aspect-ratio: 340 / 322; }
+.doll > img { position: relative; width: 100%; }
+.doll > .bd { position: absolute; width: 88.2%; left: 5.9%; top: 19.5%; }
+.doll .eye { position: absolute; left: 34.4%; top: 54.6%; width: 12.6%; height: 12.6%; border-radius: 46% 46% 50% 50%; overflow: hidden; }
+.doll .eye.r { left: 53.2%; }
+.doll .eye img { position: absolute; left: 3%; top: 1%; width: 94%; transform: translateX(var(--ex, 0)); }
+.fr { position: absolute; inset: 0; border-radius: 50%; background: linear-gradient(#0a2c3c33, #0a2c3c80), url(/theatre/room.webp) 34% 60% / 760%; box-shadow: inset 0 0 0 4px #e3b457, inset 0 0 0 6px #8a5a16, inset 0 9px 14px 4px #04202499, 0 5px 9px #0c333455; }
+.bust { position: absolute; inset: -32% 5px 5px; overflow: hidden; border-radius: 0 0 50% 50% / 0 0 38% 38%; }
+.bust .doll { width: 94%; margin: 21% 3% 0; }
+.pk { position: relative; display: block; width: 9.5rem; flex: none; container-type: inline-size; }
+.pk img { width: 100%; }
+.pk b { position: absolute; inset-inline: 16%; overflow: hidden; top: 31.8%; text-align: center; color: #fff; font-weight: 800; font-size: 10.7cqw; line-height: 1.2; white-space: nowrap; text-shadow: 0 1px 1px #0008; }
+
 /* Mixed-script evidence and narrow screens. */
 /* A list of languages, each in its own script, would fetch eleven fonts just to be read once. The computer's own will do. */
 .names, .names :is(option, label, :lang(en)) { font-family: "Anek Latin", system-ui, sans-serif; }
@@ -170,14 +239,20 @@
 :lang(mni) { font-family: "Anek Latin", var(--font-meetei), system-ui, sans-serif; }
 :lang(sat) { font-family: "Anek Latin", var(--font-olchiki), system-ui, sans-serif; }
 :lang(en) { font-family: var(--font-sans); }
-html:not([lang^="en"]) :is(.headline, .poster, .title, .button, .button-line, .button-quiet, .tag):not(:lang(en)) { line-height: 1.35; letter-spacing: normal; }
-html:not([lang^="en"]) .poster:not(:lang(en)) { font-size: clamp(2.7rem, 6.4vw, 6rem); line-height: 1.14; }
+/* Headings keep their painted letters, and so does anything inside one. */
+:lang(en):is(.show, .poster, .title, h1.headline), :is(.show, .poster, .title, h1.headline, .theatre .y) :lang(en) { font-family: var(--font-show); }
+/* A menu in longer words needs the room of the search label. The search itself stays. */
+@media (max-width: 1439px) { html:not([lang^="en"]) .jump :is(span, kbd) { display: none; } }
+@media (min-width: 1024px) and (max-width: 1279px) { html:not([lang^="en"]) .tabs a { padding-inline: 0.45rem; font-size: 0.9rem; } }
+html:not([lang^="en"]) .title { font-size: clamp(1.65rem, 3.6vw, 3rem); }
+html:not([lang^="en"]) .poster { font-size: clamp(2.1rem, 5vw, 4.4rem); } /* long words, in letters that are wider */
+html:not([lang^="en"]) :is(.headline, .poster, .title, .show, .button, .button-line, .button-quiet, .tag):not(:lang(en)) { line-height: 1.35; letter-spacing: normal; }
 body { overflow-wrap: anywhere; }
 input[type="date"], input[type="url"], input[type="email"] { direction: ltr; }
 [dir="rtl"] .flips { transform: scaleX(-1); }
 
 /* The language menu. Browsers that can't style a select keep their own. */
-.lang { @apply min-h-11 max-w-44 min-w-0 cursor-pointer rounded-control border-[1.5px] border-transparent ps-2 pe-2 pt-1 font-semibold; background: transparent; }
+.lang { @apply whitespace-nowrap min-h-11 max-w-44 min-w-0 cursor-pointer rounded-control border-[1.5px] border-transparent ps-2 pe-2 pt-1 font-semibold; background: transparent; }
 .lang:hover { border-color: var(--line); background: var(--paper); }
 .lang option { color: var(--ink); background: var(--paper); }
 .lang-fit { display: contents; }
@@ -207,7 +282,7 @@ input[type="date"], input[type="url"], input[type="email"] { direction: ltr; }
 }
 
 /* Windows. From below on a phone, from above on a desktop. */
-.window { max-height: min(94dvh, 56rem); overscroll-behavior: contain; scrollbar-width: thin; }
+.window { background: var(--bar-paper) var(--grain) 0 0 / 420px; background-blend-mode: multiply; max-height: min(94dvh, 56rem); overscroll-behavior: contain; scrollbar-width: thin; }
 .window::backdrop { background: rgb(8 20 24 / 0.62); }
 @media (max-width: 639px) { .window { margin: auto 0 0; width: 100%; max-width: 100%; border-radius: 14px 14px 0 0; padding-bottom: calc(1.25rem + env(safe-area-inset-bottom)); } }
 
@@ -243,4 +318,5 @@ input[type="date"], input[type="url"], input[type="email"] { direction: ltr; }
   ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
 }
 /* "Still", chosen in Settings, stops what only decorates. */
-:root[data-air="still"] :is(.sways, .drifts) { animation: none; }
+:root[data-motion="still"] :is(.sways, .diya, .t-hint) { animation: none; }
+:root[data-motion="still"] :is(.diya)::before, :root[data-motion="still"] :is(.diya)::after { animation: none; }

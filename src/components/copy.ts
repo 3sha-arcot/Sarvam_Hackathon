@@ -1,5 +1,4 @@
-// Lines written for the new screens, in English and Hindi. Add a language by adding a column.
-// Every other language shows the English line, marked as English, so a screen reader says it properly.
+// Lines written for the new screens, in English and Hindi. The other languages are in ./translations/, by their English line.
 // The Hindi is a draft for native review, like the labels in messages.ts.
 const COPY = {
   // The frame around every page
@@ -67,11 +66,10 @@ const COPY = {
   themeAuto: ["Same as this device", "जैसा इस डिवाइस पर है"],
   themeLight: ["Day", "दिन"],
   themeDark: ["Night", "रात"],
-  air: ["In the air", "हवा में"],
-  airPaper: ["Bits of paper", "काग़ज़ के टुकड़े"],
-  airSnow: ["Snow", "बर्फ़"],
-  airStill: ["Nothing moves", "कुछ न हिले"],
-  lookNote: ["Kept in this browser only. If your device asks for less motion, nothing drifts either way.", "यह सिर्फ़ इसी ब्राउज़र में रहता है। अगर आपका डिवाइस कम हलचल चाहता है, तो कुछ नहीं उड़ेगा।"],
+  motion: ["Movement", "हलचल"],
+  motionOn: ["Things move", "चीज़ें हिलें"],
+  motionOff: ["Nothing moves", "कुछ न हिले"],
+  lookNote: ["Kept in this browser only. If your device asks for less motion, nothing moves either way.", "यह सिर्फ़ इसी ब्राउज़र में रहता है। अगर आपका डिवाइस कम हलचल चाहता है, तो कुछ नहीं हिलता।"],
 
   // Inbox
   drop: ["Drop it here", "यहाँ छोड़ें"],
@@ -93,42 +91,40 @@ const COPY = {
   heroText: ["Your New Year resolution is stuck on other people’s “kal”. Kal Pakka calls them, finds who is really holding things up, and tells you when it’s you.", "आपका नए साल का संकल्प दूसरों के “कल” पर अटका है। कल पक्का उन्हें कॉल करता है, पता लगाता है कि काम असल में कहाँ रुका है, और बताता है जब बात आप पर हो।"],
   heroNote: ["No account needed. The kitchen story uses sample data, and calls happen in your browser, so nobody’s phone rings.", "अकाउंट की ज़रूरत नहीं। रसोई की कहानी सैंपल डेटा पर है, और कॉल आपके ब्राउज़र में होती है, इसलिए किसी का फ़ोन नहीं बजता।"],
   heroGame: ["Or play the Bahana Challenge", "या बहाना चैलेंज खेलें"],
-  tear: ["Tear off a page", "एक पन्ना फाड़ें"],
-  tearHint: ["Pull a corner, or press the button.", "कोना खींचें, या बटन दबाएँ।"],
-  tearStop: ["Stop the pages", "पन्ने रोकें"],
-  face1: ["“Kal,” says the carpenter. Which day is that?", "बढ़ई कहता है, “कल”। यानी कौन सा दिन?"],
-  face2: ["“Jaldi” isn’t a day either. So it asks again.", "“जल्दी” भी कोई दिन नहीं है। इसलिए फिर पूछता है।"],
-  face3: ["He’s stuck, because the wiring isn’t done. So it asks if it may call the electrician.", "वह अटका है, क्योंकि वायरिंग नहीं हुई। तो यह बिजली वाले को कॉल करने की इजाज़त माँगता है।"],
-  face4: ["The electrician is waiting too. Nobody told him where the switches go. That’s you.", "बिजली वाला भी रुका है। किसी ने बताया ही नहीं कि स्विच कहाँ लगेंगे। यानी आप।"],
-  face5: ["You answer. Now there’s a real day to hold them to.", "आप जवाब देते हैं। अब एक असली तारीख है, जो उन्हें निभानी है।"],
 
-  // Home: one promise, followed to its end
-  storyTitle: ["Follow one “kal” to the end", "एक “कल” का पीछा, आख़िर तक"],
+  // Home: the kitchen story as a puppet show
   storyNote: ["A sample story. The names and dates are made up.", "यह एक सैंपल कहानी है। नाम और तारीखें बनावटी हैं।"],
-  cabinets: ["Kitchen cabinets", "किचन कैबिनेट"],
-  wiring: ["Wiring", "वायरिंग"],
-  switches: ["Switch positions", "स्विच की जगह"],
   carpenter: ["Carpenter", "बढ़ई"],
   electrician: ["Electrician", "बिजली वाला"],
   you: ["You", "आप"],
-  waitingFor: ["waiting for", "इसका इंतज़ार"],
-  noDate: ["No date yet", "अभी कोई तारीख नहीं"],
-  toldOn: ["Promised for Wednesday", "बुधवार का वादा"],
-  stillOpen: ["Still open", "अभी बाकी है"],
-  hasDay: ["Has a day now", "अब तारीख है"],
-  answered: ["You answered", "आपने जवाब दिया"],
-  st1: ["Someone gives you their word", "कोई आपसे वादा करता है"],
-  st1t: ["Say it, type it, or add a photo of the chat. It keeps their exact words and the day they meant.", "बोलिए, लिखिए, या चैट की फ़ोटो डालिए। यह उनके असली शब्द और दिन, दोनों रखता है।"],
-  st2: ["Wednesday comes. Nothing happened", "बुधवार आया। कुछ नहीं हुआ"],
-  st2t: ["It asks you first. If it isn’t done, the old date comes down. It never makes up a new one.", "पहले आपसे पूछता है। काम नहीं हुआ, तो पुरानी तारीख हट जाती है। नई तारीख यह खुद कभी नहीं बनाता।"],
-  st3: ["It calls, and listens for the reason", "कॉल करता है, और वजह सुनता है"],
-  st3t: ["The carpenter isn’t lazy, he’s stuck. So it stops chasing him and asks if it may call the electrician.", "बढ़ई आलसी नहीं है, अटका हुआ है। तो यह उसका पीछा छोड़कर बिजली वाले को कॉल करने की इजाज़त माँगता है।"],
-  st4: ["The thread ends at you", "धागा आप पर आकर रुकता है"],
-  st4t: ["The electrician has a question that only you can answer. This is the one time anything turns red.", "बिजली वाले का एक सवाल है, जिसका जवाब सिर्फ़ आपके पास है। लाल रंग बस यहीं दिखता है।"],
-  st5: ["You answer once", "आप एक बार जवाब देते हैं"],
-  st5t: ["Your part is done. The wiring and the cabinets are not, so they stay open.", "आपका काम हो गया। वायरिंग और कैबिनेट का नहीं, इसलिए वे खुले रहते हैं।"],
-  st6: ["Now there’s a day", "अब एक तारीख है"],
-  st6t: ["It passes your answer on, and the electrician names a day. The cabinets come after that.", "यह आपका जवाब पहुँचाता है, और बिजली वाला एक दिन बताता है। कैबिनेट उसके बाद।"],
+  thA: ["The carpenter is waiting.", "बढ़ई इंतज़ार में है।"],
+  thAt: ["The cabinets can’t go up until the wiring is done.", "वायरिंग हुए बिना कैबिनेट नहीं लग सकते।"],
+  thB: ["So is the electrician.", "बिजली वाला भी।"],
+  thBt: ["Nobody told them where the switches go.", "किसी ने उन्हें बताया ही नहीं कि स्विच कहाँ लगने हैं।"],
+  thC: ["So who is pulling the string?", "तो डोर किसके हाथ में है?"],
+  thCt: ["Pakku climbs up to find out.", "पक्कू पता लगाने ऊपर चढ़ता है।"],
+  thD: ["Switch kahan lagane hain?", "स्विच कहाँ लगाने हैं?"],
+  thE: ["One answer goes back down.", "एक जवाब नीचे लौटता है।"],
+  thEt: ["Kal Pakka calls the electrician with it, so you don’t have to.", "Kal Pakka यह जवाब लेकर बिजली वाले को कॉल करता है, ताकि आपको न करना पड़े।"],
+  thF: ["Now “kal” has a date.", "अब “कल” की एक तारीख है।"],
+  thFt: ["Saturday, 2 January. Wiring first, then the cabinets.", "शनिवार, 2 जनवरी। पहले वायरिंग, फिर कैबिनेट।"],
+  thJump: ["Sample story, jumped ahead to Saturday", "सैंपल कहानी, सीधे शनिवार पर"],
+  thStart: ["Start", "शुरुआत"],
+  thString: ["The string", "डोर"],
+  thAnswer: ["Your answer", "आपका जवाब"],
+  thDay: ["2 January", "2 जनवरी"],
+  thMove: ["Move through the story", "कहानी में आगे-पीछे जाएँ"],
+  thBack: ["Back one step", "एक कदम पीछे"],
+  thNext: ["Next", "आगे"],
+  thBoard: ["The board", "बोर्ड"],
+  thPlay: ["Play", "चलाएँ"],
+  thPause: ["Pause", "रोकें"],
+  thSkip: ["Skip", "छोड़ें"],
+  thPull: ["Pull a puppet!", "कठपुतली खींचिए!"],
+  thWho: ["Who is holding up the kitchen?", "रसोई किसने रोक रखी है?"],
+  thWaitE: ["Waiting for the electrician", "बिजली वाले का इंतज़ार"],
+  thWaitY: ["Waiting for you", "आपका इंतज़ार"],
+  thDone: ["You answered, and the wiring got a date", "आपने जवाब दिया, और वायरिंग को तारीख मिली"],
 
   // Home: reaching someone who isn't in the room
   reachTitle: ["Real carpenter? Send a link", "असली बढ़ई? लिंक भेजिए"],
@@ -300,6 +296,4 @@ const COPY = {
 
 export type CopyKey = keyof typeof COPY;
 export const copyIn = (lang: string, key: CopyKey) => COPY[key][lang === "hi-IN" ? 1 : 0];
-/** False when the line will come out in English inside another language. */
-export const hasCopy = (lang: string) => lang === "en-IN" || lang === "hi-IN";
 export { COPY };

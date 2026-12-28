@@ -48,12 +48,8 @@ export function Icon({ name, size = 20, ...rest }: { name: IconName; size?: numb
   );
 }
 
-/** A page on a loop of thread. */
-export const Mark = ({ size = 28 }: { size?: number }) => (
-  <svg aria-hidden viewBox="0 0 32 32" width={size} height={size} className="shrink-0">
-    <path d="M9.5 9 16 2.5 22.5 9" fill="none" stroke="var(--thread)" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
-    <path d="M5 9h22v20H5z" fill="var(--paper)" />
-    <path d="M5 9h22v6H5z" fill="var(--ink)" />
-    <path d="M10.5 22.3l3.8 3.5 7.2-7.3" fill="none" stroke="var(--ink)" strokeWidth="3" strokeLinecap="square" />
-  </svg>
+/** Pakku, who is also the mark. */
+export const Mark = ({ size = 44 }: { size?: number }) => (
+  // eslint-disable-next-line @next/next/no-img-element -- a small picture that is already the right size
+  <img src="/theatre/pakku.webp" alt="" width={size} height={size} className="-my-1 h-auto shrink-0" />
 );

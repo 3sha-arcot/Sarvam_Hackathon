@@ -43,6 +43,7 @@ export function calendarDate(iso: string, lang: Lang) {
   const tag = htmlLanguage(lang);
   if (lang === "en-IN") return longDate(iso);
   if (!Intl.DateTimeFormat.supportedLocalesOf([tag]).length) return iso;
-  return new Intl.DateTimeFormat(tag, { calendar: "gregory", timeZone: "Asia/Kolkata", dateStyle: "full" })
+  const said = new Intl.DateTimeFormat(tag, { calendar: "gregory", timeZone: "Asia/Kolkata", dateStyle: "full" })
     .format(new Date(iso + "T00:00:00+05:30"));
+  return /[A-Za-z]/.test(said) ? longDate(iso) : said; // some browsers say "2026 M12 30, Wed". tongue.ts knows the English form
 }

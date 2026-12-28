@@ -158,16 +158,16 @@ export function Recovery({ state, audioLang, offers, open }: {
               <p>Start two days later and finish {date(plan.delayed)}.</p>
               {slip && slip.days > 0 && end && <div className="my-2 rounded-control bg-paper p-3">
                 <p>Your last {slip.tasks} finished tasks usually moved {slip.days} {slip.days === 1 ? "day" : "days"}.</p>
-                {padded[goal.id] ? <p role="status" className="font-semibold">Added to <bdi>{end.title}</bdi>. No promise changed.</p>
+                {padded[goal.id] ? <p role="status" className="font-semibold">{`Added to ${end.title}. No promise changed.`}</p>
                   : Number(days[end.id]) + slip.days <= 365 && <button className="link min-h-11 font-semibold" onClick={() => {
                     setDays(old => ({ ...old, [end.id]: String(Number(old[end.id]) + slip.days) }));
                     setPadded(old => ({ ...old, [goal.id]: true }));
                   }}>Add {slip.days} {slip.days === 1 ? "day" : "days"} to this estimate</button>}
               </div>}
-              <button className="link min-h-11 text-start font-semibold" onClick={() => open(first.id)}>First step · <bdi>{first.question || first.title}</bdi></button>
+              <button className="link min-h-11 text-start font-semibold" onClick={() => open(first.id)}><span>First step</span> · <bdi>{first.question || first.title}</bdi></button>
               {proposed && offers && !offers.sent.includes(first.id) &&
                 <button className="button-line mb-2 w-full" onClick={() => offers.propose(first.id, proposed)}>
-                  Suggest {date(proposed)} for <bdi>{first.title}</bdi>
+                  {`Suggest ${date(proposed)} for ${first.title}`}
                 </button>}
               {steps.length <= 30 && <Advice key={JSON.stringify(request)} slack={plan.slack} request={request} titles={steps.map(t => t.title)} />}
             </> : <p>Choose today or later and fill in every step with 0–365 whole days.</p>}

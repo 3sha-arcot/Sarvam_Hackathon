@@ -9,6 +9,9 @@ import { hasExtras, store, type Item, type ItemKind, type NewItem, type Write } 
 
 /** What each kind of record holds. The rest (ID, state, task) is on the record itself. */
 export interface Data {
+  room: import("../core/room").RoomData;
+  seat: { room: string; index: number; browser?: string };
+  room_join: { day: string };
   source: Pick<Source, "kind" | "name" | "mime" | "hasFile"> & { hash: string; saidOn: string | null; consent: true };
   evidence: Omit<EvidenceRef, "id">;
   candidate: Omit<Candidate, "id" | "state" | "version" | "taskId">;

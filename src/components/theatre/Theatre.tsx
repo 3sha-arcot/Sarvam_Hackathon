@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import type { CopyKey } from "../copy";
+import { DangalSign } from "../DangalDoor";
 import { Icon } from "../icons";
 import { Label, T, useWords } from "../Locale";
 import { StartOwn } from "../StartOwn";
@@ -88,6 +89,7 @@ export function Theatre({ own }: { own: boolean }) {
             <div className="t-apron"><i className="diya" /><i className="diya" /><i className="diya" /><i className="diya" /></div>
           </div>
 
+          <DangalSign away={step > 0} />
           <div className="cap t-top">
             <h1 id="title" className="y"><T k="heroTitle" /></h1>
             <p><T k="heroText" /></p>

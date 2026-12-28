@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { DangalPanel } from "@/components/DangalDoor";
 import { Icon } from "@/components/icons";
 import { LocaleFrame, T } from "@/components/Locale";
 import { Mug } from "@/components/Mug";
@@ -21,6 +22,7 @@ export default function Home() {
       <main id="page" tabIndex={-1} className="flex flex-1 flex-col outline-none">
         <Theatre own={OWN_BOARDS} />
         <div id="rest" className="panels">
+          <DangalPanel />
           {LINKS && <Reach telegram={TELEGRAM} />}
           <Showcase />
 

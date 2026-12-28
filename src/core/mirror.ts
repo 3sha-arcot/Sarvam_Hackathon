@@ -62,15 +62,18 @@ export function scripted(beat: Beat, reason: Reason, asks: number): string {
 
 const WHEN_WORDS = /आज|परसों|सुबह|दोपहर|शाम|रात|बजे|घंट[ेा]|मिनट|हफ़?्ते|महीने|सोमवार|मंगलवार|बुधवार|गुरुवार|शुक्रवार|शनिवार|रविवार|\b(aaj|parso|today|tonight|tomorrow|monday|tuesday|wednesday|thursday|friday|saturday|sunday|baje|minute|hour)/iu;
 const GENDERED = /[ूऊु][ँं](गा|गी)|(रहा|रही) हूँ/u;
+/** A reason is what the caller has to ask for, so a dodge can't offer one, even a made-up one. Matched without dots. */
+const REASON_GIVEN = /झंझट|आलस|मूड|मुश्किल|डर |तय |फैसल|समझ|सवाल|देखना पड|नापना|(टाइम|समय|वक्त) (ही )?नहीं|क्योंकि|इसलिए|(^| )मन( |$)|\b(mood|decide|confus)/iu;
 const words = (text: string) => text.toLowerCase().replace(/[^\p{L}\p{M}\p{N}]+/gu, " ").trim().split(" ");
 
 /**
- * Whether "you" may say a line a model wrote, in your own voice. It must be short, must not name a day
- * or a time, must fit any speaker, and must not repeat what the caller told it to say.
+ * Whether "you" may say a line a model wrote, in your own voice. It must be short, must not name a day,
+ * a time or a reason, must fit any speaker, and must not repeat what the caller told it to say.
  */
 export function safeDodge(line: string, caller: string): boolean {
   if (!line.trim() || line.length > 120 || /[\n\p{N}]/u.test(line)) return false;
   if (WHEN_WORDS.test(line) || GENDERED.test(line)) return false;
+  if (REASON_GIVEN.test(line.normalize("NFD").replace(/़/g, ""))) return false;
   const said = ` ${words(caller).join(" ")} `, mine = words(line);
   return !mine.some((_, i) => i + 5 <= mine.length && said.includes(` ${mine.slice(i, i + 5).join(" ")} `));
 }

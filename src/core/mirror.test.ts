@@ -34,6 +34,12 @@ describe("lines", () => {
     all.push(...(["when", "yes", "bye", "tired"] as const).map((b) => scripted(b, "decide", 0)));
     for (const line of all) expect(line).not.toMatch(/[ूऊु][ँं](गा|गी)|(रहा|रही) हूँ/u);
   });
+  test("a model's dodge can't hand the caller a reason", () => {
+    for (const bad of ["वो अभी बहुत झंझट का काम लग रहा है।", "अभी मन नहीं है यार।", "फ़ैसला नहीं हुआ अभी।", "टाइम ही नहीं मिला यार।", "पहले देखना पड़ेगा ना।"]) {
+      expect(safeDodge(bad, "kab karoge?"), bad).toBe(false);
+    }
+    for (const good of ["हम कल देख लेंगे, अभी थोड़ा व्यस्त हैं।", "अरे मनाओ मत, कल बात करते हैं।"]) expect(safeDodge(good, "kab karoge?"), good).toBe(true);
+  });
   test("a model's dodge can't name a day or time, or be made to repeat the caller", () => {
     expect(safeDodge("अरे यार, कल देखते हैं ना।", "kab karoge?")).toBe(true);
     for (const bad of ["परसों पक्का कर देते हैं।", "रात 9 बजे देखते हैं।", "Monday ko dekhte hain", "कल करूँगा पक्का।", "", "क".repeat(121), "कल\nदेखते हैं"]) {

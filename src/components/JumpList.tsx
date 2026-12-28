@@ -4,9 +4,9 @@ import { useEffect, useId, useMemo, useRef, useState, useSyncExternalStore, type
 import type { AppState } from "@/contracts/types";
 import { api } from "./api";
 import { Icon, type IconName } from "./icons";
-import { T, useWords } from "./Locale";
+import { inWords, T, useWords } from "./Locale";
 import { matches } from "./jump";
-import { setAir, setTheme } from "./use-look";
+import { setMotion, setTheme } from "./use-look";
 import type { CopyKey } from "./copy";
 
 /** Anywhere in the app: Ctrl K, or ⌘ K on a Mac. No key works on its own, so nothing happens by accident while you type. */
@@ -70,10 +70,10 @@ function JumpList({ onClose }: { onClose: () => void }) {
       page("/inbox", "inbox", words.inbox), page("/memory", "search", words.memory), page("/help", "settings", words.help),
       page("/game", "phone", t("game")), page("/pet", "clock", t("petJump")), page("/", "arrow", "Kal Pakka"),
       look("themeLight", "sun", () => setTheme("light")), look("themeDark", "moon", () => setTheme("dark")), look("themeAuto", "auto", () => setTheme("system")),
-      look("airPaper", "bits", () => setAir("paper")), look("airSnow", "snow", () => setAir("snow")), look("airStill", "still", () => setAir("still")),
+      look("motionOn", "play", () => setMotion("on")), look("motionOff", "still", () => setMotion("still")),
     ];
   }, [router, t, tasks, words]);
-  const shown = items.filter((i) => matches(typed, i.label));
+  const shown = items.filter((i) => matches(typed, i.label) || matches(typed, inWords(i.label)));
   const now = Math.min(at, shown.length - 1);
 
   function choose(item: Item) {

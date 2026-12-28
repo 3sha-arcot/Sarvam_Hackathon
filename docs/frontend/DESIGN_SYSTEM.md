@@ -1,6 +1,22 @@
-# Design system: Deewar
+# Design system: the puppet theatre
 
-*Deewar* means wall. Every home has the same three things: a painted wall, a tear-off calendar on a nail, and a bit of thread. That's the whole system.
+The app is a small kathputli theatre. Someone is always pulling a string, and the whole point of Kal Pakka is to follow it to the hand that holds it. The first page is the stage. Every other page is the same cardboard, cloth and brass, with the wall, paper and thread below still doing their jobs.
+
+## The theatre
+
+| Part | Where | Notes |
+|---|---|---|
+| **Stage** | `src/components/theatre/` | The kitchen story in seven steps. Scrolling moves it, and so do the beads, Next, Back and Play |
+| **Puppets** | `Mug.tsx`, `public/theatre/` | Carpenter, electrician, tailor, AC mechanic. A task gets one only when its job matches |
+| **Cloth** | Footer, stage curtain | Deep green, `--dado` |
+| **Brass** | Main buttons, pins on calendar pages | Gold always means "you can do this next" |
+| **Trim** | Edge of the stage and the footer | One strip per page |
+
+- Nothing floats in the air. If something moves, a string, a hand or a scroll is moving it.
+- The stage is hidden from screen readers. The same story stands under it as ordinary text, and that text is all you get without scripts or with less motion.
+- Big titles are in **Yatra One** (Latin and Devanagari). Other scripts use Anek.
+
+The rest of this page started as *Deewar*, "wall": a painted wall, a tear-off calendar on a nail, and a bit of thread.
 
 ## Three materials
 
@@ -79,6 +95,14 @@ One page of the same calendar, with a face. It lives on the board on wide screen
 - With less motion, or "Nothing moves", it keeps its faces and loses its movement.
 - What it says is in `lines.ts`, in three voices. Labels are in `copy.ts` like everything else.
 
-## Words
+## Words and languages
 
-Same voice as the app already has: short, plain and a little dry. Key moments stay in Hinglish. New lines live in `src/components/copy.ts`, in English and Hindi. For other languages it falls back to English, marked `lang="en"`, so a screen reader reads it properly and the language lane can see what's missing.
+Same voice as the app already has: short, plain and a little dry. Key moments stay in Hinglish when the menu is in English.
+
+**Choosing a language changes everything on the screen.** The English sentence in the code is the key:
+
+- `scripts/words/find.mjs` reads the code and lists every sentence. `scripts/words/translate.mjs` asks Sarvam for the missing ones and writes `src/components/translations/<language>.json`.
+- `src/components/tongue.ts` swaps the sentences on the page. Changing parts, such as a name or a number, are kept.
+- What a person said or typed isn't in the list, so it stays in their own words. So do names.
+- Added or changed a sentence? Run `node --env-file=.env.local scripts/words/translate.mjs`. It costs a few paise a line. `tongue.test.ts` fails until every language has it.
+- Sarvam wrote these translations. Native speakers haven't checked them, and Settings says so.

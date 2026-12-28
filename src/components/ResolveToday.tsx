@@ -10,7 +10,7 @@ export function ResolveToday({ plan, date }: { plan: Timeline; date: (iso: strin
   if (!outcome) return null;
   const first = plan.bars[0];
   if (first.duration === 0) return <p className="rounded-control bg-paper p-3">
-    Your estimate already has <bdi className="font-semibold">{first.task.title}</bdi> finishing today. Resolving it today saves 0 days.
+    {`Your estimate already has ${first.task.title} finishing today.`} Resolving it today saves 0 days.
   </p>;
   const title = first.task.owner === "you" ? "If I answer today" : "If the blocker clears today";
   const elapsed = plan.deadline - plan.slack;
@@ -35,7 +35,7 @@ export function ResolveToday({ plan, date }: { plan: Timeline; date: (iso: strin
         <p className="text-end text-xs text-soft">{margin(row.slack)}</p>
       </div>)}
     </div>
-    <label>Resolve on <strong>{date(outcome.steps[0].after)}</strong>
+    <label><span>Resolve on</span> <strong>{date(outcome.steps[0].after)}</strong>
       <input type="range" className="block w-full" min={0} max={first.duration} value={wait}
         aria-valuetext={date(outcome.steps[0].after)} onChange={e => setWait(Number(e.target.value))} />
     </label>

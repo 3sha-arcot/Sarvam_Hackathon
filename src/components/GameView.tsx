@@ -10,6 +10,7 @@ import { bahanaPayload, buildGameCard, ROLES, roleOption } from "./game";
 import { renderCardPng } from "./game-card";
 import { Label, T } from "./Locale";
 import { Leaf } from "./Leaf";
+import { Mug, puppetFor } from "./Mug";
 import { Shell } from "./Shell";
 
 type Stage = "pick" | "call" | "check" | "result";
@@ -114,7 +115,7 @@ export function GameView() {
   const caught = card?.verdict === "pinned_down";
   return (
     <Shell here="game" workspace={null}>
-    <main className={`mx-auto flex w-full flex-1 flex-col gap-8 ${stage === "pick" ? "max-w-5xl lg:pt-8" : "max-w-xl"}`}>
+    <main className={`mx-auto flex w-full flex-1 flex-col gap-8 ${stage === "pick" ? "max-w-6xl lg:pt-8" : "max-w-xl"}`}>
       {stage === "pick" ? (
         <>
           <header className="max-w-2xl">
@@ -124,9 +125,10 @@ export function GameView() {
           <div className="grid gap-5 pt-2 sm:grid-cols-3 lg:gap-8">
             {ROLES.map((item, i) => (
               <button key={item.role} disabled={busy} onClick={() => void startRole(item.role)}
-                className={`group sheet flex min-h-36 cursor-pointer flex-col justify-between gap-4 overflow-hidden text-start transition-transform duration-200 ease-(--ease-paper) hover:-translate-y-1 active:translate-y-0 disabled:opacity-50 sm:min-h-60 ${["sm:-rotate-1", "sm:rotate-[0.6deg]", "sm:-rotate-[0.5deg]"][i]}`}>
-                <span className="w-full bg-foreground px-5 pt-2.5 pb-1.5 font-bold text-on-ink"><bdi>{item.taskHint}</bdi></span>
-                <span lang="hi-Latn" className="px-5 text-lg leading-snug text-soft">“{item.suggestions[0][0]}”</span>
+                className={`group sheet flex cursor-pointer flex-col justify-between gap-4 overflow-hidden text-start transition-transform duration-200 ease-(--ease-paper) hover:-translate-y-1 active:translate-y-0 disabled:opacity-50 ${["sm:-rotate-1", "sm:rotate-[0.6deg]", "sm:-rotate-[0.5deg]"][i]}`}>
+                <span className="nook"><Mug bare who={puppetFor(item.label) ?? "carp"} className="mx-auto w-48! transition-transform duration-300 group-hover:-rotate-4" /></span>
+                <span className="px-5 font-semibold text-soft"><bdi>{item.taskHint}</bdi></span>
+                <span lang="hi-Latn" className="px-5 text-lg leading-snug font-bold">“{item.suggestions[0][0]}”</span>
                 <span className="flex w-full items-end justify-between gap-3 px-5 pb-4">
                   <span className="headline text-4xl leading-[0.95]">{item.label}</span>
                   <Icon name="phone" size={26} className="mb-1 shrink-0 text-soft transition-transform group-hover:-rotate-12 group-hover:text-foreground" />
@@ -148,7 +150,7 @@ export function GameView() {
 
       {stage === "call" && task && (
         <section className="flex flex-col gap-4">
-          <p className="text-soft"><Label name="work" />: <bdi>{task.title}</bdi>. Try to dodge without hanging up on them.</p>
+          <p className="text-soft"><Label name="work" />: <bdi>{task.title}</bdi>. <span>Try to dodge without hanging up on them.</span></p>
           <CallPanel taskId={task.id} kind="game" suggestions={meta.suggestions} onResult={handleResult} />
           <button className="link self-start py-1 text-soft" onClick={playAgain}>Pick another role</button>
         </section>

@@ -1,6 +1,6 @@
 # Motion system
 
-Things move the way they would on a wall: paper has weight, thread has slack, nothing floats for no reason.
+Things move the way they would in a puppet theatre: cardboard has weight, string has slack, and nothing floats for no reason.
 
 ## Five kinds
 
@@ -9,7 +9,7 @@ Things move the way they would on a wall: paper has weight, thread has slack, no
 | Feedback | "I felt that" | up to 120ms | A button presses 2px down |
 | Navigation | "You went there" | 180 to 320ms | Tab ink slides, pages cross over |
 | Explanation | "This is why" | 450 to 900ms | Thread runs from one page to the next |
-| Decoration | Atmosphere | Slow and endless, can be turned off | Paper bits in the light |
+| Decoration | Atmosphere | Slow and endless, can be turned off | A lamp flame, a puppet breathing |
 | Celebration | It's done, or it's you | up to 3.2s, never blocks | Asli kal: aap |
 
 If a movement isn't one of these, it's removed.
@@ -33,7 +33,7 @@ If a movement isn't one of these, it's removed.
 2. Buttons work the moment you see them. Nothing waits for an animation to end.
 3. No section fades up just because you scrolled to it.
 4. New things arrive from where they came from: a new page hangs from the thread that led to it.
-5. One big thing at a time. During "Asli kal: aap" the drifting paper stops.
+5. One big thing at a time.
 
 ## The big moment: Asli kal, aap
 
@@ -48,6 +48,6 @@ If a movement isn't one of these, it's removed.
 
 ## Turning it down
 
-- **System setting.** With reduced motion there is no 3D loop, no drift, no scroll-linked movement and no page transitions. Everything is simply in its final place. The voice ring shows level as thickness instead of movement.
-- **In the app.** Settings has *Paper bits*, *Snow* or *Still*. *Still* also stops the hero. It's remembered on this device.
-- **By itself.** Loops stop when the tab is hidden, when they're off screen, and when a window is open. On weak devices there are fewer bits, and the 3D page draws at a lower resolution. If it can't hold about 30 frames a second it stops, and the plain CSS page takes over.
+- **System setting.** With reduced motion the stage gives way to the story as text, with no scroll-linked movement and no page transitions. Everything is simply in its final place. The voice ring shows level as thickness instead of movement.
+- **In the app.** Settings has *Things move* or *Nothing moves*. It's remembered on this device.
+- **By itself.** The stage stops when the tab is hidden and when it's off screen.

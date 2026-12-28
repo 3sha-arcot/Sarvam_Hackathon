@@ -10,6 +10,7 @@ import { useAttempt, useJob, useLoaded, useWorkspace } from "./hooks";
 import { Icon, type IconName } from "./icons";
 import { JobLine } from "./JobLine";
 import { DateLeaf, Leaf } from "./Leaf";
+import { PuppetPakku } from "./Mug";
 import { Shell } from "./Shell";
 import { htmlLanguage } from "./messages";
 import { Label, T } from "./Locale";
@@ -93,9 +94,10 @@ export function InboxView() {
           {job && <JobLine job={job} onStop={() => void stop()} />}
         </div>
         {inbox && inbox.candidates.length === 0 && !going && !busy && !problem && (
-          <section aria-labelledby="none" className="rounded-sheet border-[1.5px] border-dashed border-foreground/30 px-6 pt-8 pb-7 lg:mt-2">
+          <section aria-labelledby="none" className="flex flex-wrap items-center gap-x-8 gap-y-4 rounded-sheet border-[2.5px] border-dashed border-foreground/30 px-6 pt-6 pb-6 lg:mt-2">
+            <PuppetPakku word="kahan?" className="w-40!" /><div className="min-w-0 flex-1 basis-56">
             <h2 id="none" className="headline text-2xl"><T k="found" /></h2>
-            <p className="mt-1.5 max-w-md text-soft"><T k="foundNone" /></p>
+            <p className="mt-1.5 max-w-md text-soft"><T k="foundNone" /></p></div>
           </section>
         )}
 
@@ -229,7 +231,7 @@ function AddSource({ today, busy, allowed, why, onText, onFile }: {
           ))}
         </div>
         {!allowed && <p className="mt-2">Photos, PDFs and recordings: {why} You can still paste a chat.</p>}
-        <p className="mt-2 text-sm text-soft">{WHAT[what].help}{!typed && " Up to 4 MB"}{what === "document" || what === "quotation" ? " and 10 pages." : typed ? "" : "."}</p>
+        <p className="mt-2 text-sm text-soft"><span>{WHAT[what].help}</span> {what === "document" || what === "quotation" ? "Up to 4 MB and 10 pages." : typed ? "" : "Up to 4 MB."}</p>
       </fieldset>
       {typed && (
         <label className="text-sm font-semibold">The chat

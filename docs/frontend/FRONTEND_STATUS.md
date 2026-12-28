@@ -1,5 +1,7 @@
 # Frontend status
 
+**28 Dec:** the puppet theatre look replaced the calendar hero, the flying paper is gone, and every sentence now follows the chosen language. The design is in [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md). What follows is the record of the first redesign.
+
 Branch `d/F1-frontend-redesign`, on top of `main` at `016138e`. Nothing is pushed. The full account is in [FRONTEND_REPORT.md](FRONTEND_REPORT.md).
 
 | Date | What | Evidence |

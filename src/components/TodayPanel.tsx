@@ -77,7 +77,7 @@ export function Briefing({ state, workspace }: { state: AppState; workspace: Wor
   const { busy, problem, attempt } = useAttempt();
   const [sound, setSound] = useState<{ audio: Artifact; of: string } | null>(null);
   const { words, lang } = useWords();
-  const text = briefText(briefFacts(state), lang === "hi-IN" ? "hi-IN" : "en-IN");
+  const text = briefText(briefFacts(state), "en-IN");
   const speech = workspace.features.speech;
   const key = `${workspace.audioLang} ${text}`;
   const fresh = sound?.of === key ? sound.audio : null; // the board moved on, so the old sound is out of date
@@ -182,7 +182,7 @@ export function ToCheck({ state, inbox }: { state: AppState; inbox: number }) {
       <ul className="mt-2 flex flex-col divide-y divide-line border-y border-line">
         {inbox > 0 && <li className="pt-3 pb-2"><Link href="/inbox" className="link font-semibold">{inbox} found in your inbox</Link></li>}
         {asks.map((t) => <li key={t.id} className="pt-3 pb-2"><a href={`#task-${t.id}`} className="link font-semibold">{t.title}</a>
-          <span className="text-soft">{state.plan[t.id] === "hand_back" ? ", you decide" : ", is it done?"}</span></li>)}
+          <span className="text-soft"> · <span>{state.plan[t.id] === "hand_back" ? "You decide" : "Is it done?"}</span></span></li>)}
       </ul>
     </section>
   );

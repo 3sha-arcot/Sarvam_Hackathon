@@ -184,6 +184,35 @@
 .panel-cream { background-color: light-dark(#fbeed3, #143a3e); }
 .panel-deep { color: #fff8e8; background: linear-gradient(#0b3536cc, #0b3536cc), url(/theatre/apron.webp) 50% 0 / 900px 100%; }
 .panel-deep .title { color: #ffe3a6; }
+/* Panchayat: hidden everywhere while it's switched off. */
+html:not([data-rooms="on"]) .rooms-only { display: none; }
+.gathering { position: relative; display: flex; align-items: flex-end; justify-content: center; gap: 1%; width: 100%; height: clamp(12rem, 26vw, 19rem); padding-top: 3.4rem; overflow: hidden; background: linear-gradient(#0a2c3c1a, #0a2c3c80), url(/theatre/room.webp) 50% 70% / max(900px, 118%); box-shadow: inset 0 10px 16px -4px #04202488; }
+.gathering::after { content: ""; position: absolute; inset: auto 0 0; height: 15px; background: url(/theatre/trim.webp) 50% 0 / 60px 15px repeat-x; }
+.gathering > i { position: absolute; inset: 0 0 auto; height: 78px; background: url(/theatre/toran.webp) 50% 0 / auto 100% repeat-x; }
+.gathering .mug { width: clamp(8rem, 30%, 13rem); flex: none; align-self: flex-start; }
+.gathering .pk { width: clamp(5rem, 19%, 8.5rem); margin-bottom: 12px; z-index: 1; }
+@media (min-width: 1024px) {
+  .gathering.tall { height: 100%; background-size: auto 125%; }
+  .gathering.tall .mug { width: 42%; align-self: flex-end; margin-bottom: 7.4rem; }
+  .gathering.tall .pk { width: 27%; margin-inline: -7%; }
+}
+/* Everyone sits on one string. The marigold seat is the one being asked. */
+.council { --m: 5rem; position: relative; display: grid; grid-template-columns: repeat(auto-fit, minmax(6.4rem, 1fr)); gap: 0.75rem; padding-top: 0.5rem; }
+.council.big { --m: clamp(4.6rem, 11vw, 8.5rem); }
+.council::before { content: ""; position: absolute; inset: calc(var(--m) / 2 + 0.5rem) 12% auto; height: 3px; border-radius: 3px; background: #c8323c; }
+.seat { position: relative; min-width: 0; padding: 0 0.5rem 0.7rem; text-align: center; line-height: 1.35; overflow-wrap: anywhere; border-radius: 18px; }
+.seat .mug { width: var(--m); margin: 0 auto 0.5rem; }
+@media (max-width: 639px) { .council.big { font-size: 1rem; } }
+.seat[aria-current] { color: #14273d; background: #f7b93b var(--grain); background-size: 420px; background-blend-mode: multiply; box-shadow: inset 0 1.5px 0 #ffe9b0, 0 3px 0 #a5670a, 0 12px 18px -6px var(--cast); }
+.bust.host { inset: 5px; border-radius: 50%; display: grid; place-items: center; color: #fff8e8; background: #1d5a50; }
+.bust.host img { position: absolute; width: 150%; left: -25%; top: -18%; }
+.spoken { display: flex; gap: 0.9rem; min-width: 0; padding: 0.9rem 1rem; border-radius: 18px; background: var(--paper) var(--grain) 0 0 / 420px; background-blend-mode: multiply; box-shadow: var(--lift-2); }
+/* The Pakka Patra is one sheet of paper with a brass edge. */
+.spoken .mug { flex: none; align-self: flex-start; }
+.patra { position: relative; display: grid; gap: 1.2rem; padding: clamp(1.4rem, 4vw, 2.6rem) clamp(1rem, 4vw, 2.4rem); border-radius: 10px; background: light-dark(#fff4d9, #143a3e) var(--grain) 0 0 / 420px; background-blend-mode: multiply; box-shadow: inset 0 0 0 5px #d9a13a, inset 0 0 0 9px light-dark(#fff4d9, #143a3e), inset 0 0 0 10px #d9a13a, var(--lift-2); }
+.patra .spoken { padding: 0.9rem 0; border-radius: 0; background: none; box-shadow: none; }
+.patra .spoken + .spoken { border-top: 1px dashed color-mix(in srgb, var(--ink) 35%, transparent); }
+.seal { display: grid; place-items: center; width: 4.6rem; aspect-ratio: 1; margin: 0 auto -0.4rem; border-radius: 50%; color: #fff; background: radial-gradient(circle at 35% 30%, #2f9c6c, #14573a); box-shadow: inset 0 0 0 5px #ffffff2e, 0 5px 9px var(--cast); transform: rotate(-9deg); }
 /* Bahana Dangal is marigold, day and night. Red stays for "it's you". */
 .panel-gold, .dangal-card { color: #14273d; background: #f7b93b var(--grain); background-size: 420px; background-blend-mode: multiply; }
 .panel-gold :focus-visible { outline-color: #14273d; }

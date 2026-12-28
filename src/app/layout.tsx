@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { LOOK_SCRIPT } from "@/components/look";
 import { fonts } from "./fonts";
+import { ROOMS } from "./rooms";
 import "./globals.css";
 
 const what = "It calls the people who said “kal ho jayega”, finds who is really holding things up, and tells you when it’s you.";
@@ -27,7 +28,7 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     // The script below sets the saved theme on <html> before anything is painted, so React must not mind the difference.
-    <html data-scroll-behavior="smooth" lang="en" className={`${fonts} h-full antialiased`} suppressHydrationWarning>
+    <html data-scroll-behavior="smooth" data-rooms={ROOMS ? "on" : undefined} lang="en" className={`${fonts} h-full antialiased`} suppressHydrationWarning>
       <body className="flex min-h-full flex-col">
         <script dangerouslySetInnerHTML={{ __html: LOOK_SCRIPT }} />
         {children}

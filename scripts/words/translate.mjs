@@ -21,6 +21,7 @@ const MEANS = {
   "Malai": "Cream (a colour name)", "Pudina": "Mint (a colour name)", "Barsaat": "Rain (a colour name)", "Lavender": "Lavender (a colour name)", "Haldi": "Turmeric (a colour name)",
   "Chashma": "Spectacles", "Moochh": "Moustache", "Genda": "Marigold flower", "Nothing": "Nothing (wears nothing)", "Kisi ko": "Someone", "Chakkar": "Dizzy", "today": "today", "Remove": "Remove it", "Level": "Sound level",
   "Tailor": "Tailor (who stitches clothes)", "Cook": "Cook (a person)", "Driver": "Driver (a person)", "Main": "Main menu", "Position": "Position in the recording", "Search": "Search", "Game": "Game", "Light": "Light and dark",
+  "Host": "Host (of a meeting)", "Worker": "Worker (a person)", "Pakka Patra": "Pakka Patra (the name of a signed paper, keep its sound)",
   "Bahana Dangal": "Bahana Dangal (the name of a game, keep its sound)", "Dangal shuru karo": "Start the wrestling match", "Yahan toot gaya": "It broke here",
   "Bhagwan Bharose": "Bhagwan Bharose (a funny person’s name, keep its sound)", "Shaadi Season": "Shaadi Season (a funny person’s name, keep its sound)", "Shayad Singh": "Shayad Singh (a person’s name, keep its sound)",
   "Blame Master": "Blame Master (a funny person’s name, keep its sound)", "Gussa Uncle": "Gussa Uncle (a funny person’s name, keep its sound)", "Hacker Bhai": "Hacker Bhai (a funny person’s name, keep its sound)",

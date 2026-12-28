@@ -75,8 +75,8 @@ export function Footer() {
           <p className="mt-3 text-sm opacity-85"><T k="footBuilt" /></p>
         </div>
         <ul className="-mb-2 flex flex-wrap gap-x-6">
-          {([["/board", <T key="b" k="board" />], ["/game", <T key="g" k="game" />], ["/dangal", "Bahana Dangal"], ["/mirror", "Khud ko call karo"], ["/pipeline", "How it works"], [CODE, <T key="c" k="code" />], ["/privacy", <T key="p" k="privacy" />]] as const).map(([href, label]) => (
-            <li key={href}><Link href={href} className="link inline-block py-2">{label}</Link></li>
+          {([["/board", <T key="b" k="board" />], ["/game", <T key="g" k="game" />], ["/dangal", "Bahana Dangal"], ["/room", "Panchayat"], ["/mirror", "Khud ko call karo"], ["/pipeline", "How it works"], [CODE, <T key="c" k="code" />], ["/privacy", <T key="p" k="privacy" />]] as const).map(([href, label]) => (
+            <li key={href} className={href === "/room" ? "rooms-only" : undefined}><Link href={href} className="link inline-block py-2">{label}</Link></li>
           ))}
         </ul>
       </div>

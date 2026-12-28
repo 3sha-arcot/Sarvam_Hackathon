@@ -5,8 +5,10 @@ import { LocaleFrame, T } from "@/components/Locale";
 import { Mug } from "@/components/Mug";
 import { Reach } from "@/components/Reach";
 import { Footer, TopBar } from "@/components/Shell";
+import { RoomPanel } from "@/components/RoomDoor";
 import { Showcase } from "@/components/Showcase";
 import { Theatre } from "@/components/theatre/Theatre";
+import { ROOMS } from "./rooms";
 
 // What this deployment has switched on. Read at build time, so deploy again after changing one.
 const { NODE_ENV, DB_EXTRAS, REPLY_LINKS, ACCOUNTS, TELEGRAM_BOT_TOKEN, TELEGRAM_WEBHOOK_SECRET } = process.env;
@@ -23,6 +25,7 @@ export default function Home() {
         <Theatre own={OWN_BOARDS} />
         <div id="rest" className="panels">
           <DangalPanel />
+          {ROOMS && <RoomPanel />}
           {LINKS && <Reach telegram={TELEGRAM} />}
           <Showcase />
 

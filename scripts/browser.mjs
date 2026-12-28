@@ -1034,7 +1034,7 @@ const JOURNEYS = {
     const page = await visitor();
     await dayOfTheCabinets(page);
     await page.evaluate((l) => localStorage.setItem("kal-pakka-ui", l), lang);
-    for (const path of ["/", "/board", "/inbox", "/memory", "/pet", "/game", "/help", "/pipeline", "/privacy"]) {
+    for (const path of ["/", "/board", "/inbox", "/memory", "/pet", "/game", "/help", "/pipeline", "/privacy", "/room"]) {
       await page.goto(HOME + path, { waitUntil: "networkidle" });
       await page.waitForFunction((d) => document.documentElement.dir === d || document.querySelector(`[dir="${d}"]`), dir);
       await page.evaluate(() => document.querySelectorAll("details").forEach((d) => { d.open = true; }));
@@ -1084,6 +1084,35 @@ const JOURNEYS = {
     await page.getByRole("dialog", { name: "Go anywhere" }).waitFor();
     await page.keyboard.press("Escape");
     await page.getByRole("dialog", { name: "Go anywhere" }).waitFor({ state: "hidden" });
+  },
+
+  async "Panchayat is easy to find, and hides while it's switched off"(visitor) {
+    const page = await visitor();
+    const door = (within) => within.getByRole("link", { name: /Sabko bulao|Panchayat/ });
+    await page.goto(HOME, { waitUntil: "networkidle" });
+    assert.equal(await door(page.getByRole("region", { name: "Panchayat" })).getAttribute("href"), "/room");
+    assert.equal(await door(page.getByRole("contentinfo")).getAttribute("href"), "/room");
+    for (const width of [1280, 360]) {
+      await page.setViewportSize({ width, height: 800 });
+      await page.goto(`${HOME}/board`, { waitUntil: "networkidle" });
+      assert.equal(await door(page.getByRole("main")).getAttribute("href"), "/room"); // one button, wherever it sits at this width
+    }
+    await page.evaluate(() => { delete document.documentElement.dataset.rooms; });
+    assert.equal(await door(page).count(), 0);
+    await page.keyboard.press("Control+k");
+    await page.getByRole("dialog", { name: "Go anywhere" }).waitFor();
+    await page.keyboard.type("panchayat");
+    await sees(page, "Nothing here has that name.");
+    await page.keyboard.press("Escape");
+    await page.reload({ waitUntil: "networkidle" });
+    await page.keyboard.press("Control+k");
+    await page.keyboard.type("panchayat");
+    await page.keyboard.press("Enter");
+    await page.waitForURL(/\/room$/);
+    await inspect(page, "The Panchayat lobby");
+    await page.evaluate(() => localStorage.setItem("kal-pakka-ui", "hi-IN"));
+    await page.reload({ waitUntil: "networkidle" });
+    await page.waitForFunction(() => document.querySelector("main select").value === "hi-IN"); // the room follows the language you read in
   },
 
   async "Bahana Dangal is easy to find from the home page, the menu and the game"(visitor) {
@@ -1184,7 +1213,7 @@ const JOURNEYS = {
   async "nothing is wider than the screen, from 320 to 1920px"(visitor) {
     const page = await visitor();
     await dayOfTheCabinets(page);
-    for (const path of ["/", "/board", "/inbox", "/memory", "/help", "/game", "/pipeline", "/dangal"]) {
+    for (const path of ["/", "/board", "/inbox", "/memory", "/help", "/game", "/pipeline", "/dangal", "/room"]) {
       await page.goto(HOME + path, { waitUntil: "networkidle" });
       for (const width of [320, 375, 390, 430, 768, 1024, 1440, 1920]) {
         await page.setViewportSize({ width, height: 900 });
@@ -1200,7 +1229,7 @@ const JOURNEYS = {
     `every page fits and can be read at ${width}px, ${colorScheme}`, async (visitor) => {
       const page = await visitor({ colorScheme, viewport: { width, height: 900 } });
       await dayOfTheCabinets(page);
-      for (const path of ["/", "/board", "/inbox", "/memory", "/help", "/game", "/pipeline", "/dangal"]) {
+      for (const path of ["/", "/board", "/inbox", "/memory", "/help", "/game", "/pipeline", "/dangal", "/room"]) {
         await page.goto(HOME + path, { waitUntil: "networkidle" });
         await inspect(page, `${path} at ${width}px, ${colorScheme}`);
         await shot(page, `${path.slice(1) || "home"}-${width}-${colorScheme}`);

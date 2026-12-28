@@ -68,7 +68,9 @@ function JumpList({ onClose }: { onClose: () => void }) {
         if (location.pathname === "/board") window.dispatchEvent(new Event(ADD)); else router.push("/board#add");
       } },
       page("/inbox", "inbox", words.inbox), page("/memory", "search", words.memory), page("/help", "settings", words.help),
-      page("/game", "phone", t("game")), page("/dangal", "phone", "Bahana Dangal"), page("/pet", "clock", t("petJump")), page("/", "arrow", "Kal Pakka"),
+      page("/game", "phone", t("game")), page("/dangal", "phone", "Bahana Dangal"),
+      ...(document.documentElement.dataset.rooms ? [page("/room", "chat", "Panchayat")] : []),
+      page("/pet", "clock", t("petJump")), page("/", "arrow", "Kal Pakka"),
       look("themeLight", "sun", () => setTheme("light")), look("themeDark", "moon", () => setTheme("dark")), look("themeAuto", "auto", () => setTheme("system")),
       look("motionOn", "play", () => setMotion("on")), look("motionOff", "still", () => setMotion("still")),
     ];
@@ -103,7 +105,7 @@ function JumpList({ onClose }: { onClose: () => void }) {
       {shown.length === 0 && <p role="status" className="px-5 py-6 text-soft"><T k="jumpNone" /></p>}
       <ul ref={list} id={`${id}-list`} role="listbox" aria-label={t("jumpTo")} className="max-h-[min(26rem,58vh)] overflow-y-auto overscroll-contain p-2">
         {shown.map((item, n) => {
-          const first: ReactNode = item.group !== heading && <li role="presentation" className="px-3 pt-3 pb-1 text-sm font-semibold text-soft">{t(item.group)}</li>;
+          const first: ReactNode = item.group !== heading && <li key={item.group} role="presentation" className="px-3 pt-3 pb-1 text-sm font-semibold text-soft">{t(item.group)}</li>;
           heading = item.group;
           return [first, (
             <li key={item.id} id={`${id}-${n}`} data-n={n} role="option" aria-selected={n === now} onClick={() => choose(item)} onPointerMove={() => setAt(n)}

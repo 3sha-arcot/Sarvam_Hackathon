@@ -14,6 +14,7 @@ import { Icon } from "./icons";
 import { ADD } from "./JumpList";
 import { taskIn } from "./outcomes";
 import { useSlow, useWorkspace } from "./hooks";
+import { RoomButton } from "./RoomDoor";
 import { Shell } from "./Shell";
 import { nextDay, nothingToday } from "./story";
 import { TaskDialog } from "./TaskDialog";
@@ -172,6 +173,7 @@ export function LiveBoard() {
             <p className="mt-1 text-soft">{!state ? "One moment…" : own ? calendarDate(state.today, lang) : `Sample story, set on ${calendarDate(state.today, lang)}`}</p>
           </div>
         </div>
+        {state && state.tasks.some((t) => t.contactId) && <RoomButton className="max-sm:hidden" />}
         {state && <button className={`${own && state.tasks.length === 0 ? "button" : "button-line"} max-sm:hidden`} lang={htmlLanguage(lang)} onClick={() => setAdding(true)}><Icon name="plus" />{UI[lang].add}</button>}
       </header>
 
@@ -210,6 +212,7 @@ export function LiveBoard() {
             } : undefined} />
             : !problem && <Opening />}
           {story}
+          {state && state.tasks.some((t) => t.contactId) && <RoomButton className="sm:hidden" />}
           {state && <button className={`${own && state.tasks.length === 0 ? "button" : "button-line"} sm:hidden`} lang={htmlLanguage(lang)} onClick={() => setAdding(true)}><Icon name="plus" />{UI[lang].add}</button>}
         </div>
 

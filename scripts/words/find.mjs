@@ -46,7 +46,7 @@ const prose = (s) => wordy(s) && !/^(https?:|\/|\.|#|@|--|var\(|data:|use |[a-z]
 
 /** Words that reach the screen from a date, a job or the sample story, and not from a sentence in the code. */
 const ALSO = ("Monday Tuesday Wednesday Thursday Friday Saturday Sunday Mon Tue Wed Thu Fri Sat Sun January February March April May June July August September October November December " +
-  "Jan Feb Mar Apr Jun Jul Aug Sep Sept Oct Nov Dec Carpenter Electrician Tailor Plumber Painter Mechanic Mason Welder Cook Driver Cleaner Contractor Designer Shopkeeper Technician Supplier Vendor Printer Photographer Decorator Caterer").split(" ").concat(Object.values(LANGUAGES).map((l) => l.name).filter((n) => n !== "English"),
+  "Jan Feb Mar Apr Jun Jul Aug Sep Sept Oct Nov Dec Carpenter Electrician Tailor Plumber Painter Mechanic Mason Welder Cook Driver Cleaner Contractor Designer Shopkeeper Technician Supplier Vendor Printer Photographer Decorator Caterer Host Worker").split(" ").concat(Object.values(LANGUAGES).map((l) => l.name).filter((n) => n !== "English"),
   "blocked", "firm", "vague", "done", "refused", "opt out", "Promises marked kept", "Marked missed", "Not yet verified", "Tasks promised multiple dates", "Tasks waiting on other work", "Decisions waiting for you");
 
 export function find() {

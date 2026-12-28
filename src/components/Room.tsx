@@ -8,8 +8,23 @@ import { chain, earliest, prompt, type RoomView } from "@/core/room";
 import { api, problemIn } from "./api";
 import { useAttempt, useLoaded } from "./hooks";
 import { HoldToSpeak } from "./HoldToSpeak";
-import { LocaleFrame } from "./Locale";
+import { DateLeaf } from "./Leaf";
+import { LocaleFrame, useChoice } from "./Locale";
+import { calendarDate } from "./messages";
+import { Gathering, Portrait } from "./RoomDoor";
+import { Icon } from "./icons";
+import { PuppetPakku } from "./Mug";
 import { Shell } from "./Shell";
+
+/** English, because tongue.ts turns a date inside a sentence into the chosen language. */
+const day = (iso: string) => calendarDate(iso, "en-IN");
+
+/** The language someone already reads the site in, until they pick another one for the room. */
+function useLanguage() {
+  const [picked, pick] = useState<Lang | null>(null);
+  const reads = useChoice();
+  return [picked ?? (reads && LANGUAGES[reads].voice ? reads : "en-IN"), pick] as const;
+}
 
 function Language({ lang, pick }: { lang: Lang; pick: (l: Lang) => void }) {
   return <label>Your language<select className="field mt-1" value={lang} onChange={e => pick(e.target.value as Lang)}>
@@ -19,11 +34,13 @@ function Language({ lang, pick }: { lang: Lang; pick: (l: Lang) => void }) {
 
 export function Lobby() {
   const { data, problem: loading } = useLoaded<AppState>("/api/state");
-  const [lang, pick] = useState<Lang>("en-IN");
+  const [lang, pick] = useLanguage();
   const [goal, choose] = useState("");
   const { busy, problem, attempt } = useAttempt();
   const path = data && chain(data.tasks, goal);
-  return <Shell workspace={null}><main className="sheet mx-auto grid w-full max-w-xl gap-5 p-5">
+  return <Shell workspace={null}><main className="sheet mx-auto grid w-full max-w-xl overflow-hidden lg:mt-4 lg:max-w-5xl lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
+    <Gathering className="tall" />
+    <div className="grid gap-5 p-5 sm:p-7">
     <h1 className="title">Panchayat</h1>
     <p>Get everyone in the same room. An AI helps interpret replies. You review the final dates before they reach your board.</p>
     <Language lang={lang} pick={pick} />
@@ -37,6 +54,7 @@ export function Lobby() {
       location.assign("/room/" + token);
     })}>{busy || "Sabko bulao"}</button>
     {(loading || problem) && <p role="alert">{loading || problem}</p>}
+    </div>
   </main></Shell>;
 }
 
@@ -66,7 +84,7 @@ export function Room({ params }: { params: Promise<{ token: string }> }) {
   const { token } = use(params);
   const url = "/api/room/" + token;
   const [r, set] = useState<RoomView | null>(null);
-  const [lang, pick] = useState<Lang>("en-IN");
+  const [lang, pick] = useLanguage();
   const [text, type] = useState("");
   const [due, date] = useState("");
   const [error, warn] = useState("");
@@ -105,19 +123,20 @@ export function Room({ params }: { params: Promise<{ token: string }> }) {
   const voice = !big && !r.fake;
   return <LocaleFrame saved={mine?.lang ?? lang}><main className={`mx-auto grid w-full gap-4 px-4 py-6 ${big ? "max-w-6xl text-2xl" : "max-w-2xl"}`}>
     <header className="flex flex-wrap items-center justify-between gap-2">
-      <h1 className="headline text-4xl">Panchayat</h1>
+      <h1 className="headline flex items-center gap-3 text-4xl"><PuppetPakku mood={review ? "-up" : ""} word="kab?" className={big ? "w-24!" : "w-16!"} /><span className="pt-1.5">Panchayat</span></h1>
       {joined && !r.me && <button className="link" onClick={() => expand(!big)}>{big ? "Host controls" : "Big screen"}</button>}
     </header>
-    <p className="text-sm">AI-assisted · {r.fake ? "Sample speech and translation" : "Sarvam"} · {r.demo ? "Sample kitchen · no board changes" : "Private room"} · {r.today}</p>
+    <p className="text-sm">AI-assisted · {r.fake ? "Sample speech and translation" : "Sarvam"} · {r.demo ? "Sample kitchen · no board changes" : "Private room"} · {day(r.today)}</p>
     {closed && r.phase === "stopped" ? <p role="status">Room closed. A participant opted out.</p> : !joined ? <>
       <h2 className="text-xl font-bold">Join as {r.seats[0].name} · {r.seats[0].job}</h2>
       <Language lang={lang} pick={pick} />
       <p>Everyone in this room can read and hear your replies. Sarvam processes speech and translations in live mode. {r.demo ? "" : "Joining counts as today’s contact."}</p>
       <button className="button" disabled={!!busy} onClick={() => send("join")}>Join room</button>
     </> : <>
-      <ol className="flex flex-wrap gap-2">
+      <ol className={`council ${big ? "big" : ""}`}>
         {r.seats.map((seat, i) => <li key={i} aria-current={!review && i === r.turn ? "step" : undefined}
-          className="min-w-0 break-words rounded-control border border-line bg-paper p-3 aria-current:bg-foreground aria-current:text-on-ink">
+          className="seat">
+          <Portrait seat={i} name={seat.name} job={seat.job} />
           <strong>{seat.name}</strong> {seat.sample ? "· Sample AI" : i === r.me ? "· You" : seat.joined ? "· Here" : "· Invited"}
           {i > 0 && <p>{seat.job}</p>}
         </li>)}
@@ -133,14 +152,19 @@ export function Room({ params }: { params: Promise<{ token: string }> }) {
           mark(i);
         })}>{copied === i ? "Copied" : "Copy invite"}</button></div>)}
       </details>}
-      {review && <h2 className="headline text-3xl">Pakka Patra</h2>}
+      <div className={review ? `patra ${big ? "big" : ""}` : "contents"}>
+      {review && <h2 className="title text-center">Pakka Patra</h2>}
       <ol className="grid gap-3">
-        {r.lines.map((line, i) => <li key={i} className="sheet min-w-0 p-4">
-          <strong>{r.seats[line.seat].name} {r.seats[line.seat].sample && "· Sample"} {line.due && "· " + line.due}</strong>
-          <Words url={url} text={line.text} line={i} translate={mine.lang !== line.lang} voice={voice} />
+        {r.lines.map((line, i) => <li key={i} className="spoken">
+          <Portrait seat={line.seat} name={r.seats[line.seat].name} job={r.seats[line.seat].job} className="w-14!" />
+          <div className="min-w-0 flex-1"><strong>{r.seats[line.seat].name} {r.seats[line.seat].sample && "· Sample"} {line.due && "· " + day(line.due)}</strong>
+          <Words url={url} text={line.text} line={i} translate={mine.lang !== line.lang} voice={voice} /></div>
+          {review && line.due && <DateLeaf date={line.due} className="self-center" />}
         </li>)}
       </ol>
-      {!review && <section className="grid gap-3 rounded-sheet border-2 border-thread bg-paper p-4">
+      {r.phase === "confirmed" && <span aria-hidden className="seal"><Icon name="check" size={34} /></span>}
+      </div>
+      {!review && <section className="sheet grid gap-3 border-2 border-thread p-4 sm:p-5">
         <h2 aria-live="polite" className="text-xl font-bold">{current.name}’s turn</h2>
         <Words key={prompt(r)} url={url} text={prompt(r)} line={-1} translate={mine.lang !== "en-IN"} voice={voice} />
         {!big && r.demo && !r.me && r.turn > 0 && (!current.joined || current.sample) &&

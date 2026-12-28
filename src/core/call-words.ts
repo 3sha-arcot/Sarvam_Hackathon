@@ -148,6 +148,11 @@ const SLOW = /\b(time|waqt|samay|der)( \w+)? lag|(टाइम|वक्त|व�
 const EVENT = /\b(shaa?di|byah|mehndi|sangeet|barat|baraat|function|pooja|puja|chh?utti|holiday|tyoha?ar|festival|band|busy)\b|शादी|मेहंदी|संगीत|बारात|पूजा|छुट्टी|त्योहार|बंद|व्यस्त|बिज़ी/iu;
 const SURELY = /\b(tak|pakka)\b|तक|पक्का/iu;
 const elsewhere = (part: string) => SLOW.test(part) || (TELL.test(part) && !MAKE.test(part)) || (!WILL.test(part) && (OVER.test(part) || (EVENT.test(part) && !SURELY.test(part))));
+// "Kal tak toh aana hi nahi hai" came back from our agent as "kal tak ho jayega". A "nahi" after a day rules that day out.
+const DAY = "(?:aaj|kal|parso|[a-z]{3,7}[vw]aa?r|(?:sun|mon|tues|wednes|thurs|fri|satur)day|आज|कल|परसों|[\\p{L}\\p{M}]{2,7}वार)(?![\\p{L}\\p{M}])";
+const NOT_THEN = new RegExp(`(?<![\\p{L}\\p{M}])${DAY}(?=(?:(?!${DAY})[^,.!?;।])*?(?<![\\p{L}\\p{M}])(?:nahi|nahin|नहीं)(?![\\p{L}\\p{M}]))`, "giu");
+/** "Kal pakka, koi dikkat nahi" rules nothing out. */
+const NO_WORRY = /(dikkat|problem|tension|chinta|pareshani|baat|bhool\w*|दिक्कत|चिंता|टेंशन|बात)( bhi| भी)? (nahi|nahin|नहीं)/giu;
 /** The parts of a Hindi line that could be about when the work gets done. */
 export const aboutTheWork = (text: string) => text.split(/(?<=[,.!?;।])|(?<![\p{L}\p{M}])(?=(?:lekin|magar|but|aur|लेकिन|मगर|और)(?![\p{L}\p{M}]))/iu)
-  .filter((part) => !elsewhere(part)).join("");
+  .map((part) => part.replace(NO_WORRY, " ").replace(NOT_THEN, " ")).filter((part) => !elsewhere(part)).join("");

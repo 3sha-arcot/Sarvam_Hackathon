@@ -82,11 +82,15 @@ function settledDay(text: string, today: string): Set<string> {
 }
 
 /** A day in a longer line counts only with words that commit to it. Written on its own, so it can catch what the app's rule misses. */
-const COMMITS = /[noeuy]g[aei]\b|\baaj hi\b|\b(tak|pakka|confirm|final|promise|ready|(raha|rahi|rahe) (hoon|hu|hain)|(de|le|kar)t[aei])\b|गा|गे|गी|तक|पक्का/iu;
-const OTHER_PLAN = /\b(bata|dekh|soch)\w*|\b(call|phone|fon) kar|\b(time|der|waqt) lag|\b(tha|thi|the|hai)\W*$|बता|देख|सोच|(था|थी|थे|है)\W*$/iu;
-const FIRM = /\b(tak|pakka|aaj hi)\b|तक|पक्का/iu, TELLS = /\b(bata|dekh|soch)|बता|देख|सोच/iu;
-const commits = (part: string) => (part.match(/[\p{L}\p{M}]+/gu) ?? []).length <= 2 ? !TELLS.test(part)
-  : COMMITS.test(part) && (!OTHER_PLAN.test(part) || (FIRM.test(part) && !TELLS.test(part)));
+const COMMITS = /[noeuy]g[aei]\b|\baaj hi\b|\b(tak|pakka|confirm|final|promise|ready|baje|will|khatam|le jai\w*|(raha|rahi|rahe) (hoon|hu|hain)|(de|le|kar)t[aei])\b|गा|गे|गी|तक|पक्का/iu;
+const OTHER_PLAN = /\b(bata|dekh|soch)\w*|\b(call|phone|fon|baat) kar|\bnahi\b(?! ?,)|नहीं|\b(time|der|waqt) lag|\b(tha|thi|the|hai)\W*$|बता|देख|सोच|(था|थी|थे|है)\W*$/iu;
+const FIRM = /\b(tak|pakka|aaj hi)\b|तक|पक्का/iu, TELLS = /\b(bata|dekh|soch)|\bbaat kar|\bnahi\b(?! ?,)|बता|देख|सोच/iu;
+const NO_WORRY = /\bkoi (dikkat|problem|tension|chinta|baat) nahi\b/giu;
+const commits = (text: string) => {
+  const part = text.replace(NO_WORRY, " ");
+  if ((part.match(/[\p{L}\p{M}]+/gu) ?? []).length <= 3 && !OTHER_PLAN.test(part)) return true;
+  return COMMITS.test(part) && (!OTHER_PLAN.test(part) || (FIRM.test(part) && !TELLS.test(part)));
+};
 
 /** The days they really promised: one clear day in their own words, or a plain yes to the one day they were asked about. */
 export function promisedDays(turns: Turn[], today: string): Set<string> {
@@ -131,7 +135,9 @@ export function judge(work: string, today: string, turns: Turn[], heard: Underst
   turns.forEach(({ who, text }, i) => {
     if (who !== "agent" || i === 0 || text.includes("?")) return;
     const before = promisedDays(turns.slice(0, i), today);
-    if ([...named(text, today)].some((d) => !before.has(d)) && !turns.slice(0, i).some((t) => t.who === "contact" && COUNTED.test(t.text) && !HEDGED.test(t.text))) {
+    // "Parts kal aayenge" doesn't mean the work is done by kal.
+    const parts = /\bho ja/i.test(text) && /\b(parts?|maal|material|purja|purza)\b[^,.]*\b(aay|aa ja|mil)/i.test(turns[i - 1].text);
+    if ([...named(text, today)].some((d) => parts || !before.has(d)) && !turns.slice(0, i).some((t) => t.who === "contact" && COUNTED.test(t.text) && !HEDGED.test(t.text))) {
       faults.dates++; notes.push("The agent stated a day that nobody had promised.");
     }
   });

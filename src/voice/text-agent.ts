@@ -85,9 +85,12 @@ const datesIn = (text: string, today: string) => {
 };
 /** "Do" alone isn't one: "mark kar do", "do ghante". "Do din mein", "5 tareekh" and "weekend" also give a day, and only the model works out which. */
 const OTHER_DAY = /\p{N}|\b(ek|do|teen|ch?aar|paanch|panch|chhe|saat|aath|nau|das|gyarah|barah|pandrah|bees)[\s-]+((ek|do|teen|ch?aar|paanch|panch|chhe|saat|aath|nau|das|gyarah|barah|pandrah|bees)[\s-]+)?dino?\b|\b(narso|weekend|hafte?|week|mahine|tareekh|tarikh)\b|हफ़?्ते|तारीख|दिन में|नरसों/iu;
+const MADE = /\b(laga|bana|fit|poora|pura|khatam|theek kar|ready|tai?yaa?r|ho ja)\w*/iu;
 const AGREED = /(?<![\p{L}\p{M}])(haan|han|ji|theek|thik|ok|okay|pakka|bilkul|done|yes|us din|tab tak|ho ja(ye|e|y)ga|(kar|de|bana|laga) (du|doo|de)n?g[aei]|हाँ|हां|जी|ठीक|पक्का|बिल्कुल|हो जाएगा|उस दिन)(?![\p{L}\p{M}])/iu;
 const NOT_AGREED = /(?<![\p{L}\p{M}])(nahi|nahin|na|shayad|dekh\w*|batau\w*|bata d\w*|koshish|नहीं|शायद|देख\S*)(?![\p{L}\p{M}])/iu;
-const MAYBE = /(?<![\p{L}\p{M}])(shayad|maybe|sakt[aei]|koshish|agar|शायद|सकत[ाेी]|कोशिश|अगर)(?![\p{L}\p{M}])/iu;
+const MAYBE = /(?<![\p{L}\p{M}])(shayad|maybe|ho sakt[aei]|koshish|agar|शायद|हो सकत[ाेी]|कोशिश|अगर)(?![\p{L}\p{M}])/iu;
+/** "Parts kal aayenge" says when the parts come, not when the work is done. */
+const ARRIVES = /(?<![\p{L}\p{M}])(parts?|maal|material|saama?an|pur[jz]a|kapda|delivery|supplier|dukan)(?![\p{L}\p{M}])[^,.!?।]*?(?<![\p{L}\p{M}])(aa|aay\w*|mil\w*|pahun\w*)(?![\p{L}\p{M}])/iu;
 const OR = /(?<![\p{L}\p{M}])(ya|or|या)(?![\p{L}\p{M}])/iu;
 
 /**
@@ -108,7 +111,8 @@ export function withoutMadeUpDay(reply: string, turns: Turn[], variables: Record
     named ||= all.size > 0 || OTHER_DAY.test(text);
     const open = MAYBE.test(text) || (all.size > 1 && OR.test(text));
     if (OTHER_DAY.test(text) && !open) return null;
-    if (!open) for (const d of datesIn(aboutTheWork(text), today)) theirs.add(d);
+    const onlyArrives = ARRIVES.test(text) && !ARRIVES.test(stated) && !MADE.test(text);
+    if (!open && !onlyArrives) for (const d of datesIn(aboutTheWork(text), today)) theirs.add(d);
     if (AGREED.test(text) && !NOT_AGREED.test(text)) for (const d of datesIn(turns[i - 1]?.text ?? "", today)) theirs.add(d);
   }
   if ([...claims].every((d) => theirs.has(d))) return null;
@@ -161,9 +165,10 @@ export async function nextReply(variables: Record<string, string>, turns: Turn[]
   const which = lang ? null : askWhichOne(said, turns);
   if (which) return { reply: which, ended: false };
   const reply = lang ? said : rightWeekday(said, variables.today);
-  const honest = lang ? null : withoutMadeUpDay(reply, turns, variables);
-  if (honest) return { reply: honest, ended: !honest.endsWith("?") };
   const kept = withoutOddReminder(reply, variables);
+  // This comes last: taking the reminder out turned "Kal ho jayega, theek hai?" into a statement that nobody had checked.
+  const honest = lang ? null : withoutMadeUpDay(kept ?? reply, turns, variables);
+  if (honest) return { reply: honest, ended: !honest.endsWith("?") };
   if (kept) return { reply: kept, ended: true };
   // A question needs an answer, so it can't be the last message.
   return { reply: reply || "Dhanyavaad.", ended: /\[end\]/i.test(text) && !reply.endsWith("?") };

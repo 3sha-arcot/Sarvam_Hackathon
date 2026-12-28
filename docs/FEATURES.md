@@ -12,6 +12,18 @@ The [README](../README.md) has the short version. This page is for when you want
 
 **Ask by link.** Optionally suggest a date within 60 days. They can accept, offer another date or explain. Only your confirmation saves a date. Send a private link or let the person scan the QR code on your screen. Leave the board open to see new replies. They answer on their own phone, by typing or speaking, with no account. Nothing changes until you check what they meant.
 
+## Bahana Dangal
+
+At `/dangal` our agent phones six AI villains at once, and each one tries to break it: Bhagwan Bharose, Shaadi Season, Shayad Singh, Blame Master, Gussa Uncle and Hacker Bhai. Then you write one yourself, in up to 120 letters, and they join the fight.
+
+- **One side is played by a model** (`sarvam-105b-conversations`). The other side is the same script, the same agent and the same reading as a real typed call.
+- **Plain code keeps the score.** It saves each fight to a throwaway board with the app's own rules, looks a week ahead, and counts three things: days nobody promised, jobs closed without their owner, and calls after someone said stop. A day our agent only says aloud counts too.
+- **What you write is a description, never an instruction.** It goes to Sarvam between marks and isn't saved. No board is read or changed, and nobody is contacted.
+- **When the ring is full** or today's share is used up, the page replays a saved fight and labels it "Recorded". A fight that breaks is shown as broken.
+- `SARVAM_OFF=dangal` closes it. It has its own daily limits in `src/db/usage.ts`.
+
+The code is in `src/core/dangal.ts` (villains and referee), `src/understand/villain.ts` (one fight) and `src/app/api/dangal/route.ts`. `evals/dangal.ts` plays many fights in a row. See [the results](../evals/README.md#bahana-dangal).
+
 ## Asking Pakku
 
 **[Ask Pakku about the whole board](https://kal-pakka.vercel.app/board#ask-pakku)** with an open task. Try “Mere saare kaam mein sabse bada blocker kaun hai?” or choose a shortcut. Expand **Related tasks** to see the work behind the answer. Pakku counts direct and indirect dependencies by contact and shows ties. Stopped or circular chains stay separate.

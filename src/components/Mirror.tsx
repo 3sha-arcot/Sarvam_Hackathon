@@ -224,7 +224,7 @@ export function Mirror() {
         <section aria-label="Call with yourself" className="sheet flex flex-col gap-4 px-5 pt-5 pb-5">
           <div className="flex items-center justify-between gap-3 border-b border-line pb-3">
             <p><span lang="hi-Latn" className="headline text-2xl leading-none">Aap</span> <span className="text-sm font-semibold">{voice}{info.sample && " · sample"}</span></p>
-            <button className="button-line" onClick={end ? () => void dial(clip) : hangUp}>{end ? "Call again" : "Hang up"}</button>
+            <button className="button-line shrink-0 whitespace-nowrap" onClick={end ? () => void dial(clip) : hangUp}>{end ? "Call again" : "Hang up"}</button>
           </div>
           <ol aria-live="polite" className="flex flex-col gap-3">
             {lines.map((l, i) => (

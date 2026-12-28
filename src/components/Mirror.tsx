@@ -53,7 +53,7 @@ export function Mirror() {
   const task = board?.tasks.find((t) => t.owner === "you" && t.status === "open") ?? null;
   const topic = task ? task.question ?? task.title : SAMPLE_TOPIC;
 
-  /** Phones only let a page make sound after a tap, so this runs on every one. */
+  /** Phones only let a page make sound after a tap, and an iPhone counts a tap when the finger lifts. */
   function unlock() {
     sound.current ??= new AudioContext();
     void sound.current.resume();
@@ -161,7 +161,7 @@ export function Mirror() {
   const voice = clip ? "AI copy of your voice" : "Ready-made voice, not yours";
 
   return (
-    <main className="mx-auto flex w-full max-w-xl flex-col gap-6" onPointerDownCapture={unlock} onKeyDownCapture={unlock}>
+    <main className="mx-auto flex w-full max-w-xl flex-col gap-6" onPointerDownCapture={unlock} onPointerUpCapture={unlock} onClickCapture={unlock} onKeyDownCapture={unlock}>
       <header className="flex items-center gap-4">
         <Leaf look="you" top="ASLI KAL" middle="AAP" />
         <div className="min-w-0">

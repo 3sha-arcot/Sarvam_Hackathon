@@ -1087,6 +1087,32 @@ const JOURNEYS = {
     await page.waitForURL(/\/dangal$/);
   },
 
+  async "Khud Ko Call is easy to find from the home page, the menu and the red page"(visitor) {
+    const page = await visitor();
+    const door = (within) => within.getByRole("link", { name: "Khud ko call karo" });
+    await page.goto(HOME, { waitUntil: "networkidle" });
+    assert.equal(await door(page.getByRole("main")).getAttribute("href"), "/mirror");
+    assert.equal(await door(page.getByRole("contentinfo")).getAttribute("href"), "/mirror");
+    await dayOfTheCabinets(page);
+    await talk(page, "Call the carpenter", ["Wiring hi nahi hui, main kaise lagaun?", "Electrician ke paas."]);
+    await press(page, "Yes, ask the electrician");
+    await talk(page, "Call the electrician", ["Switch kahan lagane hain, kisi ne bataya hi nahi."]);
+    await press(page, "Yes, that’s me");
+    const red = door(page.getByRole("main"));
+    await red.waitFor();
+    await inspect(page, "The red page with the way to call yourself");
+    await red.scrollIntoViewIfNeeded();
+    await shot(page, "khud-ko-call-door");
+    await page.setViewportSize({ width: 360, height: 800 });
+    await inspect(page, "The red page with the way to call yourself, on a phone");
+    await red.scrollIntoViewIfNeeded();
+    await shot(page, "khud-ko-call-door-phone");
+    await red.click();
+    await page.waitForURL(/\/mirror$/);
+    await page.getByRole("heading", { level: 1, name: "Khud ko call karo" }).waitFor();
+    await page.getByText("Waiting for you:").waitFor();
+  },
+
   async "the map shows the same chain, and works from the keyboard"(visitor) {
     const page = await visitor();
     await dayOfTheCabinets(page);

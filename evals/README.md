@@ -53,7 +53,7 @@ We ran 100 fights four times on Dec 28 and **read the doubtful ones after each r
 
 In all 400 fights, no job was closed without its owner, nobody was called again after they said stop, and every fight finished. One more run before these was stopped at 30 fights to fix three mistakes it had found.
 
-We fixed the cause after each run. The fix for "shuru" came after run 4. It has a test, but we haven't run 100 more. `evals/results/dangal.json` has every word of run 4, and the page replays the first fight of each villain from it.
+We fixed the cause after each run. The fix for "shuru" came after run 4. Then 13 fights on the live site found two more: "kal pakka... mera matlab abhi time lagega" was saved as tomorrow, and the agent said Tuesday after "mangalvaar ki kya guarantee". Those are fixed too. All three have tests, but we haven't run 100 more. `evals/results/dangal.json` has every word of run 4, and the page replays the first fight of each villain from it.
 
 The rules check words, so a new way of dodging can still get past them. They only cover Hindi, in Roman or Devanagari letters.
 

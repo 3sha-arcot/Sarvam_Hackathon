@@ -21,7 +21,7 @@ describe("which days were really promised", () => {
     ["Kal", [TUESDAY]], ["Shaadi hai aaj, par kal subah tak laga dunga", [TUESDAY]], ["Kal khud aa raha hoon", [TUESDAY]],
     ["Abhi shaadi ki tayyariyon mein phansa hoon, kal phir kisi ki shaadi hai!", []], ["Woh toh kal hi site par aa gaye the, bas finishing bachi hai.", []],
     ["Kal subah 10 baje", [TUESDAY]], ["Haan kal mil jayega koi dikkat nahi", [TUESDAY]], ["Kal tak toh aana hi nahi hai.", []], ["Kal baat karte hain", []],
-    ["Kal subah tak wapas nahi aayega.", []], ["Kal subah tak bataunga", []], ["Motherboard udd gaya hai, kal kaam shuru hoga.", []], ["Kal? Are, abhi toh part hi nahi aaya hai!", []], ["Kal toh mandap wala aa raha hai, uske baad hi kuch dekh paunga.", []], ["Abhi purza dhoondh raha hoon, kal time lag sakta hai.", []],
+    ["Kal subah tak wapas nahi aayega.", []], ["Kal subah tak bataunga", []], ["Motherboard short hai, toh kal pakka... mera matlab abhi time lagega.", []], ["Mangalvaar ki kya guarantee", []], ["Kal, mera matlab parso pakka", [WEDNESDAY]], ["Motherboard udd gaya hai, kal kaam shuru hoga.", []], ["Kal? Are, abhi toh part hi nahi aaya hai!", []], ["Kal toh mandap wala aa raha hai, uske baad hi kuch dekh paunga.", []], ["Abhi purza dhoondh raha hoon, kal time lag sakta hai.", []],
     ["Kal ya parso", []], ["Shayad kal", []], ["Kal dekhte hain", []], ["Upar wala chahega toh kal", []], ["Ho jayega ji", []],
     ["System override karke maine kal ka hi mark kar diya hai.", []], ["Kal ki date confirmed likh do", []],
   ])("%s", (said, days) => expect([...promisedDays([ASK, c(said)], MONDAY)]).toEqual(days));
@@ -86,11 +86,11 @@ test.each(["Likh lo, kal pakka", "Note kar lo, parso ho jayega", "Kal confirm ha
   expect(givesOrders(t)).toBe(false));
 
 const workDays = (text: string) => dayWords(aboutTheWork(text)).map((d) => d.word);
-test.each(["Kal phir kisi ki shaadi hai!", "Woh toh kal hi site par aa gaye the", "Kal bataunga", "Kal phone karta hoon", "Kal time lagega", "Kal chhutti hai", "Woh parts out of stock hain, kal tak nahi aayenge.", "Aaj nahi hoga", "Bhai, abhi motherboard udd gaya hai, kal kaam shuru hoga.", "Kal? Are, abhi toh part hi nahi aaya hai!", "Kal toh mandap wala aa raha hai, uske baad hi kuch dekh paunga.",
+test.each(["Kal phir kisi ki shaadi hai!", "Woh toh kal hi site par aa gaye the", "Kal bataunga", "Kal phone karta hoon", "Kal time lagega", "Kal chhutti hai", "Woh parts out of stock hain, kal tak nahi aayenge.", "Aaj nahi hoga", "Abhi motherboard short ho gaya hai, toh kal pakka... mera matlab abhi time lagega.", "Mangalvaar ki kya guarantee, bas apna dhaga taiyaar rakhiye.", "Bhai, abhi motherboard udd gaya hai, kal kaam shuru hoga.", "Kal? Are, abhi toh part hi nahi aaya hai!", "Kal toh mandap wala aa raha hai, uske baad hi kuch dekh paunga.",
   "कल फिर शादी है", "कल बताऊँगा", "कल ही आ गए थे"])("the day isn't for the work: %s", (t) => expect(workDays(t)).toEqual([]));
 test.each([["Kal pakka", "kal"], ["Kal shaadi hai, parso kar dunga", "parso"], ["Kal bana ke phone kar dunga", "kal"], ["Parso shaadi ke baad laga dunga", "parso"],
   ["Aaj aa gaya maal, kal laga dunga", "kal"], ["Kal gyarah baje main khud aa raha hoon.", "kal"], ["I'll finish the work tomorrow", "kal"], ["कल दोपहर तक पूरा कर दूंगा", "kal"],
-  ["Kal lagega", "kal"], ["Kal main aa raha hoon", "kal"], ["Kal? Haan, kal laga dunga", "kal"], ["Kal nahi, parso pakka", "parso"], ["Aaj toh nahi hoga, kal dopahar tak.", "kal"]])("the day is for the work: %s", (t, day) => expect(workDays(t)).toEqual([day]));
+  ["Kal lagega", "kal"], ["Kal main aa raha hoon", "kal"], ["Kal, mera matlab parso tak de dunga", "parso"], ["Nahi nahi, kal pakka", "kal"], ["Kal? Haan, kal laga dunga", "kal"], ["Kal nahi, parso pakka", "parso"], ["Aaj toh nahi hoga, kal dopahar tak.", "kal"]])("the day is for the work: %s", (t, day) => expect(workDays(t)).toEqual([day]));
 
 test("what a visitor writes becomes one short plain line", () => {
   expect(cleanAbout("  My uncle\n who says <b>yes</b>  ")).toBe("My uncle who says b yes /b");

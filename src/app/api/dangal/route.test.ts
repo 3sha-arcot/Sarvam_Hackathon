@@ -3,6 +3,7 @@ import type { Fight } from "@/core/dangal";
 import { VILLAINS } from "@/core/dangal";
 import { store } from "@/db/store";
 import { visitor } from "@/db/testing";
+import { left } from "@/db/usage";
 import { tidyLine } from "@/understand/villain";
 import { GET, POST } from "./route";
 
@@ -49,10 +50,21 @@ test.each([[{ villain: "nobody" }], [{ about: "" }], [{ about: "x".repeat(400) }
 
 test("a full ring says so instead of using up everyone's requests", async () => {
   sarvam();
-  vi.spyOn(store(), "usedByAll").mockResolvedValue({ units: { dangal: 9 }, paise: 0 });
+  vi.spyOn(store(), "usedByAll").mockResolvedValue({ units: { dangal: 10 }, paise: 0 });
   const res = await (await visitor()).call(POST, { body: { villain: "gussa" } });
   expect(res.status).toBe(429);
   expect(fetch).not.toHaveBeenCalled();
+});
+test("a second show inside the same minute can't slip in all at once, and costs nobody a turn", async () => {
+  vi.stubGlobal("kalPakkaMemory", undefined);
+  sarvam(...Array.from({ length: 40 }, () => "Dobara call mat karna!"));
+  const me = await visitor();
+  const show = async () => (await Promise.all(VILLAINS.map(({ id }) => me.call(POST, { body: { villain: id } })))).map((r) => r.status);
+  expect(await show()).toEqual([200, 200, 200, 200, 200, 200]);
+  const again = await show();
+  expect(again.filter((s) => s === 200).length).toBeLessThanOrEqual(3);
+  expect(again.filter((s) => s !== 200).every((s) => s === 429)).toBe(true);
+  expect((await left(me.id)).dangal).toBe(60 - 6 - again.filter((s) => s === 200).length);
 });
 
 test("one switch closes it", async () => {

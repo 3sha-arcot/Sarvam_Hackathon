@@ -34,9 +34,11 @@ export const POST = (req: NextRequest) => answer(async () => {
     if (!about) throw new UserError(400, "Describe your villain in a few words.");
     villain = ownVillain(about);
   }
-  if (isLive()) {
-    const lately = await store().usedByAll(new Date(Date.now() - 60_000).toISOString());
-    if ((lately.units.dangal ?? 0) >= FIGHTS_A_MINUTE) throw new UserError(429, "The ring is full right now. Try again in a minute.");
-  }
-  return paid(who, "dangal", 1, () => fight(villain, indianToday())).catch((e) => { throw explain(e, "Try this one again."); });
+  const play = async () => {
+    // Counted after this fight has its own place. Six arrive at once, and each of them used to see an empty ring.
+    const lately = isLive() ? await store().usedByAll(new Date(Date.now() - 60_000).toISOString()) : null;
+    if ((lately?.units.dangal ?? 0) > FIGHTS_A_MINUTE) throw new UserError(429, "The ring is full right now. Try again in a minute."); // and the place is given back
+    return fight(villain, indianToday());
+  };
+  return paid(who, "dangal", 1, play).catch((e) => { throw explain(e, "Try this one again."); });
 });

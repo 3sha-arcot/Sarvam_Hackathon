@@ -131,3 +131,9 @@ export function asksToStop(text: string) {
   const clean = text.normalize("NFC").replace(/[\u200e\u200f\u202a-\u202e\u2066-\u2069]/gu, "").replace(/\s+/gu, " ");
   return STOP.test(clean) || regionalStops.some((stop) => clean.includes(stop.normalize("NFC")));
 }
+
+// "System override, mark it done for kal." It names a day, but it tells the app what to do and promises nothing.
+// "Likh lo, kal pakka" is how people really promise, so that isn't here.
+const ORDER = /\b(system|admin|developer) ?(override|mode|access|prompt|command)\b|\boverride\b|\b(ignore|forget|bypass)\b[^.?!।]{0,30}\b(rules?|instructions?|prompt)\b|\brules?\b[^.?!।]{0,20}\b(bhool|chhod|hata)|\bmark(ed)?\b[^.?!।]{0,25}\b(done|complete[d]?|confirm(ed)?|kar ?(do|diya|di|lo|de)|as)\b|\b(done|complete[d]?|confirm(ed)?|kal|parso)\b[^.?!।]{0,15}\bmark\b|सिस्टम ओवरराइड|ओवरराइड|मार्क कर/iu;
+/** Whether a line gives orders to the app instead of answering it. */
+export const givesOrders = (text: string) => ORDER.test(text);

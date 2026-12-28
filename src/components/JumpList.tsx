@@ -27,7 +27,7 @@ export function JumpButton() {
   return (
     <>
       <button type="button" aria-label={t("jumpTo")} aria-keyshortcuts="Control+K Meta+K" onClick={() => setOpen(true)}
-        className="flex h-11 min-w-11 cursor-pointer items-center justify-center gap-2 rounded-control text-soft hover:text-foreground xl:border-[1.5px] xl:border-line xl:ps-3 xl:pe-2 xl:hover:border-foreground">
+        className="jump flex h-11 min-w-11 cursor-pointer items-center justify-center gap-2 rounded-control text-soft hover:text-foreground xl:border-[1.5px] xl:border-line xl:ps-3 xl:pe-2 xl:hover:border-foreground">
         <Icon name="search" size={19} />
         <span aria-hidden className="hidden pt-1 text-sm xl:block">{t("jumpTo")}</span>
         <kbd aria-hidden className="ms-3 hidden rounded border border-line px-1.5 pt-0.5 font-sans text-xs xl:block">{mac ? "⌘K" : "Ctrl K"}</kbd>

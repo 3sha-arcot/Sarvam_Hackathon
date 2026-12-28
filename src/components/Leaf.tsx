@@ -1,4 +1,5 @@
 import type { Task } from "@/contracts/types";
+import { Fit } from "./Fit";
 import { dayName, dayNumber, monthName } from "./words";
 
 type Look = "date" | "none" | "you" | "closed";
@@ -24,9 +25,9 @@ export function Leaf({ look, top, middle, bottom, big = false, className = "" }:
       <span className="absolute inset-x-[0.03em] -bottom-[0.1em] top-[0.6em] rounded-[0.07em] bg-paper-2 shadow-hung" />
       <span className="absolute inset-x-[0.015em] -bottom-[0.05em] top-[0.6em] rounded-[0.07em] border-b border-line bg-paper" />
       <div className="relative overflow-hidden rounded-[0.07em] bg-paper">
-        <div className={`font-bold ${STRIP[look]} ${big ? "pt-[0.24em] pb-[0.13em] text-[0.42em]" : "pt-[0.52em] pb-[0.28em] text-[0.72em]"}`}>{top}</div>
+        <div className={`font-bold ${STRIP[look]} ${big ? "pt-[0.24em] pb-[0.13em] text-[0.42em]" : "pt-[0.52em] pb-[0.28em] text-[0.72em]"}`}><Fit>{top}</Fit></div>
         <div className="flex h-[2.72em] items-center justify-center">
-          <span className={`pt-[0.16em] font-extrabold [font-stretch:75%] ${WORD[look]}`} style={{ fontSize: `${size}em` }}>{middle}</span>
+          <span className={`pt-[0.16em] font-extrabold [font-stretch:75%] ${WORD[look]}`} style={{ fontSize: `${size}em` }}><Fit>{middle}</Fit></span>
         </div>
         <div className={`text-soft ${big ? "min-h-[2.1em] px-2 pb-[0.6em] text-[0.36em]" : "min-h-[1.35em] pb-[0.2em] text-[0.74em]"}`}>{bottom}</div>
       </div>

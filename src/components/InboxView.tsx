@@ -95,7 +95,7 @@ export function InboxView() {
         </div>
         {inbox && inbox.candidates.length === 0 && !going && !busy && !problem && (
           <section aria-labelledby="none" className="flex flex-wrap items-center gap-x-8 gap-y-4 rounded-sheet border-[2.5px] border-dashed border-foreground/30 px-6 pt-6 pb-6 lg:mt-2">
-            <PuppetPakku word="kahan?" className="w-40!" /><div className="min-w-0 flex-1 basis-56">
+            <PuppetPakku word="kab?" className="w-40!" /><div className="min-w-0 flex-1 basis-56">
             <h2 id="none" className="headline text-2xl"><T k="found" /></h2>
             <p className="mt-1.5 max-w-md text-soft"><T k="foundNone" /></p></div>
           </section>

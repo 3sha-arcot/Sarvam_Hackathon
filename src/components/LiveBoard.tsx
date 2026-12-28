@@ -169,7 +169,7 @@ export function LiveBoard() {
             : <Leaf look="none" top="kab?" middle="…" />}
           <div className="min-w-0">
             <h1 dir="auto" className="headline text-3xl leading-none">{own ? "Who said kal?" : "Kitchen kab banega?"}</h1>
-            <p className="mt-1 text-soft">{!state ? "One moment…" : own ? calendarDate(state.today, lang) : `${lang === "en-IN" ? "Sample story, set on" : msg.sample} ${calendarDate(state.today, lang)}`}</p>
+            <p className="mt-1 text-soft">{!state ? "One moment…" : own ? calendarDate(state.today, lang) : `Sample story, set on ${calendarDate(state.today, lang)}`}</p>
           </div>
         </div>
         {state && <button className={`${own && state.tasks.length === 0 ? "button" : "button-line"} max-sm:hidden`} lang={htmlLanguage(lang)} onClick={() => setAdding(true)}><Icon name="plus" />{UI[lang].add}</button>}

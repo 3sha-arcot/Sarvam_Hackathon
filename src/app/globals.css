@@ -229,7 +229,7 @@ button:nth-child(2) > .nook { background-position: 62% 74%; } button:nth-child(3
 .bust .doll { width: 94%; margin: 21% 3% 0; }
 .pk { position: relative; display: block; width: 9.5rem; flex: none; container-type: inline-size; }
 .pk img { width: 100%; }
-.pk b { position: absolute; inset-inline: 0; top: 32.8%; text-align: center; color: #fff; font-weight: 800; font-size: 10.7cqw; line-height: 1; white-space: nowrap; text-shadow: 0 1px 1px #0008; }
+.pk b { position: absolute; inset-inline: 16%; overflow: hidden; top: 31.8%; text-align: center; color: #fff; font-weight: 800; font-size: 10.7cqw; line-height: 1.2; white-space: nowrap; text-shadow: 0 1px 1px #0008; }
 
 /* Mixed-script evidence and narrow screens. */
 /* A list of languages, each in its own script, would fetch eleven fonts just to be read once. The computer's own will do. */
@@ -241,6 +241,10 @@ button:nth-child(2) > .nook { background-position: 62% 74%; } button:nth-child(3
 :lang(en) { font-family: var(--font-sans); }
 /* Headings keep their painted letters, and so does anything inside one. */
 :lang(en):is(.show, .poster, .title, h1.headline), :is(.show, .poster, .title, h1.headline, .theatre .y) :lang(en) { font-family: var(--font-show); }
+/* A menu in longer words needs the room of the search label. The search itself stays. */
+@media (max-width: 1439px) { html:not([lang^="en"]) .jump :is(span, kbd) { display: none; } }
+@media (min-width: 1024px) and (max-width: 1279px) { html:not([lang^="en"]) .tabs a { padding-inline: 0.45rem; font-size: 0.9rem; } }
+html:not([lang^="en"]) .title { font-size: clamp(1.65rem, 3.6vw, 3rem); }
 html:not([lang^="en"]) .poster { font-size: clamp(2.1rem, 5vw, 4.4rem); } /* long words, in letters that are wider */
 html:not([lang^="en"]) :is(.headline, .poster, .title, .show, .button, .button-line, .button-quiet, .tag):not(:lang(en)) { line-height: 1.35; letter-spacing: normal; }
 body { overflow-wrap: anywhere; }

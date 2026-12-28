@@ -40,7 +40,7 @@ export function HelpView() {
   });
   const choice = useChoice();
   const ready = w?.features.document.why !== "This isn't set up here yet."; // both need the new tables
-  const until = w && new Intl.DateTimeFormat(htmlLanguage(choice ?? w.uiLang), { timeZone: "Asia/Kolkata", weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" }).format(new Date(w.expiresAt));
+  const until = w && new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Kolkata", weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" }).format(new Date(w.expiresAt)).replace(/,? at |, (?=\d{2}:)/, " ");
   return (
     <Shell here="help" workspace={w}>
       <main className="mx-auto flex w-full max-w-5xl flex-col lg:pt-4">

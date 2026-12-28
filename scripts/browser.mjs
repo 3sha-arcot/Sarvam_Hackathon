@@ -1,9 +1,10 @@
 // Walks through the whole app in a real browser, in sample mode. It costs nothing and never reaches Sarvam.
 // Run: npm run test:browser [-- --shots folder]     needs Google Chrome on this computer
 // ONLY=words runs the tests whose name has those words. TABS=1 is for a busy computer; it runs 3 at a time otherwise.
+// EVERY_LANGUAGE=1 reads the pages in all of them, not only in Tamil and Urdu.
 // It also checks every page with axe (accessibility rules) and at three screen sizes.
 import { spawn } from "node:child_process";
-import { mkdirSync, readFileSync } from "node:fs";
+import { mkdirSync, readdirSync, readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import assert from "node:assert/strict";
 import { chromium } from "playwright-core";
@@ -948,7 +949,7 @@ const JOURNEYS = {
     }));
   },
 
-  ...Object.fromEntries([["ta-IN", "ltr"], ["ur-IN", "rtl"]].map(([lang, dir]) => [`everything on the screen is in the chosen language, ${lang}`, async (visitor) => {
+  ...Object.fromEntries((process.env.EVERY_LANGUAGE ? readdirSync("src/components/translations").map((f) => f.slice(0, -5)) : ["ta-IN", "ur-IN"]).map((lang) => [lang, /^(ur|ks|sd)/.test(lang) ? "rtl" : "ltr"]).map(([lang, dir]) => [`everything on the screen is in the chosen language, ${lang}`, async (visitor) => {
     const page = await visitor();
     await dayOfTheCabinets(page);
     await page.evaluate((l) => localStorage.setItem("kal-pakka-ui", l), lang);
@@ -958,10 +959,12 @@ const JOURNEYS = {
       await page.evaluate(() => document.querySelectorAll("details").forEach((d) => { d.open = true; }));
       await page.waitForTimeout(600);
       for (const text of await page.evaluate(IN_LATIN, NAMES.source)) problems.push(`${path} in ${lang} still says: ${text}`);
-      await page.setViewportSize({ width: 360, height: 780 });
-      await page.waitForTimeout(200);
-      const wide = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
-      if (wide > 0) problems.push(`${path} in ${lang}: ${wide}px wider than a phone`);
+      for (const width of [360, 1024, 1280]) {
+        await page.setViewportSize({ width, height: 780 });
+        await page.waitForTimeout(150);
+        const wide = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+        if (wide > 0) problems.push(`${path} in ${lang}: ${wide}px wider than ${width}px`);
+      }
       await page.setViewportSize({ width: 1000, height: 900 });
     }
   }])),

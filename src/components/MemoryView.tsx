@@ -29,7 +29,7 @@ export function MemoryView() {
         <header className="flex items-center gap-6">
           <div className="min-w-0 flex-1"><h1 className="title">What did they say?</h1>
           <p className="mt-3 text-soft">Ask in any language. We look through what was promised on this board, and nowhere else.</p></div>
-          <PuppetPakku word="yaad hai" className="w-36! max-sm:hidden" />
+          <PuppetPakku word="kab?" className="w-36! max-sm:hidden!" />
         </header>
         <form onSubmit={submit} className="flex gap-2.5 max-[26rem]:flex-col">
           <label className="sr-only" htmlFor="question">Your question</label>

@@ -8,7 +8,7 @@ const letters = (s: string) => s.replace(/\{\d\}|[^\p{L}]/gu, "").length;
 /** A pattern of only small words, such as "{0} and {1}", fits almost anything. It's used only inside another sentence. */
 const SMALL = /(?<!\{)\b(?!(?:a|an|the|and|or|of|in|on|at|to|by|for|with|is|are|was|after|before|from|as|it|not|s)\b)[A-Za-z]{2,}/i;
 const JOINED = /[.?!][”"’)]? \S/;
-const DATE = /^(?:([A-Z][a-z]+),? )?(\d{1,2}) ([A-Z][a-z]{2,8})(?:,? (\d{4}))?$/;
+const DATE = /^(?:([A-Z][a-z]+),? )?(\d{1,2}) ([A-Z][a-z]{2,8})(?:,? (\d{4}))?(?: (\d{2}:\d{2}))?$/;
 const isolate = (s: string) => `\u2068${s}\u2069`;
 
 /** Turns one language's list into a function. `rtl` keeps names and numbers from jumping around inside a line. */
@@ -30,7 +30,7 @@ export function speaker(words: Words, rtl = false): Say {
     const hit = word(text);
     if (hit) return hit;
     const date = text.match(DATE);
-    if (date && words[date[3]]) return [date[1] && (words[date[1]] ?? date[1]), date[2], words[date[3]], date[4]].filter(Boolean).join(" ");
+    if (date && words[date[3]]) return [date[1] && (words[date[1]] ?? date[1]), date[2], words[date[3]], date[4], date[5]].filter(Boolean).join(" ");
     const day = text.match(/^([A-Z][a-z]{2}),? (\d{1,2})$/);
     if (day && words[day[1]]) return `${words[day[1]]} ${day[2]}`;
     if (deep > 4) return null;
@@ -141,12 +141,12 @@ export function follow(root: Element, lang: string, dir: string, say: Say): () =
   }
   function all(el: Element) {
     if (el.closest(LEAVE)) return;
-    for (const e of [el, ...el.querySelectorAll("*")]) if (!e.closest(LEAVE)) { children(e); label(e); }
+    for (const e of [el, ...el.querySelectorAll("*")]) if (!e.closest(LEAVE)) { children(e); label(e); } else if (e.matches("textarea:not([translate=no] *)")) label(e); // its example, never what you typed
   }
   const watch = new MutationObserver((changes) => {
     const own = new Set<Element>(), whole = new Set<Element>();
     for (const c of changes) {
-      if (c.type === "attributes") { if (!(c.target as Element).closest(LEAVE)) label(c.target as Element); continue; }
+      if (c.type === "attributes") { const el = c.target as Element; if (!el.closest(LEAVE) || el.matches("textarea")) label(el); continue; }
       const el = c.type === "characterData" ? c.target.parentElement : c.target as Element;
       if (el?.isConnected) own.add(el);
       for (const n of c.addedNodes) if (n.nodeType === 1 && n.isConnected) whole.add(n as Element);

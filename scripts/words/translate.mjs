@@ -9,7 +9,7 @@ import { COPY } from "../../src/components/copy.ts";
 
 /** Short lines mean nothing without the screen around them, so the translator gets this instead. */
 const MEANS = {
-  "Aap": "You (polite)", "AAP": "You (polite)", "aap": "you (polite)", "ASLI KAL": "The real reason for the delay", "Asli kal": "The real reason for the delay", "Asli kal:": "The real reason:",
+  "Aap": "You (polite)", "AAP": "You (polite)", "aap": "you (polite)", "ASLI KAL": "The real reason", "Asli kal": "The real reason", "Asli kal:": "The real reason:",
   "Asli kal: aap": "The real reason for the delay: you", "Asli kal: aap.": "The real reason for the delay: you.", "kal": "tomorrow (the vague kind)", "kab?": "when?",
   "“Kal ho jayega” isn’t a date.": "“It’ll be done tomorrow” isn’t a date.", "Works": "Working (a status)", "Off": "Switched off (a status)", "Band": "Closed (stopped)",
   "Rings": "Rings at", "Strip": "Colour of the forehead strip", "Paper": "Colour of the paper", "Wears": "What the pet wears", "Talks like": "The pet’s way of talking", "Sounds": "Sound effects",

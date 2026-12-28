@@ -29,7 +29,7 @@ export function TopBar({ here }: { here?: Place }) {
             <Link key={name} href={href} aria-current={name === here ? "page" : undefined}
               className={`relative flex items-center justify-center text-center leading-tight -outline-offset-3 transition-colors max-lg:h-16 max-lg:min-w-0 max-lg:flex-1 max-lg:flex-col max-lg:gap-1 max-lg:px-px max-lg:text-xs max-sm:text-[0.6875rem] lg:px-2.5 lg:pt-1.5 xl:px-3 ${name === here ? "font-bold" : "text-soft hover:text-foreground"}`}>
               <Icon name={icon} className="lg:hidden" />
-              <span className="max-w-full max-lg:truncate max-lg:leading-[1.3]">{name === "pet" ? <T k="menuPet" /> : name === "game" ? <T k="menuGame" /> : words[name]}</span>
+              <span className="max-w-full lg:whitespace-nowrap max-lg:truncate max-lg:leading-[1.3]">{name === "pet" ? <T k="menuPet" /> : name === "game" ? <T k="menuGame" /> : words[name]}</span>
               {name === here && <span aria-hidden className="absolute inset-x-3 top-0 h-[5px] rounded-b bg-thread lg:top-auto lg:bottom-0 lg:rounded-t lg:rounded-b-none" />}
             </Link>
           ))}

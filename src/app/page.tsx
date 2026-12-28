@@ -2,6 +2,7 @@ import Link from "next/link";
 import { DangalPanel } from "@/components/DangalDoor";
 import { Icon } from "@/components/icons";
 import { LocaleFrame, T } from "@/components/Locale";
+import { MirrorPanel } from "@/components/MirrorDoor";
 import { Mug } from "@/components/Mug";
 import { Reach } from "@/components/Reach";
 import { Footer, TopBar } from "@/components/Shell";
@@ -26,6 +27,7 @@ export default function Home() {
         <div id="rest" className="panels">
           <DangalPanel />
           {ROOMS && <RoomPanel />}
+          <MirrorPanel />
           {LINKS && <Reach telegram={TELEGRAM} />}
           <Showcase />
 

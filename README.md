@@ -2,7 +2,7 @@
 
 ### Everyone says "kal ho jayega". Kal Pakka finds out who is *really* holding things up, and tells you when it's you.
 
-**[Try it now](https://kal-pakka.vercel.app)**, no account needed · **[Watch the 2-minute demo, with a real voice call](docs/screens/demo.mp4)** · Sarvam Year-End Hackathon, Stop Procrastinating track
+**[Try it now](https://kal-pakka.vercel.app)**, no account needed · **[Watch the 2-minute demo, with a real voice call and a call to yourself](docs/screens/demo.mp4)** · Sarvam Year-End Hackathon, Stop Procrastinating track
 
 [![The big reveal: the carpenter and the electrician are both waiting for you](docs/screens/demo.png)](docs/screens/demo.mp4)
 
@@ -99,6 +99,7 @@ Reminder apps assume that **you** are the one procrastinating. Kal Pakka starts 
 
 - **It follows the excuse.** "Wiring baaki hai" isn't a dead end. It's the next person to ask.
 - **It can point at you.** Most assistants tell you what others owe you. This one tells you what you owe them.
+- **Then you can call yourself.** Press **Khud ko call karo** on the red page, or [try it now](https://kal-pakka.vercel.app/mirror). You read one sentence aloud, Sarvam copies your voice, and "you" pick up and dodge. Ask what's really in the way to hear the truth, then get one small step with a time. We don't save your voice, and you can type instead.
 - **It knows a promise from a "ho jayega",** and it sees when two people are each waiting for the other.
 - **It's fun.** Dodge the agent in [Bahana Challenge](https://kal-pakka.vercel.app/game), or meet [Pakku](https://kal-pakka.vercel.app/pet), a calendar pet that gets nervous as a promise comes due. It also [lives on a Mac's desktop](mac/README.md).
 

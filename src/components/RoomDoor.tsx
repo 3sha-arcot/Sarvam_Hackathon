@@ -13,7 +13,7 @@ export const Gathering = ({ className = "" }: { className?: string }) => (
 );
 
 export const RoomPanel = () => (
-  <section aria-labelledby="panchayat" className="panel panel-cream">
+  <section aria-labelledby="panchayat" className="panel panel-mint">
     <div className="wide grid items-center gap-x-16 gap-y-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.35fr)]">
       <div>
         <h2 id="panchayat" className="title">Panchayat</h2>

@@ -6,6 +6,7 @@ import { progressOf } from "@/core/recovery";
 import { riskOf } from "@/core/risk";
 import { Icon } from "./icons";
 import { Leaf, TaskLeaf } from "./Leaf";
+import { MirrorButton } from "./MirrorDoor";
 import { SpeakAnswer } from "./SpeakAnswer";
 import { OneByOne } from "./OneByOne";
 import { Stuck } from "./Stuck";
@@ -228,6 +229,7 @@ function You({ state, task, onAct, busy, fresh, extras, tone }: RowProps) {
           <button className="button" disabled={busy || !text.trim()}>{words.send}</button>
         </form>
         {nextPerson && <p className="text-sm text-soft">We&rsquo;ll tell {who(nextPerson)} on the next call.</p>}
+        <MirrorButton />
         <Stuck task={task} waiting={next} full={!!extras} state={state} busy={busy} onPick={pick} onWrite={() => box.current?.focus()} />
         <More task={task} extras={extras} />
       </div>

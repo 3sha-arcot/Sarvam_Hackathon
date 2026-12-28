@@ -43,8 +43,8 @@ export function withoutOddReminder(reply: string, variables: Record<string, stri
   return `${rest.replace(/[\s,?]+$/, ".")} Dhanyavaad.`.replace(/^\.? /, "");
 }
 
-const WEEK_LIST = [/ravi?vaa?r|itvaa?r|sunday|रविवार|इतवार/, /somvaa?r|monday|सोमवार/, /mangalvaa?r|tuesday|मंगलवार/, /budh[vw]aa?r|wednesday|बुधवार/,
-  /guru?vaa?r|thursday|गुरुवार/, /shukra?vaa?r|friday|शुक्रवार/, /shanivaa?r|saturday|शनिवार/].map((r) => new RegExp(r.source, "iu"));
+const WEEK_LIST = [/ravi?[vw]aa?r|it[vw]aa?r|sunday|रविवार|इतवार/, /som[vw]aa?r|monday|सोमवार/, /mangal[vw]aa?r|tuesday|मंगलवार/, /budh[vw]aa?r|wednesday|बुधवार/,
+  /guru?[vw]aa?r|thursday|गुरुवार/, /shukra?[vw]aa?r|friday|शुक्रवार/, /shani[vw]aa?r|saturday|शनिवार/].map((r) => new RegExp(r.source, "iu"));
 const WEEK = WEEK_LIST.map((r) => r.source).join("|");
 const HINDI_WEEK = ["रविवार", "सोमवार", "मंगलवार", "बुधवार", "गुरुवार", "शुक्रवार", "शनिवार"];
 const NEAR = "aaj|kal|parso|आज|कल|परसों";

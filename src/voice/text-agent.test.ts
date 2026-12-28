@@ -120,6 +120,13 @@ test.each([
   expect(askWhichOne(reply, heard(said))).toBe(WHICH);
   expect(withoutMadeUpDay(reply, [...heard(said), ...heard(said, WHICH)], monday)).toBe(reply.includes("vaar") ? NO_DAY_YET : null);
 });
+test("nor is shayad somwar, however it's spelled", () => {
+  const shayad = talk("Toh agle hafte kaunsa din aapko theek rahega?", "Shayad somwar, ya budhwar, usse pehle bhi ho jayega.");
+  expect(askWhichOne("Somwar theek hai. Kya main ek din pehle aapko yaad dila doon?", shayad)).toBe(WHICH);
+  const again = [...shayad, ...talk("Somwar theek hai. Kya main ek din pehle aapko yaad dila doon?", "Shayad somwar, ya phir agle mahine, yaad dilane ki zaroorat nahi padegi.")];
+  expect(withoutMadeUpDay("Somwar ko kaam ho jayega, main Riya ji ko bata deti hoon. Dhanyavaad.", again, monday)).toBe(FIRM_DAY);
+  expect(withoutMadeUpDay("Theek hai, somwar tak. Dhanyavaad.", talk("Kab tak?", "Somwar tak pakka"), monday)).toBeNull();
+});
 test("a day that can come, or can be, is only a maybe", () => {
   const kal = "Theek hai, kal mangalvaar tak. Dhanyavaad.";
   for (const said of ["Kal tak mil sakta hai", "Kal bhi aa sakta hai ji", "कल तक मिल सकता है"]) expect(withoutMadeUpDay(kal, heard(said), monday)).toMatch(/kis din tak|किस दिन तक/);

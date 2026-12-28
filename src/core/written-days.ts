@@ -6,15 +6,15 @@ import { plainDigits } from "./languages.ts";
 type Word = NonNullable<DayMention["word"]>;
 /** "Day" in each script. "सोम" must be followed by it, or the name Somesh would be a Monday. */
 const DAY = "[\\p{L}\\p{M}]{0,5}(?:वार|ವಾರ|கிழமை|వార|ਵਾਰ|বার|વાર|ാഴ്ച|ବାର)";
-/** Beginnings of words, because Indian languages add endings: "బుధవారం", "బుధవారానికి". */
+/** Beginnings of words, because Indian languages add endings: "బుధవారం", "బుధవారానికి". In Roman letters, people type "somwar" as often as "somvaar". */
 const WEEK: Record<Word, string[]> = {
-  ravivaar: ["रवि", "इत", "ಭಾನು", "ಆದಿತ್ಯ", "ஞாயிறு", "ஞாயிற்று", "ఆది", "ਐਤ", "রবি", "રવિ", "ഞായ", "ରବି", "sunday", "ravivaar", "ravivar"],
-  somvaar: ["सोम", "ಸೋಮ", "திங்கள்", "திங்கட்", "సోమ", "ਸੋਮ", "সোম", "સોમ", "തിങ്ക", "ସୋମ", "monday", "somvaar", "somvar"],
-  mangalvaar: ["मंगल", "मंगळ", "ಮಂಗಳ", "செவ்வா", "మంగళ", "ਮੰਗਲ", "মঙ্গল", "મંગળ", "ചൊവ്വ", "ମଙ୍ଗଳ", "tuesday", "mangalvaar", "mangalvar"],
-  budhvaar: ["बुध", "ಬುಧ", "புதன்", "బుధ", "ਬੁੱਧ", "ਬੁਧ", "বুধ", "બુધ", "ബുധ", "ବୁଧ", "wednesday", "budhvaar", "budhvar", "budhwar"],
-  guruvaar: ["गुरु", "बृहस्पति", "ಗುರು", "வியாழ", "గురు", "ਵੀਰ", "বৃহস্পতি", "ગુરુ", "വ്യാഴ", "ଗୁରୁ", "thursday", "guruvaar", "guruvar"],
-  shukravaar: ["शुक्र", "ಶುಕ್ರ", "வெள்ளி", "శుక్ర", "ਸ਼ੁੱਕਰ", "ਸ਼ੁਕਰ", "শুক্র", "શુક્ર", "വെള്ളി", "ଶୁକ୍ର", "friday", "shukravaar", "shukravar"],
-  shanivaar: ["शनि", "ಶನಿ", "சனி", "శని", "ਸ਼ਨੀ", "ਸ਼ਨਿ", "শনি", "શનિ", "ശനി", "ଶନି", "saturday", "shanivaar", "shanivar"],
+  ravivaar: ["रवि", "इत", "ಭಾನು", "ಆದಿತ್ಯ", "ஞாயிறு", "ஞாயிற்று", "ఆది", "ਐਤ", "রবি", "રવિ", "ഞായ", "ରବି", "sunday", "ravi[vw]aa?r", "it[vw]aa?r"],
+  somvaar: ["सोम", "ಸೋಮ", "திங்கள்", "திங்கட்", "సోమ", "ਸੋਮ", "সোম", "સોમ", "തിങ്ക", "ସୋମ", "monday", "som[vw]aa?r"],
+  mangalvaar: ["मंगल", "मंगळ", "ಮಂಗಳ", "செவ்வா", "మంగళ", "ਮੰਗਲ", "মঙ্গল", "મંગળ", "ചൊവ്വ", "ମଙ୍ଗଳ", "tuesday", "mangal[vw]aa?r"],
+  budhvaar: ["बुध", "ಬುಧ", "புதன்", "బుధ", "ਬੁੱਧ", "ਬੁਧ", "বুধ", "બુધ", "ബുധ", "ବୁଧ", "wednesday", "budh[vw]aa?r"],
+  guruvaar: ["गुरु", "बृहस्पति", "ಗುರು", "வியாழ", "గురు", "ਵੀਰ", "বৃহস্পতি", "ગુરુ", "വ്യാഴ", "ଗୁରୁ", "thursday", "guru?[vw]aa?r"],
+  shukravaar: ["शुक्र", "ಶುಕ್ರ", "வெள்ளி", "శుక్ర", "ਸ਼ੁੱਕਰ", "ਸ਼ੁਕਰ", "শুক্র", "શુક્ર", "വെള്ളി", "ଶୁକ୍ର", "friday", "shukra?[vw]aa?r"],
+  shanivaar: ["शनि", "ಶನಿ", "சனி", "శని", "ਸ਼ਨੀ", "ਸ਼ਨਿ", "শনি", "શનિ", "ശനി", "ଶନି", "saturday", "shani[vw]aa?r"],
 };
 /** Words for one day only. Where a word can also mean yesterday, `tense` stays unclear and the app asks. */
 const NEAR: { word: Word; clear: string[]; unclear: string[] }[] = [

@@ -5,6 +5,7 @@ import type { AppState, CallResult, Role, Task } from "@/contracts/types";
 import { CallPanel } from "@/voice/CallPanel";
 import { api, problemIn } from "./api";
 import { CallOutcome } from "./CallOutcome";
+import { DangalCard } from "./DangalDoor";
 import { Icon } from "./icons";
 import { bahanaPayload, buildGameCard, ROLES, roleOption } from "./game";
 import { renderCardPng } from "./game-card";
@@ -118,10 +119,13 @@ export function GameView() {
     <main className={`mx-auto flex w-full flex-1 flex-col gap-8 ${stage === "pick" ? "max-w-6xl lg:pt-8" : "max-w-xl"}`}>
       {stage === "pick" ? (
         <>
-          <header className="max-w-2xl">
-            <h1 className="poster">Bahana Challenge</h1>
-            <p className="mt-5 text-xl leading-snug"><T k="gameRule" /></p>
-          </header>
+          <div className="grid items-center gap-x-10 gap-y-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,27rem)]">
+            <header className="max-w-2xl">
+              <h1 className="poster">Bahana Challenge</h1>
+              <p className="mt-5 text-xl leading-snug"><T k="gameRule" /></p>
+            </header>
+            <DangalCard />
+          </div>
           <div className="grid gap-5 pt-2 sm:grid-cols-3 lg:gap-8">
             {ROLES.map((item, i) => (
               <button key={item.role} disabled={busy} onClick={() => void startRole(item.role)}

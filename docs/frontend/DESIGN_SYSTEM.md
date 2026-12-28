@@ -14,7 +14,7 @@ The app is a small kathputli theatre. Someone is always pulling a string, and th
 
 - Nothing floats in the air. If something moves, a string, a hand or a scroll is moving it.
 - The stage is hidden from screen readers. The same story stands under it as ordinary text, and that text is all you get without scripts or with less motion.
-- Big titles are in **Yatra One** (Latin and Devanagari). Other scripts use Anek.
+- Big titles are in **Anek**, like everything else, but narrow (75 to 82% width) and extra bold.
 
 The rest of this page started as *Deewar*, "wall": a painted wall, a tear-off calendar on a nail, and a bit of thread.
 

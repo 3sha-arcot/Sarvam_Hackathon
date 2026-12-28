@@ -68,8 +68,6 @@
   --radius-page: 9px;
   --radius-sheet: 20px;
   --radius-control: 14px;
-  --font-show: var(--font-yatra), var(--font-anek), var(--font-devanagari), var(--font-bangla), var(--font-gujarati), var(--font-gurmukhi), var(--font-kannada),
-    var(--font-malayalam), var(--font-odia), var(--font-tamil), var(--font-telugu), var(--font-olchiki), var(--font-meetei), var(--font-arabic), system-ui, serif;
   --font-sans: var(--font-anek), var(--font-devanagari), var(--font-bangla), var(--font-gujarati), var(--font-gurmukhi), var(--font-kannada),
     var(--font-malayalam), var(--font-odia), var(--font-tamil), var(--font-telugu), var(--font-olchiki), var(--font-meetei),
     var(--font-arabic), system-ui, sans-serif;
@@ -134,10 +132,10 @@
   .label { @apply text-sm font-semibold; }
 
   .headline { font-stretch: 82%; @apply font-extrabold tracking-[-0.01em]; }
-  /* Big letters like a painted sign. Yatra has one weight; the scripts it lacks use Anek at its heaviest. */
-  .show, .poster, .title, h1.headline { font-family: var(--font-show); font-weight: 800; font-synthesis: none; font-stretch: normal; letter-spacing: 0; }
-  .poster { font-size: clamp(2.8rem, 6.6vw, 6rem); line-height: 1.02; }
-  .title { font-size: clamp(2.1rem, 4.4vw, 3.9rem); line-height: 1.08; }
+  /* Big letters are the same Anek as the rest, tall, narrow and heavy. */
+  .show { font-stretch: 82%; @apply font-extrabold tracking-[-0.01em]; }
+  .poster { font-stretch: 75%; font-size: clamp(3.4rem, 7.6vw, 7rem); line-height: 0.9; letter-spacing: -0.022em; @apply font-extrabold; }
+  .title { font-stretch: 78%; font-size: clamp(2.1rem, 4.4vw, 3.9rem); line-height: 0.98; letter-spacing: -0.015em; @apply font-extrabold; }
 
   /* A piece of thick paper. */
   .sheet { @apply rounded-sheet; background: var(--paper) var(--grain) 0 0 / 420px; background-blend-mode: multiply; box-shadow: var(--lift-2); }
@@ -251,13 +249,11 @@ button:nth-child(2) > .nook { background-position: 62% 74%; } button:nth-child(3
 :lang(mni) { font-family: "Anek Latin", var(--font-meetei), system-ui, sans-serif; }
 :lang(sat) { font-family: "Anek Latin", var(--font-olchiki), system-ui, sans-serif; }
 :lang(en) { font-family: var(--font-sans); }
-/* Headings keep their painted letters, and so does anything inside one. */
-:lang(en):is(.show, .poster, .title, h1.headline), :is(.show, .poster, .title, h1.headline, .theatre .y) :lang(en) { font-family: var(--font-show); }
 /* A menu in longer words needs the room of the search label. The search itself stays. */
 @media (max-width: 1439px) { html:not([lang^="en"]) .jump :is(span, kbd) { display: none; } }
 @media (min-width: 1024px) and (max-width: 1279px) { html:not([lang^="en"]) .tabs a { padding-inline: 0.45rem; font-size: 0.9rem; } }
 html:not([lang^="en"]) .title { font-size: clamp(1.65rem, 3.6vw, 3rem); }
-html:not([lang^="en"]) .poster { font-size: clamp(2.1rem, 5vw, 4.4rem); } /* long words, in letters that are wider */
+html:not([lang^="en"]) .poster { font-size: clamp(2.3rem, 5.6vw, 5.2rem); } /* long words */
 html:not([lang^="en"]) :is(.headline, .poster, .title, .show, .button, .button-line, .button-quiet, .tag):not(:lang(en)) { line-height: 1.35; letter-spacing: normal; }
 body { overflow-wrap: anywhere; }
 input[type="date"], input[type="url"], input[type="email"] { direction: ltr; }

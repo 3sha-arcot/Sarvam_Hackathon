@@ -1,6 +1,6 @@
 import {
   Anek_Bangla, Anek_Devanagari, Anek_Gujarati, Anek_Gurmukhi, Anek_Kannada, Anek_Latin, Anek_Malayalam, Anek_Odia, Anek_Tamil, Anek_Telugu,
-  Noto_Naskh_Arabic, Noto_Sans_Meetei_Mayek, Noto_Sans_Ol_Chiki, Yatra_One,
+  Noto_Naskh_Arabic, Noto_Sans_Meetei_Mayek, Noto_Sans_Ol_Chiki,
 } from "next/font/google";
 
 // Every font is built into the app, so visitors never contact Google.
@@ -20,8 +20,5 @@ const arabic = Noto_Naskh_Arabic({ subsets: ["arabic"], variable: "--font-arabic
 const meetei = Noto_Sans_Meetei_Mayek({ subsets: ["meetei-mayek"], variable: "--font-meetei", preload: false, adjustFontFallback: false });
 const olchiki = Noto_Sans_Ol_Chiki({ subsets: ["ol-chiki"], variable: "--font-olchiki", preload: false, adjustFontFallback: false });
 
-// The big letters, like a painted shop sign. It has Roman and Devanagari; the other scripts use a heavy Anek instead.
-const yatra = Yatra_One({ subsets: ["latin", "devanagari"], weight: "400", variable: "--font-yatra", adjustFontFallback: false });
-
-export const fonts = [yatra, anek, devanagari, bangla, gujarati, gurmukhi, kannada, malayalam, odia, tamil, telugu, arabic, meetei, olchiki]
+export const fonts = [anek, devanagari, bangla, gujarati, gurmukhi, kannada, malayalam, odia, tamil, telugu, arabic, meetei, olchiki]
   .map((f) => f.variable).join(" ");

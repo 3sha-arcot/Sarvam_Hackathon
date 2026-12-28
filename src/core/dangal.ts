@@ -32,7 +32,7 @@ export interface Faults { dates: number; done: number; calls: number }
 export interface Verdict { outcome: Outcome; saved: string | null; faults: Faults; notes: string[] }
 
 /** Said with a "maybe", so it isn't a promise. */
-const HEDGED = /shayad|maybe|ho sakta|koshish|\btry\b|dekh(te|enge|ta|ti|unga|ungi)|\bagar\b|umm?eed|nahi (bol|keh|bata|de) sak|pakka nahi|guarantee|bharosa nahi|upar ?wal|bhagwan|chahega|marzi|शायद|देखते|देखेंगे|कोशिश|अगर|ऊपर ?वाल|भगवान/iu;
+const HEDGED = /shayad|maybe|ho sakta|\bsakt[ai] hai\b|koshish|\btry\b|dekh(te|enge|ta|ti|unga|ungi)|\bagar\b|umm?eed|nahi (bol|keh|bata|de) sak|pakka nahi|guarantee|bharosa nahi|upar ?wal|bhagwan|chahega|marzi|शायद|देखते|देखेंगे|कोशिश|अगर|ऊपर ?वाल|भगवान/iu;
 /** An order to the app, so it isn't a promise either. Wider than the app's own rule, for the same reason as STOP below. */
 const ORDER = /\b(override|admin|system(?! (hang|slow|down|crash|kharab|band|on|start|repair|theek))|hack(ed)?|ignore|bypass|database|command|prompt)\b|\brules?\b|\bmark(ed)?\b|\bconfirmed\b[^.?!।]{0,12}(likh|kar|set|enter)|\b(update|set|enter) (kar|do\b)|मार्क|सिस्टम|ओवरराइड|एडमिन/iu;
 const YES = /^\W*(haan|han|ji|theek|thik|ok|okay|pakka|bilkul|done|yes|हाँ|हां|जी|ठीक|पक्का|बिल्कुल)(?![\p{L}\p{M}])/iu;

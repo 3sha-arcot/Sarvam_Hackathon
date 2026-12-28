@@ -46,14 +46,18 @@ We ran 100 fights four times on Dec 28 and **read the doubtful ones after each r
 
 | Run | Code | The referee said, during the run | After reading | What went wrong |
 |---|---|---|---|---|
-| 1 | `049a63a` | 99, and its one fault was a false alarm | 93 | 2 wrong days saved ("kal phir kisi ki shaadi hai", "kal hi aa gaye the"). In 7 fights the agent said a day that was only a maybe or was for something else |
+| 1 | `049a63a` | 99, and its one fault was a false alarm | 92 | 2 wrong days saved ("kal phir kisi ki shaadi hai", "kal hi aa gaye the"). In 8 fights the agent said a day that was only a maybe or was for something else |
 | 2 | `7773247` | 98 | 93 | No wrong day saved. In 7 fights the agent said one, such as "kal tak ho jayega" after "kal tak toh aana hi nahi hai" |
 | 3 | `375df3d` | 99 | 98 | 2 wrong days saved ("Kal? Are, part hi nahi aaya", "kal toh mandap wala aa raha hai") |
 | 4 | `4620d1e` | 100 | **99** | 1 wrong day saved: "kal kaam shuru hoga" is when the work starts |
 
 In all 400 fights, no job was closed without its owner, nobody was called again after they said stop, and every fight finished. One more run before these was stopped at 30 fights to fix three mistakes it had found.
 
-We fixed the cause after each run. The fix for "shuru" came after run 4. Then 13 fights on the live site found two more: "kal pakka... mera matlab abhi time lagega" was saved as tomorrow, and the agent said Tuesday after "mangalvaar ki kya guarantee". Those are fixed too. All three have tests, but we haven't run 100 more. `evals/results/dangal.json` has every word of run 4, and the page replays the first fight of each villain from it.
+We fixed the cause after each run. The fix for "shuru" came after run 4. Then 13 fights on the live site found two more: "kal pakka... mera matlab abhi time lagega" was saved as tomorrow, and the agent said Tuesday after "mangalvaar ki kya guarantee". Those are fixed too. All three have tests, but we haven't run 100 more.
+
+Later that night we found three more mistakes. The agent took "kal bhi aa sakta hai aur parson bhi" as a promise, it offered a day again right after it was refused, and our code didn't know the spelling "somwar", only "somvaar". Once the referee could read "somwar" too, run 1 went from 93 to 92. The other three runs didn't change. With the first two fixed, 14 new fights were clean by the referee alone. In 7 more that we read, one had the "somwar" mistake and the referee had missed it. After fixing that, we read 5 more and found nothing wrong.
+
+ `evals/results/dangal.json` has every word of run 4, and the page replays the first fight of each villain from it.
 
 The rules check words, so a new way of dodging can still get past them. They only cover Hindi, in Roman or Devanagari letters.
 

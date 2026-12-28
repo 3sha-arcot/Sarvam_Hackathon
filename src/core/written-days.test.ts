@@ -13,6 +13,15 @@ test.each([
   ["ഞായറാഴ്ച", "ravivaar"], ["इतवार को", "ravivaar"], ["ਵੀਰਵਾਰ", "guruvaar"], ["বৃহস্পতিবার", "guruvaar"], ["By Wednesday", "budhvaar"], ["Budhvaar tak", "budhvaar"],
 ])("finds the weekday in %s", (text, word) => expect(dayWords(text)).toEqual([{ word, tense: "future" }]));
 
+test.each([
+  ["ravivaar", "raviwar", "ravivar", "itwar", "itvaar"], ["somvaar", "somwar", "somwaar", "somvar"], ["mangalvaar", "mangalwar", "mangalwaar"], ["budhvaar", "budhwar", "budhwaar"],
+  ["guruvaar", "guruwar", "guruwaar"], ["shukravaar", "shukrawar", "shukrwar"], ["shanivaar", "shaniwar", "Shaniwaar"],
+])("%s is the same day in every spelling", (word, ...typed) => {
+  for (const day of typed) expect(dayWords(`${day} tak pakka`), day).toEqual([{ word, tense: "future" }]);
+});
+test("two days are two days, however they are spelled", () =>
+  expect(agreedDay({ ...NO, word: "somvaar", tense: "future" }, "Somwar ya shaniwar tak")).toEqual(NO));
+
 test.each(["ನಾಳೆ", "நாளை", "రేపు", "उद्या", "നാളെ", "আগামীকাল", "tomorrow"])("%s can only mean tomorrow", (text) =>
   expect(dayWords(text)).toEqual([{ word: "kal", tense: "future" }]));
 test.each(["कल", "কাল", "ਕੱਲ੍ਹ", "kal"])("%s could also mean yesterday, so it isn't clear", (text) =>

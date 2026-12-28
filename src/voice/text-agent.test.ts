@@ -1,5 +1,5 @@
 import { expect, test, vi } from "vitest";
-import { askWhichOne, fakeReply, nextReply, rightWeekday, withoutMadeUpDay, withoutOddReminder } from "./text-agent";
+import { askWhichOne, fakeReply, nextReply, rightWeekday, withoutAskingAgain, withoutMadeUpDay, withoutOddReminder } from "./text-agent";
 
 const OFFER = "Kya main ek din pehle aapko yaad dila doon?";
 const wednesday = { task: "Curtains", today: "2026-12-30", call_type: "first" };
@@ -112,6 +112,56 @@ test.each([
   ["Theek hai, parts kal aa jayenge.", "Parts kal aayenge"], ["Theek hai, parso tak.", "Kal nahi hua toh parso pakka"],
 ])("a real promise next to a nahi stays: %s", (reply, said) => expect(withoutMadeUpDay(reply, talk("Kab tak ho jayega?", said), monday)).toBeNull());
 
+// The first is what our agent really said on the live site.
+test.each([
+  ["Theek hai, mangalvaar ya budhvaar tak ho jayega. Dhanyavaad.", "Din toh kal bhi aa sakta hai aur parson bhi."],
+  ["Theek hai. Dhanyavaad.", "Kal bhi ho sakta hai, parso bhi."],
+])("kal bhi, parso bhi is no day yet: %s", (reply, said) => {
+  expect(askWhichOne(reply, heard(said))).toBe(WHICH);
+  expect(withoutMadeUpDay(reply, [...heard(said), ...heard(said, WHICH)], monday)).toBe(reply.includes("vaar") ? NO_DAY_YET : null);
+});
+test("nor is shayad somwar, however it's spelled", () => {
+  const shayad = talk("Toh agle hafte kaunsa din aapko theek rahega?", "Shayad somwar, ya budhwar, usse pehle bhi ho jayega.");
+  expect(askWhichOne("Somwar theek hai. Kya main ek din pehle aapko yaad dila doon?", shayad)).toBe(WHICH);
+  const again = [...shayad, ...talk("Somwar theek hai. Kya main ek din pehle aapko yaad dila doon?", "Shayad somwar, ya phir agle mahine, yaad dilane ki zaroorat nahi padegi.")];
+  expect(withoutMadeUpDay("Somwar ko kaam ho jayega, main Riya ji ko bata deti hoon. Dhanyavaad.", again, monday)).toBe(FIRM_DAY);
+  expect(withoutMadeUpDay("Theek hai, somwar tak. Dhanyavaad.", talk("Kab tak?", "Somwar tak pakka"), monday)).toBeNull();
+});
+test("a day that can come, or can be, is only a maybe", () => {
+  const kal = "Theek hai, kal mangalvaar tak. Dhanyavaad.";
+  for (const said of ["Kal tak mil sakta hai", "Kal bhi aa sakta hai ji", "कल तक मिल सकता है"]) expect(withoutMadeUpDay(kal, heard(said), monday)).toMatch(/kis din tak|किस दिन तक/);
+  for (const said of ["Kal kar sakta hoon", "Kal kar sakte hain, pakka", "Kal bhi kaam karunga aur kal bhi aap aa jaiye, kal pakka"]) expect(withoutMadeUpDay(kal, heard(said), monday)).toBeNull();
+  expect(askWhichOne("Samajh gayi. Dhanyavaad.", heard("Kal bhi nahi, parso bhi nahi"))).toBeNull(); // neither of them, so there is nothing to choose
+});
+
+// A real call to "my uncle who says yes to everything", on the live site.
+const uncle = talk("Kab tak ho jayega?", "Bhai, main abhi site pe hoon aur ek pipe fat gaya hai, toh kal tak toh bilkul nahi ho payega.", "Toh mangalvaar tak ho jayega?",
+  "Mangalvaar ka koi chance nahi hai bhai, abhi mistri naya shutter fit kar raha hai.", "Toh parso budhvaar ko ho payega?",
+  "Budhvaar toh door ki baat hai bhai, kal carpenter aane wala hai toh parso toh aur late ho jayega.");
+test("a day they turned down isn't offered to them again", () => {
+  expect(withoutAskingAgain("Toh mangalvaar tak ho jayega?", uncle.slice(0, 2), monday)).toBe(FIRM_DAY); // kal is Tuesday
+  expect(withoutAskingAgain("Toh parso budhvaar ko ho payega?", uncle.slice(0, 4), monday)).toBeNull(); // nobody has said anything about Wednesday yet
+  expect(withoutAskingAgain("Toh kal mangalvaar ko ho jayega?", uncle, monday)).toBe(FIRM_DAY);
+  expect(withoutAskingAgain("Toh kal mangalvaar ko ho jayega?", [...uncle, ...talk(FIRM_DAY, "Pata nahi bhai")], monday)).toBe(NO_DAY_YET);
+  expect(withoutAskingAgain("Toh phir parso budhvaar hi theek rahega?", uncle, monday)).toBe(FIRM_DAY); // it said this 4 times out of 4
+  expect(withoutAskingAgain("Toh kal tak ho jayega?", talk("Kab tak?", "Kal toh mushkil hai bhai"), monday)).toBe(FIRM_DAY);
+  expect(withoutAskingAgain("तो मंगलवार तक हो जाएगा?", talk("कब तक?", "मंगलवार तक नहीं होगा।"), monday)).toMatch(/किस दिन तक/);
+});
+test("nor one they were asked about and never answered", () =>
+  expect(withoutAskingAgain("Toh kal mangalvaar tak kaam taiyaar ho jayega?", talk("Kab tak?", "Seedhi par chadha hu", "Toh kal mangalvaar tak ho jayega?",
+    "Kal? Maine toh kaha tha aaj hi chal raha hai, abhi kya badal diya?"), monday)).toBe(FIRM_DAY));
+test.each([
+  ["Toh mangalvaar pakka?", talk("Kab tak?", "Kal nahi hoga", "Toh kis din?", "Achha chalo mangalvaar tak kar dunga")], // they brought it up themselves
+  ["Toh mangalvaar tak pakka, theek hai?", talk("Kab tak?", "Ho jayega", "Mangalvaar tak ho jayega?", "Haan ji, ho jayega")],
+  ["Mangalvaar tak, theek hai. Kya main ek din pehle aapko yaad dila doon?", talk("Kab tak?", "Ho jayega", "Mangalvaar tak ho jayega?", "Dekhte hain")], // not a question about the day
+  ["Toh mangalvaar tak ho jayega?", talk("Kab tak?", "Mangalvaar se pehle nahi hoga")],
+  ["Mangalvaar nahi, toh kaun sa din theek rahega?", talk("Kab tak?", "Mangalvaar ko nahi hoga")],
+  ["Toh kal tak pakka?", talk("Kab tak?", "Kal late shaam tak ho jayega")],
+  ["Toh mangalvaar ke baad ho jayega?", talk("Kab tak?", "Mangalvaar ko nahi hoga")],
+  ["Toh kal nahi, parso tak ho jayega?", talk("Kab tak?", "Kal nahi hoga")],
+  ["Yeh kiske paas ruka hai?", uncle],
+])("a fair question stays: %s", (reply, turns) => expect(withoutAskingAgain(reply, turns, monday)).toBeNull());
+
 test("taking the reminder out can't turn a question into a day nobody gave", async () => {
   vi.stubEnv("SARVAM_API_KEY", "test-key");
   const says = (content: string) => vi.stubGlobal("fetch", vi.fn(async () => Response.json({ choices: [{ message: { content } }] })));
@@ -119,5 +169,7 @@ test("taking the reminder out can't turn a question into a day nobody gave", asy
   says("Kal mangalvaar ko ho jayega, theek hai? Kya main ek din pehle aapko yaad dila doon? [end]");
   expect(await nextReply(variables, talk("Kab tak?", "Kal wahan phir se ek rishtedaar ki shaadi hai, uske baad hi time nikal paunga."))).toEqual({ reply: FIRM_DAY, ended: false });
   expect(await nextReply(variables, talk("Kab tak?", "Kal pakka"))).toEqual({ reply: "Kal mangalvaar ko ho jayega, theek hai. Dhanyavaad.", ended: true });
+  says("Toh kal mangalvaar ko ho jayega?");
+  expect(await nextReply(variables, uncle)).toEqual({ reply: FIRM_DAY, ended: false });
   vi.unstubAllGlobals(); vi.unstubAllEnvs();
 });

@@ -2,7 +2,7 @@ import "server-only";
 import { z } from "zod";
 import type { Lang } from "../contracts/extras.ts";
 import type { Turn } from "../contracts/types.ts";
-import { aboutTheWork, callLine } from "../core/call-words.ts";
+import { aboutTheWork, callLine, ruledOut } from "../core/call-words.ts";
 import { LANGUAGES } from "../core/languages.ts";
 import { addDays, resolveDate } from "../core/dates.ts";
 import { dayWords } from "../core/written-days.ts";
@@ -43,8 +43,8 @@ export function withoutOddReminder(reply: string, variables: Record<string, stri
   return `${rest.replace(/[\s,?]+$/, ".")} Dhanyavaad.`.replace(/^\.? /, "");
 }
 
-const WEEK_LIST = [/ravi?vaa?r|itvaa?r|sunday|रविवार|इतवार/, /somvaa?r|monday|सोमवार/, /mangalvaa?r|tuesday|मंगलवार/, /budh[vw]aa?r|wednesday|बुधवार/,
-  /guru?vaa?r|thursday|गुरुवार/, /shukra?vaa?r|friday|शुक्रवार/, /shanivaa?r|saturday|शनिवार/].map((r) => new RegExp(r.source, "iu"));
+const WEEK_LIST = [/ravi?[vw]aa?r|it[vw]aa?r|sunday|रविवार|इतवार/, /som[vw]aa?r|monday|सोमवार/, /mangal[vw]aa?r|tuesday|मंगलवार/, /budh[vw]aa?r|wednesday|बुधवार/,
+  /guru?[vw]aa?r|thursday|गुरुवार/, /shukra?[vw]aa?r|friday|शुक्रवार/, /shani[vw]aa?r|saturday|शनिवार/].map((r) => new RegExp(r.source, "iu"));
 const WEEK = WEEK_LIST.map((r) => r.source).join("|");
 const HINDI_WEEK = ["रविवार", "सोमवार", "मंगलवार", "बुधवार", "गुरुवार", "शुक्रवार", "शनिवार"];
 const NEAR = "aaj|kal|parso|आज|कल|परसों";
@@ -68,12 +68,16 @@ const weekdayIndex = (word: string) => WEEK_LIST.findIndex((r) => r.test(word));
 
 const WHICH_ONE = /\b(dono|in|inme|inmein|parso|kal|vaar) ?(mein|me)? se\b|kaun ?s[ae] ek|में से|कौन सा एक/i;
 
+const OR = /(?<![\p{L}\p{M}])(ya|or|या)(?![\p{L}\p{M}])/iu;
+const BOTH = /(?<![\p{L}\p{M}])(bhi|भी)(?![\p{L}\p{M}])[^]*(?<![\p{L}\p{M}])(bhi|भी)(?![\p{L}\p{M}])/iu;
+/** "Kal ya parso", or "kal bhi aa sakta hai aur parson bhi". "Kal bhi nahi, parso bhi nahi" is neither of them. */
+const eitherDay = (text: string) => (OR.test(text) && dayWords(text).length > 1) || (BOTH.test(text) && dayWords(aboutTheWork(text)).length > 1);
+
 /** "Kal ya parso" isn't a day yet. It said "dono theek hain" and hung up, so code asks once which of the two it is. */
 export function askWhichOne(reply: string, turns: Turn[]): string | null {
   const said = turns.findLast((t) => t.who === "contact")?.text ?? "";
-  const two = dayWords(said).length > 1 && OR.test(said);
   const asks = reply.includes("?") && !OFFER.test(reply);
-  if (!two || asks) return null;
+  if (!eitherDay(said) || asks) return null;
   if (turns.some((t) => t.who === "agent" && WHICH_ONE.test(t.text))) return null;
   return /[ऀ-ॿ]/.test(said) ? "दोनों में से कौन सा एक दिन पक्का मानूँ?" : "Dono mein se kaunsa ek din pakka maanun?";
 }
@@ -88,10 +92,19 @@ const OTHER_DAY = /\p{N}|\b(ek|do|teen|ch?aar|paanch|panch|chhe|saat|aath|nau|da
 const MADE = /\b(laga|bana|fit|poora|pura|khatam|theek kar|ready|tai?yaa?r|ho ja)\w*/iu;
 const AGREED = /(?<![\p{L}\p{M}])(haan|han|ji|theek|thik|ok|okay|pakka|bilkul|done|yes|us din|tab tak|ho ja(ye|e|y)ga|(kar|de|bana|laga) (du|doo|de)n?g[aei]|हाँ|हां|जी|ठीक|पक्का|बिल्कुल|हो जाएगा|उस दिन)(?![\p{L}\p{M}])/iu;
 const NOT_AGREED = /(?<![\p{L}\p{M}])(nahi|nahin|na|shayad|dekh\w*|batau\w*|bata d\w*|koshish|नहीं|शायद|देख\S*)(?![\p{L}\p{M}])/iu;
-const MAYBE = /(?<![\p{L}\p{M}])(shayad|maybe|ho sakt[aei]|koshish|agar|शायद|हो सकत[ाेी]|कोशिश|अगर)(?![\p{L}\p{M}])/iu;
+/** "Kal aa sakta hai" is a maybe. "Kal kar sakta hoon" is somebody saying they can. */
+const MAYBE = /(?<![\p{L}\p{M}])(shayad|maybe|ho sakt[aei]|sakt[ai] hai|koshish|agar|शायद|हो सकत[ाेी]|सकत[ाी] है|कोशिश|अगर)(?![\p{L}\p{M}])/iu;
 /** "Parts kal aayenge" says when the parts come, not when the work is done. */
 const ARRIVES = /(?<![\p{L}\p{M}])(parts?|maal|material|saama?an|pur[jz]a|kapda|delivery|supplier|dukan)(?![\p{L}\p{M}])[^,.!?।]*?(?<![\p{L}\p{M}])(aa|aay\w*|mil\w*|pahun\w*)(?![\p{L}\p{M}])/iu;
-const OR = /(?<![\p{L}\p{M}])(ya|or|या)(?![\p{L}\p{M}])/iu;
+
+const sentences = (text: string) => text.match(/[^.?!।]+[.?!।]*/gu) ?? [];
+/** One open question for a firm day. If that was asked already, it lets them go. */
+function firmDay(turns: Turn[], mayAsk = true): string {
+  const hindi = /[ऀ-ॿ]/.test(turns.findLast((t) => t.who === "contact")?.text ?? "");
+  const ask = hindi ? "तो काम पक्का किस दिन तक हो जाएगा?" : "Toh kaam pakka kis din tak ho jayega?";
+  if (mayAsk && !turns.some((t) => t.who === "agent" && (t.text === ask || WHICH_ONE.test(t.text)))) return ask;
+  return hindi ? "ठीक है, तो अभी कोई दिन पक्का नहीं। धन्यवाद।" : "Theek hai, toh abhi koi din pakka nahi. Dhanyavaad.";
+}
 
 /**
  * It asked "Toh mangalvaar tak ho jayega?", heard "main busy hoon", and hung up with "Theek hai, mangalvaar tak ho jayega".
@@ -100,7 +113,7 @@ const OR = /(?<![\p{L}\p{M}])(ya|or|या)(?![\p{L}\p{M}])/iu;
  */
 export function withoutMadeUpDay(reply: string, turns: Turn[], variables: Record<string, string>): string | null {
   const { today } = variables;
-  const stated = (reply.match(/[^.?!।]+[.?!।]*/gu) ?? []).filter((s) => !s.includes("?")).join(" ");
+  const stated = sentences(reply).filter((s) => !s.includes("?")).join(" ");
   const claims = datesIn(stated, today);
   if (claims.size === 0) return null;
   const theirs = datesIn(variables.promise_history ?? "", today); // what they said on an earlier call
@@ -109,17 +122,35 @@ export function withoutMadeUpDay(reply: string, turns: Turn[], variables: Record
     if (who !== "contact") continue;
     const all = datesIn(text, today);
     named ||= all.size > 0 || OTHER_DAY.test(text);
-    const open = MAYBE.test(text) || (all.size > 1 && OR.test(text));
+    const open = MAYBE.test(text) || eitherDay(text);
     if (OTHER_DAY.test(text) && !open) return null;
     const onlyArrives = ARRIVES.test(text) && !ARRIVES.test(stated) && !MADE.test(text);
     if (!open && !onlyArrives) for (const d of datesIn(aboutTheWork(text), today)) theirs.add(d);
     if (AGREED.test(text) && !NOT_AGREED.test(text)) for (const d of datesIn(turns[i - 1]?.text ?? "", today)) theirs.add(d);
   }
   if ([...claims].every((d) => theirs.has(d))) return null;
-  const hindi = /[ऀ-ॿ]/.test(turns.findLast((t) => t.who === "contact")?.text ?? "");
-  const ask = hindi ? "तो काम पक्का किस दिन तक हो जाएगा?" : "Toh kaam pakka kis din tak ho jayega?";
-  if (named && !turns.some((t) => t.who === "agent" && (t.text === ask || WHICH_ONE.test(t.text)))) return ask;
-  return hindi ? "ठीक है, तो अभी कोई दिन पक्का नहीं। धन्यवाद।" : "Theek hai, toh abhi koi din pakka nahi. Dhanyavaad.";
+  return firmDay(turns, named);
+}
+
+/** "Toh kaun sa din?" is open, and "mangalvaar ke baad?" is about a later day, so neither offers the day it names. */
+const OPEN = /(?<![\p{L}\p{M}])(kis\w*|kaun\w*|kab|kyu\w*|kaise|ke baad|किस\S*|कौन\S*|कब|क्यों|कैसे|के बाद)(?![\p{L}\p{M}])/iu;
+const offered = (text: string, today: string) => datesIn(sentences(text).filter((s) => s.includes("?") && !OPEN.test(s) && !OFFER.test(s)).join(" "), today);
+
+/**
+ * "Mangalvaar ka koi chance nahi", they said, and two questions later it asked about Tuesday again.
+ * A day they turned down, or were already asked about, comes up again only if they bring it up.
+ */
+export function withoutAskingAgain(reply: string, turns: Turn[], { today }: Record<string, string>): string | null {
+  const asks = offered(reply, today);
+  if (asks.size === 0) return null;
+  const closed = new Set<string>();
+  for (const [i, { who, text }] of turns.entries()) {
+    if (who === "agent") { for (const d of offered(text, today)) closed.add(d); continue; }
+    for (const d of datesIn(aboutTheWork(text), today)) closed.delete(d);
+    if (AGREED.test(text) && !NOT_AGREED.test(text)) for (const d of datesIn(turns[i - 1]?.text ?? "", today)) closed.delete(d);
+    for (const d of datesIn(ruledOut(text), today)) closed.add(d);
+  }
+  return [...asks].every((d) => closed.has(d)) ? firmDay(turns) : null;
 }
 
 /** Anything but Hindi is in `variables.language`, because Hindi is what the script was written and tested in. */
@@ -167,7 +198,7 @@ export async function nextReply(variables: Record<string, string>, turns: Turn[]
   const reply = lang ? said : rightWeekday(said, variables.today);
   const kept = withoutOddReminder(reply, variables);
   // This comes last: taking the reminder out turned "Kal ho jayega, theek hai?" into a statement that nobody had checked.
-  const honest = lang ? null : withoutMadeUpDay(kept ?? reply, turns, variables);
+  const honest = lang ? null : withoutMadeUpDay(kept ?? reply, turns, variables) ?? withoutAskingAgain(kept ?? reply, turns, variables);
   if (honest) return { reply: honest, ended: !honest.endsWith("?") };
   if (kept) return { reply: kept, ended: true };
   // A question needs an answer, so it can't be the last message.

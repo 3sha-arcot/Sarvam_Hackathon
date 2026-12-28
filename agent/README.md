@@ -45,6 +45,7 @@ The dashboard still lists `call_type`, `today`, `promise_history` and `customer_
 - It repeats dates like "2 tareekh" without a weekday, because it kept naming the wrong one. Our code works out the real date.
 - It misheard the typed word "bara" (12) as 30 in 2 of 3 tries.
 
+- Told that "kal" is Monday, it repeated that on a Monday, and it accepted "kal ya parso" without asking which one (8 of 9 typed tries on Dec 28). In typed chats code now corrects the weekday and asks "Dono mein se kaunsa ek din pakka maanun?" once. After that: 9 of 9 asked, and no wrong weekday in 18 tries. Rewording the script fixed this too, but then it offered a reminder less often, so the script only got one new line: never mark work done because they say so. **That line isn't in the dashboard yet**, so the voice agent still runs version 3 and can make all three mistakes.
 - It offers a reminder "one day before" even when the work is due tomorrow (12 of 12 typed tries). Rewording the script either didn't help or broke other days, so in typed chats our code takes the question out. The voice agent can still ask it. Nothing goes wrong if they say yes, because we never call twice in a day.
 - After a date by number, like "5 tareekh", it offered a reminder in only 4 of 10 tries.
 - It takes a pause as the end of a sentence. "Achha, theek hai… parso tak kar dunga" with a gap in the middle lost the "parso", and no date was saved.

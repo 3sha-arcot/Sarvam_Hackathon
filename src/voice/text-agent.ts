@@ -1,9 +1,10 @@
 import "server-only";
 import { z } from "zod";
-import type { Lang } from "@/contracts/extras";
-import type { Turn } from "@/contracts/types";
-import { callLine } from "@/core/call-words";
-import { LANGUAGES } from "@/core/languages";
+import type { Lang } from "../contracts/extras.ts";
+import type { Turn } from "../contracts/types.ts";
+import { callLine } from "../core/call-words.ts";
+import { LANGUAGES } from "../core/languages.ts";
+import { dayWords } from "../core/written-days.ts";
 import { fill, GREETING, INSTRUCTIONS } from "../../agent/prompt.ts";
 import { forAgent, weekday } from "./script.ts";
 
@@ -39,6 +40,41 @@ export function withoutOddReminder(reply: string, variables: Record<string, stri
   const dueSoon = new RegExp(`\\b(aaj|kal|${weekday(variables.today, 1)})\\b|आज|कल`, "i").test(rest);
   if (!dueSoon && forAgent(variables).offer_reminder === "yes") return null;
   return `${rest.replace(/[\s,?]+$/, ".")} Dhanyavaad.`.replace(/^\.? /, "");
+}
+
+const WEEK_LIST = [/ravi?vaa?r|itvaa?r|sunday|रविवार|इतवार/, /somvaa?r|monday|सोमवार/, /mangalvaa?r|tuesday|मंगलवार/, /budh[vw]aa?r|wednesday|बुधवार/,
+  /guru?vaa?r|thursday|गुरुवार/, /shukra?vaa?r|friday|शुक्रवार/, /shanivaa?r|saturday|शनिवार/].map((r) => new RegExp(r.source, "iu"));
+const WEEK = WEEK_LIST.map((r) => r.source).join("|");
+const HINDI_WEEK = ["रविवार", "सोमवार", "मंगलवार", "बुधवार", "गुरुवार", "शुक्रवार", "शनिवार"];
+const NEAR = "aaj|kal|parso|आज|कल|परसों";
+const AFTER: Record<string, number> = { aaj: 0, kal: 1, parso: 2, आज: 0, कल: 1, परसों: 2 };
+const JOIN = "[\\s,(]+(?:(?:yaani|matlab|ko|hai|यानी|मतलब|को)[\\s,]+){0,2}";
+// "Kal ya parso, matlab mangalvaar ya budhvaar" names each day in turn, so "parso, mangalvaar" there is no mistake.
+const KAL_MONDAY = new RegExp(`(?<!(?:${NEAR}) (?:ya|या) )(?<![\\p{L}\\p{M}])(${NEAR})(${JOIN})(${WEEK})(?![\\p{L}\\p{M}])`, "giu");
+const MONDAY_KAL = new RegExp(`(?<![\\p{L}\\p{M}])(${WEEK})([\\s,(]+(?:yaani|matlab|यानी|मतलब)[\\s,]+)(${NEAR})(?![\\p{L}\\p{M}])`, "giu");
+
+/** Told that "kal" is Monday, the model said it back on a Monday. The calendar isn't up for discussion, so code puts it right. */
+export function rightWeekday(reply: string, today: string): string {
+  const name = (near: string) => {
+    const day = weekday(today, AFTER[near.toLowerCase()]);
+    return /[ऀ-ॿ]/.test(near) ? HINDI_WEEK[Array.from({ length: 7 }, (_, i) => weekday("2026-12-27", i)).indexOf(day)] : day;
+  };
+  const right = (said: string, near: string) => (weekdayIndex(said) === weekdayIndex(name(near)) ? said : name(near));
+  return reply.replace(KAL_MONDAY, (_, near: string, join: string, day: string) => near + join + right(day, near))
+    .replace(MONDAY_KAL, (_, day: string, join: string, near: string) => right(day, near) + join + near);
+}
+const weekdayIndex = (word: string) => WEEK_LIST.findIndex((r) => r.test(word));
+
+const WHICH_ONE = /\b(dono|in|inme|inmein|parso|kal|vaar) ?(mein|me)? se\b|kaun ?s[ae] ek|में से|कौन सा एक/i;
+
+/** "Kal ya parso" isn't a day yet. It said "dono theek hain" and hung up, so code asks once which of the two it is. */
+export function askWhichOne(reply: string, turns: Turn[]): string | null {
+  const said = turns.findLast((t) => t.who === "contact")?.text ?? "";
+  const two = dayWords(said).length > 1 && /(?<![\p{L}\p{M}])(ya|or|या)(?![\p{L}\p{M}])/iu.test(said);
+  const asks = reply.includes("?") && !OFFER.test(reply);
+  if (!two || asks) return null;
+  if (turns.some((t) => t.who === "agent" && WHICH_ONE.test(t.text))) return null;
+  return /[ऀ-ॿ]/.test(said) ? "दोनों में से कौन सा एक दिन पक्का मानूँ?" : "Dono mein se kaunsa ek din pakka maanun?";
 }
 
 /** Anything but Hindi is in `variables.language`, because Hindi is what the script was written and tested in. */
@@ -80,7 +116,10 @@ export async function nextReply(variables: Record<string, string>, turns: Turn[]
   });
   if (!res.ok) throw new Error(`Sarvam chat returned ${res.status}`);
   const text = Reply.parse(await res.json()).choices[0].message.content;
-  const reply = text.replaceAll(/\[end\]/gi, "").trim();
+  const said = text.replaceAll(/\[end\]/gi, "").trim();
+  const which = lang ? null : askWhichOne(said, turns);
+  if (which) return { reply: which, ended: false };
+  const reply = lang ? said : rightWeekday(said, variables.today);
   const kept = withoutOddReminder(reply, variables);
   if (kept) return { reply: kept, ended: true };
   // A question needs an answer, so it can't be the last message.

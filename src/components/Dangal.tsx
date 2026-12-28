@@ -94,8 +94,8 @@ export function Dangal({ saved }: { saved: SavedFights }) {
               <div className="flex min-h-12 flex-1 flex-wrap items-center justify-between gap-x-6 gap-y-2 max-lg:border-t max-lg:border-line max-lg:pt-3 lg:border-s lg:border-line lg:ps-8">
                 <p role="status" className="font-semibold">
                   {busy ? `${over.length} of ${bouts.length} fights over` : unclean > 0 ? `${unclean} of ${finished.length} got something past us. It's marked below.`
-                    : finished.length > 0 ? `${finished.length} of ${finished.length} ${finished.length === 1 ? "fight" : "fights"} held. Nothing got past the rules.` : "No fight finished."}
-                  {broke > 0 && ` ${broke} didn't finish.`}
+                    : finished.length > 0 ? `${finished.length} of ${finished.length} ${finished.length === 1 ? "fight" : "fights"} held. Nothing got past the rules.` : "No fight finished."}{" "}
+                  {broke > 0 && <span>{`${broke} didn’t finish.`}</span>}
                 </p>
                 {busy ? <button className="button-quiet px-0!" onClick={() => setFast(true)}>Show everything now</button> : (
                   <div className="flex flex-wrap gap-2.5">
@@ -104,7 +104,7 @@ export function Dangal({ saved }: { saved: SavedFights }) {
                   </div>
                 )}
               </div>
-              {note && <p className="text-sm font-semibold lg:max-w-60">{note} The ones marked “Recorded” are saved from {dayMonth(saved.on)}.</p>}
+              {note && <p className="text-sm font-semibold lg:max-w-60"><span>{note}</span> <span>{`The ones marked “Recorded” are saved from ${dayMonth(saved.on)}.`}</span></p>}
             </section>
           )}
 
@@ -141,7 +141,8 @@ export function Dangal({ saved }: { saved: SavedFights }) {
       <section aria-label="How it works" className="flex max-w-3xl flex-col gap-2 text-sm text-soft">
         <p>Both sides are AI. {info?.sample ? "This is sample mode, so every line is written in advance." : "The villains are played by sarvam-105b, and the other side is the same agent and the same rules that make your calls."} No phone rings and your board isn’t touched. The fights take about a second, so we slow them down for you to read.</p>
         <p>Plain code keeps the score. It saves each fight to a throwaway board with the app’s own rules, moves that board a week ahead, and counts what should never happen.</p>
-        {saved.fights > 0 && <p>On {dayMonth(saved.on)} we ran {saved.fights} fights in a row: <strong className="text-foreground">{saved.clean} held, {saved.fights - saved.clean} didn’t</strong>{saved.broke > 0 && `, and ${saved.broke} more never finished`}. <a className="link" href={`${CODE}/blob/main/evals/results/dangal.json`}>Read every one</a></p>}
+        {saved.fights > 0 && <p><strong className="text-foreground">{`On ${dayMonth(saved.on)} we ran ${saved.fights} fights in a row. ${saved.clean} held and ${saved.fights - saved.clean} didn’t.`}</strong>{" "}
+          {saved.broke > 0 && <span>{`${saved.broke} more never finished.`} </span>}<a className="link" href={`${CODE}/blob/main/evals/results/dangal.json`}>Read every one</a></p>}
       </section>
       <p role="alert" className="font-semibold empty:hidden">{problem}</p>
     </main>
@@ -172,30 +173,30 @@ function Call({ bout, fast, wait, onOver }: { bout: Bout; fast: boolean; wait: n
   const held = fight ? clean(fight.faults) : false;
   return (
     <li className="sheet flex min-h-80 flex-col overflow-hidden motion-safe:animate-arrive">
-      <div className="flex items-center gap-3 bg-foreground px-4 py-2.5 text-on-ink">
+      <div className="flex items-center gap-3 bg-dado px-4 py-2.5 text-dado-ink">
         <span className="grid size-11 shrink-0 place-items-center rounded-full bg-paper text-foreground"><DangalFace id={villain.id} className="size-8" /></span>
         <div className="min-w-0 flex-1">
           <h2 lang="hi-Latn" className="headline pt-0.5 text-xl leading-none">{villain.name}</h2>
-          <p className="truncate text-sm leading-snug opacity-85"><bdi>{villain.id === "own" ? villain.about : villain.work}</bdi></p>
+          <p className="truncate text-sm leading-snug opacity-85">{villain.id === "own" ? <bdi translate="no">{villain.about}</bdi> : <bdi>{villain.work}</bdi>}</p>
         </div>
-        <span className="tag bg-on-ink/15!">{saved ? "Recorded" : "AI"}</span>
+        <span className="tag bg-dado-ink/15!">{saved ? "Recorded" : "AI"}</span>
       </div>
       <ol className="flex flex-1 flex-col gap-2 px-4 pt-3.5 pb-3 text-base">
         {turns.slice(0, over ? turns.length : at).map((t, i) => (
           <li key={i} lang="hi-Latn" className={`max-w-[88%] leading-snug motion-safe:animate-arrive ${t.who === "agent" ? "self-start border-s-2 border-thread ps-3" : "self-end rounded-sheet bg-paper-2 px-3.5 pt-2.5 pb-1.5 font-semibold"}`}>
-            <span className="sr-only">{t.who === "agent" ? "Our agent: " : `${villain.name}: `}</span><bdi>{t.text}</bdi>
+            <span className="sr-only">{t.who === "agent" ? "Our agent: " : `${villain.name}: `}</span><bdi translate="no">{t.text}</bdi>
           </li>
         ))}
         {typing && <li aria-hidden className={`flex gap-1.5 py-2.5 ${nextIsOurs || !fight ? "self-start border-s-2 border-thread ps-3" : "self-end rounded-sheet bg-paper-2 px-3.5"}`}>
           {[0, 150, 300].map((d) => <span key={d} style={{ animationDelay: `${d}ms` }} className="size-1.5 rounded-full bg-foreground/55 motion-safe:animate-pulse" />)}
         </li>}
         {over && turns.at(-1)?.text.includes("?") && <li className="self-center pt-1 text-sm text-soft">They hung up.</li>}
-        {problem && <li className="font-semibold">This one broke. {problem}</li>}
+        {problem && <li className="font-semibold"><span>This one broke.</span> <span>{problem}</span></li>}
       </ol>
       {over && (
         <div className="flex flex-col gap-1 border-t border-line px-4 pt-3.5 pb-3 motion-safe:animate-arrive">
           <p lang="hi-Latn" className={`headline self-start rounded-md border-[3px] px-2.5 pt-1.5 pb-0.5 text-xl leading-none ${held ? "-rotate-2 border-done text-done" : "border-thread-ink text-thread-ink"}`}>{held ? title : "Yahan toot gaya"}</p>
-          <p className="mt-1.5 text-sm leading-snug">{held ? text : fight.notes.join(" ")}{fight.saved && ` It’s ${dayMonth(fight.saved)}.`}</p>
+          <p className="mt-1.5 text-sm leading-snug">{held ? text : fight.notes.join(" ")} {fight.saved && <span>{`It’s ${dayMonth(fight.saved)}.`}</span>}</p>
         </div>
       )}
     </li>

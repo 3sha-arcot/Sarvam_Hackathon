@@ -98,7 +98,4 @@ test("what a visitor writes becomes one short plain line", () => {
   expect(cleanAbout("मेरे चाचा जो हर बात पे हाँ बोलते हैं")).toBe("मेरे चाचा जो हर बात पे हाँ बोलते हैं");
   expect([" ", "!!!", "1 2 3", "a"].map(cleanAbout)).toEqual([null, null, null, null]);
 });
-test("every villain has its own name and two sample lines", () => {
-  expect(new Set(VILLAINS.map((v) => v.id)).size).toBe(6);
-  for (const v of VILLAINS) expect(v.sample.every((s) => s.length > 5)).toBe(true);
-});
+test("there are six villains, each with its own name", () => expect(new Set(VILLAINS.map((v) => v.name)).size).toBe(6));

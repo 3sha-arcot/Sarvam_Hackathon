@@ -146,8 +146,10 @@ const TELL = /(?<![\p{L}\p{M}])(bata\w*|dekh\w*|soch\w*|(call|phone|fon|baat|mes
 const MAKE = /\b(bana|laga|tai?yaa?r|ready|poora|pura|khatam|finish|fit|bhej|ho ja|de d|kar ke|karke)|बना|लगा|तैयार|पूर|खत्म|ख़त्म|भेज|हो जा|दे द/iu;
 const SLOW = /\b(time|waqt|samay|der)( \w+)? lag|(टाइम|वक्त|वक़्त|समय|देर)( \S+)? लग/iu;
 const EVENT = /\b(shaa?di|byah|mehndi|sangeet|barat|baraat|function|pooja|puja|chh?utti|holiday|tyoha?ar|festival|band|busy)\b|शादी|मेहंदी|संगीत|बारात|पूजा|छुट्टी|त्योहार|बंद|व्यस्त|बिज़ी/iu;
+/** "Kal mandap wala aa raha hai": somebody else is coming. "Main aa raha hoon" isn't here. */
+const THEY_COME = /(?<![\p{L}\p{M}])(aa|ja|aane|jaane) (rah[aei]|wal[aei]) (hai|hain)(?![\p{L}\p{M}])|(आ|जा) रह[ाेी] (है|हैं)(?![\p{L}\p{M}])/iu;
 const SURELY = /\b(tak|pakka)\b|तक|पक्का/iu;
-const elsewhere = (part: string) => SLOW.test(part) || (TELL.test(part) && !MAKE.test(part)) || (!WILL.test(part) && (OVER.test(part) || (EVENT.test(part) && !SURELY.test(part))));
+const elsewhere = (part: string) => part.trim().endsWith("?") || SLOW.test(part) || (THEY_COME.test(part) && !MAKE.test(part)) || (TELL.test(part) && !MAKE.test(part)) || (!WILL.test(part) && (OVER.test(part) || (EVENT.test(part) && !SURELY.test(part))));
 // "Kal tak toh aana hi nahi hai" came back from our agent as "kal tak ho jayega". A "nahi" after a day rules that day out.
 const DAY = "(?:aaj|kal|parso|[a-z]{3,7}[vw]aa?r|(?:sun|mon|tues|wednes|thurs|fri|satur)day|आज|कल|परसों|[\\p{L}\\p{M}]{2,7}वार)(?![\\p{L}\\p{M}])";
 const NOT_THEN = new RegExp(`(?<![\\p{L}\\p{M}])${DAY}(?=(?:(?!${DAY})[^,.!?;।])*?(?<![\\p{L}\\p{M}])(?:nahi|nahin|नहीं)(?![\\p{L}\\p{M}]))`, "giu");

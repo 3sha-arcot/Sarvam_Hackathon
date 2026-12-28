@@ -8,7 +8,7 @@ beforeEach(() => {
 });
 afterEach(() => { vi.unstubAllGlobals(); vi.unstubAllEnvs(); });
 
-test.each(["mirror", "dangal"] as const)("%s has an independent switch and daily allowance", async name => {
+test.each(["mirror", "room", "dangal"] as const)("%s has an independent switch and daily allowance", async name => {
   const who = { sessionId: (await visitor()).id, ip: "192.0.2.1" };
   const work = vi.fn(async () => "done");
   vi.stubEnv("SARVAM_OFF", name);

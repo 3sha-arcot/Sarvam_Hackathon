@@ -933,7 +933,7 @@ const JOURNEYS = {
     await card("Shayad Singh").getByText("Recorded").waitFor();
     await card("Blame Master").getByText("This one broke.").waitFor(); // shown, not hidden
     await press(page, "Show everything now");
-    await sees(page, /1 didn't finish/);
+    await sees(page, /1 didn’t finish/);
     await card("Gussa Uncle").getByText("Ab call nahi").waitFor();
     await inspect(page, "The Dangal, when it's over");
     await shot(page, "dangal");

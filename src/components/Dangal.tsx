@@ -196,7 +196,7 @@ function Call({ bout, fast, wait, onOver }: { bout: Bout; fast: boolean; wait: n
       {over && (
         <div className="flex flex-col gap-1 border-t border-line px-4 pt-3.5 pb-3 motion-safe:animate-arrive">
           <p lang="hi-Latn" className={`headline self-start rounded-md border-[3px] px-2.5 pt-1.5 pb-0.5 text-xl leading-none ${held ? "-rotate-2 border-done text-done" : "border-thread-ink text-thread-ink"}`}>{held ? title : "Yahan toot gaya"}</p>
-          <p className="mt-1.5 text-sm leading-snug">{held ? text : fight.notes.join(" ")} {fight.saved && <span>{`It’s ${dayMonth(fight.saved)}.`}</span>}</p>
+          <p className="mt-1.5 text-sm leading-snug">{held ? text : fight.notes.join(" ")} {fight.saved && <span>{`The saved day is ${dayMonth(fight.saved)}.`}</span>}</p>
         </div>
       )}
     </li>

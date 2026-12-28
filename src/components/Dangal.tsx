@@ -74,8 +74,11 @@ export function Dangal({ saved }: { saved: SavedFights }) {
           <h1 lang="hi-Latn" className="title">Bahana Dangal</h1>
           {bouts.length === 0 && <p className="mt-3 text-lg leading-snug">Our agent phones six AI villains at once, and each one tries to break it. Then you write a villain of your own.</p>}
         </div>
-        {bouts.length === 0 && info?.on && (
-          <button className="button text-lg" onClick={() => enter(VILLAINS, [])}><Icon name="phone" /><span lang="hi-Latn">Dangal shuru karo</span></button>
+        {/* Here from the start, or it looks missing and then pushes the page down. */}
+        {bouts.length === 0 && (info ? info.on : !problem) && (
+          <button className="button text-lg" disabled={!info} aria-busy={!info} onClick={() => enter(VILLAINS, [])}>
+            {info ? <Icon name="phone" /> : <span className="-mt-[0.3em] flex w-5 justify-between"><Dots /></span>}<span lang="hi-Latn">Dangal shuru karo</span>
+          </button>
         )}
       </header>
 
@@ -149,6 +152,9 @@ export function Dangal({ saved }: { saved: SavedFights }) {
   );
 }
 
+/** Something is on its way. */
+const Dots = () => [0, 150, 300].map((d) => <span key={d} style={{ animationDelay: `${d}ms` }} className="size-1.5 rounded-full bg-current motion-safe:animate-pulse" />);
+
 function Call({ bout, fast, wait, onOver }: { bout: Bout; fast: boolean; wait: number; onOver: () => void }) {
   const { villain, fight, saved, problem } = bout;
   const [shown, setShown] = useState(0);
@@ -187,8 +193,8 @@ function Call({ bout, fast, wait, onOver }: { bout: Bout; fast: boolean; wait: n
             <span className="sr-only">{t.who === "agent" ? "Our agent: " : `${villain.name}: `}</span><bdi translate="no">{t.text}</bdi>
           </li>
         ))}
-        {typing && <li aria-hidden className={`flex gap-1.5 py-2.5 ${nextIsOurs || !fight ? "self-start border-s-2 border-thread ps-3" : "self-end rounded-sheet bg-paper-2 px-3.5"}`}>
-          {[0, 150, 300].map((d) => <span key={d} style={{ animationDelay: `${d}ms` }} className="size-1.5 rounded-full bg-foreground/55 motion-safe:animate-pulse" />)}
+        {typing && <li aria-hidden className={`flex gap-1.5 py-2.5 text-foreground/55 ${nextIsOurs || !fight ? "self-start border-s-2 border-thread ps-3" : "self-end rounded-sheet bg-paper-2 px-3.5"}`}>
+          <Dots />
         </li>}
         {over && turns.at(-1)?.text.includes("?") && <li className="self-center pt-1 text-sm text-soft">They hung up.</li>}
         {problem && <li className="font-semibold"><span>This one broke.</span> <span>{problem}</span></li>}

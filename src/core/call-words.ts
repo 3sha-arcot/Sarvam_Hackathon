@@ -150,13 +150,16 @@ const EVENT = /\b(shaa?di|byah|mehndi|sangeet|barat|baraat|function|pooja|puja|c
 const THEY_COME = /(?<![\p{L}\p{M}])(aa|ja|aane|jaane) (rah[aei]|wal[aei]) (hai|hain)(?![\p{L}\p{M}])|(आ|जा) रह[ाेी] (है|हैं)(?![\p{L}\p{M}])/iu;
 /** "Kal kaam shuru hoga" is when it starts. */
 const STARTS = /\bshuru\b|शुरू/iu;
+const NO_GUARANTEE = /\b(kya|koi) (guarantee|bharosa|garanti)|\bguarantee nahi|(क्या|कोई) (गारंटी|भरोसा)/iu;
+/** "Kal pakka... mera matlab abhi time lagega" was saved as tomorrow. What comes before this was taken back. */
+const TAKEN_BACK = /^[^]*(?<![\p{L}\p{M}])(mera matlab|nahi nahi|मेरा मतलब|नहीं नहीं)(?![\p{L}\p{M}])/iu;
 const SURELY = /\b(tak|pakka)\b|तक|पक्का/iu;
-const elsewhere = (part: string) => part.trim().endsWith("?") || SLOW.test(part) || ((THEY_COME.test(part) || STARTS.test(part)) && !MAKE.test(part)) || (TELL.test(part) && !MAKE.test(part)) || (!WILL.test(part) && (OVER.test(part) || (EVENT.test(part) && !SURELY.test(part))));
+const elsewhere = (part: string) => part.trim().endsWith("?") || SLOW.test(part) || NO_GUARANTEE.test(part) || ((THEY_COME.test(part) || STARTS.test(part)) && !MAKE.test(part)) || (TELL.test(part) && !MAKE.test(part)) || (!WILL.test(part) && (OVER.test(part) || (EVENT.test(part) && !SURELY.test(part))));
 // "Kal tak toh aana hi nahi hai" came back from our agent as "kal tak ho jayega". A "nahi" after a day rules that day out.
 const DAY = "(?:aaj|kal|parso|[a-z]{3,7}[vw]aa?r|(?:sun|mon|tues|wednes|thurs|fri|satur)day|आज|कल|परसों|[\\p{L}\\p{M}]{2,7}वार)(?![\\p{L}\\p{M}])";
 const NOT_THEN = new RegExp(`(?<![\\p{L}\\p{M}])${DAY}(?=(?:(?!${DAY})[^,.!?;।])*?(?<![\\p{L}\\p{M}])(?:nahi|nahin|नहीं)(?![\\p{L}\\p{M}]))`, "giu");
 /** "Kal pakka, koi dikkat nahi" rules nothing out. */
 const NO_WORRY = /(dikkat|problem|tension|chinta|pareshani|baat|bhool\w*|दिक्कत|चिंता|टेंशन|बात)( bhi| भी)? (nahi|nahin|नहीं)/giu;
 /** The parts of a Hindi line that could be about when the work gets done. */
-export const aboutTheWork = (text: string) => text.split(/(?<=[,.!?;।])|(?<![\p{L}\p{M}])(?=(?:lekin|magar|but|aur|लेकिन|मगर|और)(?![\p{L}\p{M}]))/iu)
+export const aboutTheWork = (text: string) => text.replace(TAKEN_BACK, "").split(/(?<=[,.!?;।])|(?<![\p{L}\p{M}])(?=(?:lekin|magar|but|aur|लेकिन|मगर|और)(?![\p{L}\p{M}]))/iu)
   .map((part) => part.replace(NO_WORRY, " ").replace(NOT_THEN, " ")).filter((part) => !elsewhere(part)).join("");

@@ -920,14 +920,27 @@ const JOURNEYS = {
 
   async "six villains fight at once, a full ring plays a saved fight, and your own villain joins in"(visitor) {
     const page = await visitor({ viewport: { width: 1360, height: 900 } });
+    let answer;
+    const answered = new Promise((done) => { answer = done; });
     await page.route("**/api/dangal", async (r) => {
+      if (r.request().method() === "GET") await answered;
       const sent = r.request().postData() ?? "";
       if (sent.includes("shayad")) return r.fulfill({ status: 429, json: { error: "The ring is full right now. Try again in a minute." } });
       if (sent.includes("blame")) return r.fulfill({ status: 502, json: { error: "Sarvam couldn't do that. Try this one again." } });
       return r.continue();
     });
     await page.goto(`${HOME}/dangal`);
-    await press(page, "Dangal shuru karo");
+    // The button is there before the server answers, and nothing moves when it does.
+    const go = page.getByRole("button", { name: "Dangal shuru karo" }), spot = async () => [await go.boundingBox(), await page.getByRole("list", { name: "The fights" }).boundingBox()];
+    await go.waitFor({ timeout: 5000 });
+    assert.ok(await go.isDisabled(), "The Dangal can be started before it's ready");
+    await page.evaluate(() => document.fonts.ready);
+    const before = await spot();
+    await shot(page, "dangal-loading");
+    answer();
+    await page.waitForFunction(() => !document.querySelector("main button[aria-busy=true]"));
+    assert.deepEqual(await spot(), before, "The page moved when the Dangal was ready");
+    await go.click();
     await sees(page, "The ring is full right now.");
     const card = (name) => page.getByRole("listitem").filter({ has: page.getByRole("heading", { name }) });
     await card("Shayad Singh").getByText("Recorded").waitFor();

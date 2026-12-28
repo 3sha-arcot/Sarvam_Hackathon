@@ -89,6 +89,48 @@ const moodOf = (page) => petOn(page).locator("[data-mood]").getAttribute("data-m
 const keptBy = (page) => page.evaluate(() => JSON.parse(localStorage.getItem("kal-pakka-pet") ?? "{}"));
 
 const JOURNEYS = {
+  async "Panchayat settles a shared date on two phones only after approval"(visitor) {
+    const host = await visitor({ viewport: { width: 390, height: 844 } });
+    const guest = await visitor({ viewport: { width: 360, height: 800 } });
+    await host.goto(HOME + "/room");
+    const work = host.getByLabel("Work to settle");
+    await work.selectOption({ label: "Kitchen cabinets" });
+    await press(host, "Sabko bulao");
+    const link = await host.getByLabel("Carpenter invite").inputValue();
+    await guest.goto(link);
+    await press(guest, "Join room");
+    await guest.getByLabel("Your reply").fill("Ready to set a day");
+    await press(guest, "Send reply");
+    await guest.getByLabel("Confirm your day").fill("2027-01-02");
+    await guest.getByLabel("Your reply").fill("January 2 pakka");
+    await press(guest, "Send reply");
+    await sees(host, "January 2 pakka");
+    const task = () => host.evaluate(() => fetch("/api/state").then(r => r.json()).then(s => s.tasks[0]));
+    assert.equal((await task()).calls, 1);
+    assert.equal((await task()).due, "2026-12-30");
+    await shot(host, "room-host");
+    await inspect(guest, "Room guest");
+    await press(host, "Confirm and save dates");
+    await sees(guest, "Dates saved.");
+    assert.equal((await task()).due, "2027-01-02");
+  },
+  async "Panchayat solo samples walk the kitchen chain"(visitor) {
+    const page = await visitor();
+    await page.goto(HOME + "/room");
+    await press(page, "Sabko bulao");
+    await press(page, "Play sample Carpenter");
+    await press(page, "Play sample Electrician");
+    await page.getByLabel("Your reply").fill("Beside the fridge");
+    await press(page, "Send reply");
+    await press(page, "Play sample Electrician");
+    await press(page, "Play sample Carpenter");
+    await press(page, "Big screen");
+    await sees(page, "Pakka Patra");
+    await shot(page, "room-report");
+    await press(page, "Host controls");
+    await press(page, "Confirm sample");
+    await sees(page, "Sample confirmed.");
+  },
   async "Sarvam pipeline explains each workflow without running paid actions"(visitor) {
     const page = await visitor({ viewport: { width: 1150, height: 980 } });
     const writes = [];

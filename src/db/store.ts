@@ -28,7 +28,7 @@ export type CallEdit = Partial<Omit<SavedCall, "id" | "sessionId" | "taskId" | "
 export interface CallCheck { ended?: boolean; urlIssued?: boolean; outcome?: Outcome }
 
 export type ItemKind = "source" | "evidence" | "candidate" | "job" | "event" | "memory" | "proposal" | "artifact"
-  | "translation" | "preference" | "feedback" | "reply";
+  | "translation" | "preference" | "feedback" | "reply" | "room" | "seat" | "room_join";
 
 /** A small record that belongs to one board. `src/db/items.ts` gives each kind its own type. */
 export interface Item<T = unknown> {

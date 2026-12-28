@@ -114,6 +114,16 @@ export const memoryStore: Store = {
         next[at] = { ...next[at], state, taskId, data: body, version: w.version + 1 };
       }
     }
+    // Mirror the room_join_contact trigger, after all version checks have passed.
+    for (const w of writes) {
+      if (w.do !== "add" || w.item.kind !== "room_join") continue;
+      const t = s.tasks.find(t => t.id === w.item.taskId);
+      if (!t || t.status !== "open" || t.calls >= 3 ||
+          !s.contacts.some(c => c.id === t.contactId && !c.doNotCall) ||
+          s.tasks.some(o => o.contactId === t.contactId && o.lastCall === s.today)) return false;
+      t.calls++;
+      t.lastCall = s.today;
+    }
     applyTo(s, changes);
     data().items.set(id, next);
     return true;

@@ -3,7 +3,8 @@
 --ink:#14273d;--butter:#ffe3a6;--gold:#f5b02c;--red:#c01a28;--u:.8px;--hd:4rem;--tab:var(--bar);--apron:clamp(236px,37svh,360px);--g:url(/theatre/grain.webp);
 color:#fff8e8;background:#0b3536;
 img{max-width:none;display:block}
-.y{font-family:var(--font-show);font-synthesis:none;font-weight:800;line-height:1.12;text-wrap:balance}
+.y{font-weight:800;font-stretch:78%;letter-spacing:-.012em;line-height:1.02;text-wrap:balance}
+html:not([lang^=en]) & .y{letter-spacing:normal;line-height:1.2}
 .row{display:flex;flex-wrap:wrap;gap:12px 14px;align-items:center}
 .i{width:1.2em;height:1.2em;flex:none}
 .back{transform:scaleX(-1)}
@@ -87,8 +88,8 @@ img{max-width:none;display:block}
 .tag span{position:relative}
 .t-sign{aspect-ratio:1.394;text-align:center;transform-origin:50% 0}
 .t-sign img{position:absolute;inset:0;width:100%}
-.t-sign p{font-family:var(--font-show);position:absolute;inset:36% 0 0;font-size:calc(var(--u)*34);color:#fff;text-shadow:0 2px 2px #5a0610}
-.t-sign b{display:block;font-weight:400;font-size:calc(var(--u)*92*var(--fit,1));line-height:1}
+.t-sign p{position:absolute;inset:31% 0 0;font-size:calc(var(--u)*34);color:#fff;text-shadow:0 2px 2px #5a0610}
+.t-sign b{display:block;font-weight:800;font-size:calc(var(--u)*92*var(--fit,1));line-height:1}
 .t-sign p>*{width:max-content;margin-inline:auto;white-space:nowrap}
 .t-sign p span{display:block;line-height:1.15;font-size:calc(var(--u)*34*var(--fit,1))}
 .t-sign p:lang(ur),.t-sign p:lang(ks),.t-sign p:lang(sd){inset:27% 0 0}
@@ -117,16 +118,18 @@ img{max-width:none;display:block}
 /* the way in to Bahana Dangal, hung from the top of the stage */
 .t-dangal{position:absolute;top:calc(100% - var(--apron) - var(--u)*400);inset-inline-start:calc(50% + var(--u)*330);transform:rotate(1.5deg);transform-origin:50% -60px;display:grid;gap:8px;justify-items:center;max-width:min(250px,40vw);padding:16px 18px 13px;border-radius:14px;text-align:center;color:var(--ink);background:#f7b93b var(--g);background-size:420px;background-blend-mode:multiply;box-shadow:inset 0 0 0 3px #fff3c9,inset 0 0 0 5px #a5670a66,0 3px 0 #a5670a,0 14px 22px #042024aa;transition:transform .2s,opacity .25s,visibility .25s}
 .t-dangal::before{content:"";position:absolute;inset:auto 24% 100%;height:100vh;border-inline:2px solid #fff3e0;pointer-events:none}
-.t-dangal b{font-family:var(--font-show);font-size:clamp(22px,2vw,30px);line-height:1.1}
+.t-dangal b{font-weight:800;font-stretch:80%;font-size:clamp(25px,2.3vw,34px);line-height:1.05}
 .t-dangal-go{display:inline-flex;align-items:center;gap:6px;padding:5px 12px 2px;border-radius:10px;background:var(--ink);color:#fff8e8;font-weight:700;font-size:15px;line-height:1.3}
 .t-dangal:hover{transform:rotate(-1deg) translateY(2px)}
 .t-dangal.away{opacity:0;visibility:hidden}
 /* the words under the stage */
 .cap{position:absolute;inset:auto 0 0;height:calc(var(--apron) - 24px - var(--sink,0px));display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 clamp(16px,4vw,48px) 60px;gap:clamp(6px,1.3svh,14px)}
 .cap:not(.t-top){opacity:0;visibility:hidden}
-.cap h1{font-size:calc(min(6vw,7.4svh,82px)*var(--fit,1));color:var(--butter);text-shadow:0 3px 0 #05201f,0 8px 18px #0008}
-.cap .h{font-size:calc(min(5vw,7svh,64px)*var(--fit,1));color:var(--butter);text-shadow:0 3px 0 #05201f,0 8px 18px #0008}
+.cap h1{font-size:calc(min(7vw,8.6svh,96px)*var(--fit,1));color:var(--butter);text-shadow:0 3px 0 #05201f,0 8px 18px #0008}
+.cap .h{font-size:calc(min(5.6vw,7.8svh,74px)*var(--fit,1));color:var(--butter);text-shadow:0 3px 0 #05201f,0 8px 18px #0008}
 .cap p{font-size:calc((clamp(16px,1.35vw,20px))*var(--fit-p,1));line-height:1.38;max-width:40em;text-wrap:balance}
+.cap p.h{line-height:1.04}
+html:not([lang^=en]) & .cap p.h{line-height:1.2}
 .cap small{font-size:15px;color:#b9d6cc}
 .cap .row{justify-content:center}
 .t-ctl{position:absolute;left:0;right:0;bottom:8px;display:flex;align-items:center;justify-content:center;gap:8px;padding:0 12px;font-weight:600;font-size:15px}
@@ -168,8 +171,8 @@ img{max-width:none;display:block}
 .t-dangal-go span{display:none}
 html:not([lang^=en]) & .t-dangal b{font-size:16px}}
 @media(max-width:640px){--apron:clamp(270px,47svh,396px);.cap{padding-bottom:58px}
-.cap h1{font-size:calc(min(10.5vw,5.6svh)*var(--fit,1))}
-.cap .h{font-size:calc(min(9.2vw,5.6svh)*var(--fit,1))}
+.cap h1{font-size:calc(min(12vw,6.4svh)*var(--fit,1))}
+.cap .h{font-size:calc(min(10.4vw,6.2svh)*var(--fit,1))}
 .cap p{font-size:calc((16px)*var(--fit-p,1));line-height:1.33}
 .cap .go{min-height:46px;font-size:16px;padding-inline:16px}
 .cap .row{gap:9px}

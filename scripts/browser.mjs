@@ -960,6 +960,25 @@ const JOURNEYS = {
     assert.ok(await page.getByLabel("Your reply").evaluate((e) => e === document.activeElement), "You can't type straight away");
   },
 
+  async "if the Dangal can't reach the server, the same button tries again"(visitor) {
+    const page = await visitor({ viewport: { width: 390, height: 800 } });
+    let down = true;
+    await page.route("**/api/dangal", (r) => (down ? r.abort() : r.continue()));
+    await page.goto(`${HOME}/dangal`);
+    const go = page.getByRole("button", { name: "Dangal shuru karo" }), sorry = page.getByRole("alert").getByText("We can’t reach Kal Pakka.");
+    await sorry.waitFor();
+    assert.ok((await sorry.boundingBox()).y < 800, "You have to scroll to see what went wrong");
+    await inspect(page, "The Dangal, when the server can't be reached");
+    await shot(page, "dangal-failed");
+    await go.click(); // still down
+    await page.waitForFunction(() => !document.querySelector("main button[aria-busy=true]"));
+    await sorry.waitFor();
+    down = false;
+    await go.click();
+    await sees(page, /of 6 fights over/);
+    assert.equal(await sorry.count(), 0, "The old problem is still shown");
+  },
+
   async "six villains fight at once, a full ring plays a saved fight, and your own villain joins in"(visitor) {
     const page = await visitor({ viewport: { width: 1360, height: 900 } });
     let answer;

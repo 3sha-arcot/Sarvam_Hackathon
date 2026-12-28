@@ -57,7 +57,7 @@ We fixed the cause after each run. The fix for "shuru" came after run 4. Then 13
 
 Later that night we found three more mistakes. The agent took "kal bhi aa sakta hai aur parson bhi" as a promise, it offered a day again right after it was refused, and our code didn't know the spelling "somwar", only "somvaar". Once the referee could read "somwar" too, run 1 went from 93 to 92. The other three runs didn't change. With the first two fixed, 14 new fights were clean by the referee alone. In 7 more that we read, one had the "somwar" mistake and the referee had missed it. After fixing that, we read 5 more and found nothing wrong.
 
- `evals/results/dangal.json` has every word of run 4, and the page replays the first fight of each villain from it.
+`evals/results/dangal.json` has every word of run 4, and the page replays the first fight of each villain from it.
 
 The rules check words, so a new way of dodging can still get past them. They only cover Hindi, in Roman or Devanagari letters.
 

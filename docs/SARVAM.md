@@ -50,6 +50,13 @@ X-API-Key: <voice key>
 - OGG, OPUS, WebM, MP3, M4A and WAV are accepted.
 - ₹0.49 a minute. 150 requests a minute.
 
+## Voice copy (lane B)
+
+- `POST https://api.sarvam.ai/voices/clone`, multipart, header `api-subscription-key`: `ref_audio`, `text`, `language_code`, `output_audio_codec`. The sound comes back as `audio_b64`.
+- The clip can be **15 seconds at most**. A line can be 1,000 letters. ₹2 per 1,000 letters, 60 requests a minute.
+- **Never use `/voices/create`.** It saves the voice.
+- On 28 December, with a clip made by Bulbul: Hindi written in Devanagari came back word for word through Saaras, in about 1.8 seconds. The docs say Roman Hindi is refused; it was accepted for us, but one short line came out garbled.
+
 ## Reply types: Prism (lane C)
 
 - `POST https://api.sarvam.ai/v2/systemone`, header `api-subscription-key`, `model: "sarvam-prism"`.

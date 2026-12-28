@@ -27,6 +27,7 @@ const PRODUCTS = {
   teammate: { unit: "plan", paise: 500, session: 3, ip: 6, all: 40 }, // its price isn't published per run, so this is a guess
   clip: { unit: "clip", paise: 100, session: 4, ip: 8, all: 40 },
   read: { unit: "text", paise: 5, session: 60, ip: 120, all: 1000 }, // Prism and sarvam-105b
+  mirror: { unit: "turn of Khud Ko Call", paise: 100, session: 40, ip: 80, all: 300 }, // hearing, Prism, chat and one spoken line
 } satisfies Record<string, Product>;
 export type ProductName = keyof typeof PRODUCTS;
 export const priceOf = (name: ProductName, units = 1) => PRODUCTS[name].paise * units;

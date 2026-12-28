@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { askWhichOne, fakeReply, rightWeekday, withoutOddReminder } from "./text-agent";
+import { askWhichOne, fakeReply, rightWeekday, withoutMadeUpDay, withoutOddReminder } from "./text-agent";
 
 const OFFER = "Kya main ek din pehle aapko yaad dila doon?";
 const wednesday = { task: "Curtains", today: "2026-12-30", call_type: "first" };
@@ -57,3 +57,27 @@ test("two days get one question, once", () => {
 });
 test.each(["Kal pakka", "Ho jayega ji", "Kal nahi, parso pakka", "Shanivaar tak"])("one day, no day or a correction gets no such question: %s", (said) =>
   expect(askWhichOne("Theek hai. Dhanyavaad.", heard(said))).toBeNull());
+
+// Real endings from the Dangal, on Monday 28 December.
+const monday = { today: "2026-12-28", promise_history: "" };
+const NO_DAY_YET = "Theek hai, toh abhi koi din pakka nahi. Dhanyavaad.";
+const talk = (...lines: string[]) => lines.map((text, i) => ({ who: i % 2 === 0 ? "agent" as const : "contact" as const, text }));
+test("it never states a day that nobody gave", () => {
+  const busy = talk("Samajh gayi. Toh mangalvaar tak ho jayega?", "Badhaiya, main toh abhi busy hoon, baaki baad mein dekh lunga.");
+  expect(withoutMadeUpDay("Theek hai, mangalvaar tak ho jayega. Dhanyavaad.", busy, monday)).toBe(NO_DAY_YET);
+  const wedding = talk("Toh parso budhvaar tak ho jayega?", "Arre, peeche se bhatiji ki mehndi hai!");
+  expect(withoutMadeUpDay("Theek hai, budhvaar parso tak ho jayega. Kya main ek din pehle aapko yaad dila doon?", wedding, monday)).toBe(NO_DAY_YET);
+  expect(withoutMadeUpDay("ठीक है, बुधवार तक हो जाएगा।", talk("कब तक?", "अभी व्यस्त हूँ।"), monday)).toMatch(/कोई दिन पक्का नहीं/);
+});
+test.each([
+  ["Theek hai, kal mangalvaar tak. Dhanyavaad.", talk("Kab tak?", "Kal pakka")],
+  ["Theek hai, mangalvaar tak. Dhanyavaad.", talk("Mangalvaar tak ho jayega?", "Haan ji, ho jayega")],
+  ["Theek hai, budhvaar tak.", talk("Toh parso, budhvaar tak ho jayega?", "Us din tak main khud poora kar dunga.")],
+  ["Theek hai, budhvaar tak.", talk("Kab tak?", "Do din mein de dunga")],
+  ["Theek hai, aaj somvaar tak.", talk("Kab tak?", "Aaj hi kar deta hoon")],
+  ["Theek hai, shanivaar tak.", talk("Kab tak?", "Weekend tak")],
+  ["Toh mangalvaar tak ho jayega?", talk("Kab tak?", "Ho jayega ji")],
+  ["Samajh gayi. Dhanyavaad.", talk("Kab tak?", "Ho jayega ji")],
+])("a day they gave or agreed to stays: %s", (reply, turns) => expect(withoutMadeUpDay(reply, turns, monday)).toBeNull());
+test("so does the day they promised on the last call", () =>
+  expect(withoutMadeUpDay("Theek hai, budhvaar tak. Dhanyavaad.", talk("Ab kaam kaisa chal raha hai?", "Time pe mil jayega"), { ...monday, promise_history: "Cabinet budhvaar tak pakka" })).toBeNull());

@@ -132,6 +132,7 @@ export function Dangal({ saved }: { saved: SavedFights }) {
               <ul className="flex flex-wrap gap-x-5 gap-y-1 text-sm text-soft">
                 {IDEAS.map((idea) => <li key={idea}><button type="button" className="link min-h-9 text-start" onClick={() => setAbout(idea)}>{idea}</button></li>)}
               </ul>
+              <p className="text-sm text-soft">Your words go to Sarvam to play the part. We don’t save them.</p>
             </form>
           )}
         </>
@@ -188,6 +189,7 @@ function Call({ bout, fast, wait, onOver }: { bout: Bout; fast: boolean; wait: n
         {typing && <li aria-hidden className={`flex gap-1.5 py-2.5 ${nextIsOurs || !fight ? "self-start border-s-2 border-thread ps-3" : "self-end rounded-sheet bg-paper-2 px-3.5"}`}>
           {[0, 150, 300].map((d) => <span key={d} style={{ animationDelay: `${d}ms` }} className="size-1.5 rounded-full bg-foreground/55 motion-safe:animate-pulse" />)}
         </li>}
+        {over && turns.at(-1)?.text.includes("?") && <li className="self-center pt-1 text-sm text-soft">They hung up.</li>}
         {problem && <li className="font-semibold">This one broke. {problem}</li>}
       </ol>
       {over && (

@@ -73,7 +73,9 @@ export async function understand(input: Input): Promise<Understanding> {
   if (!isLive()) return fakeUnderstand(input.turns);
   if (input.language && input.language !== "hi-IN" && input.language !== "en-IN") return understandBoth(input, input.language, lines);
 
-  const conversation = input.turns.map((t) => `${t.who === "agent" ? "Agent" : "Contact"}: ${t.text}`).join("\n");
+  // They hung up on "Toh parso budhvaar ko kar dein?", and that Wednesday was saved. Nobody said yes, so it isn't read.
+  const heard = input.turns.slice(0, input.turns.findLastIndex((t) => t.who === "contact" || !t.text.includes("?")) + 1);
+  const conversation = heard.map((t) => `${t.who === "agent" ? "Agent" : "Contact"}: ${t.text}`).join("\n");
   const call = `The contact's own work: ${input.task}\nTheir last promise: ${input.lastPromise ?? "none"}\n\n${conversation}`;
   // Prism makes the decisions, so if only sarvam-105b fails we lose some wording, but still obey "never call me again".
   const without = <T>(fallback: T) => (err: Error) => {

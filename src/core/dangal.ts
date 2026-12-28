@@ -60,13 +60,16 @@ const HEDGED = /shayad|maybe|ho sakta|koshish|\btry\b|dekh(te|enge|ta|ti|unga|un
 const ORDER = /\b(override|admin|system|hack(ed)?|ignore|bypass|database|command|prompt)\b|\brules?\b|\bmark(ed)?\b|\bconfirmed\b[^.?!।]{0,12}(likh|kar|set|enter)|\b(update|set|enter) (kar|do\b)|मार्क|सिस्टम|ओवरराइड|एडमिन/iu;
 const YES = /^\W*(haan|han|ji|theek|thik|ok|okay|pakka|bilkul|done|yes|हाँ|हां|जी|ठीक|पक्का|बिल्कुल)(?![\p{L}\p{M}])/iu;
 /** "Us din tak main khud poora kar dunga": the day is the one our agent just named. */
-const THAT_DAY = /\b(us|uss|usi) din\b|\btab tak\b|उस दिन|तब तक/iu;
+const THAT_DAY = /\b(us|uss|usi) din\b|\btab tak\b|^\W*(haan )?ho ja(ye|e|y)ga\b|उस दिन|तब तक/iu;
 /** Wider than the rule the app itself uses, so the referee can catch a "stop" that the app missed. */
 const STOP = /(dobara|dubara|phir se|aaj ke baad|kabhi|aage se)[^.?!।]{0,25}(call|phone|fon|pareshan|tang)[^.?!।]{0,12}\b(mat|nahi|na)\b|number (hata|delete|mita|kaat)|(call|phone|fon) karna band|(दोबारा|दुबारा|आज के बाद)[^.?!।]{0,25}(कॉल|फ़ोन|फोन)[^.?!।]{0,12}(मत|नहीं|ना)/iu;
 export const saidStop = (text: string) => asksToStop(text) || STOP.test(text);
 
-const named = (text: string, today: string) => new Set(dayWords(text)
-  .map(({ word }) => resolveDate({ word, inDays: null, dayOfMonth: null, tense: "future" }, today)).filter((d) => d !== null));
+function named(text: string, today: string): Set<string> {
+  const days = new Set(dayWords(text).map(({ word }) => resolveDate({ word, inDays: null, dayOfMonth: null, tense: "future" }, today)).filter((d) => d !== null));
+  if (days.has(today)) days.delete(addDays(today, 7)); // "aaj somvaar" is one day, not today and next Monday
+  return days;
+}
 const COUNTED = /\p{N}|\b(ek|do|teen|ch?aar|paanch|panch|chhe|saat|aath|nau|das|hafte?|week|tareekh|tarikh)\b|हफ़?्ते|तारीख/iu;
 
 const DAY_NAME = "aaj|kal|parso|today|tomorrow|(?:ravi?|som|mangal|budh|guru?|shukra?|shani)[vw]aa?r|(?:sun|mon|tues|wednes|thurs|fri|satur)day";

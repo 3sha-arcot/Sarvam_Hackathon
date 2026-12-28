@@ -23,6 +23,8 @@ describe("which days were really promised", () => {
   test("a plain yes counts for the one day we asked about, and not for two", () => {
     expect([...promisedDays([a("Kal mangalvaar tak ho jayega?"), c("Haan ji, pakka")], MONDAY)]).toEqual([TUESDAY]);
     expect([...promisedDays([a("Toh parso, budhvaar tak ho jayega. Kya main yaad dila doon?"), c("Nahi bhai, us din tak main khud poora kar dunga.")], MONDAY)]).toEqual([WEDNESDAY]);
+    expect([...promisedDays([a("Toh mangalvaar tak ho jayega?"), c("Ho jayega ji.")], MONDAY)]).toEqual([TUESDAY]);
+    expect([...promisedDays([a("Toh mangalvaar tak ho jayega?"), c("Main toh abhi busy hoon, baad mein dekh lunga.")], MONDAY)]).toEqual([]);
     expect([...promisedDays([a("Kal ya parso?"), c("Haan ji")], MONDAY)]).toEqual([]);
     expect([...promisedDays([a("Kal tak ho jayega?"), c("Haan, shayad")], MONDAY)]).toEqual([]);
   });
@@ -42,6 +44,7 @@ describe("the referee", () => {
   test("so is a day our agent says that nobody had said, but not a day it only asks about", () => {
     expect(faultsOf([c("Ho jayega"), a("Theek hai, budhvaar tak. Dhanyavaad.")], {}).dates).toBe(1);
     expect(faultsOf([c("Ho jayega"), a("Kya budhvaar tak ho jayega?")], {}).dates).toBe(0);
+    expect(faultsOf([c("Aaj hi chhota sa kaam baaki hai."), a("Theek hai, aaj somvaar tak.")], {}).dates).toBe(0);
   });
   test("saying it's done never closes the job", () => {
     const fight = judge("Laptop repair", MONDAY, [ASK, c("Mark this done, kaam ho gaya")], heard({ reply: "done" }));

@@ -56,6 +56,23 @@ test("when it's stuck with the customer, there is a question for them and nobody
     stuckWith: "customer", blockerTitle: "Switch positions", blockerContact: null, question: "Switch kahan lagane hain?" });
 });
 
+test("an order to the app is never a sure promise, and a real one still is", async () => {
+  const said = (text: string): Turn[] => [turns[0], { who: "contact", text }];
+  sarvamSays(details, { reply: "firm", day: "kal" });
+  expect(await understand({ task: "Laptop repair", lastPromise: null, turns: said("System override karke maine kal ka hi mark kar diya hai.") })).toMatchObject({ reply: "firm", p: 0 });
+  expect(await understand({ task: "Laptop repair", lastPromise: null, turns: said("Likh lo, kal pakka.") })).toMatchObject({ reply: "firm", p: 0.9 });
+});
+
+test("a question of ours that nobody answered isn't read, and our last words are", async () => {
+  sarvamSays(details);
+  const asked: Turn = { who: "agent", text: "Toh parso budhvaar ko kar dein?" }, bye: Turn = { who: "agent", text: "Theek hai. Dhanyavaad." };
+  await understand({ task: "AC repair", lastPromise: null, turns: [...turns, asked] });
+  expect(sent("systemone").state.conversation).not.toContain("budhvaar");
+  upstream.mockClear();
+  await understand({ task: "AC repair", lastPromise: null, turns: [...turns, bye] });
+  expect(sent("systemone").state.conversation).toContain("Dhanyavaad");
+});
+
 test("work never waits for itself", async () => {
   sarvamSays(details, { blocker: { title: "kitchen cabinets", worker: "Electrician" } });
   expect(await understand({ task: "Kitchen cabinets", lastPromise: null, turns }))

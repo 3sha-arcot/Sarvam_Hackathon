@@ -33,7 +33,9 @@ export function Mirror() {
   const [info, setInfo] = useState<Info | null>(null);
   const [board, setBoard] = useState<AppState | null>(null);
   const [stage, setStage] = useState<Stage>("start");
-  const [clip, setClip] = useState<Clip | null>(null);
+  const [clip, setClip] = useState<Clip | null>(null); // the voice of this call
+  const [allowed, setAllowed] = useState<Clip | null>(null); // the voice you said yes with, so calling again doesn't ask twice
+  const [heard, setHeard] = useState<Voiced | null>(null); // the last thing "you" said, to hear again
   const [lines, setLines] = useState<Line[]>([]);
   const [end, setEnd] = useState<End | null>(null);
   const [busy, setBusy] = useState(false);
@@ -44,11 +46,19 @@ export function Mirror() {
   const sound = useRef<AudioContext | null>(null);
   const playing = useRef<AudioBufferSourceNode | null>(null);
   const call = useRef(0); // a reply that arrives after you hang up is dropped
+  const newest = useRef<HTMLLIElement>(null);
+  const result = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     openBoard().then(async (s) => { setBoard(s); setInfo(await api<Info>("/api/mirror")); }).catch((e) => setProblem(problemIn(e)));
     return () => { call.current++; void sound.current?.close(); sound.current = null; };
   }, []);
+
+  // On a small phone the newest line would land below the screen.
+  useEffect(() => {
+    if (end) result.current?.scrollIntoView({ block: "nearest" });
+    else if (lines.length > 1) newest.current?.scrollIntoView({ block: "center" });
+  }, [lines, end]);
 
   const task = board?.tasks.find((t) => t.owner === "you" && t.status === "open") ?? null;
   const topic = task ? task.question ?? task.title : SAMPLE_TOPIC;
@@ -75,6 +85,12 @@ export function Mirror() {
     playing.current = null;
     setSpeaking(false);
   }
+  /** The permission lasts half an hour. After that the sentence has to be read again. */
+  function forget(err: unknown) {
+    if ((err as { status?: number }).status !== 403) return false;
+    setAllowed(null); setClip(null); setStage("start");
+    return true;
+  }
   async function play(audio: Voiced | null) {
     hush();
     const ctx = sound.current;
@@ -97,7 +113,7 @@ export function Mirror() {
     const no = ++call.current;
     hush();
     talk.current = { asks: 0, told: false };
-    setClip(mine); setLines([]); setEnd(null); setTyped(""); setProblem("");
+    setClip(mine); setLines([]); setEnd(null); setHeard(null); setTyped(""); setProblem("");
     setStage("ringing");
     ring();
     try {
@@ -105,9 +121,11 @@ export function Mirror() {
       if (no !== call.current) return;
       setLines([{ mine: false, text: got.line }]);
       setStage("call");
+      setHeard(got.audio);
       void play(got.audio);
     } catch (err) {
       if (no !== call.current) return;
+      forget(err);
       setStage("start");
       setProblem(problemIn(err));
     }
@@ -118,7 +136,9 @@ export function Mirror() {
     setBusy(true); setProblem("");
     try {
       const { token } = await send<{ token: string }>(null, null, { step: "consent", ref: wav });
-      if (no === call.current) await dial({ wav, token });
+      if (no !== call.current) return;
+      setAllowed({ wav, token });
+      await dial({ wav, token });
     } catch (err) {
       setProblem(problemIn(err));
     } finally {
@@ -128,21 +148,27 @@ export function Mirror() {
 
   async function say(what: { text: string } | { audio: Blob }) {
     const no = call.current;
+    const written = "text" in what ? what.text : null;
+    const before = lines.findLast((l) => !l.mine)?.text.slice(0, 200) ?? "";
     hush();
     setBusy(true); setProblem("");
+    if (written) { setLines((old) => [...old, { mine: true, text: written }]); setTyped(""); } // shown at once, so nobody waits to see it
     try {
       const got = await send<Said>(clip, task, {
         step: "say", ...what, asks: String(talk.current.asks), told: String(talk.current.told),
-        reason: (task && triedFor(task.id).at(-1)) || "decide", before: lines.findLast((l) => !l.mine)?.text.slice(0, 200) ?? "",
+        reason: (task && triedFor(task.id).at(-1)) || "decide", before,
       });
       if (no !== call.current) return;
       talk.current = { asks: got.asks, told: got.told };
-      setLines((old) => [...old, { mine: true, text: got.heard }, { mine: false, text: got.line }]);
-      setTyped("");
+      setLines((old) => [...old, ...(written ? [] : [{ mine: true, text: got.heard }]), { mine: false, text: got.line }]);
       if (got.over) setEnd({ beat: got.beat, asks: got.asks, heard: got.heard });
+      setHeard(got.audio);
       void play(got.audio);
     } catch (err) {
-      if (no === call.current) setProblem(problemIn(err));
+      if (no !== call.current) return;
+      if (written) { setLines((old) => old.slice(0, -1)); setTyped(written); }
+      forget(err);
+      setProblem(problemIn(err));
     } finally {
       setBusy(false);
     }
@@ -176,13 +202,14 @@ export function Mirror() {
         <>
           <section aria-labelledby="allow" className="sheet torn flex flex-col gap-3 px-5 pt-7 pb-5">
             <h2 id="allow" className="headline text-2xl leading-none">1. Say yes, in your own voice</h2>
-            <p>Read this aloud. It takes about {CONSENT_SECONDS - 3} seconds, and the same clip is what your voice is copied from.</p>
+            <p>Tap the button, read this aloud, then tap it again. It takes about {CONSENT_SECONDS - 3} seconds, and your voice is copied from that same clip.</p>
             <blockquote lang="hi" className="border-s-2 border-foreground ps-3 text-lg leading-relaxed font-bold">{CONSENT.hindi}</blockquote>
             <p lang="hi-Latn" className="text-sm text-soft">{CONSENT.roman}</p>
             <HoldToSpeak disabled={busy} maxSeconds={CONSENT_SECONDS + 2} onSound={(wav) => void allow(wav)} onProblem={setProblem} />
             <p role="status" className="text-sm font-semibold empty:hidden">{busy && "Checking what you read…"}</p>
             <p className="text-sm text-soft">Only copy your own voice. The clip stays in this tab and goes to Sarvam with each line. We don’t save it.</p>
           </section>
+          {allowed && <button className="button self-start" disabled={busy} onClick={() => void dial(allowed)}><Icon name="phone" />Call again with your voice</button>}
           <button className="button-line self-start" disabled={busy} onClick={() => void dial(null)}><Icon name="phone" />Type instead, with a ready-made voice</button>
           {info.sample && <p className="text-sm font-semibold">Sample mode: you’ll hear beeps, not voices.</p>}
         </>
@@ -197,15 +224,16 @@ export function Mirror() {
         <section aria-label="Call with yourself" className="sheet flex flex-col gap-4 px-5 pt-5 pb-5">
           <div className="flex items-center justify-between gap-3 border-b border-line pb-3">
             <p><span lang="hi-Latn" className="headline text-2xl leading-none">Aap</span> <span className="text-sm font-semibold">{voice}{info.sample && " · sample"}</span></p>
-            <button className="button-line" onClick={hangUp}>{end ? "Call again" : "Hang up"}</button>
+            <button className="button-line" onClick={end ? () => void dial(clip) : hangUp}>{end ? "Call again" : "Hang up"}</button>
           </div>
           <ol aria-live="polite" className="flex flex-col gap-3">
             {lines.map((l, i) => (
-              <li key={i} className={l.mine ? "max-w-[85%] self-end rounded-sheet bg-paper-2 px-4 py-2.5" : "max-w-[85%] self-start border-s-2 border-thread ps-3 text-lg leading-snug font-bold"}>
+              <li key={i} ref={i === lines.length - 1 ? newest : undefined} className={l.mine ? "max-w-[85%] self-end rounded-sheet bg-paper-2 px-4 py-2.5" : "max-w-[85%] self-start border-s-2 border-thread ps-3 text-lg leading-snug font-bold"}>
                 <span className="sr-only">{l.mine ? "You asked: " : "You answered: "}</span><bdi>{l.text}</bdi>
               </li>
             ))}
           </ol>
+          {heard && !speaking && !busy && <button className="button-quiet self-start" onClick={() => void play(heard)}><Icon name="wave" />Hear that again</button>}
           {!end && (
             <>
               <HoldToSpeak disabled={busy || speaking} maxSeconds={25} onSound={(audio) => void say({ audio })} onProblem={setProblem} />
@@ -217,7 +245,7 @@ export function Mirror() {
               <p role="status" className="text-sm text-soft">{busy ? "You’re thinking…" : "Get one small step out of yourself, with a time."}</p>
             </>
           )}
-          {end && <Result end={end} task={task} />}
+          {end && <div ref={result}><Result end={end} task={task} /></div>}
         </section>
       )}
       <p role="alert" className="font-semibold empty:hidden">{problem}</p>

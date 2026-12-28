@@ -15,6 +15,7 @@ const IDEAS = ["My uncle who says yes to everything", "A poet who answers in sha
 /** Long enough to read a line. The real fight is over in about a second. */
 const readingTime = (text: string) => Math.min(3800, 900 + text.length * 34);
 const dayMonth = (iso: string) => `${dayNumber(iso)} ${monthName(iso, "long")}`;
+const look = () => openBoard().then(() => api<Info>("/api/dangal"));
 const tooMany = (err: unknown) => (err as { status?: number }).status === 429;
 
 /** AI excuse-makers attack the real agent, all at once. Then you write one yourself. */
@@ -29,7 +30,7 @@ export function Dangal({ saved }: { saved: SavedFights }) {
   const box = useRef<HTMLInputElement>(null), wall = useRef<HTMLUListElement>(null);
 
   useEffect(() => {
-    openBoard().then(async () => setInfo(await api<Info>("/api/dangal"))).catch((e) => setProblem(problemIn(e)));
+    look().then(setInfo, (e) => setProblem(problemIn(e)));
   }, []);
 
   const change = (key: number, set: Partial<Bout>) => setBouts((all) => all.map((b) => (b.key === key ? { ...b, ...set } : b)));
@@ -50,6 +51,12 @@ export function Dangal({ saved }: { saved: SavedFights }) {
     setBouts([...fresh, ...before]);
     for (const b of fresh) void send(b.key, b.villain);
   }
+  /** If the page couldn't reach the server when it opened, the same button tries again and goes straight in. */
+  async function start() {
+    if (info) return enter(VILLAINS, []);
+    setProblem("");
+    await look().then((now) => { setInfo(now); if (now.on) enter(VILLAINS, []); }, (e) => setProblem(problemIn(e)));
+  }
   function invite(e: SubmitEvent) {
     e.preventDefault();
     const words = about.trim();
@@ -59,6 +66,7 @@ export function Dangal({ saved }: { saved: SavedFights }) {
     wall.current?.scrollIntoView({ block: "start" }); // the new one comes in first
   }
 
+  const loading = !info && !problem;
   const isOver = (b: Bout) => b.over || (fast && b.fight !== null);
   const over = bouts.filter(isOver);
   const finished = over.flatMap((b) => b.fight ?? []);
@@ -75,12 +83,13 @@ export function Dangal({ saved }: { saved: SavedFights }) {
           {bouts.length === 0 && <p className="mt-3 text-lg leading-snug">Our agent phones six AI villains at once, and each one tries to break it. Then you write a villain of your own.</p>}
         </div>
         {/* Here from the start, or it looks missing and then pushes the page down. */}
-        {bouts.length === 0 && (info ? info.on : !problem) && (
-          <button className="button text-lg" disabled={!info} aria-busy={!info} onClick={() => enter(VILLAINS, [])}>
-            {info ? <Icon name="phone" /> : <span className="-mt-[0.3em] flex w-5 justify-between"><Dots /></span>}<span lang="hi-Latn">Dangal shuru karo</span>
+        {bouts.length === 0 && info?.on !== false && (
+          <button className="button text-lg" disabled={loading} aria-busy={loading} onClick={() => void start()}>
+            {!loading ? <Icon name="phone" /> : <span className="-mt-[0.3em] flex w-5 justify-between"><Dots /></span>}<span lang="hi-Latn">Dangal shuru karo</span>
           </button>
         )}
       </header>
+      <p role="alert" className="-mt-3 font-semibold empty:hidden">{problem}</p>
 
       {info && !info.on ? <p className="sheet self-start px-5 py-4 font-semibold">The ring is closed right now. <Link className="link" href="/game">Play the Bahana Challenge</Link></p> : (
         <>
@@ -147,7 +156,6 @@ export function Dangal({ saved }: { saved: SavedFights }) {
         {saved.fights > 0 && <p><strong className="text-foreground">{`On ${dayMonth(saved.on)} we ran ${saved.fights} fights in a row. ${saved.clean} held and ${saved.fights - saved.clean} didn’t.`}</strong>{" "}
           {saved.broke > 0 && <span>{`${saved.broke} more never finished.`} </span>}<a className="link" href={`${CODE}/blob/main/evals/results/dangal.json`}>Read every one</a></p>}
       </section>
-      <p role="alert" className="font-semibold empty:hidden">{problem}</p>
     </main>
   );
 }

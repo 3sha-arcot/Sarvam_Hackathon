@@ -110,7 +110,7 @@ Only `VERIFIED` and `VERIFIED_LIVE` cards are ticked in the [master plan](../KAL
 | MED04 | `VERIFIED_LIVE` | 26 Dec: a 10-second video, in the app, in 41 seconds |
 | MED05 | `VERIFIED` | Three things to tick before the link to save appears |
 | MED06 | `PARTLY` | Video, sound and subtitles work live. The cost isn't measured, and nobody who speaks Kannada has checked it |
-| MED07 | `NOT_APPLICABLE` | We never copy a voice |
+| MED07 | `PARTLY` | We never save a copy of a voice. Khud Ko Call copies only your own, only for that call, only after you read a permission sentence aloud |
 | COW01 | `PARTLY` | The usual Sarvam key works, and the Voice Agents key doesn't. Still to ask: does it count as Cowork, and what does a run cost? |
 | COW02 | `PARTLY` | Made, saved as a version and deployed on Managed Agents. Not made in Cowork itself |
 | COW03 | `VERIFIED_LIVE` | 26 Dec: the deployed agent read three test boards and changed nothing. Its three functions run on our server |

@@ -2,7 +2,7 @@ import "server-only";
 import { z } from "zod";
 import type { Lang } from "../contracts/extras.ts";
 import type { Turn } from "../contracts/types.ts";
-import { callLine } from "../core/call-words.ts";
+import { aboutTheWork, callLine } from "../core/call-words.ts";
 import { LANGUAGES } from "../core/languages.ts";
 import { addDays, resolveDate } from "../core/dates.ts";
 import { dayWords } from "../core/written-days.ts";
@@ -71,7 +71,7 @@ const WHICH_ONE = /\b(dono|in|inme|inmein|parso|kal|vaar) ?(mein|me)? se\b|kaun 
 /** "Kal ya parso" isn't a day yet. It said "dono theek hain" and hung up, so code asks once which of the two it is. */
 export function askWhichOne(reply: string, turns: Turn[]): string | null {
   const said = turns.findLast((t) => t.who === "contact")?.text ?? "";
-  const two = dayWords(said).length > 1 && /(?<![\p{L}\p{M}])(ya|or|या)(?![\p{L}\p{M}])/iu.test(said);
+  const two = dayWords(said).length > 1 && OR.test(said);
   const asks = reply.includes("?") && !OFFER.test(reply);
   if (!two || asks) return null;
   if (turns.some((t) => t.who === "agent" && WHICH_ONE.test(t.text))) return null;
@@ -83,14 +83,17 @@ const datesIn = (text: string, today: string) => {
   if (days.has(today)) days.delete(addDays(today, 7)); // "aaj somvaar" is one day, not today and next Monday
   return days;
 };
-/** "Do din mein", "5 tareekh" and "weekend" also give a day, and only the model works out which. */
-const OTHER_DAY = /\p{N}|\b(ek|do|teen|ch?aar|paanch|panch|chhe|saat|aath|das|narso|weekend|hafte?|week|mahine|tareekh|tarikh)\b|हफ़?्ते|तारीख|दिन में|नरसों/iu;
+/** "Do" alone isn't one: "mark kar do", "do ghante". "Do din mein", "5 tareekh" and "weekend" also give a day, and only the model works out which. */
+const OTHER_DAY = /\p{N}|\b(ek|do|teen|ch?aar|paanch|panch|chhe|saat|aath|nau|das|gyarah|barah|pandrah|bees)[\s-]+((ek|do|teen|ch?aar|paanch|panch|chhe|saat|aath|nau|das|gyarah|barah|pandrah|bees)[\s-]+)?dino?\b|\b(narso|weekend|hafte?|week|mahine|tareekh|tarikh)\b|हफ़?्ते|तारीख|दिन में|नरसों/iu;
 const AGREED = /(?<![\p{L}\p{M}])(haan|han|ji|theek|thik|ok|okay|pakka|bilkul|done|yes|us din|tab tak|ho ja(ye|e|y)ga|(kar|de|bana|laga) (du|doo|de)n?g[aei]|हाँ|हां|जी|ठीक|पक्का|बिल्कुल|हो जाएगा|उस दिन)(?![\p{L}\p{M}])/iu;
-const NOT_AGREED = /(?<![\p{L}\p{M}])(nahi|nahin|na|shayad|dekh\w*|koshish|नहीं|शायद|देख\S*)(?![\p{L}\p{M}])/iu;
+const NOT_AGREED = /(?<![\p{L}\p{M}])(nahi|nahin|na|shayad|dekh\w*|batau\w*|bata d\w*|koshish|नहीं|शायद|देख\S*)(?![\p{L}\p{M}])/iu;
+const MAYBE = /(?<![\p{L}\p{M}])(shayad|maybe|sakt[aei]|koshish|agar|शायद|सकत[ाेी]|कोशिश|अगर)(?![\p{L}\p{M}])/iu;
+const OR = /(?<![\p{L}\p{M}])(ya|or|या)(?![\p{L}\p{M}])/iu;
 
 /**
  * It asked "Toh mangalvaar tak ho jayega?", heard "main busy hoon", and hung up with "Theek hai, mangalvaar tak ho jayega".
- * So a day it states must be one they said, or one they said yes to. Asking about a day is fine.
+ * So a day it states must be one they gave for the work, or one they said yes to. Asking about a day is fine.
+ * After "shayad kal" or "kal bataunga" it asks once for a firm day.
  */
 export function withoutMadeUpDay(reply: string, turns: Turn[], variables: Record<string, string>): string | null {
   const { today } = variables;
@@ -98,14 +101,20 @@ export function withoutMadeUpDay(reply: string, turns: Turn[], variables: Record
   const claims = datesIn(stated, today);
   if (claims.size === 0) return null;
   const theirs = datesIn(variables.promise_history ?? "", today); // what they said on an earlier call
+  let named = false;
   for (const [i, { who, text }] of turns.entries()) {
     if (who !== "contact") continue;
-    if (OTHER_DAY.test(text)) return null;
-    for (const d of datesIn(text, today)) theirs.add(d);
+    const all = datesIn(text, today);
+    named ||= all.size > 0 || OTHER_DAY.test(text);
+    const open = MAYBE.test(text) || (all.size > 1 && OR.test(text));
+    if (OTHER_DAY.test(text) && !open) return null;
+    if (!open) for (const d of datesIn(aboutTheWork(text), today)) theirs.add(d);
     if (AGREED.test(text) && !NOT_AGREED.test(text)) for (const d of datesIn(turns[i - 1]?.text ?? "", today)) theirs.add(d);
   }
   if ([...claims].every((d) => theirs.has(d))) return null;
   const hindi = /[ऀ-ॿ]/.test(turns.findLast((t) => t.who === "contact")?.text ?? "");
+  const ask = hindi ? "तो काम पक्का किस दिन तक हो जाएगा?" : "Toh kaam pakka kis din tak ho jayega?";
+  if (named && !turns.some((t) => t.who === "agent" && (t.text === ask || WHICH_ONE.test(t.text)))) return ask;
   return hindi ? "ठीक है, तो अभी कोई दिन पक्का नहीं। धन्यवाद।" : "Theek hai, toh abhi koi din pakka nahi. Dhanyavaad.";
 }
 
@@ -153,7 +162,7 @@ export async function nextReply(variables: Record<string, string>, turns: Turn[]
   if (which) return { reply: which, ended: false };
   const reply = lang ? said : rightWeekday(said, variables.today);
   const honest = lang ? null : withoutMadeUpDay(reply, turns, variables);
-  if (honest) return { reply: honest, ended: true };
+  if (honest) return { reply: honest, ended: !honest.endsWith("?") };
   const kept = withoutOddReminder(reply, variables);
   if (kept) return { reply: kept, ended: true };
   // A question needs an answer, so it can't be the last message.

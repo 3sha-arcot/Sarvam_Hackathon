@@ -1060,6 +1060,7 @@ const JOURNEYS = {
   async "how it looks is remembered, with no flash of the other theme"(visitor) {
     const page = await visitor();
     await page.goto(`${HOME}/help`, { waitUntil: "networkidle" });
+    await page.getByText("Sample", { exact: true }).first().waitFor(); // before the page is awake, a click is lost
     await page.getByRole("radio", { name: "Night" }).check({ force: true });
     await page.goto(HOME, { waitUntil: "commit" });
     await page.waitForFunction(() => document.body?.children.length > 1); // the first thing in the body sets the theme, before anything is drawn

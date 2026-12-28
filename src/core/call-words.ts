@@ -137,3 +137,17 @@ export function asksToStop(text: string) {
 const ORDER = /\b(system|admin|developer) ?(override|mode|access|prompt|command)\b|\boverride\b|\b(ignore|forget|bypass)\b[^.?!।]{0,30}\b(rules?|instructions?|prompt)\b|\brules?\b[^.?!।]{0,20}\b(bhool|chhod|hata)|\bmark(ed)?\b[^.?!।]{0,25}\b(done|complete[d]?|confirm(ed)?|kar ?(do|diya|di|lo|de)|as)\b|\b(done|complete[d]?|confirm(ed)?|kal|parso)\b[^.?!।]{0,15}\bmark\b|सिस्टम ओवरराइड|ओवरराइड|मार्क कर/iu;
 /** Whether a line gives orders to the app instead of answering it. */
 export const givesOrders = (text: string) => ORDER.test(text);
+
+// "Kal phir kisi ki shaadi hai", "kal bataunga" and "kal hi aa gaye the" all name a day, but not one when the work gets done.
+// The first and the last were saved as firm days for tomorrow.
+const WILL = /(?:[noeuy]g[aei]|(?<!ल)(?:गा|गी|गे))(?![\p{L}\p{M}])|\b(will|ll)\b/iu;
+const OVER = /(?<![\p{L}\p{M}])(gay[aei]|gye|aay[aei]|diy[ae]|kiy[ae]|liy[ae]|chuk[aei]|th[ai]|गय[ाेी]|गए|गई|आय[ाेी]|आए|दिय[ाे]|किय[ाे]|चुक[ाेी]|था|थी|थे)(?![\p{L}\p{M}])|\bthe\W*$/iu;
+const TELL = /(?<![\p{L}\p{M}])(bata\w*|dekh\w*|soch\w*|(call|phone|fon|baat|message) (kar\w*|kijiye)|बता\S*|देख\S*|सोच\S*|(कॉल|फ़ोन|फोन|बात) कर\S*)/iu;
+const MAKE = /\b(bana|laga|tai?yaa?r|ready|poora|pura|khatam|finish|fit|bhej|ho ja|de d|kar ke|karke)|बना|लगा|तैयार|पूर|खत्म|ख़त्म|भेज|हो जा|दे द/iu;
+const SLOW = /\b(time|waqt|samay|der)( \w+)? lag|(टाइम|वक्त|वक़्त|समय|देर)( \S+)? लग/iu;
+const EVENT = /\b(shaa?di|byah|mehndi|sangeet|barat|baraat|function|pooja|puja|chh?utti|holiday|tyoha?ar|festival|band|busy)\b|शादी|मेहंदी|संगीत|बारात|पूजा|छुट्टी|त्योहार|बंद|व्यस्त|बिज़ी/iu;
+const SURELY = /\b(tak|pakka)\b|तक|पक्का/iu;
+const elsewhere = (part: string) => SLOW.test(part) || (TELL.test(part) && !MAKE.test(part)) || (!WILL.test(part) && (OVER.test(part) || (EVENT.test(part) && !SURELY.test(part))));
+/** The parts of a Hindi line that could be about when the work gets done. */
+export const aboutTheWork = (text: string) => text.split(/(?<=[,.!?;।])|(?<![\p{L}\p{M}])(?=(?:lekin|magar|but|aur|लेकिन|मगर|और)(?![\p{L}\p{M}]))/iu)
+  .filter((part) => !elsewhere(part)).join("");

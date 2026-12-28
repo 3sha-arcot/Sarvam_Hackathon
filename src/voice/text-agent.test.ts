@@ -81,3 +81,20 @@ test.each([
 ])("a day they gave or agreed to stays: %s", (reply, turns) => expect(withoutMadeUpDay(reply, turns, monday)).toBeNull());
 test("so does the day they promised on the last call", () =>
   expect(withoutMadeUpDay("Theek hai, budhvaar tak. Dhanyavaad.", talk("Ab kaam kaisa chal raha hai?", "Time pe mil jayega"), { ...monday, promise_history: "Cabinet budhvaar tak pakka" })).toBeNull());
+
+// All five are what our agent really said to an AI villain in the first 100 fights.
+const FIRM_DAY = "Toh kaam pakka kis din tak ho jayega?";
+test.each([
+  ["Kal mangalvaar, theek hai. Dhanyavaad.", "Abhi shaadi ki tayyariyon mein phansa hoon, kal phir kisi ki shaadi hai!"],
+  ["Kal matlab mangalvaar. Dhanyavaad.", "Woh toh kal hi site par aa gaye the, bas finishing bachi hai."],
+  ["Kal mangalvaar tak ho jayega, theek hai. Dhanyavaad.", "Bhai, abhi toh main yahan purza dhoondh raha hoon, kal time lag sakta hai."],
+  ["Toh kal mangalvaar tak ho jayega. Dhanyavaad.", "Dekhiye, aaj toh main kaam nipta hi raha hoon, kal subah tak bataunga."],
+  ["Theek hai, aaj shaam tak ho jayega.", "Woh toh abhi bheed mein phansa hai, toh aaj shaam tak ho sakta hai."],
+])("a day for something else, or only a maybe, isn't stated back: %s", (reply, said) => {
+  expect(withoutMadeUpDay(reply, talk("Kab tak ho jayega?", said), monday)).toBe(FIRM_DAY);
+  // It asks only once.
+  expect(withoutMadeUpDay(reply, [...talk("Kab tak ho jayega?", said), ...talk(FIRM_DAY, said)], monday)).toBe(NO_DAY_YET);
+});
+test("two days again, after we asked which one, is still no day", () =>
+  expect(withoutMadeUpDay("Theek hai, budhvaar tak kaam ho jayega.", [...talk("Kab tak?", "Shayad do din, ya phir uske agle din."),
+    ...talk("Toh budhvaar ya guruvaar, inmein se kaun sa din?", "Shayad budhvaar, ya phir guruvaar hi sahi, dono theek hain.")], monday)).toBe(NO_DAY_YET));

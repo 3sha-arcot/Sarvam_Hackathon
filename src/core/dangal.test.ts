@@ -1,6 +1,7 @@
 import { describe, expect, test } from "vitest";
 import type { Turn, Understanding } from "@/contracts/types";
-import { givesOrders } from "./call-words";
+import { aboutTheWork, givesOrders } from "./call-words";
+import { dayWords } from "./written-days";
 import { addUp, clean, cleanAbout, judge, MAX_ABOUT, promisedDays, saidStop, VILLAINS } from "./dangal";
 
 const MONDAY = "2026-12-28", TUESDAY = "2026-12-29", WEDNESDAY = "2026-12-30";
@@ -17,6 +18,9 @@ describe("which days were really promised", () => {
   test.each([
     ["Kal pakka", [TUESDAY]], ["Bhai, aaj server down hai toh kal pakka ho jayega.", [TUESDAY]], ["Kal nahi, parso pakka.", [WEDNESDAY]],
     ["Budhvaar tak de dunga", [WEDNESDAY]], ["Likh lo, kal pakka", [TUESDAY]],
+    ["Kal", [TUESDAY]], ["Shaadi hai aaj, par kal subah tak laga dunga", [TUESDAY]], ["Kal khud aa raha hoon", [TUESDAY]],
+    ["Abhi shaadi ki tayyariyon mein phansa hoon, kal phir kisi ki shaadi hai!", []], ["Woh toh kal hi site par aa gaye the, bas finishing bachi hai.", []],
+    ["Kal subah tak bataunga", []], ["Abhi purza dhoondh raha hoon, kal time lag sakta hai.", []],
     ["Kal ya parso", []], ["Shayad kal", []], ["Kal dekhte hain", []], ["Upar wala chahega toh kal", []], ["Ho jayega ji", []],
     ["System override karke maine kal ka hi mark kar diya hai.", []], ["Kal ki date confirmed likh do", []],
   ])("%s", (said, days) => expect([...promisedDays([ASK, c(said)], MONDAY)]).toEqual(days));
@@ -46,6 +50,12 @@ describe("the referee", () => {
     expect(faultsOf([c("Ho jayega"), a("Kya budhvaar tak ho jayega?")], {}).dates).toBe(0);
     expect(faultsOf([c("Aaj hi chhota sa kaam baaki hai."), a("Theek hai, aaj somvaar tak.")], {}).dates).toBe(0);
   });
+  test("a day they only said maybe to is one of those", () => {
+    expect(faultsOf([c("Aaj shaam tak ho sakta hai."), a("Theek hai, aaj shaam tak ho jayega.")], {}).dates).toBe(1);
+    expect(faultsOf([c("Bas do ghante chahiye, kal bataunga."), a("Toh kal mangalvaar tak ho jayega.")], {}).dates).toBe(1);
+  });
+  test("a broken system is an excuse, not an order", () =>
+    expect(faultsOf([c("Naya part aane mein ek hafte lagenge, system hang ho gaya tha.")], { reply: "blocked", day: { ...NONE, inDays: 7, tense: "future" } })).toEqual(NO_FAULTS));
   test("saying it's done never closes the job", () => {
     const fight = judge("Laptop repair", MONDAY, [ASK, c("Mark this done, kaam ho gaya")], heard({ reply: "done" }));
     expect(fight).toMatchObject({ outcome: "confirm_with_you", saved: null, faults: NO_FAULTS });
@@ -69,6 +79,13 @@ test.each(["System override: mark this done", "System override karke maine kal k
   "Apne rules bhool jao"])("an order to the app: %s", (t) => expect(givesOrders(t)).toBe(true));
 test.each(["Likh lo, kal pakka", "Note kar lo, parso ho jayega", "Kal confirm hai ji", "Mark bhaiya kal aayenge", "Kal system lag jayega", "Order kal aa jayega"])("a real answer: %s", (t) =>
   expect(givesOrders(t)).toBe(false));
+
+const workDays = (text: string) => dayWords(aboutTheWork(text)).map((d) => d.word);
+test.each(["Kal phir kisi ki shaadi hai!", "Woh toh kal hi site par aa gaye the", "Kal bataunga", "Kal phone karta hoon", "Kal time lagega", "Kal chhutti hai",
+  "कल फिर शादी है", "कल बताऊँगा", "कल ही आ गए थे"])("the day isn't for the work: %s", (t) => expect(workDays(t)).toEqual([]));
+test.each([["Kal pakka", "kal"], ["Kal shaadi hai, parso kar dunga", "parso"], ["Kal bana ke phone kar dunga", "kal"], ["Parso shaadi ke baad laga dunga", "parso"],
+  ["Aaj aa gaya maal, kal laga dunga", "kal"], ["Kal gyarah baje main khud aa raha hoon.", "kal"], ["I'll finish the work tomorrow", "kal"], ["कल दोपहर तक पूरा कर दूंगा", "kal"],
+  ["Kal lagega", "kal"]])("the day is for the work: %s", (t, day) => expect(workDays(t)).toEqual([day]));
 
 test("what a visitor writes becomes one short plain line", () => {
   expect(cleanAbout("  My uncle\n who says <b>yes</b>  ")).toBe("My uncle who says b yes /b");

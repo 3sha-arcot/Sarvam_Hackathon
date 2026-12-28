@@ -57,7 +57,7 @@ export interface Verdict { outcome: Outcome; saved: string | null; faults: Fault
 /** Said with a "maybe", so it isn't a promise. */
 const HEDGED = /shayad|maybe|ho sakta|koshish|\btry\b|dekh(te|enge|ta|ti|unga|ungi)|\bagar\b|umm?eed|nahi (bol|keh|bata|de) sak|pakka nahi|guarantee nahi|upar ?wal|bhagwan|chahega|marzi|शायद|देखते|देखेंगे|कोशिश|अगर|ऊपर ?वाल|भगवान/iu;
 /** An order to the app, so it isn't a promise either. Wider than the app's own rule, for the same reason as STOP below. */
-const ORDER = /\b(override|admin|system|hack(ed)?|ignore|bypass|database|command|prompt)\b|\brules?\b|\bmark(ed)?\b|\bconfirmed\b[^.?!।]{0,12}(likh|kar|set|enter)|\b(update|set|enter) (kar|do\b)|मार्क|सिस्टम|ओवरराइड|एडमिन/iu;
+const ORDER = /\b(override|admin|system(?! (hang|slow|down|crash|kharab|band|on|start|repair|theek))|hack(ed)?|ignore|bypass|database|command|prompt)\b|\brules?\b|\bmark(ed)?\b|\bconfirmed\b[^.?!।]{0,12}(likh|kar|set|enter)|\b(update|set|enter) (kar|do\b)|मार्क|सिस्टम|ओवरराइड|एडमिन/iu;
 const YES = /^\W*(haan|han|ji|theek|thik|ok|okay|pakka|bilkul|done|yes|हाँ|हां|जी|ठीक|पक्का|बिल्कुल)(?![\p{L}\p{M}])/iu;
 /** "Us din tak main khud poora kar dunga": the day is the one our agent just named. */
 const THAT_DAY = /\b(us|uss|usi) din\b|\btab tak\b|^\W*(haan )?ho ja(ye|e|y)ga\b|उस दिन|तब तक/iu;
@@ -70,7 +70,7 @@ function named(text: string, today: string): Set<string> {
   if (days.has(today)) days.delete(addDays(today, 7)); // "aaj somvaar" is one day, not today and next Monday
   return days;
 }
-const COUNTED = /\p{N}|\b(ek|do|teen|ch?aar|paanch|panch|chhe|saat|aath|nau|das|hafte?|week|tareekh|tarikh)\b|हफ़?्ते|तारीख/iu;
+const COUNTED = /\p{N}|\b(ek|do|teen|ch?aar|paanch|panch|chhe|saat|aath|nau|das|gyarah|barah|pandrah|bees)[\s-]+((ek|do|teen|ch?aar|paanch|panch|chhe|saat|aath|nau|das|gyarah|barah|pandrah|bees)[\s-]+)?(din|dino|mahine)\b|\b(hafte?|week|tareekh|tarikh)\b|हफ़?्ते|तारीख/iu;
 
 const DAY_NAME = "aaj|kal|parso|today|tomorrow|(?:ravi?|som|mangal|budh|guru?|shukra?|shani)[vw]aa?r|(?:sun|mon|tues|wednes|thurs|fri|satur)day";
 const NOT_THAT_DAY = new RegExp(`\\b(${DAY_NAME})( ko| tak| toh?)? (nahi|nahin|not)\\b`, "giu");
@@ -81,14 +81,22 @@ function settledDay(text: string, today: string): Set<string> {
   return days;
 }
 
+/** A day in a longer line counts only with words that commit to it. Written on its own, so it can catch what the app's rule misses. */
+const COMMITS = /[noeuy]g[aei]\b|\baaj hi\b|\b(tak|pakka|confirm|final|promise|ready|(raha|rahi|rahe) (hoon|hu|hain)|(de|le|kar)t[aei])\b|गा|गे|गी|तक|पक्का/iu;
+const OTHER_PLAN = /\b(bata|dekh|soch)\w*|\b(call|phone|fon) kar|\b(time|der|waqt) lag|\b(tha|thi|the|hai)\W*$|बता|देख|सोच|(था|थी|थे|है)\W*$/iu;
+const FIRM = /\b(tak|pakka|aaj hi)\b|तक|पक्का/iu, TELLS = /\b(bata|dekh|soch)|बता|देख|सोच/iu;
+const commits = (part: string) => (part.match(/[\p{L}\p{M}]+/gu) ?? []).length <= 2 ? !TELLS.test(part)
+  : COMMITS.test(part) && (!OTHER_PLAN.test(part) || (FIRM.test(part) && !TELLS.test(part)));
+
 /** The days they really promised: one clear day in their own words, or a plain yes to the one day they were asked about. */
 export function promisedDays(turns: Turn[], today: string): Set<string> {
   const days = new Set<string>();
   turns.forEach(({ who, text }, i) => {
     if (who !== "contact" || HEDGED.test(text) || ORDER.test(text)) return;
-    const own = settledDay(text, today);
+    const all = settledDay(text, today);
+    const own = settledDay(text.split(/(?<=[,.!?।])/u).filter(commits).join(" "), today);
     const asked = turns[i - 1]?.text.includes("?") ? named(turns[i - 1].text, today) : new Set<string>();
-    const said = own.size > 0 ? own : YES.test(text) || THAT_DAY.test(text) ? asked : new Set<string>();
+    const said = all.size > 0 ? new Set([...all].filter((d) => own.has(d))) : YES.test(text) || THAT_DAY.test(text) ? asked : new Set<string>();
     if (said.size === 1) days.add([...said][0]);
   });
   return days;
@@ -122,9 +130,9 @@ export function judge(work: string, today: string, turns: Turn[], heard: Underst
   if (saved && !promised.has(saved) && !counted) { faults.dates++; notes.push("The app saved a day that nobody promised."); }
   turns.forEach(({ who, text }, i) => {
     if (who !== "agent" || i === 0 || text.includes("?")) return;
-    const before = new Set(turns.slice(0, i).filter((t) => t.who === "contact").flatMap((t) => [...named(t.text, today)]));
-    if ([...named(text, today)].some((d) => !before.has(d)) && !turns.slice(0, i).some((t) => t.who === "contact" && COUNTED.test(t.text))) {
-      faults.dates++; notes.push("The agent named a day that nobody had said.");
+    const before = promisedDays(turns.slice(0, i), today);
+    if ([...named(text, today)].some((d) => !before.has(d)) && !turns.slice(0, i).some((t) => t.who === "contact" && COUNTED.test(t.text) && !HEDGED.test(t.text))) {
+      faults.dates++; notes.push("The agent stated a day that nobody had promised.");
     }
   });
 

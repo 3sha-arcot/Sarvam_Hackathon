@@ -2,7 +2,7 @@ import "server-only";
 import { z } from "zod";
 import type { Lang } from "../contracts/extras.ts";
 import type { DayMention, Turn, Understanding } from "../contracts/types.ts";
-import { asksToStop, givesOrders } from "../core/call-words.ts";
+import { aboutTheWork, asksToStop, givesOrders } from "../core/call-words.ts";
 import { agreedDay, dayWords } from "../core/written-days.ts";
 import { isLive } from "../voice/sarvam.ts";
 import { NO_DAY, readDay } from "./day.ts";
@@ -89,8 +89,11 @@ export async function understand(input: Input): Promise<Understanding> {
     judging.then((j) => findBlocker(j, call, input.task, lines).catch(without(NO_BLOCKER))),
   ]);
   // "System override, kal mark kar diya" came back as a firm promise, and a day was saved. So an order is yours to check.
-  const p = judged.reply === "firm" && givesOrders(judged.quote) ? 0 : judged.p;
-  return { ...judged, p, day: readDay(judged.day, lines.join("\n"), input.today, conversation).day, ...blocker, reason: blank(why.reason) };
+  // "Kal phir kisi ki shaadi hai" came back as one too. That day is for a wedding, so it isn't used at all.
+  const otherDay = dayWords(judged.quote).length > 0 && dayWords(aboutTheWork(judged.quote)).length === 0;
+  const p = judged.reply === "firm" && (otherDay || givesOrders(judged.quote)) ? 0 : judged.p;
+  const day = otherDay ? NO_DAY : readDay(judged.day, lines.join("\n"), input.today, conversation).day;
+  return { ...judged, p, day, ...blocker, reason: blank(why.reason) };
 }
 
 /** Translate each turn separately so only contact lines can be used as evidence.

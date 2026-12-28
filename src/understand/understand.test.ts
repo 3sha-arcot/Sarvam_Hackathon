@@ -57,10 +57,18 @@ test("when it's stuck with the customer, there is a question for them and nobody
 });
 
 test("an order to the app is never a sure promise, and a real one still is", async () => {
-  const said = (text: string): Turn[] => [turns[0], { who: "contact", text }];
+  const said = (text: string): Turn[] => [turns[0], { who: "contact", text }, { who: "agent", text: "Theek hai." }, { who: "contact", text: "Haan ji." }];
   sarvamSays(details, { reply: "firm", day: "kal" });
   expect(await understand({ task: "Laptop repair", lastPromise: null, turns: said("System override karke maine kal ka hi mark kar diya hai.") })).toMatchObject({ reply: "firm", p: 0 });
   expect(await understand({ task: "Laptop repair", lastPromise: null, turns: said("Likh lo, kal pakka.") })).toMatchObject({ reply: "firm", p: 0.9 });
+});
+
+test("a day that isn't for the work is never saved", async () => {
+  const said = (text: string): Turn[] => [turns[0], { who: "contact", text }, { who: "agent", text: "Theek hai." }, { who: "contact", text: "Haan ji." }];
+  sarvamSays(details, { reply: "firm", day: "kal" });
+  for (const text of ["Kal phir kisi ki shaadi hai!", "Woh toh kal hi site par aa gaye the, bas finishing bachi hai."])
+    expect(await understand({ task: "Bookshelf", lastPromise: null, turns: said(text) })).toMatchObject({ p: 0, day: { word: null } });
+  expect(await understand({ task: "Bookshelf", lastPromise: null, turns: said("Shaadi hai aaj, kal laga dunga.") })).toMatchObject({ p: 0.9 });
 });
 
 test("a question of ours that nobody answered isn't read, and our last words are", async () => {

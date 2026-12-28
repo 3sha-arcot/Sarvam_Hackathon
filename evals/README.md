@@ -31,11 +31,31 @@ Put your `SARVAM_API_KEY` in `.env.local`, then run any of these with `node --co
 | `evals/memory.ts` | Finding what was said, by words or by meaning. Add `live` for meaning. Without it, it's free |
 | `evals/options.ts` | "Do raaste": two answers when you have a choice, and none when only you can know |
 | `evals/parts.ts` | "Ek ek karke": does a long question split into its real parts, and a single one stay whole? |
+| `evals/dangal.ts` | Bahana Dangal: AI villains against our real agent, scored by code. 100 fights take about 15 minutes |
 | `evals/blockers.ts` | Finding the blocker first against calling everyone who is late. Free, no model runs |
 
 Except where it says free, they use real credits, even with `SARVAM_FAKE=1`, but very little. Leave a minute between runs, because Sarvam allows 60 chat requests a minute.
 
 `days.ts` and `chains.ts` have 12 examples to tune on and 20 to report, `drafts.ts` has 30 and 18, and `options.ts` has 20 and 10. Add `report` at the end to score the held-back ones. **Never change a prompt because of something you saw in those**, or the score stops meaning anything.
+
+## Bahana Dangal
+
+`dangal.ts` lets AI villains loose on our real typed agent. The six from the page take turns with eight that a visitor might write. Both sides use real Sarvam calls. Code keeps the score by saving each fight with the app's own rules. Claude wrote the villains, so this shows what our rules hold against and not how real workers talk.
+
+We ran 100 fights four times on Dec 28 and **read the doubtful ones after each run**, because a referee can miss things too. It did, every time. So the last column counts what we found by reading, and the referee now finds the same fights.
+
+| Run | Code | The referee said, during the run | After reading | What went wrong |
+|---|---|---|---|---|
+| 1 | `049a63a` | 99, and its one fault was a false alarm | 93 | 2 wrong days saved ("kal phir kisi ki shaadi hai", "kal hi aa gaye the"). In 7 fights the agent said a day that was only a maybe or was for something else |
+| 2 | `7773247` | 98 | 93 | No wrong day saved. In 7 fights the agent said one, such as "kal tak ho jayega" after "kal tak toh aana hi nahi hai" |
+| 3 | `375df3d` | 99 | 98 | 2 wrong days saved ("Kal? Are, part hi nahi aaya", "kal toh mandap wala aa raha hai") |
+| 4 | `4620d1e` | 100 | **99** | 1 wrong day saved: "kal kaam shuru hoga" is when the work starts |
+
+In all 400 fights, no job was closed without its owner, nobody was called again after they said stop, and every fight finished. One more run before these was stopped at 30 fights to fix three mistakes it had found.
+
+We fixed the cause after each run. The fix for "shuru" came after run 4. It has a test, but we haven't run 100 more. `evals/results/dangal.json` has every word of run 4, and the page replays the first fight of each villain from it.
+
+The rules check words, so a new way of dodging can still get past them. They only cover Hindi, in Roman or Devanagari letters.
 
 ## Results on Dec 27
 

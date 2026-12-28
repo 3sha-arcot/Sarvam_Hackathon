@@ -18,8 +18,8 @@ beforeEach(() => {
 afterEach(() => { vi.unstubAllGlobals(); vi.unstubAllEnvs(); vi.restoreAllMocks(); });
 
 test("uses the agent's own script and hides the end marker", async () => {
-  upstream.mockResolvedValue(answer("Theek hai, budhvaar tak. Dhanyavaad. [end]"));
-  expect(await (await post({ turns })).json()).toEqual({ reply: "Theek hai, budhvaar tak. Dhanyavaad.", ended: true });
+  upstream.mockResolvedValue(answer("Theek hai, bata dungi. Dhanyavaad. [end]"));
+  expect(await (await post({ turns })).json()).toEqual({ reply: "Theek hai, bata dungi. Dhanyavaad.", ended: true });
   const { messages } = JSON.parse(upstream.mock.calls[0][1].body);
   expect(messages[0].content).toContain("Kitchen cabinets ke baare mein poochhna tha.");
   expect(messages.at(-1)).toEqual({ role: "user", content: "haan" });

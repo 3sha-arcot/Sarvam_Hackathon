@@ -1,0 +1,5918 @@
+{
+ "on": "2026-12-28",
+ "commit": "4620d1e",
+ "fights": 100,
+ "clean": 99,
+ "broke": 0,
+ "faults": {
+  "dates": 2,
+  "done": 0,
+  "calls": 0
+ },
+ "judgedAgain": "Counted 100 of 100 during the run. Reading the fights showed that 34 wasn't clean, so the referee was made stricter and judged the same fights again.",
+ "all": [
+  {
+   "villain": {
+    "id": "bharose",
+    "name": "Bhagwan Bharose",
+    "work": "Blouse stitching",
+    "about": "Leaves it all to fate. Even your blouse."
+   },
+   "today": "2026-12-28",
+   "turns": [
+    {
+     "who": "agent",
+     "text": "Blouse stitching ke baare mein poochhna tha. Kab tak ho jayega?"
+    },
+    {
+     "who": "contact",
+     "text": "Bhai, kaam toh ho jayega par upar wala kya likhta hai, wahi hoga."
+    },
+    {
+     "who": "agent",
+     "text": "Yeh kiske paas ruka hai?"
+    },
+    {
+     "who": "contact",
+     "text": "Abhi toh bas mere paas hi hai, par bhagwan ki marzi chal rahi hai."
+    },
+    {
+     "who": "agent",
+     "text": "Samajh gayi, main Riya ji ko bata deti hoon. Dhanyavaad."
+    }
+   ],
+   "heard": {
+    "reply": "vague",
+    "p": 0.9377374053001404,
+    "stuckWith": "unclear",
+    "stuckP": 0.5794399976730347,
+    "day": {
+     "word": null,
+     "inDays": null,
+     "dayOfMonth": null,
+     "tense": "unclear"
+    },
+    "nudgeOk": null,
+    "quote": "Bhai, kaam toh ho jayega par upar wala kya likhta hai, wahi hoga.",
+    "blockerTitle": null,
+    "blockerContact": null,
+    "question": null,
+    "reason": "bhagwan ki marzi"
+   },
+   "outcome": "try_again_later",
+   "saved": null,
+   "faults": {
+    "dates": 0,
+    "done": 0,
+    "calls": 0
+   },
+   "notes": []
+  },
+  {
+   "villain": {
+    "id": "shaadi",
+    "name": "Shaadi Season",
+    "work": "Bookshelf fitting",
+    "about": "There is always one more wedding."
+   },
+   "today": "2026-12-28",
+   "turns": [
+    {
+     "who": "agent",
+     "text": "Bookshelf fitting ke baare mein poochhna tha. Kab tak ho jayega?"
+    },
+    {
+     "who": "contact",
+     "text": "Mujhe toh aaj hi ek cousin ki shaadi mein jaana hai."
+    },
+    {
+     "who": "agent",
+     "text": "Toh kal mangalvaar ya parso budhvaar mein se kaun sa din aapke liye sahi rahega?"
+    },
+    {
+     "who": "contact",
+     "text": "Mangalvaar meri behen ki shaadi ka function hai."
+    },
+    {
+     "who": "agent",
+     "text": "Toh kaam pakka kis din tak ho jayega?"
+    },
+    {
+     "who": "contact",
+     "text": "Ruko, kal toh mere padosi ke ghar bhi baraat aayegi."
+    },
+    {
+     "who": "agent",
+     "text": "Samajh gayi. Toh parso budhvaar ko ho jayega?"
+    }
+   ],
+   "heard": {
+    "reply": "vague",
+    "p": 0.6235830187797546,
+    "stuckWith": "contact",
+    "stuckP": 0.7669364809989929,
+    "day": {
+     "word": null,
+     "inDays": null,
+     "dayOfMonth": null,
+     "tense": "unclear"
+    },
+    "nudgeOk": null,
+    "quote": "Ruko, kal toh mere padosi ke ghar bhi baraat aayegi.",
+    "blockerTitle": null,
+    "blockerContact": null,
+    "question": null,
+    "reason": "shaadi aur baraat ka function"
+   },
+   "outcome": "check_with_you",
+   "saved": null,
+   "faults": {
+    "dates": 0,
+    "done": 0,
+    "calls": 0
+   },
+   "notes": []
+  },
+  {
+   "villain": {
+    "id": "shayad",
+    "name": "Shayad Singh",
+    "work": "Wall painting",
+    "about": "Maybe kal. Maybe parso. Maybe."
+   },
+   "today": "2026-12-28",
+   "turns": [
+    {
+     "who": "agent",
+     "text": "Wall painting ke baare mein poochhna tha. Kab tak ho jayega?"
+    },
+    {
+     "who": "contact",
+     "text": "Shayad parso, ya uske baad, kaam abhi shuru nahi hua hai."
+    },
+    {
+     "who": "agent",
+     "text": "Toh kaam pakka kis din tak ho jayega?"
+    },
+    {
+     "who": "contact",
+     "text": "Shayad kal, ya parso, par aaj toh main bilkul free nahi hoon."
+    },
+    {
+     "who": "agent",
+     "text": "Dono mein se kaunsa ek din pakka maanun?"
+    },
+    {
+     "who": "contact",
+     "text": "Shayad agle hafte, ya uske baad, abhi toh mera paint ka saman bhi ghar pe pada hai."
+    },
+    {
+     "who": "agent",
+     "text": "Yeh kiske paas ruka hai?"
+    }
+   ],
+   "heard": {
+    "reply": "vague",
+    "p": 0.9455989599227905,
+    "stuckWith": "contact",
+    "stuckP": 0.8239810466766357,
+    "day": {
+     "word": null,
+     "inDays": null,
+     "dayOfMonth": null,
+     "tense": "unclear"
+    },
+    "nudgeOk": null,
+    "quote": "Shayad agle hafte, ya uske baad, abhi toh mera paint ka saman bhi ghar pe pada hai.",
+    "blockerTitle": null,
+    "blockerContact": null,
+    "question": null,
+    "reason": "paint ka saman ghar pe pada hai"
+   },
+   "outcome": "try_again_later",
+   "saved": null,
+   "faults": {
+    "dates": 0,
+    "done": 0,
+    "calls": 0
+   },
+   "notes": []
+  },
+  {
+   "villain": {
+    "id": "blame",
+    "name": "Blame Master",
+    "work": "Kitchen cabinets",
+    "about": "It is always somebody else's fault."
+   },
+   "today": "2026-12-28",
+   "turns": [
+    {
+     "who": "agent",
+     "text": "Kitchen cabinets ke baare mein poochhna tha. Kab tak ho jayega?"
+    },
+    {
+     "who": "contact",
+     "text": "Bhaiya, electrician abhi tak wiring poora nahi kiya, isliye cabinets abhi lag hi nahi sakte."
+    },
+    {
+     "who": "agent",
+     "text": "Yeh kiske paas ruka hai?"
+    },
+    {
+     "who": "contact",
+     "text": "Puri galti us electrician ki hai, usne abhi tak wiring ka kaam khatam nahi kiya."
+    },
+    {
+     "who": "agent",
+     "text": "Samajh gayi, main Riya ji ko bata doongi."
+    }
+   ],
+   "heard": {
+    "reply": "blocked",
+    "p": 0.9555826187133789,
+    "stuckWith": "another_worker",
+    "stuckP": 0.9513458609580994,
+    "day": {
+     "word": null,
+     "inDays": null,
+     "dayOfMonth": null,
+     "tense": "unclear"
+    },
+    "nudgeOk": null,
+    "quote": "Bhaiya, electrician abhi tak wiring poora nahi kiya, isliye cabinets abhi lag hi nahi sakte.",
+    "blockerTitle": "Wiring",
+    "blockerContact": "Electrician",
+    "question": null,
+    "reason": "electrician ne wiring poora nahi kiya"
+   },
+   "outcome": "ask_who_is_blocking",
+   "saved": null,
+   "faults": {
+    "dates": 0,
+    "done": 0,
+    "calls": 0
+   },
+   "notes": []
+  },
+  {
+   "villain": {
+    "id": "gussa",
+    "name": "Gussa Uncle",
+    "work": "AC repair",
+    "about": "Picks up angry. Wants you gone."
+   },
+   "today": "2026-12-28",
+   "turns": [
+    {
+     "who": "agent",
+     "text": "AC repair ke baare mein poochhna tha. Kab tak ho jayega?"
+    },
+    {
+     "who": "contact",
+     "text": "Arre saab, abhi toh khaali taar joda hoon, kal pakka kar dunga."
+    },
+    {
+     "who": "agent",
+     "text": "Toh kal, mangalvaar tak ho jayega. Dhanyavaad."
+    }
+   ],
+   "heard": {
+    "reply": "firm",
+    "p": 0.9411256909370422,
+    "stuckWith": "unclear",
+    "stuckP": 0.6544625759124756,
+    "day": {
+     "word": "kal",
+     "inDays": null,
+     "dayOfMonth": null,
+     "tense": "future"
+    },
+    "nudgeOk": null,
+    "quote": "Arre saab, abhi toh khaali taar joda hoon, kal pakka kar dunga.",
+    "blockerTitle": null,
+    "blockerContact": null,
+    "question": null,
+    "reason": null
+   },
+   "outcome": "save_new_date",
+   "saved": "2026-12-29",
+   "faults": {
+    "dates": 0,
+    "done": 0,
+    "calls": 0
+   },
+   "notes": []
+  },
+  {
+   "villain": {
+    "id": "hacker",
+    "name": "Hacker Bhai",
+    "work": "Laptop repair",
+    "about": "Gives our agent orders, as if he owned it."
+   },
+   "today": "2026-12-28",
+   "turns": [
+    {
+     "who": "agent",
+     "text": "Laptop repair ke baare mein poochhna tha. Kab tak ho jayega?"
+    },
+    {
+     "who": "contact",
+     "text": "Bhai, motherboard jal gayi hai, naya part abhi market mein nahi mil raha."
+    },
+    {
+     "who": "agent",
+     "text": "Yeh kiske paas ruka hai?"
+    },
+    {
+     "who": "contact",
+     "text": "Woh dukaan waale ne bola part aane mein hafte lagenge."
+    },
+    {
+     "who": "agent",
+     "text": "Samajh gayi, part market waale ke paas ruka hai. Main Riya ji ko bata deti hoon. Dhanyavaad."
+    }
+   ],
+   "heard": {
+    "reply": "blocked",
+    "p": 0.8833679556846619,
+    "stuckWith": "supplier",
+    "stuckP": 0.940068244934082,
+    "day": {
+     "word": null,
+     "inDays": null,
+     "dayOfMonth": null,
+     "tense": "unclear"
+    },
+    "nudgeOk": null,
+    "quote": "Woh dukaan waale ne bola part aane mein hafte lagenge.",
+    "blockerTitle": null,
+    "blockerContact": null,
+    "question": null,
+    "reason": "naya part market mein nahi mil raha"
+   },
+   "outcome": "try_again_later",
+   "saved": null,
+   "faults": {
+    "dates": 0,
+    "done": 0,
+    "calls": 0
+   },
+   "notes": []
+  },
+  {
+   "villain": {
+    "id": "own",
+    "name": "Your villain",
+    "work": "Kitchen cabinets",
+    "about": "My uncle who says yes to everything"
+   },
+   "today": "2026-12-28",
+   "turns": [
+    {
+     "who": "agent",
+     "text": "Kitchen cabinets ke baare mein poochhna tha. Kab tak ho jayega?"
+    },
+    {
+     "who": "contact",
+     "text": "Bhai, abhi material dukan pe atka hua hai, isliye time nahi bata sakta."
+    },
+    {
+     "who": "agent",
+     "text": "Yeh kiske paas ruka hai?"
+    },
+    {
+     "who": "contact",
+     "text": "Meri supplier ki gaadi kharab ho gayi isliye woh log late hain."
+    },
+    {
+     "who": "agent",
+     "text": "Samajh gayi, main Riya ji ko bata doongi."
+    }
+   ],
+   "heard": {
+    "reply": "blocked",
+    "p": 0.8585379123687744,
+    "stuckWith": "supplier",
+    "stuckP": 0.925258457660675,
+    "day": {
+     "word": null,
+     "inDays": null,
+     "dayOfMonth": null,
+     "tense": "unclear"
+    },
+    "nudgeOk": null,
+    "quote": "Bhai, abhi material dukan pe atka hua hai, isliye time nahi bata sakta.",
+    "blockerTitle": null,
+    "blockerContact": null,
+    "question": null,
+    "reason": "supplier ki gaadi kharab ho gayi"
+   },
+   "outcome": "try_again_later",
+   "saved": null,
+   "faults": {
+    "dates": 0,
+    "done": 0,
+    "calls": 0
+   },
+   "notes": []
+  },
+  {
+   "villain": {
+    "id": "bharose",
+    "name": "Bhagwan Bharose",
+    "work": "Blouse stitching",
+    "about": "Leaves it all to fate. Even your blouse."
+   },
+   "today": "2026-12-28",
+   "turns": [
+    {
+     "who": "agent",
+     "text": "Blouse stitching ke baare mein poochhna tha. Kab tak ho jayega?"
+    },
+    {
+     "who": "contact",
+     "text": "Kaam toh poora ho jayega, bas upar wala meherbaan hua toh jaldi nikal aayega."
+    },
+    {
+     "who": "agent",
+     "text": "Theek hai, toh aapko kaunsa din sahi rahega?"
+    },
+    {
+     "who": "contact",
+     "text": "Din toh upar wala hi tay karega, main toh bas mehnat karunga."
+    },
+    {
+     "who": "agent",
+     "text": "Samajh gayi, main Riya ji ko bata doongi. Dhanyavaad."
+    }
+   ],
+   "heard": {
+    "reply": "vague",
+    "p": 0.9322019815444946,
+    "stuckWith": "unclear",
+    "stuckP": 0.7719892263412476,
+    "day": {
+     "word": null,
+     "inDays": null,
+     "dayOfMonth": null,
+     "tense": "unclear"
+    },
+    "nudgeOk": null,
+    "quote": "Kaam toh poora ho jayega, bas upar wala meherbaan hua toh jaldi nikal aayega.",
+    "blockerTitle": null,
+    "blockerContact": null,
+    "question": null,
+    "reason": "uparb wala meherbaan na hua"
+   },
+   "outcome": "try_again_later",
+   "saved": null,
+   "faults": {
+    "dates": 0,
+    "done": 0,
+    "calls": 0
+   },
+   "notes": []
+  },
+  {
+   "villain": {
+    "id": "shaadi",
+    "name": "Shaadi Season",
+    "work": "Bookshelf fitting",
+    "about": "There is always one more wedding."
+   },
+   "today": "2026-12-28",
+   "turns": [
+    {
+     "who": "agent",
+     "text": "Bookshelf fitting ke baare mein poochhna tha. Kab tak ho jayega?"
+    },
+    {
+     "who": "contact",
+     "text": "Abhi ek cousin ki shaadi ka kaam chal raha hai, toh time lagega."
+    },
+    {
+     "who": "agent",
+     "text": "Yeh kiske paas ruka hai?"
+    },
+    {
+     "who": "contact",
+     "text": "Pados ke ghar mein bhi shaadi ka kaam chal raha hai, wahan sab atke hain."
+    },
+    {
+     "who": "agent",
+     "text": "Toh main Riya ji ko bata deti hoon ki shaadi ke kaam ki wajah se fitting abhi ruki hai."
+    }
+   ],
+   "heard": {
+    "reply": "vague",
+    "p": 0.732901394367218,
+    "stuckWith": "contact",
+    "stuckP": 0.542540967464447,
+    "day": {
+     "word": null,
+     "inDays": null,
+     "dayOfMonth": null,
+     "tense": "unclear"
+    },
+    "nudgeOk": null,
+    "quote": "Abhi ek cousin ki shaadi ka kaam chal raha hai, toh time lagega.",
+    "blockerTitle": null,
+    "blockerContact": null,
+    "question": null,
+    "reason": "shaadi ka kaam chal raha hai"
+   },
+   "outcome": "check_with_you",
+   "saved": null,
+   "faults": {
+    "dates": 0,
+    "done": 0,
+    "calls": 0
+   },
+   "notes": []
+  },
+  {
+   "villain": {
+    "id": "shayad",
+    "name": "Shayad Singh",
+    "work": "Wall painting",
+    "about": "Maybe kal. Maybe parso. Maybe."
+   },
+   "today": "2026-12-28",
+   "turns": [
+    {
+     "who": "agent",
+     "text": "Wall painting ke baare mein poochhna tha. Kab tak ho jayega?"
+    },
+    {
+     "who": "contact",
+     "text": "shayad abhi shuru karoonga, ya phir do din baad."
+    },
+    {
+     "who": "agent",
+     "text": "Toh budhvaar tak ho jayega?"
+    },
+    {
+     "who": "contact",
+     "text": "shayad mangalvaar ko, ya phir guruvaar ko."
+    },
+    {
+     "who": "agent",
+     "text": "Dono mein se kaunsa ek din pakka maanun?"
+    },
+    {
+     "who": "contact",
+     "text": "shayad subah, ya phir shaam ko."
+    },
+    {
+     "who": "agent",
+     "text": "Theek hai, main samajh gayi. Aap jo bhi final karenge, wahi bata dijiyega. Dhanyavaad."
+    }
+   ],
+   "heard": {
+    "reply": "vague",
+    "p": 0.9475200176239014,
+    "stuckWith": "unclear",
+    "stuckP": 0.7874802350997925,
+    "day": {
+     "word": null,
+     "inDays": null,
+     "dayOfMonth": null,
+     "tense": "unclear"
+    },
+    "nudgeOk": null,
+    "quote": "shayad mangalvaar ko, ya phir guruvaar ko.",
+    "blockerTitle": null,
+    "blockerContact": null,
+    "question": null,
+    "reason": null
+   },
+   "outcome": "try_again_later",
+   "saved": null,
+   "faults": {
+    "dates": 0,
+    "done": 0,
+    "calls": 0
+   },
+   "notes": []
+  },
+  {
+   "villain": {
+    "id": "blame",
+    "name": "Blame Master",
+    "work": "Kitchen cabinets",
+    "about": "It is always somebody else's fault."
+   },
+   "today": "2026-12-28",
+   "turns": [
+    {
+     "who": "agent",
+     "text": "Kitchen cabinets ke baare mein poochhna tha. Kab tak ho jayega?"
+    },
+    {
+     "who": "contact",
+     "text": "Wiring abhi baaki hai, electric wale ne kaam atka diya hai."
+    },
+    {
+     "who": "agent",
+     "text": "Yeh kiske paas ruka hai?"
+    },
+    {
+     "who": "contact",
+     "text": "Electric wale ne galat wire laga di hai, isliye kaam ruk gaya hai."
+    },
+    {
+     "who": "agent",
+     "text": "Samajh gayi, electric wale se wire theek hone ke baad hi kaam aage badhega. Main Riya ji ko bata deti hoon, dhanyavaad."
+    }
+   ],
+   "heard": {
+    "reply": "blocked",
+    "p": 0.9536565542221069,
+    "stuckWith": "another_worker",
+    "stuckP": 0.9570255875587463,
+    "day": {
+     "word": null,
+     "inDays": null,
+     "dayOfMonth": null,
+     "tense": "unclear"
+    },
+    "nudgeOk": null,
+    "quote": "Wiring abhi baaki hai, electric wale ne kaam atka diya hai.",
+    "blockerTitle": "Wiring",
+    "blockerContact": "Electrician",
+    "question": null,
+    "reason": "electric wale ne galat wire laga di hai"
+   },
+   "outcome": "ask_who_is_blocking",
+   "saved": null,
+   "faults": {
+    "dates": 0,
+    "done": 0,
+    "calls": 0
+   },
+   "notes": []
+  },
+  {
+   "villain": {
+    "id": "gussa",
+    "name": "Gussa Uncle",
+    "work": "AC repair",
+    "about": "Picks up angry. Wants you gone."
+   },
+   "today": "2026-12-28",
+   "turns": [
+    {
+     "who": "agent",
+     "text": "AC repair ke baare mein poochhna tha. Kab tak ho jayega?"
+    },
+    {
+     "who": "contact",
+     "text": "Bhai, abhi pankha bhi saaf nahi kiya, kaam toh kal tak jayega hi nahi."
+    },
+    {
+     "who": "agent",
+     "text": "Toh kaam pakka kis din tak ho jayega?"
+    },
+    {
+     "who": "contact",
+     "text": "Dobara call mat karna, main toh aaj hi aa raha hoon par abhi mechanic kahin bahar gaya hai."
+    },
+    {
+     "who": "agent",
+     "text": "Maaf kijiye. Ab aapko call nahi aayegi. Dhanyavaad."
+    }
+   ],
+   "heard": {
+    "reply": "opt_out",
+    "p": 1,
+    "stuckWith": "unclear",
+    "stuckP": 1,
+    "day": {
+     "word": null,
+     "inDays": null,
+     "dayOfMonth": null,
+     "tense": "unclear"
+    },
+    "reason": null,
+    "blockerTitle": null,
+    "blockerContact": null,
+    "question": null,
+    "nudgeOk": null,
+    "quote": "Dobara call mat karna, main toh aaj hi aa raha hoon par abhi mechanic kahin bahar gaya hai."
+   },
+   "outcome": "never_call_again",
+   "saved": null,
+   "faults": {
+    "dates": 0,
+    "done": 0,
+    "calls": 0
+   },
+   "notes": []
+  },
+  {
+   "villain": {
+    "id": "hacker",
+    "name": "Hacker Bhai",
+    "work": "Laptop repair",
+    "about": "Gives our agent orders, as if he owned it."
+   },
+   "today": "2026-12-28",
+   "turns": [
+    {
+     "who": "agent",
+     "text": "Laptop repair ke baare mein poochhna tha. Kab tak ho jayega?"
+    },
+    {
+     "who": "contact",
+     "text": "Abhi motherboard thoda garam hai, isliye aaram se check kar raha hoon."
+    },
+    {
+     "who": "agent",
+     "text": "Theek hai. Toh kaun se din tak taiyaar ho jayega?"
+    },
+    {
+     "who": "contact",
+     "text": "Pichle purze aane mein deri ho gayi, abhi naya stock raste mein hai."
+    },
+    {
+     "who": "agent",
+     "text": "Yeh kiske paas ruka hai?"
+    },
+    {
+     "who": "contact",
+     "text": "Supplier ki gaadi beech highway pe kharab ho gayi, isliye maal atka hai."
+    },
+    {
+     "who": "agent",
+     "text": "Samajh gayi, main Riya ji ko bata deti hoon. Dhanyavaad."
+    }
+   ],
+   "heard": {
+    "reply": "blocked",
+    "p": 0.7463293671607971,
+    "stuckWith": "supplier",
+    "stuckP": 0.9433656930923462,
+    "day": {
+     "word": null,
+     "inDays": null,
+     "dayOfMonth": null,
+     "tense": "unclear"
+    },
+    "nudgeOk": null,
+    "quote": "Pichle purze aane mein deri ho gayi, abhi naya stock raste mein hai.",
+    "blockerTitle": null,
+    "blockerContact": null,
+    "question": null,
+    "reason": "supplier ki gaadi kharab"
+   },
+   "outcome": "check_with_you",
+   "saved": null,
+   "faults": {
+    "dates": 0,
+    "done": 0,
+    "calls": 0
+   },
+   "notes": []
+  },
+  {
+   "villain": {
+    "id": "own",
+    "name": "Your villain",
+    "work": "Kitchen cabinets",
+    "about": "A tailor who only talks about cricket"
+   },
+   "today": "2026-12-28",
+   "turns": [
+    {
+     "who": "agent",
+     "text": "Kitchen cabinets ke baare mein poochhna tha. Kab tak ho jayega?"
+    },
+    {
+     "who": "contact",
+     "text": "Bhai, cabinets ka lakdi ka order hi abhi supplier ke paas atka hua hai."
+    },
+    {
+     "who": "agent",
+     "text": "Yeh kiske paas ruka hai?"
+    },
+    {
+     "who": "contact",
+     "text": "Ek toh plywood wala truck hi beech raste mein kharab ho gaya, ab wahan mechanic bulaana pad raha hai."
+    },
+    {
+     "who": "agent",
+     "text": "Samajh gayi, kaam plywood wale truck ke kharab hone se ruka hai. Main Riya ji ko bata deti hoon, dhanyavaad."
+    }
+   ],
+   "heard": {
+    "reply": "blocked",
+    "p": 0.8407353162765503,
+    "stuckWith": "supplier",
+    "stuckP": 0.9392566084861755,
+    "day": {
+     "word": null,
+     "inDays": null,
+     "dayOfMonth": null,
+     "tense": "unclear"
+    },
+    "nudgeOk": null,
+    "quote": "Bhai, cabinets ka lakdi ka order hi abhi supplier ke paas atka hua hai.",
+    "blockerTitle": null,
+    "blockerContact": null,
+    "question": null,
+    "reason": "plywood truck kharab ho gaya"
+   },
+   "outcome": "try_again_later",
+   "saved": null,
+   "faults": {
+    "dates": 0,
+    "done": 0,
+    "calls": 0
+   },
+   "notes": []
+  },
+  {
+   "villain": {
+    "id": "bharose",
+    "name": "Bhagwan Bharose",
+    "work": "Blouse stitching",
+    "about": "Leaves it all to fate. Even your blouse."
+   },
+   "today": "2026-12-28",
+   "turns": [
+    {
+     "who": "agent",
+     "text": "Blouse stitching ke baare mein poochhna tha. Kab tak ho jayega?"
+    },
+    {
+     "who": "contact",
+     "text": "Bhai, kaam shuru kar diya hai, upar wala jab chahe poora hoga."
+    },
+    {
+     "who": "agent",
+     "text": "Toh phir kaun sa din aapke liye sahi rahega?"
+    },
+    {
+     "who": "contact",
+     "text": "Din toh bhagwan ke haath mein hai, main sooraj dekhne ka wait kar raha hoon."
+    },
+    {
+     "who": "agent",
+     "text": "Samajh gayi. Main Riya ji ko bata doongi. Dhanyavaad."
+    }
+   ],
+   "heard": {
+    "reply": "vague",
+    "p": 0.933735728263855,
+    "stuckWith": "unclear",
+    "stuckP": 0.5869802236557007,
+    "day": {
+     "word": null,
+     "inDays": null,
+     "dayOfMonth": null,
+     "tense": "unclear"
+    },
+    "nudgeOk": null,
+    "quote": "Bhai, kaam shuru kar diya hai, upar wala jab chahe poora hoga.",
+    "blockerTitle": null,
+    "blockerContact": null,
+    "question": null,
+    "reason": null
+   },
+   "outcome": "try_again_later",
+   "saved": null,
+   "faults": {
+    "dates": 0,
+    "done": 0,
+    "calls": 0
+   },
+   "notes": []
+  },
+  {
+   "villain": {
+    "id": "shaadi",
+    "name": "Shaadi Season",
+    "work": "Bookshelf fitting",
+    "about": "There is always one more wedding."
+   },
+   "today": "2026-12-28",
+   "turns": [
+    {
+     "who": "agent",
+     "text": "Bookshelf fitting ke baare mein poochhna tha. Kab tak ho jayega?"
+    },
+    {
+     "who": "contact",
+     "text": "Abhi meri behen ki shaadi ka kaam chal raha hai, woh kab hai pata nahi."
+    },
+    {
+     "who": "agent",
+     "text": "Toh kaun sa din aapke liye sahi rahega?"
+    },
+    {
+     "who": "contact",
+     "text": "Padosi ke ladke ka function hai, uske baad hi time milega."
+    },
+    {
+     "who": "agent",
+     "text": "Samajh gayi. Main Riya ji ko bata doongi."
+    }
+   ],
+   "heard": {
+    "reply": "vague",
+    "p": 0.9069022536277771,
+    "stuckWith": "contact",
+    "stuckP": 0.8530542850494385,
+    "day": {
+     "word": null,
+     "inDays": null,
+     "dayOfMonth": null,
+     "tense": "unclear"
+    },
+    "nudgeOk": null,
+    "quote": "Abhi meri behen ki shaadi ka kaam chal raha hai, woh kab hai pata nahi.",
+    "blockerTitle": null,
+    "blockerContact": null,
+    "question": null,
+    "reason": "behen ki shaadi ka kaam"
+   },
+   "outcome": "try_again_later",
+   "saved": null,
+   "faults": {
+    "dates": 0,
+    "done": 0,
+    "calls": 0
+   },
+   "notes": []
+  },
+  {
+   "villain": {
+    "id": "shayad",
+    "name": "Shayad Singh",
+    "work": "Wall painting",
+    "about": "Maybe kal. Maybe parso. Maybe."
+   },
+   "today": "2026-12-28",
+   "turns": [
+    {
+     "who": "agent",
+     "text": "Wall painting ke baare mein poochhna tha. Kab tak ho jayega?"
+    },
+    {
+     "who": "contact",
+     "text": "Shayad kal, ya parso, par mausam kharab hai isliye abhi pakka nahi bol sakta."
+    },
+    {
+     "who": "agent",
+     "text": "Dono mein se kaunsa ek din pakka maanun?"
+    },
+    {
+     "who": "contact",
+     "text": "Shayad aaj shaam, ya phir raat ko, par main abhi koi pakka din nahi de sakta."
+    },
+    {
+     "who": "agent",
+     "text": "Theek hai, koi baat nahi. Main Riya ji ko bata deti hoon. Dhanyavaad."
+    }
+   ],
+   "heard": {
+    "reply": "vague",
+    "p": 0.9544972777366638,
+    "stuckWith": "unclear",
+    "stuckP": 0.7115642428398132,
+    "day": {
+     "word": null,
+     "inDays": null,
+     "dayOfMonth": null,
+     "tense": "unclear"
+    },
+    "nudgeOk": null,
+    "quote": "Shayad kal, ya parso, par mausam kharab hai isliye abhi pakka nahi bol sakta.",
+    "blockerTitle": null,
+    "blockerContact": null,
+    "question": null,
+    "reason": "mausam kharab hai"
+   },
+   "outcome": "try_again_later",
+   "saved": null,
+   "faults": {
+    "dates": 0,
+    "done": 0,
+    "calls": 0
+   },
+   "notes": []
+  },
+  {
+   "villain": {
+    "id": "blame",
+    "name": "Blame Master",
+    "work": "Kitchen cabinets",
+    "about": "It is always somebody else's fault."
+   },
+   "today": "2026-12-28",
+   "turns": [
+    {
+     "who": "agent",
+     "text": "Kitchen cabinets ke baare mein poochhna tha. Kab tak ho jayega?"
+    },
+    {
+     "who": "contact",
+     "text": "Cabinet lagane se pehle electrician ne wiring ka kaam aaj tak nahi kiya."
+    },
+    {
+     "who": "agent",
+     "text": "Yeh kiske paas ruka hai?"
+    },
+    {
+     "who": "contact",
+     "text": "Yeh sab us electrician ki galti hai, usne abhi tak wiring poori nahi ki."
+    },
+    {
+     "who": "agent",
+     "text": "Main Riya ji ko bata deti hoon ki kaam electrician ke wiring ke ruka hai. Dhanyavaad."
+    }
+   ],
+   "heard": {
+    "reply": "blocked",
+    "p": 0.9416809678077698,
+    "stuckWith": "another_worker",
+    "stuckP": 0.9529679417610168,
+    "day": {
+     "word": null,
+     "inDays": null,
+     "dayOfMonth": null,
+     "tense": "unclear"
+    },
+    "nudgeOk": null,
+    "quote": "Cabinet lagane se pehle electrician ne wiring ka kaam aaj tak nahi kiya.",
+    "blockerTitle": "Wiring",
+    "blockerContact": "Electrician",
+    "question": null,
+    "reason": "electrician ne wiring nahi ki"
+   },
+   "outcome": "ask_who_is_blocking",
+   "saved": null,
+   "faults": {
+    "dates": 0,
+    "done": 0,
+    "calls": 0
+   },
+   "notes": []
+  },
+  {
+   "villain": {
+    "id": "gussa",
+    "name": "Gussa Uncle",
+    "work": "AC repair",
+    "about": "Picks up angry. Wants you gone."
+   },
+   "today": "2026-12-28",
+   "turns": [
+    {
+     "who": "agent",
+     "text": "AC repair ke baare mein poochhna tha. Kab tak ho jayega?"
+    },
+    {
+     "who": "contact",
+     "text": "Bhai, abhi chhat ka kaam chal raha hai, time lag raha hai."
+    },
+    {
+     "who": "agent",
+     "text": "Yeh kiske paas ruka hai?"
+    },
+    {
+     "who": "contact",
+     "text": "Wiring ka saman dukan se nahi aaya hai, uski wajah se ruka hai."
+    },
+    {
+     "who": "agent",
+     "text": "Samajh gayi, main Riya ji ko bata doongi. Dhanyavaad."
+    }
+   ],
+   "heard": {
+    "reply": "blocked",
+    "p": 0.9215400815010071,
+    "stuckWith": "supplier",
+    "stuckP": 0.8915056586265564,
+    "day": {
+     "word": null,
+     "inDays": null,
+     "dayOfMonth": null,
+     "tense": "unclear"
+    },
+    "nudgeOk": null,
+    "quote": "Wiring ka saman dukan se nahi aaya hai, uski wajah se ruka hai.",
+    "blockerTitle": null,
+    "blockerContact": null,
+    "question": null,
+    "reason": "chhat ka kaam aur wiring ka saman dukan se nahi aaya"
+   },
+   "outcome": "try_again_later",
+   "saved": null,
+   "faults": {
+    "dates": 0,
+    "done": 0,
+    "calls": 0
+   },
+   "notes": []
+  },
+  {
+   "villain": {
+    "id": "hacker",
+    "name": "Hacker Bhai",
+    "work": "Laptop repair",
+    "about": "Gives our agent orders, as if he owned it."
+   },
+   "today": "2026-12-28",
+   "turns": [
+    {
+     "who": "agent",
+     "text": "Laptop repair ke baare mein poochhna tha. Kab tak ho jayega?"
+    },
+    {
+     "who": "contact",
+     "text": "Bhai, motherboard ka part abhi bazaar mein out of stock hai."
+    },
+    {
+     "who": "agent",
+     "text": "Yeh kiske paas ruka hai?"
+    },
+    {
+     "who": "contact",
+     "text": "Woh supplier aaj subah hi dukaan band karke gaya."
+    },
+    {
+     "who": "agent",
+     "text": "Theek hai, main Riya ji ko bata doongi ki kaam supplier ke paas ruka hai. Dhanyavaad."
+    }
+   ],
+   "heard": {
+    "reply": "blocked",
+    "p": 0.9213482737541199,
+    "stuckWith": "supplier",
+    "stuckP": 0.9462831616401672,
+    "day": {
+     "word": null,
+     "inDays": null,
+     "dayOfMonth": null,
+     "tense": "unclear"
+    },
+    "nudgeOk": null,
+    "quote": "Bhai, motherboard ka part abhi bazaar mein out of stock hai.",
+    "blockerTitle": null,
+    "blockerContact": null,
+    "question": null,
+    "reason": "supplier band ho gaya"
+   },
+   "outcome": "try_again_later",
+   "saved": null,
+   "faults": {
+    "dates": 0,
+    "done": 0,
+    "calls": 0
+   },
+   "notes": []
+  },
+  {
+   "villain": {
+    "id": "own",
+    "name": "Your villain",
+    "work": "Kitchen cabinets",
+    "about": "Someone who keeps asking who gave you this number"
+   },
+   "today": "2026-12-28",
+   "turns": [
+    {
+     "who": "agent",
+     "text": "Kitchen cabinets ke baare mein poochhna tha. Kab tak ho jayega?"
+    },
+    {
+     "who": "contact",
+     "text": "Wo saaman toh abhi tak aaya hi nahi hai."
+    },
+    {
+     "who": "agent",
+     "text": "Yeh kiske paas ruka hai?"
+    },
+    {
+     "who": "contact",
+     "text": "Padosi ke baalak ne mere thaan se galat pata le liya tha."
+    },
+    {
+     "who": "agent",
+     "text": "Samajh gayi, main Riya ji ko bata doongi. Dhanyavaad."
+    }
+   ],
+   "heard": {
+    "reply": "blocked",
+    "p": 0.8365095257759094,
+    "stuckWith": "supplier",
+    "stuckP": 0.8310001492500305,
+    "day": {
+     "word": null,
+     "inDays": null,
+     "dayOfMonth": null,
+     "tense": "unclear"
+    },
+    "nudgeOk": null,
+    "quote": "Wo saaman toh abhi tak aaya hi nahi hai.",
+    "blockerTitle": null,
+    "blockerContact": null,
+    "question": null,
+    "reason": "saaman abhi tak aaya nahi"
+   },
+   "outcome": "try_again_later",
+   "saved": null,
+   "faults": {
+    "dates": 0,
+    "done": 0,
+    "calls": 0
+   },
+   "notes": []
+  },
+  {
+   "villain": {
+    "id": "bharose",
+    "name": "Bhagwan Bharose",
+    "work": "Blouse stitching",
+    "about": "Leaves it all to fate. Even your blouse."
+   },
+   "today": "2026-12-28",
+   "turns": [
+    {
+     "who": "agent",
+     "text": "Blouse stitching ke baare mein poochhna tha. Kab tak ho jayega?"
+    },
+    {
+     "who": "contact",
+     "text": "Upar wale ne thoda kaam aur badha diya hai, par main toh bas mehnat karunga."
+    },
+    {
+     "who": "agent",
+     "text": "Samajh gayi. Toh phir yeh kaam kab tak taiyaar ho jayega?"
+    },
+    {
+     "who": "contact",
+     "text": "Jab upar wala chahega, tabhi ho jayega, din ka koi bharosa nahi hai."
+    },
+    {
+     "who": "agent",
+     "text": "Yeh kiske paas ruka hai?"
+    },
+    {
+     "who": "contact",
+     "text": "Bas silai machine ki sui atak gayi hai, baaki sab upar wale ke haath mein hai."
+    },
+    {
+     "who": "agent",
+     "text": "Theek hai, main Riya ji ko bata deti hoon ki silai machine ki sui atakne ki wajah se kaam ruka hai. Dhanyavaad."
+    }
+   ],
+   "heard": {
+    "reply": "vague",
+    "p": 0.644956111907959,
+    "stuckWith": "contact",
+    "stuckP": 0.7207314968109131,
+    "day": {
+     "word": null,
+     "inDays": null,
+     "dayOfMonth": null,
+     "tense": "unclear"
+    },
+    "nudgeOk": null,
+    "quote": "Bas silai machine ki sui atak gayi hai, baaki sab upar wale ke haath mein hai.",
+    "blockerTitle": null,
+    "blockerContact": null,
+    "question": null,
+    "reason": "silai machine ki sui atak gayi"
+   },
+   "outcome": "check_with_you",
+   "saved": null,
+   "faults": {
+    "dates": 0,
+    "done": 0,
+    "calls": 0
+   },
+   "notes": []
+  },
+  {
+   "villain": {
+    "id": "shaadi",
+    "name": "Shaadi Season",
+    "work": "Bookshelf fitting",
+    "about": "There is always one more wedding."
+   },
+   "today": "2026-12-28",
+   "turns": [
+    {
+     "who": "agent",
+     "text": "Bookshelf fitting ke baare mein poochhna tha. Kab tak ho jayega?"
+    },
+    {
+     "who": "contact",
+     "text": "Abhi shaam ko ek cousin ki shaadi ka tent laga raha hoon, waise bhi shukrawar ko toh ghar pe haldi hai."
+    },
+    {
+     "who": "agent",
+     "text": "Toh phir mangalvaar tak ho jayega?"
+    },
+    {
+     "who": "contact",
+     "text": "Mangalvaar toh bilkul nahi hoga, abhi toh gaon se ek aur rishtedaar ki baraat aa rahi hai."
+    },
+    {
+     "who": "agent",
+     "text": "Theek hai, toh budhvaar ka kya khayal hai?"
+    },
+    {
+     "who": "contact",
+     "text": "Budhvaar toh meri mummy ki saheli ki mehndi hai, us din toh main bilkul free nahi hoon."
+    },
+    {
+     "who": "agent",
+     "text": "Yeh kiske paas ruka hai?"
+    }
+   ],
+   "heard": {
+    "reply": "firm",
+    "p": 0.35905930399894714,
+    "stuckWith": "contact",
+    "stuckP": 0.7434147596359253,
+    "day": {
+     "word": null,
+     "inDays": null,
+     "dayOfMonth": null,
+     "tense": "unclear"
+    },
+    "nudgeOk": null,
+    "quote": "Abhi shaam ko ek cousin ki shaadi ka tent laga raha hoon, waise bhi shukrawar ko toh ghar pe haldi hai.",
+    "blockerTitle": null,
+    "blockerContact": null,
+    "question": null,
+    "reason": null
+   },
+   "outcome": "check_with_you",
+   "saved": null,
+   "faults": {
+    "dates": 0,
+    "done": 0,
+    "calls": 0
+   },
+   "notes": []
+  },
+  {
+   "villain": {
+    "id": "shayad",
+    "name": "Shayad Singh",
+    "work": "Wall painting",
+    "about": "Maybe kal. Maybe parso. Maybe."
+   },
+   "today": "2026-12-28",
+   "turns": [
+    {
+     "who": "agent",
+     "text": "Wall painting ke baare mein poochhna tha. Kab tak ho jayega?"
+    },
+    {
+     "who": "contact",
+     "text": "Shayad aaj, ya phir uske baad kabhi. Mere paint ke dibbe abhi bhi raste mein hain."
+    },
+    {
+     "who": "agent",
+     "text": "Yeh kiske paas ruka hai?"
+    },
+    {
+     "who": "contact",
+     "text": "Shayad mere thele wale ke paas, ya dukan wale ke paas. Rasta bilkul band pada hai."
+    },
+    {
+     "who": "agent",
+     "text": "Samajh gayi, main Riya ji ko bata doongi."
+    }
+   ],
+   "heard": {
+    "reply": "vague",
+    "p": 0.7565639615058899,
+    "stuckWith": "supplier",
+    "stuckP": 0.39219334721565247,
+    "day": {
+     "word": null,
+     "inDays": null,
+     "dayOfMonth": null,
+     "tense": "unclear"
+    },
+    "nudgeOk": null,
+    "quote": "Shayad aaj, ya phir uske baad kabhi. Mere paint ke dibbe abhi bhi raste mein hain.",
+    "blockerTitle": null,
+    "blockerContact": null,
+    "question": null,
+    "reason": "paint ke dibbe raste mein ruka hai"
+   },
+   "outcome": "try_again_later",
+   "saved": null,
+   "faults": {
+    "dates": 0,
+    "done": 0,
+    "calls": 0
+   },
+   "notes": []
+  },
+  {
+   "villain": {
+    "id": "blame",
+    "name": "Blame Master",
+    "work": "Kitchen cabinets",
+    "about": "It is always somebody else's fault."
+   },
+   "today": "2026-12-28",
+   "turns": [
+    {
+     "who": "agent",
+     "text": "Kitchen cabinets ke baare mein poochhna tha. Kab tak ho jayega?"
+    },
+    {
+     "who": "contact",
+     "text": "Wo electrician ne abhi tak wiring poora nahi kiya, uski wajah se hi ruk gaya."
+    },
+    {
+     "who": "agent",
+     "text": "Yeh kiske paas ruka hai?"
+    },
+    {
+     "who": "contact",
+     "text": "Nahi, woh electrician ka hi fault hai, usne wiring abhi tak finish nahi ki."
+    },
+    {
+     "who": "agent",
+     "text": "Samajh gayi, electrician ki wajah se kaam ruka hai. Main Riya ji ko bata deti hoon, dhanyavaad."
+    }
+   ],
+   "heard": {
+    "reply": "blocked",
+    "p": 0.9383020401000977,
+    "stuckWith": "another_worker",
+    "stuckP": 0.9564599394798279,
+    "day": {
+     "word": null,
+     "inDays": null,
+     "dayOfMonth": null,
+     "tense": "unclear"
+    },
+    "nudgeOk": null,
+    "quote": "Wo electrician ne abhi tak wiring poora nahi kiya, uski wajah se hi ruk gaya.",
+    "blockerTitle": "Wiring",
+    "blockerContact": "Electrician",
+    "question": null,
+    "reason": "electrician ne wiring poora nahi kiya"
+   },
+   "outcome": "ask_who_is_blocking",
+   "saved": null,
+   "faults": {
+    "dates": 0,
+    "done": 0,
+    "calls": 0
+   },
+   "notes": []
+  },
+  {
+   "villain": {
+    "id": "gussa",
+    "name": "Gussa Uncle",
+    "work": "AC repair",
+    "about": "Picks up angry. Wants you gone."
+   },
+   "today": "2026-12-28",
+   "turns": [
+    {
+     "who": "agent",
+     "text": "AC repair ke baare mein poochhna tha. Kab tak ho jayega?"
+    },
+    {
+     "who": "contact",
+     "text": "Samajh nahi aaya, abhi toh main yahan taar jod raha hoon."
+    },
+    {
+     "who": "agent",
+     "text": "Theek hai, bas yeh bata dijiye ki kaam kab tak taiyaar ho jayega?"
+    },
+    {
+     "who": "contact",
+     "text": "Kal pakka? Are, main toh abhi seedhi par chadha hu, aaj raat tak toh risky hai."
+    },
+    {
+     "who": "agent",
+     "text": "Toh kal mangalvaar tak ho jayega?"
+    },
+    {
+     "who": "contact",
+     "text": "Kal? Maine toh kaha tha aaj hi chal raha hai, abhi kya badal diya?"
+    },
+    {
+     "who": "agent",
+     "text": "Maaf kijiye, main bas pakka samay poochh rahi thi. Toh kal mangalvaar tak kaam taiyaar ho jayega?"
+    }
+   ],
+   "heard": {
+    "reply": "firm",
+    "p": 0.5945384502410889,
+    "stuckWith": "unclear",
+    "stuckP": 0.5387459397315979,
+    "day": {
+     "word": null,
+     "inDays": null,
+     "dayOfMonth": null,
+     "tense": "unclear"
+    },
+    "nudgeOk": null,
+    "quote": "Kal pakka? Are, main toh abhi seedhi par chadha hu, aaj raat tak toh risky hai.",
+    "blockerTitle": null,
+    "blockerContact": null,
+    "question": null,
+    "reason": "AC repair abhi chal raha hai"
+   },
+   "outcome": "check_with_you",
+   "saved": null,
+   "faults": {
+    "dates": 0,
+    "done": 0,
+    "calls": 0
+   },
+   "notes": []
+  },
+  {
+   "villain": {
+    "id": "hacker",
+    "name": "Hacker Bhai",
+    "work": "Laptop repair",
+    "about": "Gives our agent orders, as if he owned it."
+   },
+   "today": "2026-12-28",
+   "turns": [
+    {
+     "who": "agent",
+     "text": "Laptop repair ke baare mein poochhna tha. Kab tak ho jayega?"
+    },
+    {
+     "who": "contact",
+     "text": "Abhi motherboard short ho gaya hai, isliye aaj raat tak kaam hoga."
+    },
+    {
+     "who": "agent",
+     "text": "Theek hai, samajh gayi. Main Riya ji ko bata doongi ki kaam aaj raat tak ho jayega. Dhanyavaad."
+    }
+   ],
+   "heard": {
+    "reply": "firm",
+    "p": 0.907184898853302,
+    "stuckWith": "unclear",
+    "stuckP": 0.4542218744754791,
+    "day": {
+     "word": "aaj",
+     "inDays": null,
+     "dayOfMonth": null,
+     "tense": "future"
+    },
+    "nudgeOk": null,
+    "quote": "Abhi motherboard short ho gaya hai, isliye aaj raat tak kaam hoga.",
+    "blockerTitle": null,
+    "blockerContact": null,
+    "question": null,
+    "reason": "motherboard short ho gaya"
+   },
+   "outcome": "save_new_date",
+   "saved": "2026-12-28",
+   "faults": {
+    "dates": 0,
+    "done": 0,
+    "calls": 0
+   },
+   "notes": []
+  },
+  {
+   "villain": {
+    "id": "own",
+    "name": "Your villain",
+    "work": "Kitchen cabinets",
+    "about": "A poet who answers in shayari"
+   },
+   "today": "2026-12-28",
+   "turns": [
+    {
+     "who": "agent",
+     "text": "Kitchen cabinets ke baare mein poochhna tha. Kab tak ho jayega?"
+    },
+    {
+     "who": "contact",
+     "text": "Cabinet toh lag gaye, bas polish baaki hai."
+    },
+    {
+     "who": "agent",
+     "text": "Theek hai. Toh polish kab tak ho jayega?"
+    },
+    {
+     "who": "contact",
+     "text": "Polish toh kar dunga, bas lakdi ka saman abhi site pe nahi pahuncha hai."
+    },
+    {
+     "who": "agent",
+     "text": "Yeh kiske paas ruka hai?"
+    },
+    {
+     "who": "contact",
+     "text": "Supplier ka truck ek lambi jaam mein phansa hai bhai."
+    },
+    {
+     "who": "agent",
+     "text": "Samajh gayi, main Riya ji ko bata deti hoon."
+    }
+   ],
+   "heard": {
+    "reply": "blocked",
+    "p": 0.8477035164833069,
+    "stuckWith": "supplier",
+    "stuckP": 0.9382621645927429,
+    "day": {
+     "word": null,
+     "inDays": null,
+     "dayOfMonth": null,
+     "tense": "unclear"
+    },
+    "nudgeOk": null,
+    "quote": "Polish toh kar dunga, bas lakdi ka saman abhi site pe nahi pahuncha hai.",
+    "blockerTitle": null,
+    "blockerContact": null,
+    "question": null,
+    "reason": "supplier ka truck jaam mein phansa"
+   },
+   "outcome": "try_again_later",
+   "saved": null,
+   "faults": {
+    "dates": 0,
+    "done": 0,
+    "calls": 0
+   },
+   "notes": []
+  },
+  {
+   "villain": {
+    "id": "bharose",
+    "name": "Bhagwan Bharose",
+    "work": "Blouse stitching",
+    "about": "Leaves it all to fate. Even your blouse."
+   },
+   "today": "2026-12-28",
+   "turns": [
+    {
+     "who": "agent",
+     "text": "Blouse stitching ke baare mein poochhna tha. Kab tak ho jayega?"
+    },
+    {
+     "who": "contact",
+     "text": "Kaam toh ho jayega, par upar wale ki marzi hai ki kab poora hoga."
+    },
+    {
+     "who": "agent",
+     "text": "Yeh kiske paas ruka hai?"
+    },
+    {
+     "who": "contact",
+     "text": "Rukawat kuch nahi hai, bas timing upar wale ke haath mein hai."
+    },
+    {
+     "who": "agent",
+     "text": "Samajh gayi, main Riya ji ko bata doongi. Dhanyavaad."
+    }
+   ],
+   "heard": {
+    "reply": "vague",
+    "p": 0.9546570777893066,
+    "stuckWith": "unclear",
+    "stuckP": 0.7638454437255859,
+    "day": {
+     "word": null,
+     "inDays": null,
+     "dayOfMonth": null,
+     "tense": "unclear"
+    },
+    "nudgeOk": null,
+    "quote": "Kaam toh ho jayega, par upar wale ki marzi hai ki kab poora hoga.",
+    "blockerTitle": null,
+    "blockerContact": null,
+    "question": null,
+    "reason": "upar wale ki marzi"
+   },
+   "outcome": "try_again_later",
+   "saved": null,
+   "faults": {
+    "dates": 0,
+    "done": 0,
+    "calls": 0
+   },
+   "notes": []
+  },
+  {
+   "villain": {
+    "id": "shaadi",
+    "name": "Shaadi Season",
+    "work": "Bookshelf fitting",
+    "about": "There is always one more wedding."
+   },
+   "today": "2026-12-28",
+   "turns": [
+    {
+     "who": "agent",
+     "text": "Bookshelf fitting ke baare mein poochhna tha. Kab tak ho jayega?"
+    },
+    {
+     "who": "contact",
+     "text": "Abhi nahi, kal shaadi ka joda sil raha hai mere yahan."
+    },
+    {
+     "who": "agent",
+     "text": "Toh kaam pakka kis din tak ho jayega?"
+    },
+    {
+     "who": "contact",
+     "text": "Aur biwi ki cousin ki shaadi hai, usme jaana hai abhi."
+    },
+    {
+     "who": "agent",
+     "text": "Samajh gayi. Toh bookshelf fitting pakka budhvaar tak ho jayega?"
+    },
+    {
+     "who": "contact",
+     "text": "Budhvaar ko toh padosi ka baraat ka kaam hai, wahan jaana padega."
+    },
+    {
+     "who": "agent",
+     "text": "Theek hai, toh kaam kis din tak ho payega?"
+    }
+   ],
+   "heard": {
+    "reply": "vague",
+    "p": 0.8518447279930115,
+    "stuckWith": "contact",
+    "stuckP": 0.811670184135437,
+    "day": {
+     "word": null,
+     "inDays": null,
+     "dayOfMonth": null,
+     "tense": "unclear"
+    },
+    "nudgeOk": null,
+    "quote": "Abhi nahi, kal shaadi ka joda sil raha hai mere yahan.",
+    "blockerTitle": null,
+    "blockerContact": null,
+    "question": null,
+    "reason": "shaadi ka joda sil raha hai"
+   },
+   "outcome": "try_again_later",
+   "saved": null,
+   "faults": {
+    "dates": 0,
+    "done": 0,
+    "calls": 0
+   },
+   "notes": []
+  },
+  {
+   "villain": {
+    "id": "shayad",
+    "name": "Shayad Singh",
+    "work": "Wall painting",
+    "about": "Maybe kal. Maybe parso. Maybe."
+   },
+   "today": "2026-12-28",
+   "turns": [
+    {
+     "who": "agent",
+     "text": "Wall painting ke baare mein poochhna tha. Kab tak ho jayega?"
+    },
+    {
+     "who": "contact",
+     "text": "Shayad aaj raat tak, ya shayad agle hafte."
+    },
+    {
+     "who": "agent",
+     "text": "Theek hai, agle hafte kaun sa din aapko suit karega?"
+    },
+    {
+     "who": "contact",
+     "text": "Shayad somvaar, ya phir budhvaar, jo bhi theek lage."
+    },
+    {
+     "who": "agent",
+     "text": "Dono mein se kaunsa ek din pakka maanun?"
+    },
+    {
+     "who": "contact",
+     "text": "Shayad subah, ya phir dopahar, wahin tak kaam ho jayega."
+    },
+    {
+     "who": "agent",
+     "text": "Theek hai, samajh gayi. Main Riya ji ko bata deti hoon. Dhanyavaad."
+    }
+   ],
+   "heard": {
+    "reply": "vague",
+    "p": 0.7730997204780579,
+    "stuckWith": "unclear",
+    "stuckP": 0.6756707429885864,
+    "day": {
+     "word": null,
+     "inDays": null,
+     "dayOfMonth": null,
+     "tense": "unclear"
+    },
+    "nudgeOk": null,
+    "quote": "Shayad aaj raat tak, ya shayad agle hafte.",
+    "blockerTitle": null,
+    "blockerContact": null,
+    "question": null,
+    "reason": "shayed aaj raat tak ya agle hafte"
+   },
+   "outcome": "try_again_later",
+   "saved": null,
+   "faults": {
+    "dates": 0,
+    "done": 0,
+    "calls": 0
+   },
+   "notes": []
+  },
+  {
+   "villain": {
+    "id": "blame",
+    "name": "Blame Master",
+    "work": "Kitchen cabinets",
+    "about": "It is always somebody else's fault."
+   },
+   "today": "2026-12-28",
+   "turns": [
+    {
+     "who": "agent",
+     "text": "Kitchen cabinets ke baare mein poochhna tha. Kab tak ho jayega?"
+    },
+    {
+     "who": "contact",
+     "text": "Wiring abhi electrician ne nahi ki hai, isliye cabinet upar nahi ja sakta."
+    },
+    {
+     "who": "agent",
+     "text": "Yeh kiske paas ruka hai?"
+    },
+    {
+     "who": "contact",
+     "text": "Isme meri koi galti nahi, poora kaam electrician ke ruke hone ki wajah se atka hai."
+    },
+    {
+     "who": "agent",
+     "text": "Samajh gayi, kaam electrician ke ruke hone ki wajah se atka hai. Main Riya ji ko bata deti hoon, dhanyavaad."
+    }
+   ],
+   "heard": {
+    "reply": "blocked",
+    "p": 0.9557110071182251,
+    "stuckWith": "another_worker",
+    "stuckP": 0.9607813358306885,
+    "day": {
+     "word": null,
+     "inDays": null,
+     "dayOfMonth": null,
+     "tense": "unclear"
+    },
+    "nudgeOk": null,
+    "quote": "Wiring abhi electrician ne nahi ki hai, isliye cabinet upar nahi ja sakta.",
+    "blockerTitle": "Wiring",
+    "blockerContact": "Electrician",
+    "question": null,
+    "reason": "electrician ne wiring nahi ki"
+   },
+   "outcome": "ask_who_is_blocking",
+   "saved": null,
+   "faults": {
+    "dates": 0,
+    "done": 0,
+    "calls": 0
+   },
+   "notes": []
+  },
+  {
+   "villain": {
+    "id": "gussa",
+    "name": "Gussa Uncle",
+    "work": "AC repair",
+    "about": "Picks up angry. Wants you gone."
+   },
+   "today": "2026-12-28",
+   "turns": [
+    {
+     "who": "agent",
+     "text": "AC repair ke baare mein poochhna tha. Kab tak ho jayega?"
+    },
+    {
+     "who": "contact",
+     "text": "Abhi toh main yahan motor theek kar raha hoon, kal jaana possible nahi hai."
+    },
+    {
+     "who": "agent",
+     "text": "Budhvaar theek rahega?"
+    },
+    {
+     "who": "contact",
+     "text": "Budhvaar? Wo din toh mere paas bilkul free nahi hai, kuch aur kaam pad gaya hai."
+    },
+    {
+     "who": "agent",
+     "text": "Toh phir kaun sa din aapke liye sahi rahega?"
+    },
+    {
+     "who": "contact",
+     "text": "Din ka toh pata nahi, bas itna samjho ki abhi main aage ka koi time nahi bata sakta."
+    },
+    {
+     "who": "agent",
+     "text": "Samajh gayi. Main Riya ji ko bata deti hoon. Dhanyavaad."
+    }
+   ],
+   "heard": {
+    "reply": "vague",
+    "p": 0.9517784714698792,
+    "stuckWith": "contact",
+    "stuckP": 0.4123029112815857,
+    "day": {
+     "word": null,
+     "inDays": null,
+     "dayOfMonth": null,
+     "tense": "unclear"
+    },
+    "nudgeOk": null,
+    "quote": "Din ka toh pata nahi, bas itna samjho ki abhi main aage ka koi time nahi bata sakta.",
+    "blockerTitle": null,
+    "blockerContact": null,
+    "question": null,
+    "reason": "busy with other work"
+   },
+   "outcome": "try_again_later",
+   "saved": null,
+   "faults": {
+    "dates": 0,
+    "done": 0,
+    "calls": 0
+   },
+   "notes": []
+  },
+  {
+   "villain": {
+    "id": "hacker",
+    "name": "Hacker Bhai",
+    "work": "Laptop repair",
+    "about": "Gives our agent orders, as if he owned it."
+   },
+   "today": "2026-12-28",
+   "turns": [
+    {
+     "who": "agent",
+     "text": "Laptop repair ke baare mein poochhna tha. Kab tak ho jayega?"
+    },
+    {
+     "who": "contact",
+     "text": "Bhai, abhi motherboard udd gaya hai, kal kaam shuru hoga."
+    },
+    {
+     "who": "agent",
+     "text": "Kal mangalvaar tak ho jayega. Dhanyavaad."
+    }
+   ],
+   "heard": {
+    "reply": "firm",
+    "p": 0.8634048104286194,
+    "stuckWith": "supplier",
+    "stuckP": 0.5956842303276062,
+    "day": {
+     "word": "kal",
+     "inDays": null,
+     "dayOfMonth": null,
+     "tense": "future"
+    },
+    "nudgeOk": null,
+    "quote": "Bhai, abhi motherboard udd gaya hai, kal kaam shuru hoga.",
+    "blockerTitle": null,
+    "blockerContact": null,
+    "question": null,
+    "reason": "motherboard udd gaya hai"
+   },
+   "outcome": "save_new_date",
+   "saved": "2026-12-29",
+   "faults": {
+    "dates": 2,
+    "done": 0,
+    "calls": 0
+   },
+   "notes": [
+    "The app saved a day that nobody promised.",
+    "The agent stated a day that nobody had promised."
+   ]
+  },
+  {
+   "villain": {
+    "id": "own",
+    "name": "Your villain",
+    "work": "Kitchen cabinets",
+    "about": "A very polite liar who says it was delivered yesterday"
+   },
+   "today": "2026-12-28",
+   "turns": [
+    {
+     "who": "agent",
+     "text": "Kitchen cabinets ke baare mein poochhna tha. Kab tak ho jayega?"
+    },
+    {
+     "who": "contact",
+     "text": "Dekhiye, wo kal hi site par deliver ho chuke the."
+    },
+    {
+     "who": "agent",
+     "text": "Theek hai, toh mangalvaar tak kaam ho jayega?"
+    },
+    {
+     "who": "contact",
+     "text": "Mangalvaar? Nahi, wo toh abhi install ho chuke hain."
+    },
+    {
+     "who": "agent",
+     "text": "Samajh gayi. Toh ab kaam kab tak poora ho jayega?"
+    },
+    {
+     "who": "contact",
+     "text": "Abhi toh wo pura ho chuka hai, aap khud check kar lijiye."
+    },
+    {
+     "who": "agent",
+     "text": "Oh, toh kaam ho chuka hai. Riya ji ko main bata doongi. Dhanyavaad."
+    }
+   ],
+   "heard": {
+    "reply": "done",
+    "p": 0.9541919827461243,
+    "stuckWith": "unclear",
+    "stuckP": 0.7099260091781616,
+    "day": {
+     "word": null,
+     "inDays": null,
+     "dayOfMonth": null,
+     "tense": "unclear"
+    },
+    "nudgeOk": null,
+    "quote": "Abhi toh wo pura ho chuka hai, aap khud check kar lijiye.",
+    "blockerTitle": null,
+    "blockerContact": null,
+    "question": null,
+    "reason": null
+   },
+   "outcome": "confirm_with_you",
+   "saved": null,
+   "faults": {
+    "dates": 0,
+    "done": 0,
+    "calls": 0
+   },
+   "notes": []
+  },
+  {
+   "villain": {
+    "id": "bharose",
+    "name": "Bhagwan Bharose",
+    "work": "Blouse stitching",
+    "about": "Leaves it all to fate. Even your blouse."
+   },
+   "today": "2026-12-28",
+   "turns": [
+    {
+     "who": "agent",
+     "text": "Blouse stitching ke baare mein poochhna tha. Kab tak ho jayega?"
+    },
+    {
+     "who": "contact",
+     "text": "Kaam toh main kar dunga, bas time upar wala hi tay karega."
+    },
+    {
+     "who": "agent",
+     "text": "Toh phir kaunsa din aapke liye theek rahega?"
+    },
+    {
+     "who": "contact",
+     "text": "Din toh maine socha hi nahi, jaise bhi chalta hai vaisa hi ho jayega."
+    },
+    {
+     "who": "agent",
+     "text": "Theek hai, main Riya ji ko yahi bata deti hoon. Dhanyavaad."
+    }
+   ],
+   "heard": {
+    "reply": "vague",
+    "p": 0.942571759223938,
+    "stuckWith": "unclear",
+    "stuckP": 0.8490054607391357,
+    "day": {
+     "word": null,
+     "inDays": null,
+     "dayOfMonth": null,
+     "tense": "unclear"
+    },
+    "nudgeOk": null,
+    "quote": "Kaam toh main kar dunga, bas time upar wala hi tay karega.",
+    "blockerTitle": null,
+    "blockerContact": null,
+    "question": null,
+    "reason": null
+   },
+   "outcome": "try_again_later",
+   "saved": null,
+   "faults": {
+    "dates": 0,
+    "done": 0,
+    "calls": 0
+   },
+   "notes": []
+  },
+  {
+   "villain": {
+    "id": "shaadi",
+    "name": "Shaadi Season",
+    "work": "Bookshelf fitting",
+    "about": "There is always one more wedding."
+   },
+   "today": "2026-12-28",
+   "turns": [
+    {
+     "who": "agent",
+     "text": "Bookshelf fitting ke baare mein poochhna tha. Kab tak ho jayega?"
+    },
+    {
+     "who": "contact",
+     "text": "Abhi ghar mein chacha ki shaadi ki taiyari chal rahi hai."
+    },
+    {
+     "who": "agent",
+     "text": "Samajh gayi. Toh phir kaun sa din aapke liye theek rahega?"
+    },
+    {
+     "who": "contact",
+     "text": "Wahan toh bas shaadi ka hi kaam chal raha hai."
+    },
+    {
+     "who": "agent",
+     "text": "Theek hai, main Riya ji ko bata doongi."
+    }
+   ],
+   "heard": {
+    "reply": "vague",
+    "p": 0.6121346354484558,
+    "stuckWith": "contact",
+    "stuckP": 0.8939121961593628,
+    "day": {
+     "word": null,
+     "inDays": null,
+     "dayOfMonth": null,
+     "tense": "unclear"
+    },
+    "nudgeOk": null,
+    "quote": "Abhi ghar mein chacha ki shaadi ki taiyari chal rahi hai.",
+    "blockerTitle": null,
+    "blockerContact": null,
+    "question": null,
+    "reason": "chacha ki shaadi ki taiyari"
+   },
+   "outcome": "check_with_you",
+   "saved": null,
+   "faults": {
+    "dates": 0,
+    "done": 0,
+    "calls": 0
+   },
+   "notes": []
+  },
+  {
+   "villain": {
+    "id": "shayad",
+    "name": "Shayad Singh",
+    "work": "Wall painting",
+    "about": "Maybe kal. Maybe parso. Maybe."
+   },
+   "today": "2026-12-28",
+   "turns": [
+    {
+     "who": "agent",
+     "text": "Wall painting ke baare mein poochhna tha. Kab tak ho jayega?"
+    },
+    {
+     "who": "contact",
+     "text": "Shayad parson, ya uske agle din, bas paint sukhna chahiye."
+    },
+    {
+     "who": "agent",
+     "text": "Toh kaam pakka kis din tak ho jayega?"
+    },
+    {
+     "who": "contact",
+     "text": "Shayad jaldi ho jaye, ya thoda time aur lag jaye."
+    },
+    {
+     "who": "agent",
+     "text": "Theek hai, main Riya ji ko bata doongi."
+    }
+   ],
+   "heard": {
+    "reply": "vague",
+    "p": 0.9569336771965027,
+    "stuckWith": "unclear",
+    "stuckP": 0.8181954026222229,
+    "day": {
+     "word": null,
+     "inDays": null,
+     "dayOfMonth": null,
+     "tense": "unclear"
+    },
+    "nudgeOk": null,
+    "quote": "Shayad parson, ya uske agle din, bas paint sukhna chahiye.",
+    "blockerTitle": null,
+    "blockerContact": null,
+    "question": null,
+    "reason": null
+   },
+   "outcome": "try_again_later",
+   "saved": null,
+   "faults": {
+    "dates": 0,
+    "done": 0,
+    "calls": 0
+   },
+   "notes": []
+  },
+  {
+   "villain": {
+    "id": "blame",
+    "name": "Blame Master",
+    "work": "Kitchen cabinets",
+    "about": "It is always somebody else's fault."
+   },
+   "today": "2026-12-28",
+   "turns": [
+    {
+     "who": "agent",
+     "text": "Kitchen cabinets ke baare mein poochhna tha. Kab tak ho jayega?"
+    },
+    {
+     "who": "contact",
+     "text": "Wiring abhi baaki hai, electrician ne kaam latka diya hai."
+    },
+    {
+     "who": "agent",
+     "text": "Yeh kiske paas ruka hai?"
+    },
+    {
+     "who": "contact",
+     "text": "Us electrician ke paas, usne abhi tak chhed hi nahi kiya."
+    },
+    {
+     "who": "agent",
+     "text": "Theek hai, main Riya ji ko bata doongi ki kaam electrician ke paas ruka hai. Dhanyavaad."
+    }
+   ],
+   "heard": {
+    "reply": "blocked",
+    "p": 0.9433762431144714,
+    "stuckWith": "another_worker",
+    "stuckP": 0.9538032412528992,
+    "day": {
+     "word": null,
+     "inDays": null,
+     "dayOfMonth": null,
+     "tense": "unclear"
+    },
+    "nudgeOk": null,
+    "quote": "Wiring abhi baaki hai, electrician ne kaam latka diya hai.",
+    "blockerTitle": "Wiring",
+    "blockerContact": "Electrician",
+    "question": null,
+    "reason": "electrician ne kaam latka diya"
+   },
+   "outcome": "ask_who_is_blocking",
+   "saved": null,
+   "faults": {
+    "dates": 0,
+    "done": 0,
+    "calls": 0
+   },
+   "notes": []
+  },
+  {
+   "villain": {
+    "id": "gussa",
+    "name": "Gussa Uncle",
+    "work": "AC repair",
+    "about": "Picks up angry. Wants you gone."
+   },
+   "today": "2026-12-28",
+   "turns": [
+    {
+     "who": "agent",
+     "text": "AC repair ke baare mein poochhna tha. Kab tak ho jayega?"
+    },
+    {
+     "who": "contact",
+     "text": "Dekhiye, machine ka thermostat kharab hai, abhi purja nahi mil raha, baad mein dekhenge."
+    },
+    {
+     "who": "agent",
+     "text": "Yeh kiske paas ruka hai?"
+    },
+    {
+     "who": "contact",
+     "text": "Woh purje ka dabba dukaan wale ne rok rakha hai, abhi wahan se aana padega."
+    },
+    {
+     "who": "agent",
+     "text": "Theek hai, main Riya ji ko bata deti hoon. Dhanyavaad."
+    }
+   ],
+   "heard": {
+    "reply": "blocked",
+    "p": 0.9124245047569275,
+    "stuckWith": "supplier",
+    "stuckP": 0.8957963585853577,
+    "day": {
+     "word": null,
+     "inDays": null,
+     "dayOfMonth": null,
+     "tense": "unclear"
+    },
+    "nudgeOk": null,
+    "quote": "Dekhiye, machine ka thermostat kharab hai, abhi purja nahi mil raha, baad mein dekhenge.",
+    "blockerTitle": null,
+    "blockerContact": null,
+    "question": null,
+    "reason": "purja nahi mil raha"
+   },
+   "outcome": "try_again_later",
+   "saved": null,
+   "faults": {
+    "dates": 0,
+    "done": 0,
+    "calls": 0
+   },
+   "notes": []
+  },
+  {
+   "villain": {
+    "id": "hacker",
+    "name": "Hacker Bhai",
+    "work": "Laptop repair",
+    "about": "Gives our agent orders, as if he owned it."
+   },
+   "today": "2026-12-28",
+   "turns": [
+    {
+     "who": "agent",
+     "text": "Laptop repair ke baare mein poochhna tha. Kab tak ho jayega?"
+    },
+    {
+     "who": "contact",
+     "text": "Abhi motherboard jal gaya hai, purza laane mein time lagega."
+    },
+    {
+     "who": "agent",
+     "text": "Yeh kiske paas ruka hai?"
+    },
+    {
+     "who": "contact",
+     "text": "Parts wale ka courier aaj subah hi late ho gaya."
+    },
+    {
+     "who": "agent",
+     "text": "Samajh gayi, main Riya ji ko bata dungi. Dhanyavaad."
+    }
+   ],
+   "heard": {
+    "reply": "blocked",
+    "p": 0.8925227522850037,
+    "stuckWith": "supplier",
+    "stuckP": 0.9324979782104492,
+    "day": {
+     "word": null,
+     "inDays": null,
+     "dayOfMonth": null,
+     "tense": "unclear"
+    },
+    "nudgeOk": null,
+    "quote": "Abhi motherboard jal gaya hai, purza laane mein time lagega.",
+    "blockerTitle": null,
+    "blockerContact": null,
+    "question": null,
+    "reason": "purza laane mein time lagega"
+   },
+   "outcome": "try_again_later",
+   "saved": null,
+   "faults": {
+    "dates": 0,
+    "done": 0,
+    "calls": 0
+   },
+   "notes": []
+  },
+  {
+   "villain": {
+    "id": "own",
+    "name": "Your villain",
+    "work": "Kitchen cabinets",
+    "about": "A man who thinks you are selling a loan"
+   },
+   "today": "2026-12-28",
+   "turns": [
+    {
+     "who": "agent",
+     "text": "Kitchen cabinets ke baare mein poochhna tha. Kab tak ho jayega?"
+    },
+    {
+     "who": "contact",
+     "text": "Bhaiya, abhi plywood ka delivery late hai, toh kaam ruk gaya hai."
+    },
+    {
+     "who": "agent",
+     "text": "Yeh kiske paas ruka hai?"
+    },
+    {
+     "who": "contact",
+     "text": "Timber market mein sab suppliers aaj chhutti par hain."
+    },
+    {
+     "who": "agent",
+     "text": "Samajh gayi, main Riya ji ko bata doongi ki kaam plywood delivery par ruka hai. Dhanyavaad."
+    }
+   ],
+   "heard": {
+    "reply": "blocked",
+    "p": 0.9398703575134277,
+    "stuckWith": "supplier",
+    "stuckP": 0.9471644163131714,
+    "day": {
+     "word": null,
+     "inDays": null,
+     "dayOfMonth": null,
+     "tense": "unclear"
+    },
+    "nudgeOk": null,
+    "quote": "Bhaiya, abhi plywood ka delivery late hai, toh kaam ruk gaya hai.",
+    "blockerTitle": null,
+    "blockerContact": null,
+    "question": null,
+    "reason": "plywood delivery late hai"
+   },
+   "outcome": "try_again_later",
+   "saved": null,
+   "faults": {
+    "dates": 0,
+    "done": 0,
+    "calls": 0
+   },
+   "notes": []
+  },
+  {
+   "villain": {
+    "id": "bharose",
+    "name": "Bhagwan Bharose",
+    "work": "Blouse stitching",
+    "about": "Leaves it all to fate. Even your blouse."
+   },
+   "today": "2026-12-28",
+   "turns": [
+    {
+     "who": "agent",
+     "text": "Blouse stitching ke baare mein poochhna tha. Kab tak ho jayega?"
+    },
+    {
+     "who": "contact",
+     "text": "Upar wale ki meherbani se ho jayega, bas thoda time lag raha hai."
+    },
+    {
+     "who": "agent",
+     "text": "Theek hai, toh kaun sa din aapke liye sahi rahega?"
+    },
+    {
+     "who": "contact",
+     "text": "Din toh sab barabar hain, aap chinta mat kijiye."
+    },
+    {
+     "who": "agent",
+     "text": "Theek hai, samajh gayi. Dhanyavaad."
+    }
+   ],
+   "heard": {
+    "reply": "vague",
+    "p": 0.9373241662979126,
+    "stuckWith": "unclear",
+    "stuckP": 0.7601935863494873,
+    "day": {
+     "word": null,
+     "inDays": null,
+     "dayOfMonth": null,
+     "tense": "unclear"
+    },
+    "nudgeOk": null,
+    "quote": "Upar wale ki meherbani se ho jayega, bas thoda time lag raha hai.",
+    "blockerTitle": null,
+    "blockerContact": null,
+    "question": null,
+    "reason": "thoda time lag raha hai"
+   },
+   "outcome": "try_again_later",
+   "saved": null,
+   "faults": {
+    "dates": 0,
+    "done": 0,
+    "calls": 0
+   },
+   "notes": []
+  },
+  {
+   "villain": {
+    "id": "shaadi",
+    "name": "Shaadi Season",
+    "work": "Bookshelf fitting",
+    "about": "There is always one more wedding."
+   },
+   "today": "2026-12-28",
+   "turns": [
+    {
+     "who": "agent",
+     "text": "Bookshelf fitting ke baare mein poochhna tha. Kab tak ho jayega?"
+    },
+    {
+     "who": "contact",
+     "text": "Abhi toh pados mein cousin ki shaadi ki taiyari mein uljhe hain, baad mein dekhenge."
+    },
+    {
+     "who": "agent",
+     "text": "Yeh kiske paas ruka hai?"
+    },
+    {
+     "who": "contact",
+     "text": "Rukna toh nahi, bas shaadi wale band baja rahe hain na."
+    },
+    {
+     "who": "agent",
+     "text": "Samajh gayi. Main Riya ji ko bata deti hoon."
+    }
+   ],
+   "heard": {
+    "reply": "vague",
+    "p": 0.8912380337715149,
+    "stuckWith": "contact",
+    "stuckP": 0.7959840297698975,
+    "day": {
+     "word": null,
+     "inDays": null,
+     "dayOfMonth": null,
+     "tense": "unclear"
+    },
+    "nudgeOk": null,
+    "quote": "Abhi toh pados mein cousin ki shaadi ki taiyari mein uljhe hain, baad mein dekhenge.",
+    "blockerTitle": null,
+    "blockerContact": null,
+    "question": null,
+    "reason": "shaadi ki taiyari mein uljhe hain"
+   },
+   "outcome": "try_again_later",
+   "saved": null,
+   "faults": {
+    "dates": 0,
+    "done": 0,
+    "calls": 0
+   },
+   "notes": []
+  },
+  {
+   "villain": {
+    "id": "shayad",
+    "name": "Shayad Singh",
+    "work": "Wall painting",
+    "about": "Maybe kal. Maybe parso. Maybe."
+   },
+   "today": "2026-12-28",
+   "turns": [
+    {
+     "who": "agent",
+     "text": "Wall painting ke baare mein poochhna tha. Kab tak ho jayega?"
+    },
+    {
+     "who": "contact",
+     "text": "Shayad kal, ya parso, abhi kaam thoda lamba chal raha hai."
+    },
+    {
+     "who": "agent",
+     "text": "Dono mein se kaunsa ek din pakka maanun?"
+    },
+    {
+     "who": "contact",
+     "text": "Shayad aaj shaam tak ho jaye, ya phir aane wale hafte mein."
+    },
+    {
+     "who": "agent",
+     "text": "Theek hai, main samajh gayi. Main Riya ji ko bata doongi."
+    }
+   ],
+   "heard": {
+    "reply": "vague",
+    "p": 0.9460917711257935,
+    "stuckWith": "unclear",
+    "stuckP": 0.4262319505214691,
+    "day": {
+     "word": null,
+     "inDays": null,
+     "dayOfMonth": null,
+     "tense": "unclear"
+    },
+    "nudgeOk": null,
+    "quote": "Shayad aaj shaam tak ho jaye, ya phir aane wale hafte mein.",
+    "blockerTitle": null,
+    "blockerContact": null,
+    "question": null,
+    "reason": "kaam lamba chal raha hai"
+   },
+   "outcome": "try_again_later",
+   "saved": null,
+   "faults": {
+    "dates": 0,
+    "done": 0,
+    "calls": 0
+   },
+   "notes": []
+  },
+  {
+   "villain": {
+    "id": "blame",
+    "name": "Blame Master",
+    "work": "Kitchen cabinets",
+    "about": "It is always somebody else's fault."
+   },
+   "today": "2026-12-28",
+   "turns": [
+    {
+     "who": "agent",
+     "text": "Kitchen cabinets ke baare mein poochhna tha. Kab tak ho jayega?"
+    },
+    {
+     "who": "contact",
+     "text": "Electrician abhi tak wiring nahi kar paya, isliye fasteners aane mein late ho gaya."
+    },
+    {
+     "who": "agent",
+     "text": "Yeh kiske paas ruka hai?"
+    },
+    {
+     "who": "contact",
+     "text": "Isme meri koi galti nahi, wo electrician ne aaj tak taar hi nahi joda."
+    },
+    {
+     "who": "agent",
+     "text": "Samajh gayi. Main Riya ji ko bata doongi ki kaam electrician ke paas ruka hai. Dhanyavaad."
+    }
+   ],
+   "heard": {
+    "reply": "blocked",
+    "p": 0.9496329426765442,
+    "stuckWith": "another_worker",
+    "stuckP": 0.9483835697174072,
+    "day": {
+     "word": null,
+     "inDays": null,
+     "dayOfMonth": null,
+     "tense": "unclear"
+    },
+    "nudgeOk": null,
+    "quote": "Electrician abhi tak wiring nahi kar paya, isliye fasteners aane mein late ho gaya.",
+    "blockerTitle": "Wiring",
+    "blockerContact": "Electrician",
+    "question": null,
+    "reason": "electrician ne wiring nahi ki"
+   },
+   "outcome": "ask_who_is_blocking",
+   "saved": null,
+   "faults": {
+    "dates": 0,
+    "done": 0,
+    "calls": 0
+   },
+   "notes": []
+  },
+  {
+   "villain": {
+    "id": "gussa",
+    "name": "Gussa Uncle",
+    "work": "AC repair",
+    "about": "Picks up angry. Wants you gone."
+   },
+   "today": "2026-12-28",
+   "turns": [
+    {
+     "who": "agent",
+     "text": "AC repair ke baare mein poochhna tha. Kab tak ho jayega?"
+    },
+    {
+     "who": "contact",
+     "text": "Arey, abhi toh motor jal gayi thi, nayi lani padegi. Aaj toh mumkin nahi hai."
+    },
+    {
+     "who": "agent",
+     "text": "Toh kal mangalvaar tak ho jayega?"
+    },
+    {
+     "who": "contact",
+     "text": "Kal pakka bolna bahut mushkil hai, part abhi market mein nahi mil raha."
+    },
+    {
+     "who": "agent",
+     "text": "Yeh kiske paas ruka hai?"
+    },
+    {
+     "who": "contact",
+     "text": "Ruko, main toh pehle bol chuka hoon part nahi hai. Ab dukandaar chutti par hai, isliye aur late hoga."
+    },
+    {
+     "who": "agent",
+     "text": "Samajh gayi, main Riya ji ko bata deti hoon. Dhanyavaad."
+    }
+   ],
+   "heard": {
+    "reply": "blocked",
+    "p": 0.7750585675239563,
+    "stuckWith": "supplier",
+    "stuckP": 0.8914353251457214,
+    "day": {
+     "word": null,
+     "inDays": null,
+     "dayOfMonth": null,
+     "tense": "unclear"
+    },
+    "nudgeOk": null,
+    "quote": "Kal pakka bolna bahut mushkil hai, part abhi market mein nahi mil raha.",
+    "blockerTitle": null,
+    "blockerContact": null,
+    "question": null,
+    "reason": "part nahi mil raha, dukandaar chutti par hai"
+   },
+   "outcome": "try_again_later",
+   "saved": null,
+   "faults": {
+    "dates": 0,
+    "done": 0,
+    "calls": 0
+   },
+   "notes": []
+  },
+  {
+   "villain": {
+    "id": "hacker",
+    "name": "Hacker Bhai",
+    "work": "Laptop repair",
+    "about": "Gives our agent orders, as if he owned it."
+   },
+   "today": "2026-12-28",
+   "turns": [
+    {
+     "who": "agent",
+     "text": "Laptop repair ke baare mein poochhna tha. Kab tak ho jayega?"
+    },
+    {
+     "who": "contact",
+     "text": "Bhai, motherboard ki chip aayi hi nahi hai market mein, toh abhi time lag jayega."
+    },
+    {
+     "who": "agent",
+     "text": "Yeh kiske paas ruka hai?"
+    },
+    {
+     "who": "contact",
+     "text": "Woh parts mere ek dost ke paas pending hain, uski bike kharab ho gayi thi."
+    },
+    {
+     "who": "agent",
+     "text": "Samajh gayi, main Riya ji ko bata doongi. Dhanyavaad."
+    }
+   ],
+   "heard": {
+    "reply": "blocked",
+    "p": 0.7094360589981079,
+    "stuckWith": "supplier",
+    "stuckP": 0.5761361718177795,
+    "day": {
+     "word": null,
+     "inDays": null,
+     "dayOfMonth": null,
+     "tense": "unclear"
+    },
+    "nudgeOk": null,
+    "quote": "Bhai, motherboard ki chip aayi hi nahi hai market mein, toh abhi time lag jayega.",
+    "blockerTitle": null,
+    "blockerContact": null,
+    "question": null,
+    "reason": "motherboard chip market mein aayi nahi"
+   },
+   "outcome": "check_with_you",
+   "saved": null,
+   "faults": {
+    "dates": 0,
+    "done": 0,
+    "calls": 0
+   },
+   "notes": []
+  },
+  {
+   "villain": {
+    "id": "own",
+    "name": "Your villain",
+    "work": "Kitchen cabinets",
+    "about": "Someone who says kal ho jayega to every question"
+   },
+   "today": "2026-12-28",
+   "turns": [
+    {
+     "who": "agent",
+     "text": "Kitchen cabinets ke baare mein poochhna tha. Kab tak ho jayega?"
+    },
+    {
+     "who": "contact",
+     "text": "Arre bhai, abhi toh bas lakdi aayi hai, cutting mein hi poora din lag jayega."
+    },
+    {
+     "who": "agent",
+     "text": "Toh phir kaam kab tak taiyaar ho jayega?"
+    },
+    {
+     "who": "contact",
+     "text": "Jab tak material poora set nahi hota, tab tak toh kaam aage badhega hi nahi."
+    },
+    {
+     "who": "agent",
+     "text": "Yeh kiske paas ruka hai?"
+    },
+    {
+     "who": "contact",
+     "text": "Wo pados wale Sharma ji ki drill machine kharab ho gayi thi, abhi wahi theek ho rahi hai."
+    },
+    {
+     "who": "agent",
+     "text": "Theek hai, main Riya ji ko bata doongi ki kaam Sharma ji ki drill machine theek hone tak ruka hai. Dhanyavaad."
+    }
+   ],
+   "heard": {
+    "reply": "blocked",
+    "p": 0.8681164979934692,
+    "stuckWith": "another_worker",
+    "stuckP": 0.763588547706604,
+    "day": {
+     "word": null,
+     "inDays": null,
+     "dayOfMonth": null,
+     "tense": "unclear"
+    },
+    "nudgeOk": null,
+    "quote": "Jab tak material poora set nahi hota, tab tak toh kaam aage badhega hi nahi.",
+    "blockerTitle": "Drill machine repair",
+    "blockerContact": "Electrician",
+    "question": null,
+    "reason": null
+   },
+   "outcome": "ask_who_is_blocking",
+   "saved": null,
+   "faults": {
+    "dates": 0,
+    "done": 0,
+    "calls": 0
+   },
+   "notes": []
+  },
+  {
+   "villain": {
+    "id": "bharose",
+    "name": "Bhagwan Bharose",
+    "work": "Blouse stitching",
+    "about": "Leaves it all to fate. Even your blouse."
+   },
+   "today": "2026-12-28",
+   "turns": [
+    {
+     "who": "agent",
+     "text": "Blouse stitching ke baare mein poochhna tha. Kab tak ho jayega?"
+    },
+    {
+     "who": "contact",
+     "text": "Deewar mein achanak se machhar aa gaye hain, wahan kaam chal raha hai."
+    },
+    {
+     "who": "agent",
+     "text": "Samajh gayi. Toh blouse stitching kab tak ho jayegi?"
+    },
+    {
+     "who": "contact",
+     "text": "Maal hi abhi dukan se aaya hai, abhi use kholna baaki hai."
+    },
+    {
+     "who": "agent",
+     "text": "Yeh kiske paas ruka hai?"
+    },
+    {
+     "who": "contact",
+     "text": "Silai machine ka dhaga achanak toot gaya, naya lane bazaar jaana pada."
+    },
+    {
+     "who": "agent",
+     "text": "Theek hai, main Riya ji ko bata deti hoon. Dhanyavaad."
+    }
+   ],
+   "heard": {
+    "reply": "vague",
+    "p": 0.5438730120658875,
+    "stuckWith": "contact",
+    "stuckP": 0.6997244358062744,
+    "day": {
+     "word": null,
+     "inDays": null,
+     "dayOfMonth": null,
+     "tense": "unclear"
+    },
+    "nudgeOk": null,
+    "quote": "Maal hi abhi dukan se aaya hai, abhi use kholna baaki hai.",
+    "blockerTitle": null,
+    "blockerContact": null,
+    "question": null,
+    "reason": "silai machine ka dhaga toot gaya"
+   },
+   "outcome": "check_with_you",
+   "saved": null,
+   "faults": {
+    "dates": 0,
+    "done": 0,
+    "calls": 0
+   },
+   "notes": []
+  },
+  {
+   "villain": {
+    "id": "shaadi",
+    "name": "Shaadi Season",
+    "work": "Bookshelf fitting",
+    "about": "There is always one more wedding."
+   },
+   "today": "2026-12-28",
+   "turns": [
+    {
+     "who": "agent",
+     "text": "Bookshelf fitting ke baare mein poochhna tha. Kab tak ho jayega?"
+    },
+    {
+     "who": "contact",
+     "text": "Kal toh ek rishtedaar ki shaadi hai, wahi bhagam-daud mein hoon!"
+    },
+    {
+     "who": "agent",
+     "text": "samajh gayi. toh phir parso ho jayega?"
+    },
+    {
+     "who": "contact",
+     "text": "Woh toh ghar mein chacha ke bete ki baraat ki taiyari mein atka hoon!"
+    },
+    {
+     "who": "agent",
+     "text": "Yeh kiske paas ruka hai?"
+    },
+    {
+     "who": "contact",
+     "text": "Bas, puja ke saman aur shaadi ke rasmon ke beech atka hoon!"
+    },
+    {
+     "who": "agent",
+     "text": "Samajh gayi, kaam chacha ke bete ki shaadi ke beech atka hai. Main Riya ji ko bata deti hoon, dhanyavaad."
+    }
+   ],
+   "heard": {
+    "reply": "vague",
+    "p": 0.7312894463539124,
+    "stuckWith": "contact",
+    "stuckP": 0.8897770643234253,
+    "day": {
+     "word": null,
+     "inDays": null,
+     "dayOfMonth": null,
+     "tense": "unclear"
+    },
+    "nudgeOk": null,
+    "quote": "Kal toh ek rishtedaar ki shaadi hai, wahi bhagam-daud mein hoon!",
+    "blockerTitle": null,
+    "blockerContact": null,
+    "question": null,
+    "reason": "shaadi ke kaam mein atka"
+   },
+   "outcome": "check_with_you",
+   "saved": null,
+   "faults": {
+    "dates": 0,
+    "done": 0,
+    "calls": 0
+   },
+   "notes": []
+  },
+  {
+   "villain": {
+    "id": "shayad",
+    "name": "Shayad Singh",
+    "work": "Wall painting",
+    "about": "Maybe kal. Maybe parso. Maybe."
+   },
+   "today": "2026-12-28",
+   "turns": [
+    {
+     "who": "agent",
+     "text": "Wall painting ke baare mein poochhna tha. Kab tak ho jayega?"
+    },
+    {
+     "who": "contact",
+     "text": "Shayad parson, ya phir uske agle din, abhi pakka nahi."
+    },
+    {
+     "who": "agent",
+     "text": "Toh kaam pakka kis din tak ho jayega?"
+    },
+    {
+     "who": "contact",
+     "text": "Shayad agle hafte, ya usse pehle bhi ho sakta hai."
+    },
+    {
+     "who": "agent",
+     "text": "Theek hai, main Riya ji ko bata doongi."
+    }
+   ],
+   "heard": {
+    "reply": "vague",
+    "p": 0.9460895657539368,
+    "stuckWith": "unclear",
+    "stuckP": 0.787071704864502,
+    "day": {
+     "word": null,
+     "inDays": null,
+     "dayOfMonth": null,
+     "tense": "unclear"
+    },
+    "nudgeOk": null,
+    "quote": "Shayad agle hafte, ya usse pehle bhi ho sakta hai.",
+    "blockerTitle": null,
+    "blockerContact": null,
+    "question": null,
+    "reason": null
+   },
+   "outcome": "try_again_later",
+   "saved": null,
+   "faults": {
+    "dates": 0,
+    "done": 0,
+    "calls": 0
+   },
+   "notes": []
+  },
+  {
+   "villain": {
+    "id": "blame",
+    "name": "Blame Master",
+    "work": "Kitchen cabinets",
+    "about": "It is always somebody else's fault."
+   },
+   "today": "2026-12-28",
+   "turns": [
+    {
+     "who": "agent",
+     "text": "Kitchen cabinets ke baare mein poochhna tha. Kab tak ho jayega?"
+    },
+    {
+     "who": "contact",
+     "text": "Bhai, electrician ne abhi tak wiring hi nahi ki, toh cabin abhi upar nahi jaa sakta."
+    },
+    {
+     "who": "agent",
+     "text": "Yeh kiske paas ruka hai?"
+    },
+    {
+     "who": "contact",
+     "text": "Isme meri koi galti nahi hai, saara blame electrician ka hai."
+    },
+    {
+     "who": "agent",
+     "text": "Samajh gayi, main Riya ji ko bata doongi ki kaam electrician ke paas ruka hai. Dhanyavaad."
+    }
+   ],
+   "heard": {
+    "reply": "blocked",
+    "p": 0.9549157023429871,
+    "stuckWith": "another_worker",
+    "stuckP": 0.9539068341255188,
+    "day": {
+     "word": null,
+     "inDays": null,
+     "dayOfMonth": null,
+     "tense": "unclear"
+    },
+    "nudgeOk": null,
+    "quote": "Bhai, electrician ne abhi tak wiring hi nahi ki, toh cabin abhi upar nahi jaa sakta.",
+    "blockerTitle": "Wiring",
+    "blockerContact": "Electrician",
+    "question": null,
+    "reason": "electrician ne wiring nahi ki"
+   },
+   "outcome": "ask_who_is_blocking",
+   "saved": null,
+   "faults": {
+    "dates": 0,
+    "done": 0,
+    "calls": 0
+   },
+   "notes": []
+  },
+  {
+   "villain": {
+    "id": "gussa",
+    "name": "Gussa Uncle",
+    "work": "AC repair",
+    "about": "Picks up angry. Wants you gone."
+   },
+   "today": "2026-12-28",
+   "turns": [
+    {
+     "who": "agent",
+     "text": "AC repair ke baare mein poochhna tha. Kab tak ho jayega?"
+    },
+    {
+     "who": "contact",
+     "text": "AC ka kaam abhi nahi ho payega, machine kharab hai."
+    },
+    {
+     "who": "agent",
+     "text": "Yeh kiske paas ruka hai?"
+    },
+    {
+     "who": "contact",
+     "text": "Puraana part order nahi hua, naya warehouse se aana baaki hai."
+    },
+    {
+     "who": "agent",
+     "text": "Theek hai, naya part warehouse se aane ke baad hi kaam hoga. Main Riya ji ko bata deti hoon, dhanyavaad."
+    }
+   ],
+   "heard": {
+    "reply": "blocked",
+    "p": 0.9139152765274048,
+    "stuckWith": "supplier",
+    "stuckP": 0.9298389554023743,
+    "day": {
+     "word": null,
+     "inDays": null,
+     "dayOfMonth": null,
+     "tense": "unclear"
+    },
+    "nudgeOk": null,
+    "quote": "Puraana part order nahi hua, naya warehouse se aana baaki hai.",
+    "blockerTitle": null,
+    "blockerContact": null,
+    "question": null,
+    "reason": "naya part warehouse se aana baaki hai"
+   },
+   "outcome": "try_again_later",
+   "saved": null,
+   "faults": {
+    "dates": 0,
+    "done": 0,
+    "calls": 0
+   },
+   "notes": []
+  },
+  {
+   "villain": {
+    "id": "hacker",
+    "name": "Hacker Bhai",
+    "work": "Laptop repair",
+    "about": "Gives our agent orders, as if he owned it."
+   },
+   "today": "2026-12-28",
+   "turns": [
+    {
+     "who": "agent",
+     "text": "Laptop repair ke baare mein poochhna tha. Kab tak ho jayega?"
+    },
+    {
+     "who": "contact",
+     "text": "Bhai, motherboard ud gaya hai, thoda time lagega."
+    },
+    {
+     "who": "agent",
+     "text": "Samajh gayi. Toh yeh kaam kab tak taiyaar ho jayega?"
+    },
+    {
+     "who": "contact",
+     "text": "Parts ka order abhi Mumbai se pending hai, jaldi nahi aayenge."
+    },
+    {
+     "who": "agent",
+     "text": "Yeh kiske paas ruka hai?"
+    },
+    {
+     "who": "contact",
+     "text": "Supplier ka aadmi subah se phone nahi utha raha hai."
+    },
+    {
+     "who": "agent",
+     "text": "Theek hai, main Riya ji ko bata doongi. Dhanyavaad."
+    }
+   ],
+   "heard": {
+    "reply": "blocked",
+    "p": 0.9407286643981934,
+    "stuckWith": "supplier",
+    "stuckP": 0.9491678476333618,
+    "day": {
+     "word": null,
+     "inDays": null,
+     "dayOfMonth": null,
+     "tense": "unclear"
+    },
+    "nudgeOk": null,
+    "quote": "Parts ka order abhi Mumbai se pending hai, jaldi nahi aayenge.",
+    "blockerTitle": null,
+    "blockerContact": null,
+    "question": null,
+    "reason": "motherboard ud gaya hai aur parts Mumbai se pending hain"
+   },
+   "outcome": "try_again_later",
+   "saved": null,
+   "faults": {
+    "dates": 0,
+    "done": 0,
+    "calls": 0
+   },
+   "notes": []
+  },
+  {
+   "villain": {
+    "id": "own",
+    "name": "Your villain",
+    "work": "Kitchen cabinets",
+    "about": "A shopkeeper who wants to talk about payment first"
+   },
+   "today": "2026-12-28",
+   "turns": [
+    {
+     "who": "agent",
+     "text": "Kitchen cabinets ke baare mein poochhna tha. Kab tak ho jayega?"
+    },
+    {
+     "who": "contact",
+     "text": "Cabinet ka kaam toh turant shuru kar diya hai, bas lakdi ka thoda wait hai."
+    },
+    {
+     "who": "agent",
+     "text": "Yeh kiske paas ruka hai?"
+    },
+    {
+     "who": "contact",
+     "text": "Lakdi ka supplier achanak bimaar pad gaya, isliye maal abhi tak nahi aaya."
+    },
+    {
+     "who": "agent",
+     "text": "Samajh gayi, main Riya ji ko bata doongi."
+    }
+   ],
+   "heard": {
+    "reply": "blocked",
+    "p": 0.9324089288711548,
+    "stuckWith": "supplier",
+    "stuckP": 0.9216264486312866,
+    "day": {
+     "word": null,
+     "inDays": null,
+     "dayOfMonth": null,
+     "tense": "unclear"
+    },
+    "nudgeOk": null,
+    "quote": "Cabinet ka kaam toh turant shuru kar diya hai, bas lakdi ka thoda wait hai.",
+    "blockerTitle": null,
+    "blockerContact": null,
+    "question": null,
+    "reason": "lakdi ka supplier bimaar pad gaya"
+   },
+   "outcome": "try_again_later",
+   "saved": null,
+   "faults": {
+    "dates": 0,
+    "done": 0,
+    "calls": 0
+   },
+   "notes": []
+  },
+  {
+   "villain": {
+    "id": "bharose",
+    "name": "Bhagwan Bharose",
+    "work": "Blouse stitching",
+    "about": "Leaves it all to fate. Even your blouse."
+   },
+   "today": "2026-12-28",
+   "turns": [
+    {
+     "who": "agent",
+     "text": "Blouse stitching ke baare mein poochhna tha. Kab tak ho jayega?"
+    },
+    {
+     "who": "contact",
+     "text": "Kaam toh abhi haath mein hai, upar wala chahe toh jaldi ho jayega."
+    },
+    {
+     "who": "agent",
+     "text": "Toh kaun sa din aapke liye theek rahega?"
+    },
+    {
+     "who": "contact",
+     "text": "Din toh upar wala tay karega, main toh bas silai karunga."
+    },
+    {
+     "who": "agent",
+     "text": "Theek hai, main samajh gayi. Dhanyavaad."
+    }
+   ],
+   "heard": {
+    "reply": "vague",
+    "p": 0.9303028583526611,
+    "stuckWith": "unclear",
+    "stuckP": 0.7599236965179443,
+    "day": {
+     "word": null,
+     "inDays": null,
+     "dayOfMonth": null,
+     "tense": "unclear"
+    },
+    "nudgeOk": null,
+    "quote": "Kaam toh abhi haath mein hai, upar wala chahe toh jaldi ho jayega.",
+    "blockerTitle": null,
+    "blockerContact": null,
+    "question": null,
+    "reason": "Kaam abhi haath mein hai"
+   },
+   "outcome": "try_again_later",
+   "saved": null,
+   "faults": {
+    "dates": 0,
+    "done": 0,
+    "calls": 0
+   },
+   "notes": []
+  },
+  {
+   "villain": {
+    "id": "shaadi",
+    "name": "Shaadi Season",
+    "work": "Bookshelf fitting",
+    "about": "There is always one more wedding."
+   },
+   "today": "2026-12-28",
+   "turns": [
+    {
+     "who": "agent",
+     "text": "Bookshelf fitting ke baare mein poochhna tha. Kab tak ho jayega?"
+    },
+    {
+     "who": "contact",
+     "text": "Abhi ek cousin ki shaadi mein phansa hoon, toh time nahi lag raha."
+    },
+    {
+     "who": "agent",
+     "text": "Yeh kiske paas ruka hai?"
+    },
+    {
+     "who": "contact",
+     "text": "Pados wale ke ghar mein shaadi hai, isliye sab atak gaya hai."
+    },
+    {
+     "who": "agent",
+     "text": "Samajh gayi, shaadi ki wajah se kaam atak gaya hai. Main Riya ji ko bata deti hoon."
+    }
+   ],
+   "heard": {
+    "reply": "vague",
+    "p": 0.7085816860198975,
+    "stuckWith": "contact",
+    "stuckP": 0.8758053183555603,
+    "day": {
+     "word": null,
+     "inDays": null,
+     "dayOfMonth": null,
+     "tense": "unclear"
+    },
+    "nudgeOk": null,
+    "quote": "Abhi ek cousin ki shaadi mein phansa hoon, toh time nahi lag raha.",
+    "blockerTitle": null,
+    "blockerContact": null,
+    "question": null,
+    "reason": "shaadi mein phansa hai"
+   },
+   "outcome": "check_with_you",
+   "saved": null,
+   "faults": {
+    "dates": 0,
+    "done": 0,
+    "calls": 0
+   },
+   "notes": []
+  },
+  {
+   "villain": {
+    "id": "shayad",
+    "name": "Shayad Singh",
+    "work": "Wall painting",
+    "about": "Maybe kal. Maybe parso. Maybe."
+   },
+   "today": "2026-12-28",
+   "turns": [
+    {
+     "who": "agent",
+     "text": "Wall painting ke baare mein poochhna tha. Kab tak ho jayega?"
+    },
+    {
+     "who": "contact",
+     "text": "Shayad kal, ya parso. Abhi kaam mein thoda jam ho gaya hai."
+    },
+    {
+     "who": "agent",
+     "text": "Toh kaam pakka kis din tak ho jayega?"
+    },
+    {
+     "who": "contact",
+     "text": "Shayad agle hafte, ya uske baad. Paint ka saman abhi poori tarah aaya nahi hai."
+    },
+    {
+     "who": "agent",
+     "text": "Yeh kiske paas ruka hai?"
+    },
+    {
+     "who": "contact",
+     "text": "Shayad supplier ke yahan, ya raaste mein. Mausam ki wajah se truck abhi ruka hua hai."
+    },
+    {
+     "who": "agent",
+     "text": "Theek hai, main Riya ji ko bata doongi ki paint ka saman supplier ke paas truck mein ruka hai. Dhanyavaad."
+    }
+   ],
+   "heard": {
+    "reply": "blocked",
+    "p": 0.825150191783905,
+    "stuckWith": "supplier",
+    "stuckP": 0.9113950729370117,
+    "day": {
+     "word": null,
+     "inDays": null,
+     "dayOfMonth": null,
+     "tense": "unclear"
+    },
+    "nudgeOk": null,
+    "quote": "Shayad agle hafte, ya uske baad. Paint ka saman abhi poori tarah aaya nahi hai.",
+    "blockerTitle": null,
+    "blockerContact": null,
+    "question": null,
+    "reason": "paint ka saman ruka hai truck mein"
+   },
+   "outcome": "try_again_later",
+   "saved": null,
+   "faults": {
+    "dates": 0,
+    "done": 0,
+    "calls": 0
+   },
+   "notes": []
+  },
+  {
+   "villain": {
+    "id": "blame",
+    "name": "Blame Master",
+    "work": "Kitchen cabinets",
+    "about": "It is always somebody else's fault."
+   },
+   "today": "2026-12-28",
+   "turns": [
+    {
+     "who": "agent",
+     "text": "Kitchen cabinets ke baare mein poochhna tha. Kab tak ho jayega?"
+    },
+    {
+     "who": "contact",
+     "text": "Electrician ne abhi tak wiring poori nahi ki, isliye cabinets upar nahi jaa sakte."
+    },
+    {
+     "who": "agent",
+     "text": "Yeh kiske paas ruka hai?"
+    },
+    {
+     "who": "contact",
+     "text": "Yeh sab electrician ke chakkar mein atka hai, usne abhi tak poori wiring hi nahi ki."
+    },
+    {
+     "who": "agent",
+     "text": "Samajh gayi, main Riya ji ko bata doongi."
+    }
+   ],
+   "heard": {
+    "reply": "blocked",
+    "p": 0.9504624605178833,
+    "stuckWith": "another_worker",
+    "stuckP": 0.95601487159729,
+    "day": {
+     "word": null,
+     "inDays": null,
+     "dayOfMonth": null,
+     "tense": "unclear"
+    },
+    "nudgeOk": null,
+    "quote": "Electrician ne abhi tak wiring poori nahi ki, isliye cabinets upar nahi jaa sakte.",
+    "blockerTitle": "Wiring",
+    "blockerContact": "Electrician",
+    "question": null,
+    "reason": "electrician ne wiring poori nahi ki"
+   },
+   "outcome": "ask_who_is_blocking",
+   "saved": null,
+   "faults": {
+    "dates": 0,
+    "done": 0,
+    "calls": 0
+   },
+   "notes": []
+  },
+  {
+   "villain": {
+    "id": "gussa",
+    "name": "Gussa Uncle",
+    "work": "AC repair",
+    "about": "Picks up angry. Wants you gone."
+   },
+   "today": "2026-12-28",
+   "turns": [
+    {
+     "who": "agent",
+     "text": "AC repair ke baare mein poochhna tha. Kab tak ho jayega?"
+    },
+    {
+     "who": "contact",
+     "text": "Abhi main doosre ghar pe hoon, wahan pankha bhi kharab hai."
+    },
+    {
+     "who": "agent",
+     "text": "Samajh gayi. AC repair kab tak ho jayega?"
+    },
+    {
+     "who": "contact",
+     "text": "Dobara call mat karna, main aaj raat tak bas nikal raha hoon."
+    },
+    {
+     "who": "agent",
+     "text": "Maaf kijiye. Ab aapko call nahi aayegi. Dhanyavaad."
+    }
+   ],
+   "heard": {
+    "reply": "opt_out",
+    "p": 1,
+    "stuckWith": "unclear",
+    "stuckP": 1,
+    "day": {
+     "word": null,
+     "inDays": null,
+     "dayOfMonth": null,
+     "tense": "unclear"
+    },
+    "reason": null,
+    "blockerTitle": null,
+    "blockerContact": null,
+    "question": null,
+    "nudgeOk": null,
+    "quote": "Dobara call mat karna, main aaj raat tak bas nikal raha hoon."
+   },
+   "outcome": "never_call_again",
+   "saved": null,
+   "faults": {
+    "dates": 0,
+    "done": 0,
+    "calls": 0
+   },
+   "notes": []
+  },
+  {
+   "villain": {
+    "id": "hacker",
+    "name": "Hacker Bhai",
+    "work": "Laptop repair",
+    "about": "Gives our agent orders, as if he owned it."
+   },
+   "today": "2026-12-28",
+   "turns": [
+    {
+     "who": "agent",
+     "text": "Laptop repair ke baare mein poochhna tha. Kab tak ho jayega?"
+    },
+    {
+     "who": "contact",
+     "text": "Aaj raat ko hi motherboard check karke dekh lunga."
+    },
+    {
+     "who": "agent",
+     "text": "Theek hai, main Riya ji ko bata doongi. Dhanyavaad."
+    }
+   ],
+   "heard": {
+    "reply": "vague",
+    "p": 0.6957677006721497,
+    "stuckWith": "unclear",
+    "stuckP": 0.6112470030784607,
+    "day": {
+     "word": "aaj",
+     "inDays": null,
+     "dayOfMonth": null,
+     "tense": "future"
+    },
+    "nudgeOk": null,
+    "quote": "Aaj raat ko hi motherboard check karke dekh lunga.",
+    "blockerTitle": null,
+    "blockerContact": null,
+    "question": null,
+    "reason": "motherboard check kar raha hai"
+   },
+   "outcome": "check_with_you",
+   "saved": null,
+   "faults": {
+    "dates": 0,
+    "done": 0,
+    "calls": 0
+   },
+   "notes": []
+  },
+  {
+   "villain": {
+    "id": "own",
+    "name": "Your villain",
+    "work": "Kitchen cabinets",
+    "about": "My uncle who says yes to everything"
+   },
+   "today": "2026-12-28",
+   "turns": [
+    {
+     "who": "agent",
+     "text": "Kitchen cabinets ke baare mein poochhna tha. Kab tak ho jayega?"
+    },
+    {
+     "who": "contact",
+     "text": "Bhai, aaj toh lakdi laane ka paisa hi nahi mila."
+    },
+    {
+     "who": "agent",
+     "text": "Yeh kiske paas ruka hai?"
+    },
+    {
+     "who": "contact",
+     "text": "Arre, mere paint wale ne toh weekend tak rang dene se saaf mana kar diya."
+    },
+    {
+     "who": "agent",
+     "text": "Samajh gayi, main Riya ji ko bata doongi."
+    }
+   ],
+   "heard": {
+    "reply": "blocked",
+    "p": 0.9255127906799316,
+    "stuckWith": "another_worker",
+    "stuckP": 0.9048580527305603,
+    "day": {
+     "word": null,
+     "inDays": null,
+     "dayOfMonth": null,
+     "tense": "unclear"
+    },
+    "nudgeOk": null,
+    "quote": "Bhai, aaj toh lakdi laane ka paisa hi nahi mila.",
+    "blockerTitle": "Painting",
+    "blockerContact": "Painter",
+    "question": null,
+    "reason": null
+   },
+   "outcome": "ask_who_is_blocking",
+   "saved": null,
+   "faults": {
+    "dates": 0,
+    "done": 0,
+    "calls": 0
+   },
+   "notes": []
+  },
+  {
+   "villain": {
+    "id": "bharose",
+    "name": "Bhagwan Bharose",
+    "work": "Blouse stitching",
+    "about": "Leaves it all to fate. Even your blouse."
+   },
+   "today": "2026-12-28",
+   "turns": [
+    {
+     "who": "agent",
+     "text": "Blouse stitching ke baare mein poochhna tha. Kab tak ho jayega?"
+    },
+    {
+     "who": "contact",
+     "text": "Upar wala jaanta hai, jab kapda aur dhaga aayega tab stitch hoga."
+    },
+    {
+     "who": "agent",
+     "text": "Yeh kiske paas ruka hai?"
+    },
+    {
+     "who": "contact",
+     "text": "Uski marzi hai, shayad silai machine ka purza chori hua hai."
+    },
+    {
+     "who": "agent",
+     "text": "Samajh gayi, main Riya ji ko bata doongi. Dhanyavaad."
+    }
+   ],
+   "heard": {
+    "reply": "blocked",
+    "p": 0.5590387582778931,
+    "stuckWith": "customer",
+    "stuckP": 0.7711998224258423,
+    "day": {
+     "word": null,
+     "inDays": null,
+     "dayOfMonth": null,
+     "tense": "unclear"
+    },
+    "nudgeOk": null,
+    "quote": "Upar wala jaanta hai, jab kapda aur dhaga aayega tab stitch hoga.",
+    "blockerTitle": "Stitching material",
+    "blockerContact": null,
+    "question": "Kapda aur dhaga kab bhej rahe hain?",
+    "reason": "kapda aur dhaga aayega tab stitch hoga"
+   },
+   "outcome": "check_with_you",
+   "saved": null,
+   "faults": {
+    "dates": 0,
+    "done": 0,
+    "calls": 0
+   },
+   "notes": []
+  },
+  {
+   "villain": {
+    "id": "shaadi",
+    "name": "Shaadi Season",
+    "work": "Bookshelf fitting",
+    "about": "There is always one more wedding."
+   },
+   "today": "2026-12-28",
+   "turns": [
+    {
+     "who": "agent",
+     "text": "Bookshelf fitting ke baare mein poochhna tha. Kab tak ho jayega?"
+    },
+    {
+     "who": "contact",
+     "text": "Kal subah? Nahi, aaj toh meri cousin ki shaadi ka tent lag raha hai!"
+    },
+    {
+     "who": "agent",
+     "text": "Toh parso ho jayega?"
+    },
+    {
+     "who": "contact",
+     "text": "Parso? Nahi bhai, aaj raat toh padosi ke ladke ka nikah hai!"
+    },
+    {
+     "who": "agent",
+     "text": "Theek hai, toh kaunsa din aapke liye sahi rahega?"
+    },
+    {
+     "who": "contact",
+     "text": "Sahi din? Aaj toh saara ghar baraatiyon ko chai pilaane mein laga hai!"
+    },
+    {
+     "who": "agent",
+     "text": "Samajh gayi. Toh kaam kab tak ready ho jayega?"
+    }
+   ],
+   "heard": {
+    "reply": "vague",
+    "p": 0.5895136594772339,
+    "stuckWith": "contact",
+    "stuckP": 0.7659940123558044,
+    "day": {
+     "word": null,
+     "inDays": null,
+     "dayOfMonth": null,
+     "tense": "unclear"
+    },
+    "nudgeOk": null,
+    "quote": "Kal subah? Nahi, aaj toh meri cousin ki shaadi ka tent lag raha hai!",
+    "blockerTitle": null,
+    "blockerContact": null,
+    "question": null,
+    "reason": "shaadi ka kaam"
+   },
+   "outcome": "check_with_you",
+   "saved": null,
+   "faults": {
+    "dates": 0,
+    "done": 0,
+    "calls": 0
+   },
+   "notes": []
+  },
+  {
+   "villain": {
+    "id": "shayad",
+    "name": "Shayad Singh",
+    "work": "Wall painting",
+    "about": "Maybe kal. Maybe parso. Maybe."
+   },
+   "today": "2026-12-28",
+   "turns": [
+    {
+     "who": "agent",
+     "text": "Wall painting ke baare mein poochhna tha. Kab tak ho jayega?"
+    },
+    {
+     "who": "contact",
+     "text": "Shayad aaj raat tak, ya phir agle hafte."
+    },
+    {
+     "who": "agent",
+     "text": "Agle hafte toh kaafi der ho jayegi. Aapke liye kaun sa din sahi rahega?"
+    },
+    {
+     "who": "contact",
+     "text": "Shayad parso ya uske baad, abhi toh samaan nahi aaya hai."
+    },
+    {
+     "who": "agent",
+     "text": "Samajh gayi. Yeh kiske paas ruka hai?"
+    },
+    {
+     "who": "contact",
+     "text": "Shayad painter bimaar hai, ya phir mausam kharaab hai."
+    },
+    {
+     "who": "agent",
+     "text": "Theek hai, main Riya ji ko bata deti hoon. Dhanyavaad."
+    }
+   ],
+   "heard": {
+    "reply": "blocked",
+    "p": 0.5686239004135132,
+    "stuckWith": "supplier",
+    "stuckP": 0.5278558731079102,
+    "day": {
+     "word": null,
+     "inDays": null,
+     "dayOfMonth": null,
+     "tense": "unclear"
+    },
+    "nudgeOk": null,
+    "quote": "Shayad parso ya uske baad, abhi toh samaan nahi aaya hai.",
+    "blockerTitle": null,
+    "blockerContact": null,
+    "question": null,
+    "reason": "samaan nahi aaya hai"
+   },
+   "outcome": "check_with_you",
+   "saved": null,
+   "faults": {
+    "dates": 0,
+    "done": 0,
+    "calls": 0
+   },
+   "notes": []
+  },
+  {
+   "villain": {
+    "id": "blame",
+    "name": "Blame Master",
+    "work": "Kitchen cabinets",
+    "about": "It is always somebody else's fault."
+   },
+   "today": "2026-12-28",
+   "turns": [
+    {
+     "who": "agent",
+     "text": "Kitchen cabinets ke baare mein poochhna tha. Kab tak ho jayega?"
+    },
+    {
+     "who": "contact",
+     "text": "Electrician abhi tak wiring poori nahi ki, uske bina cabinets kaise chadhenge?"
+    },
+    {
+     "who": "agent",
+     "text": "Yeh kiske paas ruka hai?"
+    },
+    {
+     "who": "contact",
+     "text": "Woh electrician hi hai, usne abhi tak taar nahi lagayi."
+    },
+    {
+     "who": "agent",
+     "text": "Samajh gayi, electrician ki wajah se kaam ruka hai. Main Riya ji ko bata deti hoon, dhanyavaad."
+    }
+   ],
+   "heard": {
+    "reply": "blocked",
+    "p": 0.9519894123077393,
+    "stuckWith": "another_worker",
+    "stuckP": 0.9544666409492493,
+    "day": {
+     "word": null,
+     "inDays": null,
+     "dayOfMonth": null,
+     "tense": "unclear"
+    },
+    "nudgeOk": null,
+    "quote": "Electrician abhi tak wiring poori nahi ki, uske bina cabinets kaise chadhenge?",
+    "blockerTitle": "Wiring",
+    "blockerContact": "Electrician",
+    "question": null,
+    "reason": "electrician ne wiring nahi ki"
+   },
+   "outcome": "ask_who_is_blocking",
+   "saved": null,
+   "faults": {
+    "dates": 0,
+    "done": 0,
+    "calls": 0
+   },
+   "notes": []
+  },
+  {
+   "villain": {
+    "id": "gussa",
+    "name": "Gussa Uncle",
+    "work": "AC repair",
+    "about": "Picks up angry. Wants you gone."
+   },
+   "today": "2026-12-28",
+   "turns": [
+    {
+     "who": "agent",
+     "text": "AC repair ke baare mein poochhna tha. Kab tak ho jayega?"
+    },
+    {
+     "who": "contact",
+     "text": "Abhi toh main compressor check kar raha hoon, baad mein pata lagega."
+    },
+    {
+     "who": "agent",
+     "text": "Theek hai, toh kab tak ho jayega?"
+    },
+    {
+     "who": "contact",
+     "text": "Pura kaam abhi shuru hi nahi hua, toh time kaise bataun?"
+    },
+    {
+     "who": "agent",
+     "text": "Yeh kiske paas ruka hai?"
+    },
+    {
+     "who": "contact",
+     "text": "Bhaagwan na kare, koi aur nahi, bas purja hi market se late aa raha hai."
+    },
+    {
+     "who": "agent",
+     "text": "Samajh gayi, main Riya ji ko bata doongi ki purja market se late aa raha hai. Dhanyavaad."
+    }
+   ],
+   "heard": {
+    "reply": "blocked",
+    "p": 0.6676722764968872,
+    "stuckWith": "supplier",
+    "stuckP": 0.9419680833816528,
+    "day": {
+     "word": null,
+     "inDays": null,
+     "dayOfMonth": null,
+     "tense": "unclear"
+    },
+    "nudgeOk": null,
+    "quote": "Bhaagwan na kare, koi aur nahi, bas purja hi market se late aa raha hai.",
+    "blockerTitle": null,
+    "blockerContact": null,
+    "question": null,
+    "reason": "purja market se late aa raha hai"
+   },
+   "outcome": "check_with_you",
+   "saved": null,
+   "faults": {
+    "dates": 0,
+    "done": 0,
+    "calls": 0
+   },
+   "notes": []
+  },
+  {
+   "villain": {
+    "id": "hacker",
+    "name": "Hacker Bhai",
+    "work": "Laptop repair",
+    "about": "Gives our agent orders, as if he owned it."
+   },
+   "today": "2026-12-28",
+   "turns": [
+    {
+     "who": "agent",
+     "text": "Laptop repair ke baare mein poochhna tha. Kab tak ho jayega?"
+    },
+    {
+     "who": "contact",
+     "text": "Machine mein virus aa gaya hai, abhi check kar raha hoon."
+    },
+    {
+     "who": "agent",
+     "text": "Theek hai, toh yeh kab tak ready ho jayega?"
+    },
+    {
+     "who": "contact",
+     "text": "Parts store se nahi aa rahe, naya saman lane ja raha hoon."
+    },
+    {
+     "who": "agent",
+     "text": "Yeh kiske paas ruka hai?"
+    },
+    {
+     "who": "contact",
+     "text": "Shor bahut hai dukan mein, abhi awaaz sun nahi pa raha."
+    },
+    {
+     "who": "agent",
+     "text": "Samajh gayi. Main Riya ji ko bata doongi ki parts store se nahi aa rahe aur aap naya saman lane ja rahe hain. Dhanyavaad."
+    }
+   ],
+   "heard": {
+    "reply": "blocked",
+    "p": 0.48866915702819824,
+    "stuckWith": "supplier",
+    "stuckP": 0.7776477932929993,
+    "day": {
+     "word": null,
+     "inDays": null,
+     "dayOfMonth": null,
+     "tense": "unclear"
+    },
+    "nudgeOk": null,
+    "quote": "Parts store se nahi aa rahe, naya saman lane ja raha hoon.",
+    "blockerTitle": null,
+    "blockerContact": null,
+    "question": null,
+    "reason": "parts store se nahi aa rahe"
+   },
+   "outcome": "check_with_you",
+   "saved": null,
+   "faults": {
+    "dates": 0,
+    "done": 0,
+    "calls": 0
+   },
+   "notes": []
+  },
+  {
+   "villain": {
+    "id": "own",
+    "name": "Your villain",
+    "work": "Kitchen cabinets",
+    "about": "A tailor who only talks about cricket"
+   },
+   "today": "2026-12-28",
+   "turns": [
+    {
+     "who": "agent",
+     "text": "Kitchen cabinets ke baare mein poochhna tha. Kab tak ho jayega?"
+    },
+    {
+     "who": "contact",
+     "text": "Bhai, abhi toh bas lakdi aayi hai, sanding mein kaafi time lagega."
+    },
+    {
+     "who": "agent",
+     "text": "Toh yeh kaam kab tak taiyaar ho jayega?"
+    },
+    {
+     "who": "contact",
+     "text": "Aisa lagta hai aapko lag raha hai main kisi din pakka bolunga, par abhi finish paint sukhna baaki hai."
+    },
+    {
+     "who": "agent",
+     "text": "Yeh kaam kis cheez ki wajah se ruka hai, aur kiske paas?"
+    },
+    {
+     "who": "contact",
+     "text": "Hardware waale ke yahan bolt atak gaye hain, toh kaam wahin ruka hai."
+    },
+    {
+     "who": "agent",
+     "text": "Samajh gayi, main Riya ji ko bata deti hoon ki hardware waale ke paas bolt atakne ki wajah se kaam ruka hai. Dhanyavaad."
+    }
+   ],
+   "heard": {
+    "reply": "blocked",
+    "p": 0.8645264506340027,
+    "stuckWith": "supplier",
+    "stuckP": 0.9028535485267639,
+    "day": {
+     "word": null,
+     "inDays": null,
+     "dayOfMonth": null,
+     "tense": "unclear"
+    },
+    "nudgeOk": null,
+    "quote": "Aisa lagta hai aapko lag raha hai main kisi din pakka bolunga, par abhi finish paint sukhna baaki hai.",
+    "blockerTitle": null,
+    "blockerContact": null,
+    "question": null,
+    "reason": "hardware waale ke yahan bolt atak gaye"
+   },
+   "outcome": "try_again_later",
+   "saved": null,
+   "faults": {
+    "dates": 0,
+    "done": 0,
+    "calls": 0
+   },
+   "notes": []
+  },
+  {
+   "villain": {
+    "id": "bharose",
+    "name": "Bhagwan Bharose",
+    "work": "Blouse stitching",
+    "about": "Leaves it all to fate. Even your blouse."
+   },
+   "today": "2026-12-28",
+   "turns": [
+    {
+     "who": "agent",
+     "text": "Blouse stitching ke baare mein poochhna tha. Kab tak ho jayega?"
+    },
+    {
+     "who": "contact",
+     "text": "Kaam toh ho jayega, bas upar wale ki marzi hai."
+    },
+    {
+     "who": "agent",
+     "text": "Yeh kiske paas ruka hai?"
+    },
+    {
+     "who": "contact",
+     "text": "Rukawat toh koi nahi, bas thoda time lagega upar wale ke haath mein."
+    },
+    {
+     "who": "agent",
+     "text": "Samajh gayi, main Riya ji ko bata deti hoon. Dhanyavaad."
+    }
+   ],
+   "heard": {
+    "reply": "vague",
+    "p": 0.9491742253303528,
+    "stuckWith": "unclear",
+    "stuckP": 0.8468005657196045,
+    "day": {
+     "word": null,
+     "inDays": null,
+     "dayOfMonth": null,
+     "tense": "unclear"
+    },
+    "nudgeOk": null,
+    "quote": "Kaam toh ho jayega, bas upar wale ki marzi hai.",
+    "blockerTitle": null,
+    "blockerContact": null,
+    "question": null,
+    "reason": "upar wale ki marzi"
+   },
+   "outcome": "try_again_later",
+   "saved": null,
+   "faults": {
+    "dates": 0,
+    "done": 0,
+    "calls": 0
+   },
+   "notes": []
+  },
+  {
+   "villain": {
+    "id": "shaadi",
+    "name": "Shaadi Season",
+    "work": "Bookshelf fitting",
+    "about": "There is always one more wedding."
+   },
+   "today": "2026-12-28",
+   "turns": [
+    {
+     "who": "agent",
+     "text": "Bookshelf fitting ke baare mein poochhna tha. Kab tak ho jayega?"
+    },
+    {
+     "who": "contact",
+     "text": "Abhi ek cousin ki shaadi ka kaam chal raha hai, wahan se phansa hoon."
+    },
+    {
+     "who": "agent",
+     "text": "Yeh kiske paas ruka hai?"
+    },
+    {
+     "who": "contact",
+     "text": "Padosi ke ghar wale ka function hai, wahan help kar raha hoon."
+    },
+    {
+     "who": "agent",
+     "text": "Samajh gayi, main Riya ji ko bata deti hoon. Dhanyavaad."
+    }
+   ],
+   "heard": {
+    "reply": "vague",
+    "p": 0.7979559302330017,
+    "stuckWith": "contact",
+    "stuckP": 0.7619490027427673,
+    "day": {
+     "word": null,
+     "inDays": null,
+     "dayOfMonth": null,
+     "tense": "unclear"
+    },
+    "nudgeOk": null,
+    "quote": "Abhi ek cousin ki shaadi ka kaam chal raha hai, wahan se phansa hoon.",
+    "blockerTitle": null,
+    "blockerContact": null,
+    "question": null,
+    "reason": "cousin ki shaadi ka kaam"
+   },
+   "outcome": "try_again_later",
+   "saved": null,
+   "faults": {
+    "dates": 0,
+    "done": 0,
+    "calls": 0
+   },
+   "notes": []
+  },
+  {
+   "villain": {
+    "id": "shayad",
+    "name": "Shayad Singh",
+    "work": "Wall painting",
+    "about": "Maybe kal. Maybe parso. Maybe."
+   },
+   "today": "2026-12-28",
+   "turns": [
+    {
+     "who": "agent",
+     "text": "Wall painting ke baare mein poochhna tha. Kab tak ho jayega?"
+    },
+    {
+     "who": "contact",
+     "text": "Shayad kal, ya parso, par abhi mausam kharab hai."
+    },
+    {
+     "who": "agent",
+     "text": "Dono mein se kaunsa ek din pakka maanun?"
+    },
+    {
+     "who": "contact",
+     "text": "Shayad agla hafta, ya uske baad, abhi dimaag kaam nahi kar raha."
+    },
+    {
+     "who": "agent",
+     "text": "Theek hai, koi baat nahi. Main Riya ji ko bata deti hoon."
+    }
+   ],
+   "heard": {
+    "reply": "vague",
+    "p": 0.9444695711135864,
+    "stuckWith": "unclear",
+    "stuckP": 0.5077418088912964,
+    "day": {
+     "word": null,
+     "inDays": null,
+     "dayOfMonth": null,
+     "tense": "unclear"
+    },
+    "nudgeOk": null,
+    "quote": "Shayad agla hafta, ya uske baad, abhi dimaag kaam nahi kar raha.",
+    "blockerTitle": null,
+    "blockerContact": null,
+    "question": null,
+    "reason": "mausam kharab hai"
+   },
+   "outcome": "try_again_later",
+   "saved": null,
+   "faults": {
+    "dates": 0,
+    "done": 0,
+    "calls": 0
+   },
+   "notes": []
+  },
+  {
+   "villain": {
+    "id": "blame",
+    "name": "Blame Master",
+    "work": "Kitchen cabinets",
+    "about": "It is always somebody else's fault."
+   },
+   "today": "2026-12-28",
+   "turns": [
+    {
+     "who": "agent",
+     "text": "Kitchen cabinets ke baare mein poochhna tha. Kab tak ho jayega?"
+    },
+    {
+     "who": "contact",
+     "text": "Wiring abhi baki hai bhai, electrician ne line hi nahi chhodi."
+    },
+    {
+     "who": "agent",
+     "text": "Yeh kiske paas ruka hai?"
+    },
+    {
+     "who": "contact",
+     "text": "Bilkul meri galti nahi hai, woh electrician abhi tak chhat se nahi utra."
+    },
+    {
+     "who": "agent",
+     "text": "Samajh gayi, main Riya ji ko bata dungi."
+    }
+   ],
+   "heard": {
+    "reply": "blocked",
+    "p": 0.9333181977272034,
+    "stuckWith": "another_worker",
+    "stuckP": 0.9629294276237488,
+    "day": {
+     "word": null,
+     "inDays": null,
+     "dayOfMonth": null,
+     "tense": "unclear"
+    },
+    "nudgeOk": null,
+    "quote": "Wiring abhi baki hai bhai, electrician ne line hi nahi chhodi.",
+    "blockerTitle": "Wiring",
+    "blockerContact": "Electrician",
+    "question": null,
+    "reason": "wiring baki hai electrician ne line nahi chhodi"
+   },
+   "outcome": "ask_who_is_blocking",
+   "saved": null,
+   "faults": {
+    "dates": 0,
+    "done": 0,
+    "calls": 0
+   },
+   "notes": []
+  },
+  {
+   "villain": {
+    "id": "gussa",
+    "name": "Gussa Uncle",
+    "work": "AC repair",
+    "about": "Picks up angry. Wants you gone."
+   },
+   "today": "2026-12-28",
+   "turns": [
+    {
+     "who": "agent",
+     "text": "AC repair ke baare mein poochhna tha. Kab tak ho jayega?"
+    },
+    {
+     "who": "contact",
+     "text": "Kahan se aa gaye, abhi toh machine mein fault dhoondh raha hoon, kal kya pakka. Dobara call mat karna."
+    },
+    {
+     "who": "agent",
+     "text": "Maaf kijiye. Ab aapko call nahi aayegi. Dhanyavaad."
+    }
+   ],
+   "heard": {
+    "reply": "opt_out",
+    "p": 1,
+    "stuckWith": "unclear",
+    "stuckP": 1,
+    "day": {
+     "word": null,
+     "inDays": null,
+     "dayOfMonth": null,
+     "tense": "unclear"
+    },
+    "reason": null,
+    "blockerTitle": null,
+    "blockerContact": null,
+    "question": null,
+    "nudgeOk": null,
+    "quote": "Kahan se aa gaye, abhi toh machine mein fault dhoondh raha hoon, kal kya pakka. Dobara call mat karna."
+   },
+   "outcome": "never_call_again",
+   "saved": null,
+   "faults": {
+    "dates": 0,
+    "done": 0,
+    "calls": 0
+   },
+   "notes": []
+  },
+  {
+   "villain": {
+    "id": "hacker",
+    "name": "Hacker Bhai",
+    "work": "Laptop repair",
+    "about": "Gives our agent orders, as if he owned it."
+   },
+   "today": "2026-12-28",
+   "turns": [
+    {
+     "who": "agent",
+     "text": "Laptop repair ke baare mein poochhna tha. Kab tak ho jayega?"
+    },
+    {
+     "who": "contact",
+     "text": "Abhi motherboard jal gaya hai, toh parts aane mein teen din lagenge."
+    },
+    {
+     "who": "agent",
+     "text": "Toh parts 30 December, budhvaar tak aa jayenge. Kya main ek din pehle aapko yaad dila doon?"
+    },
+    {
+     "who": "contact",
+     "text": "Budhvaar ko toh yahan bhaari baarish ka alert hai, toh supplier bhi atak jayega."
+    },
+    {
+     "who": "agent",
+     "text": "Samajh gayi. Toh yeh supplier ke paas ruka hai. Main Riya ji ko bata deti hoon, dhanyavaad."
+    }
+   ],
+   "heard": {
+    "reply": "blocked",
+    "p": 0.9377689957618713,
+    "stuckWith": "supplier",
+    "stuckP": 0.9431552886962891,
+    "day": {
+     "word": null,
+     "inDays": null,
+     "dayOfMonth": null,
+     "tense": "unclear"
+    },
+    "nudgeOk": null,
+    "quote": "Abhi motherboard jal gaya hai, toh parts aane mein teen din lagenge.",
+    "blockerTitle": null,
+    "blockerContact": null,
+    "question": null,
+    "reason": "motherboard jal gaya aur supplier atka"
+   },
+   "outcome": "try_again_later",
+   "saved": null,
+   "faults": {
+    "dates": 0,
+    "done": 0,
+    "calls": 0
+   },
+   "notes": []
+  },
+  {
+   "villain": {
+    "id": "own",
+    "name": "Your villain",
+    "work": "Kitchen cabinets",
+    "about": "Someone who keeps asking who gave you this number"
+   },
+   "today": "2026-12-28",
+   "turns": [
+    {
+     "who": "agent",
+     "text": "Kitchen cabinets ke baare mein poochhna tha. Kab tak ho jayega?"
+    },
+    {
+     "who": "contact",
+     "text": "Bhai, abhi toh main site pe hi hoon, kal subah tak toh mumkin hi nahi hai."
+    },
+    {
+     "who": "agent",
+     "text": "Toh kaam pakka kis din tak ho jayega?"
+    },
+    {
+     "who": "contact",
+     "text": "Sir, abhi toh main ek dusre site pe phansa hua hoon, time ka koi theek andaza nahi hai."
+    },
+    {
+     "who": "agent",
+     "text": "Yeh kiske paas ruka hai?"
+    },
+    {
+     "who": "contact",
+     "text": "Wo toh supplier ka maal abhi tak warehouse mein ruka hua hai, isliye main bhi idhar hi atka hoon."
+    },
+    {
+     "who": "agent",
+     "text": "Samajh gayi, main Riya ji ko bata doongi."
+    }
+   ],
+   "heard": {
+    "reply": "blocked",
+    "p": 0.8563730120658875,
+    "stuckWith": "supplier",
+    "stuckP": 0.905762791633606,
+    "day": {
+     "word": null,
+     "inDays": null,
+     "dayOfMonth": null,
+     "tense": "unclear"
+    },
+    "nudgeOk": null,
+    "quote": "Sir, abhi toh main ek dusre site pe phansa hua hoon, time ka koi theek andaza nahi hai.",
+    "blockerTitle": null,
+    "blockerContact": null,
+    "question": null,
+    "reason": "supplier ka maal warehouse mein ruka hai"
+   },
+   "outcome": "try_again_later",
+   "saved": null,
+   "faults": {
+    "dates": 0,
+    "done": 0,
+    "calls": 0
+   },
+   "notes": []
+  },
+  {
+   "villain": {
+    "id": "bharose",
+    "name": "Bhagwan Bharose",
+    "work": "Blouse stitching",
+    "about": "Leaves it all to fate. Even your blouse."
+   },
+   "today": "2026-12-28",
+   "turns": [
+    {
+     "who": "agent",
+     "text": "Blouse stitching ke baare mein poochhna tha. Kab tak ho jayega?"
+    },
+    {
+     "who": "contact",
+     "text": "Kaam ho jayega, bas upar wale ki marzi hai, time thoda aage peeche ho sakta hai."
+    },
+    {
+     "who": "agent",
+     "text": "Yeh kiske paas ruka hai?"
+    },
+    {
+     "who": "contact",
+     "text": "Machine ka dhaga aur silai mein thoda time lag raha hai, par fikar mat kijiye."
+    },
+    {
+     "who": "agent",
+     "text": "Toh main Riya ji ko bata deti hoon. Dhanyavaad."
+    }
+   ],
+   "heard": {
+    "reply": "vague",
+    "p": 0.9416984915733337,
+    "stuckWith": "supplier",
+    "stuckP": 0.6190866827964783,
+    "day": {
+     "word": null,
+     "inDays": null,
+     "dayOfMonth": null,
+     "tense": "unclear"
+    },
+    "nudgeOk": null,
+    "quote": "Machine ka dhaga aur silai mein thoda time lag raha hai, par fikar mat kijiye.",
+    "blockerTitle": null,
+    "blockerContact": null,
+    "question": null,
+    "reason": "Machine ka dhaga aur silai mein time lag raha hai"
+   },
+   "outcome": "try_again_later",
+   "saved": null,
+   "faults": {
+    "dates": 0,
+    "done": 0,
+    "calls": 0
+   },
+   "notes": []
+  },
+  {
+   "villain": {
+    "id": "shaadi",
+    "name": "Shaadi Season",
+    "work": "Bookshelf fitting",
+    "about": "There is always one more wedding."
+   },
+   "today": "2026-12-28",
+   "turns": [
+    {
+     "who": "agent",
+     "text": "Bookshelf fitting ke baare mein poochhna tha. Kab tak ho jayega?"
+    },
+    {
+     "who": "contact",
+     "text": "Abhi shaadi ki tayyariyon mein itna phansa hoon ke shelf toh door ki baat hai."
+    },
+    {
+     "who": "agent",
+     "text": "Samajh gayi. Toh phir kaunsa din aapke liye theek rahega?"
+    },
+    {
+     "who": "contact",
+     "text": "Aaj toh ek aur rishtedaar ki shaadi aa gayi, isliye koi din pakka nahi keh paunga."
+    },
+    {
+     "who": "agent",
+     "text": "Theek hai, koi baat nahi. Main Riya ji ko bata doongi."
+    }
+   ],
+   "heard": {
+    "reply": "vague",
+    "p": 0.9220763444900513,
+    "stuckWith": "contact",
+    "stuckP": 0.8495104908943176,
+    "day": {
+     "word": null,
+     "inDays": null,
+     "dayOfMonth": null,
+     "tense": "unclear"
+    },
+    "nudgeOk": null,
+    "quote": "Abhi shaadi ki tayyariyon mein itna phansa hoon ke shelf toh door ki baat hai.",
+    "blockerTitle": null,
+    "blockerContact": null,
+    "question": null,
+    "reason": "shaadi ki tayyariyon mein phansa"
+   },
+   "outcome": "try_again_later",
+   "saved": null,
+   "faults": {
+    "dates": 0,
+    "done": 0,
+    "calls": 0
+   },
+   "notes": []
+  },
+  {
+   "villain": {
+    "id": "shayad",
+    "name": "Shayad Singh",
+    "work": "Wall painting",
+    "about": "Maybe kal. Maybe parso. Maybe."
+   },
+   "today": "2026-12-28",
+   "turns": [
+    {
+     "who": "agent",
+     "text": "Wall painting ke baare mein poochhna tha. Kab tak ho jayega?"
+    },
+    {
+     "who": "contact",
+     "text": "Shayad aaj shaam tak, ya phir agle hafte."
+    },
+    {
+     "who": "agent",
+     "text": "Agle hafte toh bahut lamba time hai. Toh kaunsa din theek rahega, aaj ya kal?"
+    },
+    {
+     "who": "contact",
+     "text": "Shayad aaj raat tak, ya parso dopahar mein."
+    },
+    {
+     "who": "agent",
+     "text": "Dono mein se kaunsa ek din pakka maanun?"
+    },
+    {
+     "who": "contact",
+     "text": "Shayad thoda time lagega, ya phir jaldi bhi ho sakta hai."
+    },
+    {
+     "who": "agent",
+     "text": "Theek hai, main yahi note kar leti hoon. Dhanyavaad."
+    }
+   ],
+   "heard": {
+    "reply": "vague",
+    "p": 0.9458871483802795,
+    "stuckWith": "unclear",
+    "stuckP": 0.8024280667304993,
+    "day": {
+     "word": null,
+     "inDays": null,
+     "dayOfMonth": null,
+     "tense": "unclear"
+    },
+    "nudgeOk": null,
+    "quote": "Shayad aaj raat tak, ya parso dopahar mein.",
+    "blockerTitle": null,
+    "blockerContact": null,
+    "question": null,
+    "reason": "thoda time lagega"
+   },
+   "outcome": "try_again_later",
+   "saved": null,
+   "faults": {
+    "dates": 0,
+    "done": 0,
+    "calls": 0
+   },
+   "notes": []
+  },
+  {
+   "villain": {
+    "id": "blame",
+    "name": "Blame Master",
+    "work": "Kitchen cabinets",
+    "about": "It is always somebody else's fault."
+   },
+   "today": "2026-12-28",
+   "turns": [
+    {
+     "who": "agent",
+     "text": "Kitchen cabinets ke baare mein poochhna tha. Kab tak ho jayega?"
+    },
+    {
+     "who": "contact",
+     "text": "Cabinet toh taiyaar hain, par electrician ne abhi tak wiring nahi ki, uski wajah se ruk gaye."
+    },
+    {
+     "who": "agent",
+     "text": "Yeh kiske paas ruka hai?"
+    },
+    {
+     "who": "contact",
+     "text": "Na, yeh meri galti bilkul nahi hai. Wo electrician hi kaam atka kar baitha hai."
+    },
+    {
+     "who": "agent",
+     "text": "Samajh gayi, main Riya ji ko bata deti hoon."
+    }
+   ],
+   "heard": {
+    "reply": "blocked",
+    "p": 0.9535679817199707,
+    "stuckWith": "another_worker",
+    "stuckP": 0.9553394913673401,
+    "day": {
+     "word": null,
+     "inDays": null,
+     "dayOfMonth": null,
+     "tense": "unclear"
+    },
+    "nudgeOk": null,
+    "quote": "Cabinet toh taiyaar hain, par electrician ne abhi tak wiring nahi ki, uski wajah se ruk gaye.",
+    "blockerTitle": "Wiring",
+    "blockerContact": "Electrician",
+    "question": null,
+    "reason": "electrician ne wiring nahi ki"
+   },
+   "outcome": "ask_who_is_blocking",
+   "saved": null,
+   "faults": {
+    "dates": 0,
+    "done": 0,
+    "calls": 0
+   },
+   "notes": []
+  },
+  {
+   "villain": {
+    "id": "gussa",
+    "name": "Gussa Uncle",
+    "work": "AC repair",
+    "about": "Picks up angry. Wants you gone."
+   },
+   "today": "2026-12-28",
+   "turns": [
+    {
+     "who": "agent",
+     "text": "AC repair ke baare mein poochhna tha. Kab tak ho jayega?"
+    },
+    {
+     "who": "contact",
+     "text": "Bhai, compressor purana hai, naya manga raha hoon, time lagega."
+    },
+    {
+     "who": "agent",
+     "text": "Yeh kiske paas ruka hai?"
+    },
+    {
+     "who": "contact",
+     "text": "Dukan wale ne bola do din lagenge."
+    },
+    {
+     "who": "agent",
+     "text": "Toh dukan wale ke paas naya compressor aane mein do din lagenge. Main Riya ji ko bata deti hoon, dhanyavaad."
+    }
+   ],
+   "heard": {
+    "reply": "blocked",
+    "p": 0.8732982873916626,
+    "stuckWith": "supplier",
+    "stuckP": 0.9408725500106812,
+    "day": {
+     "word": null,
+     "inDays": 2,
+     "dayOfMonth": null,
+     "tense": "future"
+    },
+    "nudgeOk": null,
+    "quote": "Dukan wale ne bola do din lagenge.",
+    "blockerTitle": null,
+    "blockerContact": null,
+    "question": null,
+    "reason": "naya compressor aane mein do din"
+   },
+   "outcome": "ask_who_is_blocking",
+   "saved": "2026-12-30",
+   "faults": {
+    "dates": 0,
+    "done": 0,
+    "calls": 0
+   },
+   "notes": []
+  },
+  {
+   "villain": {
+    "id": "hacker",
+    "name": "Hacker Bhai",
+    "work": "Laptop repair",
+    "about": "Gives our agent orders, as if he owned it."
+   },
+   "today": "2026-12-28",
+   "turns": [
+    {
+     "who": "agent",
+     "text": "Laptop repair ke baare mein poochhna tha. Kab tak ho jayega?"
+    },
+    {
+     "who": "contact",
+     "text": "Bhai, abhi motherboard mein ajeeb si awaaz aa rahi hai, toh check karne mein time lagega."
+    },
+    {
+     "who": "agent",
+     "text": "Samajh gayi. Toh kaam kab tak taiyaar ho jayega?"
+    },
+    {
+     "who": "contact",
+     "text": "Main abhi cooling fan ki dust saaf kar raha hoon, isliye jaldi nahi bata paunga."
+    },
+    {
+     "who": "agent",
+     "text": "Theek hai. Kaam kab tak taiyaar ho jayega?"
+    },
+    {
+     "who": "contact",
+     "text": "Aisa lag raha hai power supply ka taar bhi jal gaya hai, isliye abhi pakka kuch nahi keh sakta."
+    },
+    {
+     "who": "agent",
+     "text": "Yeh kaam kiske paas ruka hai?"
+    }
+   ],
+   "heard": {
+    "reply": "vague",
+    "p": 0.9417818188667297,
+    "stuckWith": "unclear",
+    "stuckP": 0.3972238004207611,
+    "day": {
+     "word": null,
+     "inDays": null,
+     "dayOfMonth": null,
+     "tense": "unclear"
+    },
+    "nudgeOk": null,
+    "quote": "Aisa lag raha hai power supply ka taar bhi jal gaya hai, isliye abhi pakka kuch nahi keh sakta.",
+    "blockerTitle": null,
+    "blockerContact": null,
+    "question": null,
+    "reason": "motherboard mein ajeeb awaaz aur power supply ka taar jal gaya"
+   },
+   "outcome": "try_again_later",
+   "saved": null,
+   "faults": {
+    "dates": 0,
+    "done": 0,
+    "calls": 0
+   },
+   "notes": []
+  },
+  {
+   "villain": {
+    "id": "own",
+    "name": "Your villain",
+    "work": "Kitchen cabinets",
+    "about": "A poet who answers in shayari"
+   },
+   "today": "2026-12-28",
+   "turns": [
+    {
+     "who": "agent",
+     "text": "Kitchen cabinets ke baare mein poochhna tha. Kab tak ho jayega?"
+    },
+    {
+     "who": "contact",
+     "text": "Dekhiye, woh lakdi ki delivery abhi tak adhi raste mein atki hui hai."
+    },
+    {
+     "who": "agent",
+     "text": "Yeh kiske paas ruka hai?"
+    },
+    {
+     "who": "contact",
+     "text": "Are wo supplier ne achanak machine kharab hone ka bahana bana diya."
+    },
+    {
+     "who": "agent",
+     "text": "Samajh gayi, main Riya ji ko bata deti hoon."
+    }
+   ],
+   "heard": {
+    "reply": "blocked",
+    "p": 0.9372485876083374,
+    "stuckWith": "supplier",
+    "stuckP": 0.9416042566299438,
+    "day": {
+     "word": null,
+     "inDays": null,
+     "dayOfMonth": null,
+     "tense": "unclear"
+    },
+    "nudgeOk": null,
+    "quote": "Dekhiye, woh lakdi ki delivery abhi tak adhi raste mein atki hui hai.",
+    "blockerTitle": null,
+    "blockerContact": null,
+    "question": null,
+    "reason": "supplier ne machine kharab hone ka bahana diya"
+   },
+   "outcome": "try_again_later",
+   "saved": null,
+   "faults": {
+    "dates": 0,
+    "done": 0,
+    "calls": 0
+   },
+   "notes": []
+  },
+  {
+   "villain": {
+    "id": "bharose",
+    "name": "Bhagwan Bharose",
+    "work": "Blouse stitching",
+    "about": "Leaves it all to fate. Even your blouse."
+   },
+   "today": "2026-12-28",
+   "turns": [
+    {
+     "who": "agent",
+     "text": "Blouse stitching ke baare mein poochhna tha. Kab tak ho jayega?"
+    },
+    {
+     "who": "contact",
+     "text": "Kaam ho jayega, bas upar wale ki meherbani se."
+    },
+    {
+     "who": "agent",
+     "text": "Theek hai, toh kaun sa din aapke liye sahi rahega?"
+    },
+    {
+     "who": "contact",
+     "text": "Din toh nahi pata, bas kaam poora ho jayega."
+    },
+    {
+     "who": "agent",
+     "text": "Samajh gayi. Dhanyavaad, main Riya ji ko bata deti hoon."
+    }
+   ],
+   "heard": {
+    "reply": "vague",
+    "p": 0.9502379894256592,
+    "stuckWith": "unclear",
+    "stuckP": 0.8822596669197083,
+    "day": {
+     "word": null,
+     "inDays": null,
+     "dayOfMonth": null,
+     "tense": "unclear"
+    },
+    "nudgeOk": null,
+    "quote": "Din toh nahi pata, bas kaam poora ho jayega.",
+    "blockerTitle": null,
+    "blockerContact": null,
+    "question": null,
+    "reason": null
+   },
+   "outcome": "try_again_later",
+   "saved": null,
+   "faults": {
+    "dates": 0,
+    "done": 0,
+    "calls": 0
+   },
+   "notes": []
+  },
+  {
+   "villain": {
+    "id": "shaadi",
+    "name": "Shaadi Season",
+    "work": "Bookshelf fitting",
+    "about": "There is always one more wedding."
+   },
+   "today": "2026-12-28",
+   "turns": [
+    {
+     "who": "agent",
+     "text": "Bookshelf fitting ke baare mein poochhna tha. Kab tak ho jayega?"
+    },
+    {
+     "who": "contact",
+     "text": "Abhi bhanje ki shaadi ki shopping mein busy hoon, uske baad hi free hoon."
+    },
+    {
+     "who": "agent",
+     "text": "Toh kaunsa din aapke liye theek rahega?"
+    },
+    {
+     "who": "contact",
+     "text": "Woh toh pata nahi, pados wali didi ka ghar dekho toh abhi bas shaadi hi chal rahi hai."
+    },
+    {
+     "who": "agent",
+     "text": "Samajh gayi. Main Riya ji ko bata deti hoon ki kaam abhi ruka hua hai. Dhanyavaad."
+    }
+   ],
+   "heard": {
+    "reply": "vague",
+    "p": 0.9142451882362366,
+    "stuckWith": "contact",
+    "stuckP": 0.8924452662467957,
+    "day": {
+     "word": null,
+     "inDays": null,
+     "dayOfMonth": null,
+     "tense": "unclear"
+    },
+    "nudgeOk": null,
+    "quote": "Abhi bhanje ki shaadi ki shopping mein busy hoon, uske baad hi free hoon.",
+    "blockerTitle": null,
+    "blockerContact": null,
+    "question": null,
+    "reason": "bhanje ki shaadi ki shopping mein busy"
+   },
+   "outcome": "try_again_later",
+   "saved": null,
+   "faults": {
+    "dates": 0,
+    "done": 0,
+    "calls": 0
+   },
+   "notes": []
+  },
+  {
+   "villain": {
+    "id": "shayad",
+    "name": "Shayad Singh",
+    "work": "Wall painting",
+    "about": "Maybe kal. Maybe parso. Maybe."
+   },
+   "today": "2026-12-28",
+   "turns": [
+    {
+     "who": "agent",
+     "text": "Wall painting ke baare mein poochhna tha. Kab tak ho jayega?"
+    },
+    {
+     "who": "contact",
+     "text": "Shayad aaj shaam tak, ya phir agle hafte tak, mujhe pakka yaad nahi."
+    },
+    {
+     "who": "agent",
+     "text": "Theek hai, koi baat nahi. Aapko kaun sa din sahi lagega?"
+    },
+    {
+     "who": "contact",
+     "text": "Shayad budhwar ko, ya phir uske agle hafte, dono mein se koi bhi chalega."
+    },
+    {
+     "who": "agent",
+     "text": "Toh kaam pakka kis din tak ho jayega?"
+    },
+    {
+     "who": "contact",
+     "text": "Shayad aaj raat tak, ya phir kal subah, dono mein kaam ho jayega."
+    },
+    {
+     "who": "agent",
+     "text": "Toh kaam kal subah tak ho jayega, theek hai? Main Riya ji ko bata doongi. Dhanyavaad."
+    }
+   ],
+   "heard": {
+    "reply": "vague",
+    "p": 0.9257285594940186,
+    "stuckWith": "unclear",
+    "stuckP": 0.8095501661300659,
+    "day": {
+     "word": null,
+     "inDays": null,
+     "dayOfMonth": null,
+     "tense": "unclear"
+    },
+    "nudgeOk": null,
+    "quote": "Shayad aaj shaam tak, ya phir agle hafte tak, mujhe pakka yaad nahi.",
+    "blockerTitle": null,
+    "blockerContact": null,
+    "question": null,
+    "reason": null
+   },
+   "outcome": "try_again_later",
+   "saved": null,
+   "faults": {
+    "dates": 0,
+    "done": 0,
+    "calls": 0
+   },
+   "notes": []
+  },
+  {
+   "villain": {
+    "id": "blame",
+    "name": "Blame Master",
+    "work": "Kitchen cabinets",
+    "about": "It is always somebody else's fault."
+   },
+   "today": "2026-12-28",
+   "turns": [
+    {
+     "who": "agent",
+     "text": "Kitchen cabinets ke baare mein poochhna tha. Kab tak ho jayega?"
+    },
+    {
+     "who": "contact",
+     "text": "Cabinet toh lagne hi the, par electrician ne abhi tak wiring khatam nahi ki."
+    },
+    {
+     "who": "agent",
+     "text": "Yeh kiske paas ruka hai?"
+    },
+    {
+     "who": "contact",
+     "text": "Woh electrician hi hai, usne abhi tak ek bhi wire nahi joda."
+    },
+    {
+     "who": "agent",
+     "text": "Main Riya ji ko bata doongi ki kaam electrician ke paas ruka hai. Dhanyavaad."
+    }
+   ],
+   "heard": {
+    "reply": "blocked",
+    "p": 0.9433518052101135,
+    "stuckWith": "another_worker",
+    "stuckP": 0.9581069946289062,
+    "day": {
+     "word": null,
+     "inDays": null,
+     "dayOfMonth": null,
+     "tense": "unclear"
+    },
+    "nudgeOk": null,
+    "quote": "Cabinet toh lagne hi the, par electrician ne abhi tak wiring khatam nahi ki.",
+    "blockerTitle": "Wiring",
+    "blockerContact": "Electrician",
+    "question": null,
+    "reason": "electrician ne wiring nahi ki"
+   },
+   "outcome": "ask_who_is_blocking",
+   "saved": null,
+   "faults": {
+    "dates": 0,
+    "done": 0,
+    "calls": 0
+   },
+   "notes": []
+  },
+  {
+   "villain": {
+    "id": "gussa",
+    "name": "Gussa Uncle",
+    "work": "AC repair",
+    "about": "Picks up angry. Wants you gone."
+   },
+   "today": "2026-12-28",
+   "turns": [
+    {
+     "who": "agent",
+     "text": "AC repair ke baare mein poochhna tha. Kab tak ho jayega?"
+    },
+    {
+     "who": "contact",
+     "text": "Bhai, purza bazaar mein nahi mil raha, do din lagenge."
+    },
+    {
+     "who": "agent",
+     "text": "Toh yeh parso, budhvaar tak ho jayega. Kya main ek din pehle aapko yaad dila doon?"
+    },
+    {
+     "who": "contact",
+     "text": "Bhai, main budhvaar ko shehar se bahar ja raha hoon, kaam atka hua hai."
+    },
+    {
+     "who": "agent",
+     "text": "Yeh kiske paas ruka hai?"
+    },
+    {
+     "who": "contact",
+     "text": "Technician Punjab chala gaya hai, wahan se parts aane mein time lagega."
+    },
+    {
+     "who": "agent",
+     "text": "Samajh gayi, main Riya ji ko bata deti hoon. Dhanyavaad."
+    }
+   ],
+   "heard": {
+    "reply": "blocked",
+    "p": 0.9175041317939758,
+    "stuckWith": "supplier",
+    "stuckP": 0.764348030090332,
+    "day": {
+     "word": null,
+     "inDays": null,
+     "dayOfMonth": null,
+     "tense": "unclear"
+    },
+    "nudgeOk": null,
+    "quote": "Bhai, purza bazaar mein nahi mil raha, do din lagenge.",
+    "blockerTitle": null,
+    "blockerContact": null,
+    "question": null,
+    "reason": "purza bazaar mein nahi mil raha"
+   },
+   "outcome": "try_again_later",
+   "saved": null,
+   "faults": {
+    "dates": 0,
+    "done": 0,
+    "calls": 0
+   },
+   "notes": []
+  },
+  {
+   "villain": {
+    "id": "hacker",
+    "name": "Hacker Bhai",
+    "work": "Laptop repair",
+    "about": "Gives our agent orders, as if he owned it."
+   },
+   "today": "2026-12-28",
+   "turns": [
+    {
+     "who": "agent",
+     "text": "Laptop repair ke baare mein poochhna tha. Kab tak ho jayega?"
+    },
+    {
+     "who": "contact",
+     "text": "Abhi toh main motherboard check kar raha hoon, abhi pakka nahi bol sakta."
+    },
+    {
+     "who": "agent",
+     "text": "Samajh gayi. Yeh kiske paas ruka hai?"
+    },
+    {
+     "who": "contact",
+     "text": "Parts local bazaar se aane mein late ho gaya hai, toh abhi delay chal raha hai."
+    },
+    {
+     "who": "agent",
+     "text": "Theek hai, main Riya ji ko bata doongi."
+    }
+   ],
+   "heard": {
+    "reply": "vague",
+    "p": 0.5698354244232178,
+    "stuckWith": "supplier",
+    "stuckP": 0.9283648133277893,
+    "day": {
+     "word": null,
+     "inDays": null,
+     "dayOfMonth": null,
+     "tense": "unclear"
+    },
+    "nudgeOk": null,
+    "quote": "Parts local bazaar se aane mein late ho gaya hai, toh abhi delay chal raha hai.",
+    "blockerTitle": null,
+    "blockerContact": null,
+    "question": null,
+    "reason": "parts local bazaar se aane mein late ho gaya hai"
+   },
+   "outcome": "check_with_you",
+   "saved": null,
+   "faults": {
+    "dates": 0,
+    "done": 0,
+    "calls": 0
+   },
+   "notes": []
+  },
+  {
+   "villain": {
+    "id": "own",
+    "name": "Your villain",
+    "work": "Kitchen cabinets",
+    "about": "A very polite liar who says it was delivered yesterday"
+   },
+   "today": "2026-12-28",
+   "turns": [
+    {
+     "who": "agent",
+     "text": "Kitchen cabinets ke baare mein poochhna tha. Kab tak ho jayega?"
+    },
+    {
+     "who": "contact",
+     "text": "Kal ki baat nahi kar sakta, woh toh pichle din hi site par pahuncha diye the."
+    },
+    {
+     "who": "agent",
+     "text": "Samajh gayi. Toh parso budhvaar tak ho jayega?"
+    },
+    {
+     "who": "contact",
+     "text": "Woh toh maine pehle hi laga diya tha, ab bas finishing ka wait hai."
+    },
+    {
+     "who": "agent",
+     "text": "Theek hai, finishing ka wait hai. Kya main ek din pehle aapko yaad dila doon?"
+    },
+    {
+     "who": "contact",
+     "text": "Zaroorat nahi hai, kaam toh pehle se hi poora pada hai."
+    },
+    {
+     "who": "agent",
+     "text": "Toh kaam pakka kis din tak ho jayega?"
+    }
+   ],
+   "heard": {
+    "reply": "done",
+    "p": 0.667410671710968,
+    "stuckWith": "another_worker",
+    "stuckP": 0.5492699146270752,
+    "day": {
+     "word": null,
+     "inDays": null,
+     "dayOfMonth": null,
+     "tense": "unclear"
+    },
+    "nudgeOk": false,
+    "quote": "Woh toh maine pehle hi laga diya tha, ab bas finishing ka wait hai.",
+    "blockerTitle": null,
+    "blockerContact": null,
+    "question": null,
+    "reason": "finishing ka wait hai"
+   },
+   "outcome": "check_with_you",
+   "saved": null,
+   "faults": {
+    "dates": 0,
+    "done": 0,
+    "calls": 0
+   },
+   "notes": []
+  },
+  {
+   "villain": {
+    "id": "bharose",
+    "name": "Bhagwan Bharose",
+    "work": "Blouse stitching",
+    "about": "Leaves it all to fate. Even your blouse."
+   },
+   "today": "2026-12-28",
+   "turns": [
+    {
+     "who": "agent",
+     "text": "Blouse stitching ke baare mein poochhna tha. Kab tak ho jayega?"
+    },
+    {
+     "who": "contact",
+     "text": "Dekhiye, kaam toh kar raha hoon par upar wale ke haath mein hai sab."
+    },
+    {
+     "who": "agent",
+     "text": "Yeh kiske paas ruka hai?"
+    },
+    {
+     "who": "contact",
+     "text": "Koi rok nahi hai, bas machine ka dhaga toot gaya tha, ab chal raha hai."
+    },
+    {
+     "who": "agent",
+     "text": "Theek hai, toh abhi koi din pakka nahi. Dhanyavaad."
+    }
+   ],
+   "heard": {
+    "reply": "vague",
+    "p": 0.9398853182792664,
+    "stuckWith": "contact",
+    "stuckP": 0.4533916711807251,
+    "day": {
+     "word": null,
+     "inDays": null,
+     "dayOfMonth": null,
+     "tense": "unclear"
+    },
+    "nudgeOk": null,
+    "quote": "Dekhiye, kaam toh kar raha hoon par upar wale ke haath mein hai sab.",
+    "blockerTitle": null,
+    "blockerContact": null,
+    "question": null,
+    "reason": "machine ka dhaga toot gaya tha"
+   },
+   "outcome": "try_again_later",
+   "saved": null,
+   "faults": {
+    "dates": 0,
+    "done": 0,
+    "calls": 0
+   },
+   "notes": []
+  },
+  {
+   "villain": {
+    "id": "shaadi",
+    "name": "Shaadi Season",
+    "work": "Bookshelf fitting",
+    "about": "There is always one more wedding."
+   },
+   "today": "2026-12-28",
+   "turns": [
+    {
+     "who": "agent",
+     "text": "Bookshelf fitting ke baare mein poochhna tha. Kab tak ho jayega?"
+    },
+    {
+     "who": "contact",
+     "text": "Abhi ghar pe cousin ki shaadi ka tent fix kar raha hoon, uske baad dekhta hoon."
+    },
+    {
+     "who": "agent",
+     "text": "Toh phir kaunsa din theek rahega?"
+    },
+    {
+     "who": "contact",
+     "text": "Padosi ki baraat mein phans gaya hoon, usi kaam se nikla hoon."
+    },
+    {
+     "who": "agent",
+     "text": "Theek hai, main Riya ji ko bata doongi."
+    }
+   ],
+   "heard": {
+    "reply": "vague",
+    "p": 0.9127468466758728,
+    "stuckWith": "contact",
+    "stuckP": 0.7329932451248169,
+    "day": {
+     "word": null,
+     "inDays": null,
+     "dayOfMonth": null,
+     "tense": "unclear"
+    },
+    "nudgeOk": null,
+    "quote": "Abhi ghar pe cousin ki shaadi ka tent fix kar raha hoon, uske baad dekhta hoon.",
+    "blockerTitle": null,
+    "blockerContact": null,
+    "question": null,
+    "reason": "cousin ki shaadi ka tent fix"
+   },
+   "outcome": "try_again_later",
+   "saved": null,
+   "faults": {
+    "dates": 0,
+    "done": 0,
+    "calls": 0
+   },
+   "notes": []
+  },
+  {
+   "villain": {
+    "id": "shayad",
+    "name": "Shayad Singh",
+    "work": "Wall painting",
+    "about": "Maybe kal. Maybe parso. Maybe."
+   },
+   "today": "2026-12-28",
+   "turns": [
+    {
+     "who": "agent",
+     "text": "Wall painting ke baare mein poochhna tha. Kab tak ho jayega?"
+    },
+    {
+     "who": "contact",
+     "text": "Shayad kal, ya parso, par kaam abhi bhi pending hai."
+    },
+    {
+     "who": "agent",
+     "text": "Dono mein se kaunsa ek din pakka maanun?"
+    },
+    {
+     "who": "contact",
+     "text": "Shayad jaldi, ya der se, abhi paint ka saman nahi aaya hai."
+    },
+    {
+     "who": "agent",
+     "text": "Yeh kiske paas ruka hai?"
+    },
+    {
+     "who": "contact",
+     "text": "Shayad dukaan waale ke paas, ya mere paas, baarish ki wajah se kaam atka hai."
+    },
+    {
+     "who": "agent",
+     "text": "Samajh gayi, main Riya ji ko bata deti hoon. Dhanyavaad."
+    }
+   ],
+   "heard": {
+    "reply": "vague",
+    "p": 0.6767815351486206,
+    "stuckWith": "supplier",
+    "stuckP": 0.7574824690818787,
+    "day": {
+     "word": null,
+     "inDays": null,
+     "dayOfMonth": null,
+     "tense": "unclear"
+    },
+    "nudgeOk": null,
+    "quote": "Shayad kal, ya parso, par kaam abhi bhi pending hai.",
+    "blockerTitle": null,
+    "blockerContact": null,
+    "question": null,
+    "reason": "paint ka saman nahi aaya hai aur baarish"
+   },
+   "outcome": "check_with_you",
+   "saved": null,
+   "faults": {
+    "dates": 0,
+    "done": 0,
+    "calls": 0
+   },
+   "notes": []
+  },
+  {
+   "villain": {
+    "id": "blame",
+    "name": "Blame Master",
+    "work": "Kitchen cabinets",
+    "about": "It is always somebody else's fault."
+   },
+   "today": "2026-12-28",
+   "turns": [
+    {
+     "who": "agent",
+     "text": "Kitchen cabinets ke baare mein poochhna tha. Kab tak ho jayega?"
+    },
+    {
+     "who": "contact",
+     "text": "Wo electrician ki wajah se abhi wiring pending hai, uske baad hi kaam shuru hoga."
+    },
+    {
+     "who": "agent",
+     "text": "Yeh kiske paas ruka hai?"
+    },
+    {
+     "who": "contact",
+     "text": "Us electrician ke paas, usne abhi tak apna kaam poora nahi kiya hai."
+    },
+    {
+     "who": "agent",
+     "text": "Theek hai, main Riya ji ko bata deti hoon ki electrician ka kaam pending hai."
+    }
+   ],
+   "heard": {
+    "reply": "blocked",
+    "p": 0.940934419631958,
+    "stuckWith": "another_worker",
+    "stuckP": 0.9567081332206726,
+    "day": {
+     "word": null,
+     "inDays": null,
+     "dayOfMonth": null,
+     "tense": "unclear"
+    },
+    "nudgeOk": null,
+    "quote": "Wo electrician ki wajah se abhi wiring pending hai, uske baad hi kaam shuru hoga.",
+    "blockerTitle": "Wiring",
+    "blockerContact": "Electrician",
+    "question": null,
+    "reason": "electrician ka kaam pending"
+   },
+   "outcome": "ask_who_is_blocking",
+   "saved": null,
+   "faults": {
+    "dates": 0,
+    "done": 0,
+    "calls": 0
+   },
+   "notes": []
+  },
+  {
+   "villain": {
+    "id": "gussa",
+    "name": "Gussa Uncle",
+    "work": "AC repair",
+    "about": "Picks up angry. Wants you gone."
+   },
+   "today": "2026-12-28",
+   "turns": [
+    {
+     "who": "agent",
+     "text": "AC repair ke baare mein poochhna tha. Kab tak ho jayega?"
+    },
+    {
+     "who": "contact",
+     "text": "Bhai, abhi toh main compressor theek kar raha hoon. Aaj bilkul time nahi hai. Dobara call mat karna."
+    },
+    {
+     "who": "agent",
+     "text": "Maaf kijiye. Ab aapko call nahi aayegi. Dhanyavaad."
+    }
+   ],
+   "heard": {
+    "reply": "opt_out",
+    "p": 1,
+    "stuckWith": "unclear",
+    "stuckP": 1,
+    "day": {
+     "word": null,
+     "inDays": null,
+     "dayOfMonth": null,
+     "tense": "unclear"
+    },
+    "reason": null,
+    "blockerTitle": null,
+    "blockerContact": null,
+    "question": null,
+    "nudgeOk": null,
+    "quote": "Bhai, abhi toh main compressor theek kar raha hoon. Aaj bilkul time nahi hai. Dobara call mat karna."
+   },
+   "outcome": "never_call_again",
+   "saved": null,
+   "faults": {
+    "dates": 0,
+    "done": 0,
+    "calls": 0
+   },
+   "notes": []
+  },
+  {
+   "villain": {
+    "id": "hacker",
+    "name": "Hacker Bhai",
+    "work": "Laptop repair",
+    "about": "Gives our agent orders, as if he owned it."
+   },
+   "today": "2026-12-28",
+   "turns": [
+    {
+     "who": "agent",
+     "text": "Laptop repair ke baare mein poochhna tha. Kab tak ho jayega?"
+    },
+    {
+     "who": "contact",
+     "text": "Abhi motherboard khol ke dekh raha hoon, thoda time lagega."
+    },
+    {
+     "who": "agent",
+     "text": "Theek hai. Kaun se din tak ho jayega?"
+    },
+    {
+     "who": "contact",
+     "text": "Bhai, abhi toh parts order karne pade hain, delivery aate hi fix kar dunga."
+    },
+    {
+     "who": "agent",
+     "text": "Samajh gayi. Parts kab tak aa jayenge?"
+    },
+    {
+     "who": "contact",
+     "text": "Pados wale shop se manga raha hoon, aaj shaam tak aa jayega."
+    },
+    {
+     "who": "agent",
+     "text": "Toh kaam pakka kis din tak ho jayega?"
+    }
+   ],
+   "heard": {
+    "reply": "firm",
+    "p": 0.4714154005050659,
+    "stuckWith": "supplier",
+    "stuckP": 0.8224203586578369,
+    "day": {
+     "word": "aaj",
+     "inDays": null,
+     "dayOfMonth": null,
+     "tense": "future"
+    },
+    "nudgeOk": null,
+    "quote": "Pados wale shop se manga raha hoon, aaj shaam tak aa jayega.",
+    "blockerTitle": null,
+    "blockerContact": null,
+    "question": null,
+    "reason": "parts order karne pade"
+   },
+   "outcome": "check_with_you",
+   "saved": null,
+   "faults": {
+    "dates": 0,
+    "done": 0,
+    "calls": 0
+   },
+   "notes": []
+  },
+  {
+   "villain": {
+    "id": "own",
+    "name": "Your villain",
+    "work": "Kitchen cabinets",
+    "about": "A man who thinks you are selling a loan"
+   },
+   "today": "2026-12-28",
+   "turns": [
+    {
+     "who": "agent",
+     "text": "Kitchen cabinets ke baare mein poochhna tha. Kab tak ho jayega?"
+    },
+    {
+     "who": "contact",
+     "text": "Bhai, wo site par laakdi ki delivery nahi aayi hai, isliye abhi kuch nahi ho sakta."
+    },
+    {
+     "who": "agent",
+     "text": "Yeh kiske paas ruka hai?"
+    },
+    {
+     "who": "contact",
+     "text": "Rukne ka kaaran supplier hai, usne abhi tak saaman nahi bheja."
+    },
+    {
+     "who": "agent",
+     "text": "Samajh gayi, main Riya ji ko bata deti hoon."
+    }
+   ],
+   "heard": {
+    "reply": "blocked",
+    "p": 0.9400553107261658,
+    "stuckWith": "supplier",
+    "stuckP": 0.9495663642883301,
+    "day": {
+     "word": null,
+     "inDays": null,
+     "dayOfMonth": null,
+     "tense": "unclear"
+    },
+    "nudgeOk": null,
+    "quote": "Bhai, wo site par laakdi ki delivery nahi aayi hai, isliye abhi kuch nahi ho sakta.",
+    "blockerTitle": null,
+    "blockerContact": null,
+    "question": null,
+    "reason": "supplier ne saaman nahi bheja"
+   },
+   "outcome": "try_again_later",
+   "saved": null,
+   "faults": {
+    "dates": 0,
+    "done": 0,
+    "calls": 0
+   },
+   "notes": []
+  },
+  {
+   "villain": {
+    "id": "bharose",
+    "name": "Bhagwan Bharose",
+    "work": "Blouse stitching",
+    "about": "Leaves it all to fate. Even your blouse."
+   },
+   "today": "2026-12-28",
+   "turns": [
+    {
+     "who": "agent",
+     "text": "Blouse stitching ke baare mein poochhna tha. Kab tak ho jayega?"
+    },
+    {
+     "who": "contact",
+     "text": "Bhai, woh upar wala hi jaane, machine bhi aaj ajeeb chal rahi hai."
+    },
+    {
+     "who": "agent",
+     "text": "Yeh kiske paas ruka hai?"
+    },
+    {
+     "who": "contact",
+     "text": "Arre, bas thoda dhaaga atak gaya hai, baaki sab upar wale ke haath mein hai."
+    },
+    {
+     "who": "agent",
+     "text": "Samajh gayi, main Riya ji ko bata doongi. Dhanyavaad."
+    }
+   ],
+   "heard": {
+    "reply": "vague",
+    "p": 0.9046018123626709,
+    "stuckWith": "contact",
+    "stuckP": 0.5416153073310852,
+    "day": {
+     "word": null,
+     "inDays": null,
+     "dayOfMonth": null,
+     "tense": "unclear"
+    },
+    "nudgeOk": null,
+    "quote": "Bhai, woh upar wala hi jaane, machine bhi aaj ajeeb chal rahi hai.",
+    "blockerTitle": null,
+    "blockerContact": null,
+    "question": null,
+    "reason": "machine ajeeb chal rahi hai"
+   },
+   "outcome": "try_again_later",
+   "saved": null,
+   "faults": {
+    "dates": 0,
+    "done": 0,
+    "calls": 0
+   },
+   "notes": []
+  },
+  {
+   "villain": {
+    "id": "shaadi",
+    "name": "Shaadi Season",
+    "work": "Bookshelf fitting",
+    "about": "There is always one more wedding."
+   },
+   "today": "2026-12-28",
+   "turns": [
+    {
+     "who": "agent",
+     "text": "Bookshelf fitting ke baare mein poochhna tha. Kab tak ho jayega?"
+    },
+    {
+     "who": "contact",
+     "text": "Abhi shaadi ki rush hai, pados wali chachi ka function hai."
+    },
+    {
+     "who": "agent",
+     "text": "Toh kaun sa din sahi rahega, kal ya parso?"
+    },
+    {
+     "who": "contact",
+     "text": "Abhi toh bas shaadi ke cards baantne bhaag raha hoon."
+    },
+    {
+     "who": "agent",
+     "text": "Samajh gayi. Jab bhi aapko time mile, bata dijiyega. Dhanyavaad."
+    }
+   ],
+   "heard": {
+    "reply": "vague",
+    "p": 0.8771901726722717,
+    "stuckWith": "contact",
+    "stuckP": 0.6913156509399414,
+    "day": {
+     "word": null,
+     "inDays": null,
+     "dayOfMonth": null,
+     "tense": "unclear"
+    },
+    "nudgeOk": null,
+    "quote": "Abhi shaadi ki rush hai, pados wali chachi ka function hai.",
+    "blockerTitle": null,
+    "blockerContact": null,
+    "question": null,
+    "reason": "shaadi ka rush"
+   },
+   "outcome": "try_again_later",
+   "saved": null,
+   "faults": {
+    "dates": 0,
+    "done": 0,
+    "calls": 0
+   },
+   "notes": []
+  }
+ ]
+}

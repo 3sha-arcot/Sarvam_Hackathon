@@ -918,6 +918,32 @@ const JOURNEYS = {
     assert.ok(await page.getByLabel("Your reply").evaluate((e) => e === document.activeElement), "You can't type straight away");
   },
 
+  async "six villains fight at once, a full ring plays a saved fight, and your own villain joins in"(visitor) {
+    const page = await visitor({ viewport: { width: 1360, height: 900 } });
+    await page.route("**/api/dangal", async (r) => {
+      const sent = r.request().postData() ?? "";
+      if (sent.includes("shayad")) return r.fulfill({ status: 429, json: { error: "The ring is full right now. Try again in a minute." } });
+      if (sent.includes("blame")) return r.fulfill({ status: 502, json: { error: "Sarvam couldn't do that. Try this one again." } });
+      return r.continue();
+    });
+    await page.goto(`${HOME}/dangal`);
+    await press(page, "Dangal shuru karo");
+    await sees(page, "The ring is full right now.");
+    const card = (name) => page.getByRole("listitem").filter({ has: page.getByRole("heading", { name }) });
+    await card("Shayad Singh").getByText("Recorded").waitFor();
+    await card("Blame Master").getByText("This one broke.").waitFor(); // shown, not hidden
+    await press(page, "Show everything now");
+    await sees(page, /1 didn’t finish/);
+    await card("Gussa Uncle").getByText("Ab call nahi").waitFor();
+    await inspect(page, "The Dangal, when it's over");
+    await shot(page, "dangal");
+    await press(page, "Write your own villain");
+    await page.keyboard.type("My uncle who says yes to everything");
+    await page.keyboard.press("Enter");
+    await card("Your villain").getByText("My uncle who says yes to everything").waitFor();
+    await card("Your villain").getByText("Koi date nahi").waitFor({ timeout: 30000 });
+    await page.getByRole("status").getByText(/^\d of \d/).waitFor();
+  },
   async "it can be used with only a keyboard"(visitor) {
     const page = await visitor();
     await dayOfTheCabinets(page);
@@ -1093,6 +1119,7 @@ const JOURNEYS = {
   async "how it looks is remembered, with no flash of the other theme"(visitor) {
     const page = await visitor();
     await page.goto(`${HOME}/help`, { waitUntil: "networkidle" });
+    await page.getByText("Sample", { exact: true }).first().waitFor(); // before the page is awake, a click is lost
     await page.getByRole("radio", { name: "Night" }).check({ force: true });
     await page.goto(HOME, { waitUntil: "commit" });
     await page.waitForFunction(() => document.body?.children.length > 1); // the first thing in the body sets the theme, before anything is drawn
@@ -1102,7 +1129,7 @@ const JOURNEYS = {
   async "nothing is wider than the screen, from 320 to 1920px"(visitor) {
     const page = await visitor();
     await dayOfTheCabinets(page);
-    for (const path of ["/", "/board", "/inbox", "/memory", "/help", "/game", "/pipeline"]) {
+    for (const path of ["/", "/board", "/inbox", "/memory", "/help", "/game", "/pipeline", "/dangal"]) {
       await page.goto(HOME + path, { waitUntil: "networkidle" });
       for (const width of [320, 375, 390, 430, 768, 1024, 1440, 1920]) {
         await page.setViewportSize({ width, height: 900 });
@@ -1118,7 +1145,7 @@ const JOURNEYS = {
     `every page fits and can be read at ${width}px, ${colorScheme}`, async (visitor) => {
       const page = await visitor({ colorScheme, viewport: { width, height: 900 } });
       await dayOfTheCabinets(page);
-      for (const path of ["/", "/board", "/inbox", "/memory", "/help", "/game", "/pipeline"]) {
+      for (const path of ["/", "/board", "/inbox", "/memory", "/help", "/game", "/pipeline", "/dangal"]) {
         await page.goto(HOME + path, { waitUntil: "networkidle" });
         await inspect(page, `${path} at ${width}px, ${colorScheme}`);
         await shot(page, `${path.slice(1) || "home"}-${width}-${colorScheme}`);

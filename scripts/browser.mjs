@@ -1005,6 +1005,30 @@ const JOURNEYS = {
     await page.getByRole("dialog", { name: "Go anywhere" }).waitFor({ state: "hidden" });
   },
 
+  async "Bahana Dangal is easy to find from the home page, the menu and the game"(visitor) {
+    const page = await visitor();
+    const door = (within) => within.getByRole("link", { name: /Bahana Dangal|Dangal shuru karo/ });
+    for (const [width, height] of [[1440, 860], [768, 1024], [390, 844], [360, 640]]) {
+      await page.setViewportSize({ width, height });
+      await page.goto(HOME, { waitUntil: "networkidle" });
+      const sign = page.locator(".t-dangal"), at = await sign.boundingBox();
+      assert.equal(await sign.getAttribute("href"), "/dangal");
+      assert.ok(at && at.x >= 0 && at.y >= 64 && at.x + at.width <= width && at.y + at.height <= height, `the sign is off the screen at ${width}px`);
+      assert.ok(at.height >= 44, `the sign is too small to press at ${width}px`);
+      const top = await sign.evaluate((el) => { const r = el.getBoundingClientRect(); return el.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)); });
+      assert.ok(top, `something covers the sign at ${width}px`);
+    }
+    assert.equal(await door(page.locator("#rest > section").first()).getAttribute("href"), "/dangal");
+    assert.equal(await door(page.getByRole("contentinfo")).getAttribute("href"), "/dangal");
+    await page.goto(`${HOME}/game`, { waitUntil: "networkidle" });
+    assert.equal(await door(page.getByRole("main")).getAttribute("href"), "/dangal");
+    await page.keyboard.press("Control+k");
+    await page.getByRole("dialog", { name: "Go anywhere" }).waitFor();
+    await page.keyboard.type("dangal");
+    await page.keyboard.press("Enter");
+    await page.waitForURL(/\/dangal$/);
+  },
+
   async "the map shows the same chain, and works from the keyboard"(visitor) {
     const page = await visitor();
     await dayOfTheCabinets(page);

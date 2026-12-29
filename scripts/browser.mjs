@@ -1231,6 +1231,9 @@ const JOURNEYS = {
     await page.waitForURL(/\/mirror$/);
     await page.getByRole("heading", { level: 1, name: "Khud ko call karo" }).waitFor();
     await page.getByText("Waiting for you:").waitFor();
+    const consent = page.getByRole("region", { name: /Say yes, in your own voice/ });
+    await consent.getByRole("button", { name: "Start", exact: true }).waitFor();
+    await consent.getByText(/Tap the button, read this aloud/).waitFor();
   },
 
   async "the map shows the same chain, and works from the keyboard"(visitor) {

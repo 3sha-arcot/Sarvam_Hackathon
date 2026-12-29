@@ -12,13 +12,14 @@ const LABEL: Record<Stage, string> = {
 
 interface Props {
   disabled: boolean;
+  idleLabel?: string;
   /** Stops by itself a little before this. */
   maxSeconds?: number;
   onSound: (wav: Blob) => void; onProblem: (sentence: string) => void;
 }
 
 /** Hold it like a walkie-talkie. A quick tap also works: it listens until the next tap. */
-export function HoldToSpeak({ disabled, maxSeconds = MAX_SECONDS, onSound, onProblem }: Props) {
+export function HoldToSpeak({ disabled, idleLabel, maxSeconds = MAX_SECONDS, onSound, onProblem }: Props) {
   const [stage, setStage] = useState<Stage>("idle");
   const { heard, push, clear } = useLevel();
   const now = useRef({ held: false, pressedAt: 0, stop: null as null | (() => Promise<Blob>), limit: 0, gone: false });
@@ -82,7 +83,7 @@ export function HoldToSpeak({ disabled, maxSeconds = MAX_SECONDS, onSound, onPro
         onKeyDown={(e) => { if (isKey(e)) { e.preventDefault(); if (!e.repeat) void press(); } }}
         onKeyUp={(e) => { if (isKey(e)) { e.preventDefault(); letGo(); } }}>
         <Icon name="mic" size={24} />
-        <span aria-live="polite">{LABEL[stage]}</span>
+        <span aria-live="polite">{stage === "idle" && idleLabel ? idleLabel : LABEL[stage]}</span>
       </button>
       {on && <Level heard={heard} max={maxSeconds} />}
     </div>

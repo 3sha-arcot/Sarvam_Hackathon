@@ -89,6 +89,21 @@ const moodOf = (page) => petOn(page).locator("[data-mood]").getAttribute("data-m
 const keptBy = (page) => page.evaluate(() => JSON.parse(localStorage.getItem("kal-pakka-pet") ?? "{}"));
 
 const JOURNEYS = {
+  async "the kitchen offers a recorded run when calls are capped"(visitor) {
+    const page = await visitor();
+    await dayOfTheCabinets(page);
+    await press(page, "Call the carpenter");
+    const dialog = page.getByRole("dialog");
+    const watch = dialog.getByRole("link", { name: "Watch a recorded run" });
+    await dialog.waitFor();
+    assert.equal(await watch.isVisible(), false);
+    await page.route("**/api/calls", route => route.fulfill({ status: 429, json: { error: "Daily limit reached." } }));
+    await press(page, "Type instead");
+    await watch.waitFor();
+    assert.equal(await watch.getAttribute("href"), "/#recorded");
+    assert.equal(await watch.getAttribute("target"), "_blank");
+  },
+
   async "Panchayat recovers a stalled opening without creating another room"(visitor) {
     const page = await visitor();
     await page.goto(HOME + "/room");

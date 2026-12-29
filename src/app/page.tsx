@@ -27,8 +27,8 @@ export default function Home() {
       <main id="page" tabIndex={-1} className="flex flex-1 flex-col outline-none">
         <Theatre own={OWN_BOARDS} />
         <div id="rest" className="panels">
-          {PHONE && <PhonePanel />}
           <DangalPanel />
+          {PHONE && <PhonePanel />}
           {ROOMS && <RoomPanel />}
           <MirrorPanel />
           {LINKS && <Reach telegram={TELEGRAM} />}

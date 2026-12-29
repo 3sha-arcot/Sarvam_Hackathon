@@ -6,6 +6,8 @@
 
 **The newer features, on the live site on 27 December,** again with real calls: the kitchen story typed from start to finish (5 of 5), a reply link answered by picking a day and by typing, the sample chat in the Inbox, a promise and Pakku's answer read aloud, ten typed questions to Pakku in Hindi, Hinglish, Tamil and English (10 of 10 understood) and one in a computer voice, the two draft answers, and a long question in parts. "Suggest a recovery plan" failed 3 times out of 3. We fixed it that night, and it then gave a plan 4 times out of 4.
 
+**Panchayat, on the live site on 29 December,** with real calls: the sample kitchen played alone to the end, and a room with an English host and a carpenter in Tamil. Each saw the other's words translated, and the board changed only after the host approved. A Tamil computer voice was heard correctly as a spoken reply. Opting out closed the room. We didn't try a real microphone or more than one guest.
+
 | Product | What it does here | Where to see it | Code | Live | Organisers agree it counts |
 |---|---|---|---|---|---|
 | Voice Agents | Talks to the person who promised | Board, "Call" | [connect.ts](../../src/voice/connect.ts) | 26 Dec, a whole call with a computer voice as the contractor | Ask |

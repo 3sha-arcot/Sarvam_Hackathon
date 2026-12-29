@@ -89,6 +89,45 @@ const moodOf = (page) => petOn(page).locator("[data-mood]").getAttribute("data-m
 const keptBy = (page) => page.evaluate(() => JSON.parse(localStorage.getItem("kal-pakka-pet") ?? "{}"));
 
 const JOURNEYS = {
+  async "the kitchen offers a recorded run when calls are capped"(visitor) {
+    const page = await visitor();
+    await dayOfTheCabinets(page);
+    await press(page, "Call the carpenter");
+    const dialog = page.getByRole("dialog");
+    const watch = dialog.getByRole("link", { name: "Watch a recorded run" });
+    await dialog.waitFor();
+    assert.equal(await watch.isVisible(), false);
+    await page.route("**/api/calls", route => route.fulfill({ status: 429, json: { error: "Daily limit reached." } }));
+    await press(page, "Type instead");
+    await watch.waitFor();
+    assert.equal(await watch.getAttribute("href"), "/#recorded");
+    assert.equal(await watch.getAttribute("target"), "_blank");
+  },
+
+  async "Panchayat recovers a stalled opening without creating another room"(visitor) {
+    const page = await visitor();
+    await page.goto(HOME + "/room");
+    let creations = 0, stalled = true;
+    page.on("request", req => {
+      if (req.method() === "POST" && req.url() === HOME + "/api/room") creations++;
+    });
+    await page.route("**/api/room/*", route => {
+      if (!stalled) return route.continue();
+      // Leave the read unanswered until the room's own deadline expires.
+    });
+    await press(page, "Sabko bulao");
+    const retry = page.getByRole("button", { name: "Try again" });
+    await retry.waitFor({ timeout: 20000 });
+    stalled = false;
+    await retry.click();
+    await page.getByLabel("Carpenter invite").waitFor();
+    assert.equal(creations, 1);
+    await page.route("**/api/room/*", route => route.abort(), { times: 1 });
+    await retry.waitFor();
+    assert.ok(await page.getByLabel("Carpenter invite").isVisible());
+    await retry.waitFor({ state: "hidden" });
+  },
+
   async "Panchayat settles a shared date on two phones only after approval"(visitor) {
     const host = await visitor({ viewport: { width: 390, height: 844 } });
     const guest = await visitor({ viewport: { width: 360, height: 800 } });
@@ -1207,6 +1246,9 @@ const JOURNEYS = {
     await page.waitForURL(/\/mirror$/);
     await page.getByRole("heading", { level: 1, name: "Khud ko call karo" }).waitFor();
     await page.getByText("Waiting for you:").waitFor();
+    const consent = page.getByRole("region", { name: /Say yes, in your own voice/ });
+    await consent.getByRole("button", { name: "Start", exact: true }).waitFor();
+    await consent.getByText(/Tap the button, read this aloud/).waitFor();
   },
 
   async "the map shows the same chain, and works from the keyboard"(visitor) {

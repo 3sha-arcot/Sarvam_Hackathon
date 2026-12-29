@@ -9,8 +9,12 @@
 [![Sarvam products](https://img.shields.io/badge/Sarvam-10_of_11_products-f7b93b?style=for-the-badge)](#2-sarvam-depth)
 [![Checks](https://github.com/3sha-arcot/Sarvam_Hackathon/actions/workflows/check.yml/badge.svg)](https://github.com/3sha-arcot/Sarvam_Hackathon/actions/workflows/check.yml)
 
-**[Try it now](https://kal-pakka.vercel.app)** · no account, no install, any phone or laptop<br>
+**[Play the kitchen story](https://kal-pakka.vercel.app/board)** · about a minute · no account<br>
+Press **Jump to** → **No, not yet** → **Call the carpenter**. Choose **Type instead** and tap the suggested replies. Follow the electrician to the red **Asli kal: aap** page and answer the switch question.<br>
+**[Calls busy? Watch the recorded run](https://kal-pakka.vercel.app/#recorded)** · no microphone or live credits needed<br>
 **[Watch the demo](https://drive.google.com/file/d/1CRiBDw7ssirahuRB6sQcN86Llsc5T-16/view)** · 2 minutes, with a real voice call ([copy in this repo](docs/screens/demo.mp4))
+
+<sub>Since filming, we’ve added an inbound phone line. You can call Kal Pakka. The story still runs in the browser, and incoming phone calls don’t update your board.</sub>
 
 Sarvam Year-End Hackathon · **Stop Procrastinating** track
 

@@ -205,7 +205,7 @@ export function Mirror() {
             <p>Tap the button, read this aloud, then tap it again. It takes about {CONSENT_SECONDS - 3} seconds, and your voice is copied from that same clip.</p>
             <blockquote lang="hi" className="border-s-2 border-foreground ps-3 text-lg leading-relaxed font-bold">{CONSENT.hindi}</blockquote>
             <p lang="hi-Latn" translate="no" className="text-sm text-soft">{CONSENT.roman}</p>
-            <HoldToSpeak disabled={busy} maxSeconds={CONSENT_SECONDS + 2} onSound={(wav) => void allow(wav)} onProblem={setProblem} />
+            <HoldToSpeak idleLabel="Start" disabled={busy} maxSeconds={CONSENT_SECONDS + 2} onSound={(wav) => void allow(wav)} onProblem={setProblem} />
             <p role="status" className="text-sm font-semibold empty:hidden">{busy && "Checking what you read…"}</p>
             <p className="text-sm text-soft">Only copy your own voice. The clip stays in this tab and goes to Sarvam with each line. We don’t save it.</p>
           </section>

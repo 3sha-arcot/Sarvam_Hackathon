@@ -96,6 +96,12 @@ test.each([
   // It asks only once.
   expect(withoutMadeUpDay(reply, [...talk("Kab tak ho jayega?", said), ...talk(FIRM_DAY, said)], monday)).toBe(NO_DAY_YET);
 });
+test.each([
+  ["Kal budhvaar ko ho jayega. Dhanyavaad.", "Abhi toh machine bilkul jam ho gayi hai, main part kal market se launga."],
+  ["Parso, budhvaar tak ho jayega. Dhanyavaad.", "Main do din mein part launga."],
+  ["Kal mangalvaar ko ho jayega. Dhanyavaad.", "Dukan wala kal part layega."],
+])("the day they get the part isn't stated back as the day of the work: %s", (reply, said) =>
+  expect(withoutMadeUpDay(reply, talk("Kab tak ho jayega?", said), monday)).toBe(FIRM_DAY));
 test("two days again, after we asked which one, is still no day", () =>
   expect(withoutMadeUpDay("Theek hai, budhvaar tak kaam ho jayega.", [...talk("Kab tak?", "Shayad do din, ya phir uske agle din."),
     ...talk("Toh budhvaar ya guruvaar, inmein se kaun sa din?", "Shayad budhvaar, ya phir guruvaar hi sahi, dono theek hain.")], monday)).toBe(NO_DAY_YET));

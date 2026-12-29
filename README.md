@@ -251,7 +251,7 @@ Sarvam does all of it, and **every AI call in the app goes to Sarvam**:
 | **Content Studio** | `/dubbing/jobs`, `/voices/clone` | **The mimic.** Dubs a clip of you explaining the job, and copies your voice for Khud Ko Call | [dubbing.ts](src/voice/dubbing.ts), [mirror.ts](src/voice/mirror.ts) |
 | **Managed Agents** | Hosted agent, 3 read-only tools | **The planner.** "Plan my day" reads your board and drafts next steps. It has no way to change anything | [teammate.ts](src/understand/teammate.ts), [skill.md](agent/teammate/skill.md) |
 
-That's 10 of the 11 on the hackathon's list, plus Managed Agents. The one we don't use is Cowork. Every product was tried with a real key, and [the proof is written down](docs/enhancements/PRODUCT_EVIDENCE.md) with dates and limits.
+The live app uses 10 of the 11 listed products, plus Managed Agents. We used the eleventh, **Indus Cowork**, separately to [review the sample kitchen and draft a Hinglish question](docs/enhancements/PRODUCT_EVIDENCE.md#indus-cowork-kitchen-review). You can replay the check against our planner without an account. The organisers haven't confirmed whether this manual workflow counts. [Product evidence and limits](docs/enhancements/PRODUCT_EVIDENCE.md).
 
 ### One excuse, four steps, no guesswork
 

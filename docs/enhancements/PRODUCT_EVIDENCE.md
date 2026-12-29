@@ -1,6 +1,6 @@
 # Proof for each Sarvam product
 
-**Live means a real request with a real key, on the date shown.** "Not yet" means we have only tested with made-up answers. Don't claim a product in a post or a form while it says "Not yet".
+**Live API entries use a real key on the date shown.** The Cowork entry records a separate manual run in the signed-in web app. "Not yet" means we have only tested with made-up answers. Don't claim a product in a post or a form while it says "Not yet".
 
 **On the live site:** the new features were switched on there on 26 December, and every product in the table except Indus Cowork was tried there that evening, once each and with real Sarvam calls. The voices were computer voices. Dubbing was a 4-second sound clip, not a video. The long recording was 8 seconds. The passing on was into Kannada only.
 
@@ -23,7 +23,28 @@
 | Bulbul | Reads the day's summary and your answer aloud | "Listen" | [tts.ts](../../src/voice/tts.ts) | 26 Dec, all 11 languages | Ask |
 | Content Studio | Dubs a short clip of you explaining what to do | "Pass it on" | [dubbing.ts](../../src/voice/dubbing.ts) | 26 Dec: 10 seconds of Hindi into Kannada, as sound and as video | Ask |
 | Managed Agents | Prepares your next steps. It can only read | "Plan my day" | [teammate.ts](../../src/db/teammate.ts) | 26 Dec: read three boards and changed nothing | Ask. **It is not Indus Cowork** |
-| Indus Cowork | Nothing | | | Not generally available | No |
+| Indus Cowork | Draft a question for the owner of the sample kitchen | [Manual check](#indus-cowork-kitchen-review) | [Export and check](../../scripts/cowork-kitchen.ts) | 29 Dec, one manual run with a fictional board. [Raw response](cowork/kitchen-response.json) | Unconfirmed |
+
+## Indus Cowork kitchen review
+
+On 29 December 2026 at 23:15 IST we ran **Kal Pakka Kitchen** in Indus Cowork. It traced the cabinets through the wiring to the owner's switch decision. It asked “Kitchen ke switches kahan lagane hain?” and explained why the answer mattered. It left the date empty and proposed no outreach.
+
+The [unchanged response](cowork/kitchen-response.json) matched the planner. Our first formatting check rejected it because an explanation followed the question. We corrected the check to allow one question followed by an explanation and reviewed the wording by hand. This is one example, with no real customer data.
+
+**Replay the saved result** from the repo root with Node 22.17 or newer.
+
+```sh
+node --experimental-strip-types scripts/cowork-kitchen.ts --check < docs/enhancements/cowork/kitchen-response.json
+```
+
+**Run a fresh review** in Cowork. This review runs separately from the live site. The website's **Plan my day** uses Managed Agents. We count ten hackathon products in the app.
+
+1. Run `node --experimental-strip-types scripts/cowork-kitchen.ts` with Node 22.17 or newer. It prints a fixed fictional board without reading a visitor's data or making a network request.
+2. Paste the output into a new [Indus Cowork](https://www.sarvam.ai/products/indus-cowork) chat. No connectors or scheduled tasks are needed.
+3. Save only the returned JSON as `/tmp/kitchen-review.json`. Run `node --experimental-strip-types scripts/cowork-kitchen.ts --check < /tmp/kitchen-review.json`.
+4. The checker compares the blocker, next action and affected tasks with the app's own planner and impact calculation. It rejects a proposed deadline or outreach. Read the Hinglish question yourself to check that it asks where the switches go without choosing for the owner.
+
+The local checker cannot send a message or update a board. Organiser credit for this separate workflow is unconfirmed.
 
 ## Languages
 

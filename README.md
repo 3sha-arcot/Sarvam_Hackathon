@@ -327,7 +327,12 @@ The work went through pull requests with [automatic checks](.github/workflows/ch
 
 ## Team Commitment_Issues
 
-**Jashandeep Singh Bedi** · **Soham Banerjee** · **Pulkit Pandey** · **Thrissha Arcot**
+| Name | GitHub | LinkedIn |
+|---|---|---|
+| **Jashandeep Singh Bedi** | [@Jdsb06](https://github.com/Jdsb06) | [jdsb06](https://www.linkedin.com/in/jdsb06/) |
+| **Soham Banerjee** | [@oki-dokii](https://github.com/oki-dokii) | [soham-banerjee-tech](https://www.linkedin.com/in/soham-banerjee-tech/) |
+| **Pulkit Pandey** | [@COolAlien35](https://github.com/COolAlien35) | [pulkit-pandey-b13076319](https://www.linkedin.com/in/pulkit-pandey-b13076319/) |
+| **Thrissha Arcot** | [@3sha-arcot](https://github.com/3sha-arcot) | [thrisshaarcot](https://www.linkedin.com/in/thrisshaarcot/) |
 
 <div align="center">
 <br>

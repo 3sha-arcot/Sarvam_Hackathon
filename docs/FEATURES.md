@@ -24,6 +24,26 @@ At `/dangal` our agent phones six AI villains at once, and each one tries to bre
 
 The code is in `src/core/dangal.ts` (villains and referee), `src/understand/villain.ts` (one fight) and `src/app/api/dangal/route.ts`. `evals/dangal.ts` plays many fights in a row. See [the results](../evals/README.md#bahana-dangal).
 
+## Khud Ko Call
+
+At `/mirror`, or with **Khud ko call karo** on the red page, you phone yourself about the thing you keep putting off. "You" pick up and dodge.
+
+- **You say yes first.** You read a permission sentence aloud. The app checks that it heard the sentence, and copies your voice from that same clip. The permission works for that clip and that visitor only, for 30 minutes.
+- **Prism says what the caller just did:** nagged, asked what's in the way, or suggested a small step with a time. Code decides what "you" give away, and when. The reason comes out only when you ask for it.
+- **It ends with one small step and a time.** On your own board, it can become a reminder.
+- **We never save your voice.** The clip stays in the open tab and goes to Sarvam with each line. You can also type, and hear a ready-made voice.
+- `SARVAM_OFF=mirror` closes it. It has its own daily limits in `src/db/usage.ts`.
+
+## Panchayat
+
+At `/room`, everyone in a chain joins one room and answers in turn, each in their own language.
+
+- **Two ways in.** Pick work from your board and send each person a private link, or try the sample kitchen alone. AI plays the empty seats in the sample and is labelled "Sample AI".
+- **Links last an hour,** and the first browser to join keeps the seat. In a real room, joining counts as that day's contact, and "Don't contact me again" closes the room for good.
+- **Speak or type.** Others see your own words with a translation under them, and can listen to it in the 11 languages with a voice.
+- **It ends in a Pakka Patra,** one page with everyone's date. Nothing is saved to your board until the host approves it. The sample never changes a board.
+- It needs `DB_EXTRAS=1`, migration 004 and `PANCHAYAT=1`. `SARVAM_OFF=room` closes it.
+
 ## Asking Pakku
 
 **[Ask Pakku about the whole board](https://kal-pakka.vercel.app/board#ask-pakku)** with an open task. Try “Mere saare kaam mein sabse bada blocker kaun hai?” or choose a shortcut. Expand **Related tasks** to see the work behind the answer. Pakku counts direct and indirect dependencies by contact and shows ties. Stopped or circular chains stay separate.

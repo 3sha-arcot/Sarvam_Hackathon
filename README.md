@@ -65,6 +65,8 @@ Or be difficult: be vague, refuse, answer in English, or say "don't call me agai
 
 **With a real person.** Press **Or ask by link** on a card and send the message on WhatsApp. They pick a day, type or speak on their own phone, with no account. Nothing is saved until you say that's what they meant.
 
+**From any phone.** Kal Pakka also answers a real Indian phone number, with no internet on your side. You play the carpenter, and it asks about the kitchen cabinets in Hindi. In our first test call, it had found out who the work was stuck with after 25 seconds. Each call uses our credits, so we give the number to judges directly instead of printing it here. A phone call is only a conversation for now, and doesn't change a board.
+
 ![The red page: the carpenter and the electrician are both waiting for you](docs/screens/readme/red.webp)
 
 ---
@@ -75,7 +77,7 @@ Or be difficult: be vague, refuse, answer in English, or say "don't call me agai
 
 | Product | Model or endpoint | Its job here | Code |
 |---|---|---|---|
-| **Voice Agents** | Voice Agents SDK | Holds the live call with whoever said "kal" | [connect.ts](src/voice/connect.ts), [prompt.ts](agent/prompt.ts) |
+| **Voice Agents** | Voice Agents SDK | Holds the live call with whoever said "kal", in the browser, and answers our phone line | [connect.ts](src/voice/connect.ts), [prompt.ts](agent/prompt.ts) |
 | **Sarvam Prism** | `sarvam-prism` | The judge. Firm, vague, stuck, done, refused or "don't call me"? Which day? Stuck with whom? | [prism.ts](src/understand/prism.ts) |
 | **Sarvam 105B** | `sarvam-105b`, `sarvam-105b-conversations` | Pulls out who and what, holds typed calls, answers searches, plays the six villains | [understand.ts](src/understand/understand.ts), [text-agent.ts](src/voice/text-agent.ts) |
 | **Saaras** | `saaras:v4`, live and batch | Voice notes, spoken replies, and long recordings with speaker labels | [transcribe.ts](src/understand/transcribe.ts), [meeting.ts](src/understand/meeting.ts) |
@@ -299,7 +301,7 @@ Open http://localhost:3000. It starts in **sample mode**: no cost, nothing sent 
 
 We'd rather tell you than have you find out:
 
-- Calls happen in the browser, and you play the other person. No real phone rings. A link does reach the real person, but you send it yourself.
+- Kal Pakka doesn't phone people yet. You can ring it, but its own calls happen in the browser, where you play the other person. A link does reach the real person, but you send it yourself.
 - We haven't tested it with enough real people.
 - Voice calls are in Hindi and Hinglish. Sarvam translated the screens, and no native speaker has checked them yet.
 - Voice, photos, dubbing and the rest share small daily limits, for all visitors together. When one runs out, the app says so and tells you what still works.
@@ -323,7 +325,7 @@ Every open item is in [STATUS.md](docs/enhancements/STATUS.md).
 | **26 Dec** | The rest of the Sarvam products, 23 languages, Pakku, Google sign-in, Telegram and reply links |
 | **27 Dec** | Help when you're stuck, recovery timelines, Ask Pakku, and the pipeline explained on the site |
 | **28 Dec** | Khud Ko Call, Bahana Dangal, 400 test fights, and the puppet theatre |
-| **29 Dec** | Panchayat goes live, a new demo video, and fixes from live testing |
+| **29 Dec** | Panchayat goes live, a phone line, a new demo video, and fixes from live testing |
 
 The work went through pull requests with [automatic checks](.github/workflows/check.yml). Four people, each with their own AI agent, worked by [shared rules](AGENTS.md). Start with [PLAN.md](PLAN.md) if you want to join in.
 

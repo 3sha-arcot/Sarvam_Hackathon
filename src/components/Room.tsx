@@ -1,5 +1,5 @@
 "use client";
-import { use, useEffect, useState } from "react";
+import { use, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import type { Lang } from "@/contracts/extras";
 import type { AppState } from "@/contracts/types";
@@ -91,17 +91,22 @@ export function Room({ params }: { params: Promise<{ token: string }> }) {
   const [copied, mark] = useState(-1);
   const [big, expand] = useState(false);
   const { busy, problem, attempt, setProblem } = useAttempt();
+  const acts = useRef(0); // goes up when you do something and again when it's done, so it's odd in between
   useEffect(() => {
     let active = true;
     let timer: ReturnType<typeof setTimeout>;
     async function poll() {
+      const before = acts.current;
       try {
         const next = await api<RoomView>(url);
         if (!active) return;
         set(old => old && old.version >= next.version ? old : next);
         warn("");
         if (["confirmed", "stopped"].includes(next.phase)) return;
-      } catch (e) { if (active) warn(problemIn(e)); }
+      } catch (e) {
+        // While you join, the seat is yours before this browser can show it, so a check sent then is refused. The next one isn't.
+        if (active && before % 2 === 0 && before === acts.current) warn(problemIn(e));
+      }
       if (active) timer = setTimeout(poll, 1000);
     }
     void poll();
@@ -114,11 +119,14 @@ export function Room({ params }: { params: Promise<{ token: string }> }) {
   const review = r.phase === "review" || r.phase === "confirmed";
   const closed = r.phase === "stopped" || r.phase === "confirmed";
   const send = (action: string) => attempt("Updating…", async () => {
-    await api(url, { action, version: r.version, cursor: r.lines.length, lang, text: action === "say" ? text : undefined,
-      due: action === "say" && r.phase === "date" ? due : undefined });
-    const next = await api<RoomView>(url);
-    set(old => old && old.version > next.version ? old : next);
-    type(""); date("");
+    acts.current++;
+    try {
+      await api(url, { action, version: r.version, cursor: r.lines.length, lang, text: action === "say" ? text : undefined,
+        due: action === "say" && r.phase === "date" ? due : undefined });
+      const next = await api<RoomView>(url);
+      set(old => old && old.version > next.version ? old : next);
+      type(""); date("");
+    } finally { acts.current++; }
   });
   const voice = !big && !r.fake;
   return <LocaleFrame saved={mine?.lang ?? lang}><main className={`mx-auto grid w-full gap-4 px-4 py-6 ${big ? "max-w-6xl text-2xl" : "max-w-2xl"}`}>

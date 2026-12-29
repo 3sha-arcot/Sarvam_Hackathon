@@ -114,6 +114,31 @@ const JOURNEYS = {
     await sees(guest, "Dates saved.");
     assert.equal((await task()).due, "2027-01-02");
   },
+  async "Panchayat shows no error while someone is joining"(visitor) {
+    const host = await visitor(), guest = await visitor(), stranger = await visitor();
+    await host.goto(HOME + "/room");
+    await press(host, "Sabko bulao");
+    // The seat is taken before the guest's browser hears so, and a check sent in between is refused.
+    let joining = false, refused = 0;
+    await guest.route("**/api/room/*", async (r) => {
+      if (r.request().method() === "GET") return joining ? (refused++, r.fulfill({ status: 403, json: { error: "This seat belongs to another browser." } })) : r.continue();
+      joining = true;
+      const response = await r.fetch();
+      await new Promise((done) => setTimeout(done, 2500));
+      joining = false;
+      await r.fulfill({ response });
+    });
+    await guest.goto(await host.getByLabel("Carpenter invite").inputValue());
+    const join = guest.getByRole("button", { name: "Join room" });
+    await join.waitFor();
+    await guest.evaluate(() => new MutationObserver(() => { window.flashed ||= document.body.innerText.includes("another browser"); }).observe(document.body, { childList: true, subtree: true, characterData: true }));
+    await join.click();
+    await guest.getByLabel("Your reply").waitFor();
+    assert.ok(refused > 0, "no check was sent while joining");
+    assert.ok(!(await guest.evaluate(() => window.flashed)), "an error showed while joining");
+    await stranger.goto(guest.url());
+    await sees(stranger, "This seat belongs to another browser.");
+  },
   async "Panchayat solo samples walk the kitchen chain"(visitor) {
     const page = await visitor();
     await page.goto(HOME + "/room");

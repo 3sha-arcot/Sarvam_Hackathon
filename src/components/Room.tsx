@@ -5,7 +5,7 @@ import type { Lang } from "@/contracts/extras";
 import type { AppState } from "@/contracts/types";
 import { LANGS, LANGUAGES } from "@/core/languages";
 import { chain, earliest, prompt, type RoomView } from "@/core/room";
-import { api, problemIn } from "./api";
+import { api, problemIn, transientFailure } from "./api";
 import { useAttempt, useLoaded } from "./hooks";
 import { HoldToSpeak } from "./HoldToSpeak";
 import { DateLeaf } from "./Leaf";
@@ -32,8 +32,20 @@ function Language({ lang, pick }: { lang: Lang; pick: (l: Lang) => void }) {
   </select></label>;
 }
 
+// Bound the wait even if the connection drops midway through a response.
+// Only the poller retries. Never replay a room creation or a participant’s reply.
+async function roomRequest<T>(url: string, body?: unknown): Promise<T> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), body === undefined ? 8000 : 30000);
+  try {
+    return await api<T>(url, body, "POST", controller.signal);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 export function Lobby() {
-  const { data, problem: loading } = useLoaded<AppState>("/api/state");
+  const { data, problem: loading, load } = useLoaded<AppState>("/api/state");
   const [lang, pick] = useLanguage();
   const [goal, choose] = useState("");
   const { busy, problem, attempt } = useAttempt();
@@ -50,9 +62,10 @@ export function Lobby() {
     </select></label>
     {path && <p>Invite {path.people.map(t => t.contactName).join(", ")}. Each join counts as today’s contact. Everyone sees the chain and replies.</p>}
     <button className="button" disabled={!data || !!busy} onClick={() => attempt("Opening…", async () => {
-      const { token } = await api<{ token: string }>("/api/room", { lang, goal: goal || null });
+      const { token } = await roomRequest<{ token: string }>("/api/room", { lang, goal: goal || null });
       location.assign("/room/" + token);
     })}>{busy || "Sabko bulao"}</button>
+    {loading && <button className="link" onClick={() => void load()}>Try again</button>}
     {(loading || problem) && <p role="alert">{loading || problem}</p>}
     </div>
   </main></Shell>;
@@ -87,6 +100,7 @@ export function Room({ params }: { params: Promise<{ token: string }> }) {
   const [lang, pick] = useLanguage();
   const [text, type] = useState("");
   const [due, date] = useState("");
+  const [retry, restart] = useState(0);
   const [error, warn] = useState("");
   const [copied, mark] = useState(-1);
   const [big, expand] = useState(false);
@@ -95,24 +109,37 @@ export function Room({ params }: { params: Promise<{ token: string }> }) {
   useEffect(() => {
     let active = true;
     let timer: ReturnType<typeof setTimeout>;
+    let failures = 0;
     async function poll() {
       const before = acts.current;
       try {
-        const next = await api<RoomView>(url);
+        const next = await roomRequest<RoomView>(url);
         if (!active) return;
         set(old => old && old.version >= next.version ? old : next);
+        failures = 0;
         warn("");
         if (["confirmed", "stopped"].includes(next.phase)) return;
       } catch (e) {
         // While you join, the seat is yours before this browser can show it, so a check sent then is refused. The next one isn't.
-        if (active && before % 2 === 0 && before === acts.current) warn(problemIn(e));
+        if (active && before % 2 === 0 && before === acts.current) {
+          warn(problemIn(e));
+          if (!transientFailure(e)) {
+            set(null);
+            return;
+          }
+          failures++;
+        }
       }
-      if (active) timer = setTimeout(poll, 1000);
+      if (active) timer = setTimeout(poll, 1000 * 2 ** Math.min(failures, 3));
     }
     void poll();
     return () => { active = false; clearTimeout(timer); };
-  }, [url]);
-  if (!r || error) return <main className="mx-auto p-6"><p role="status">{error || "Opening Panchayat…"}</p></main>;
+  }, [url, retry]);
+  const recovery = error && <div role="alert">
+    <p>{error}</p>
+    <button className="link" onClick={() => { warn(""); restart(n => n + 1); }}>Try again</button>
+  </div>;
+  if (!r) return <main className="mx-auto p-6">{recovery || <p role="status">Opening Panchayat…</p>}</main>;
   const mine = r.me ? r.seats[r.me] : r.seats[0];
   const joined = !!mine?.joined;
   const current = r.seats[r.turn];
@@ -121,9 +148,9 @@ export function Room({ params }: { params: Promise<{ token: string }> }) {
   const send = (action: string) => attempt("Updating…", async () => {
     acts.current++;
     try {
-      await api(url, { action, version: r.version, cursor: r.lines.length, lang, text: action === "say" ? text : undefined,
+      await roomRequest(url, { action, version: r.version, cursor: r.lines.length, lang, text: action === "say" ? text : undefined,
         due: action === "say" && r.phase === "date" ? due : undefined });
-      const next = await api<RoomView>(url);
+      const next = await roomRequest<RoomView>(url);
       set(old => old && old.version > next.version ? old : next);
       type(""); date("");
     } finally { acts.current++; }
@@ -134,6 +161,7 @@ export function Room({ params }: { params: Promise<{ token: string }> }) {
       <h1 className="headline flex items-center gap-3 text-4xl"><PuppetPakku mood={review ? "-up" : ""} word="kab?" className={big ? "w-24!" : "w-16!"} /><span className="pt-1.5">Panchayat</span></h1>
       {joined && !r.me && <button className="link" onClick={() => expand(!big)}>{big ? "Host controls" : "Big screen"}</button>}
     </header>
+    {recovery}
     <p className="text-sm">AI-assisted · {r.fake ? "Sample speech and translation" : "Sarvam"} · {r.demo ? "Sample kitchen · no board changes" : "Private room"} · {day(r.today)}</p>
     {closed && r.phase === "stopped" ? <p role="status">Room closed. A participant opted out.</p> : !joined ? <>
       <h2 className="text-xl font-bold">Join as {r.seats[0].name} · {r.seats[0].job}</h2>

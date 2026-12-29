@@ -36,10 +36,13 @@ The agent itself lives in Sarvam's dashboard, in Jashandeep's workspace: **Voice
 |---|---|
 | 1 | First script |
 | 2 | No background sound |
-| 3 | Code writes the first line. Asks for a day twice at most. Ends the call once it knows the blocker. **This is the one we use** |
-| 4 | It exists in the dashboard, but nobody has written down here what changed |
+| 3 | Code writes the first line. Asks for a day twice at most. Ends the call once it knows the blocker. **The website uses this one** |
+| 4 | **The phone line uses this one.** Same script as 3, with other default values: no calendar, so it says "kal" back without a weekday, the sample name Riya, and no reminder offer |
 
 The dashboard still lists `call_type`, `today`, `promise_history` and `customer_answer`. Version 3 doesn't use them.
+
+## The phone line
+Since Dec 29, **Deploy > Inbound calls > Kal Pakka phone line** answers a rented number at any hour. A caller sends no variables, so the agent uses the defaults of version 4. Nothing is saved to a board. Calls stop at 2 minutes and use the same credits as the website, but none of our daily limits apply. To switch it off, pause it there. The number renews every month until it's released under **Phone numbers**. Don't write the number in this public repo.
 
 ## Known limits
 - It repeats dates like "2 tareekh" without a weekday, because it kept naming the wrong one. Our code works out the real date.

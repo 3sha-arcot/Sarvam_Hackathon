@@ -8,6 +8,8 @@
 
 **Panchayat, on the live site on 29 December,** with real calls: the sample kitchen played alone to the end, and a room with an English host and a carpenter in Tamil. Each saw the other's words translated, and the board changed only after the host approved. A Tamil computer voice was heard correctly as a spoken reply. Opting out closed the room. We didn't try a real microphone or more than one guest.
 
+**Voice Agents by phone, on 29 December:** two calls from a team member's mobile to our rented number. In the first (25 seconds), the caller said the wiring wasn't done, the agent asked who it was stuck with, heard "electrician" and ended the call. In the second (16 seconds), it said "kal tak" back without adding a weekday. We haven't tried other callers, languages or noisy places.
+
 | Product | What it does here | Where to see it | Code | Live | Organisers agree it counts |
 |---|---|---|---|---|---|
 | Voice Agents | Talks to the person who promised | Board, "Call" | [connect.ts](../../src/voice/connect.ts) | 26 Dec, a whole call with a computer voice as the contractor | Ask |

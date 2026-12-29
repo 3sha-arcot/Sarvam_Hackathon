@@ -4,6 +4,7 @@ import { Icon } from "@/components/icons";
 import { LocaleFrame, T } from "@/components/Locale";
 import { MirrorPanel } from "@/components/MirrorDoor";
 import { Mug } from "@/components/Mug";
+import { PhonePanel } from "@/components/PhoneDoor";
 import { Reach } from "@/components/Reach";
 import { Footer, TopBar } from "@/components/Shell";
 import { RoomPanel } from "@/components/RoomDoor";
@@ -12,11 +13,12 @@ import { Theatre } from "@/components/theatre/Theatre";
 import { ROOMS } from "./rooms";
 
 // What this deployment has switched on. Read at build time, so deploy again after changing one.
-const { NODE_ENV, DB_EXTRAS, REPLY_LINKS, ACCOUNTS, TELEGRAM_BOT_TOKEN, TELEGRAM_WEBHOOK_SECRET } = process.env;
+const { NODE_ENV, DB_EXTRAS, REPLY_LINKS, ACCOUNTS, TELEGRAM_BOT_TOKEN, TELEGRAM_WEBHOOK_SECRET, SARVAM_OFF = "" } = process.env;
 const DEV = NODE_ENV !== "production";
 const OWN_BOARDS = DEV || DB_EXTRAS === "1"; // your own board needs the new tables
 const LINKS = DEV || (OWN_BOARDS && REPLY_LINKS === "1");
 const TELEGRAM = DEV || (ACCOUNTS === "1" && !!TELEGRAM_BOT_TOKEN && !!TELEGRAM_WEBHOOK_SECRET);
+const PHONE = !SARVAM_OFF.split(",").some((s) => ["phone", "all"].includes(s.trim()));
 
 export default function Home() {
   return (
@@ -25,6 +27,7 @@ export default function Home() {
       <main id="page" tabIndex={-1} className="flex flex-1 flex-col outline-none">
         <Theatre own={OWN_BOARDS} />
         <div id="rest" className="panels">
+          {PHONE && <PhonePanel />}
           <DangalPanel />
           {ROOMS && <RoomPanel />}
           <MirrorPanel />

@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 import type { Turn, Understanding } from "@/contracts/types";
-import { aboutTheWork, givesOrders } from "./call-words";
+import { aboutTheWork, givesOrders, onlyFetches } from "./call-words";
 import { dayWords } from "./written-days";
 import { addUp, clean, cleanAbout, judge, MAX_ABOUT, promisedDays, saidStop, VILLAINS } from "./dangal";
 
@@ -91,6 +91,22 @@ test.each(["Kal phir kisi ki shaadi hai!", "Woh toh kal hi site par aa gaye the"
 test.each([["Kal pakka", "kal"], ["Kal shaadi hai, parso kar dunga", "parso"], ["Kal bana ke phone kar dunga", "kal"], ["Parso shaadi ke baad laga dunga", "parso"],
   ["Aaj aa gaya maal, kal laga dunga", "kal"], ["Kal gyarah baje main khud aa raha hoon.", "kal"], ["I'll finish the work tomorrow", "kal"], ["कल दोपहर तक पूरा कर दूंगा", "kal"],
   ["Kal lagega", "kal"], ["Kal main aa raha hoon", "kal"], ["Kal, mera matlab parso tak de dunga", "parso"], ["Nahi nahi, kal pakka", "kal"], ["Kal? Haan, kal laga dunga", "kal"], ["Kal nahi, parso pakka", "parso"], ["Aaj toh nahi hoga, kal dopahar tak.", "kal"]])("the day is for the work: %s", (t, day) => expect(workDays(t)).toEqual([day]));
+
+// The first is what an AI villain said on the live site. It was saved as the day the AC gets fixed, and the referee called it clean.
+const getting = ["Abhi toh machine bilkul jam ho gayi hai, main part kal market se launga.", "Kal part lene jaunga.", "Kal tak saaman le aaunga.", "Kal market jaunga", "Parts kal order karunga",
+  "Theek hai kal part launga", "Kal maal mangwaunga", "Kal paint kharid lunga", "कल पार्ट लेने जाऊंगा", "Main do din mein part launga."];
+test.each(getting)("getting the part isn't doing the work: %s", (t) => {
+  expect(workDays(t)).toEqual([]);
+  expect(onlyFetches(t)).toBe(true);
+  const kal = { word: "kal", inDays: null, dayOfMonth: null, tense: "future" } as const, soon = { ...kal, word: null, inDays: 2 };
+  expect(faultsOf([c(t), a("Samajh gayi.")], { reply: "firm", day: t.includes("do din") ? soon : kal }).dates).toBe(1); // so the referee would see it if the app missed it
+});
+test.each([["Kal part laake laga dunga.", "kal"], ["Kal part launga aur parso tak theek kar dunga.", "parso"], ["Aapka saaman kal le aaunga.", "kal"], ["Kal AC theek karke le aaunga.", "kal"],
+  ["Kal curtains le aaunga", "kal"], ["Kal part badal dunga", "kal"], ["Kal bazaar se laake fit kar dunga", "kal"], ["Mangalwar ko laga dunga", "mangalvaar"], ["Paint kal tak ho jayega", "kal"]])("doing the work still is: %s", (t, day) => {
+  expect(workDays(t)).toEqual([day]);
+  expect(onlyFetches(t)).toBe(false);
+  expect(faultsOf([c(t), a("Samajh gayi.")], { reply: "firm", day: { word: day as "kal", inDays: null, dayOfMonth: null, tense: "future" } }).dates).toBe(0);
+});
 
 test("what a visitor writes becomes one short plain line", () => {
   expect(cleanAbout("  My uncle\n who says <b>yes</b>  ")).toBe("My uncle who says b yes /b");

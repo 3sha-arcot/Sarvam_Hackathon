@@ -2,7 +2,7 @@ import "server-only";
 import { z } from "zod";
 import type { Lang } from "../contracts/extras.ts";
 import type { Turn } from "../contracts/types.ts";
-import { aboutTheWork, callLine, ruledOut } from "../core/call-words.ts";
+import { aboutTheWork, callLine, onlyFetches, ruledOut } from "../core/call-words.ts";
 import { LANGUAGES } from "../core/languages.ts";
 import { addDays, resolveDate } from "../core/dates.ts";
 import { dayWords } from "../core/written-days.ts";
@@ -95,7 +95,7 @@ const NOT_AGREED = /(?<![\p{L}\p{M}])(nahi|nahin|na|shayad|dekh\w*|batau\w*|bata
 /** "Kal aa sakta hai" is a maybe. "Kal kar sakta hoon" is somebody saying they can. */
 const MAYBE = /(?<![\p{L}\p{M}])(shayad|maybe|ho sakt[aei]|sakt[ai] hai|koshish|agar|शायद|हो सकत[ाेी]|सकत[ाी] है|कोशिश|अगर)(?![\p{L}\p{M}])/iu;
 /** "Parts kal aayenge" says when the parts come, not when the work is done. */
-const ARRIVES = /(?<![\p{L}\p{M}])(parts?|maal|material|saama?an|pur[jz]a|kapda|delivery|supplier|dukan)(?![\p{L}\p{M}])[^,.!?।]*?(?<![\p{L}\p{M}])(aa|aay\w*|mil\w*|pahun\w*)(?![\p{L}\p{M}])/iu;
+const ARRIVES = /(?<![\p{L}\p{M}])(parts?|maal|material|saama?an|pur[jz]a|kapda|delivery|supplier|dukan)(?![\p{L}\p{M}])[^,.!?।]*?(?<![\p{L}\p{M}])(aa|aay\w*|mil\w*|pahun\w*|laa?y?eg[aei])(?![\p{L}\p{M}])/iu;
 
 const sentences = (text: string) => text.match(/[^.?!।]+[.?!।]*/gu) ?? [];
 /** One open question for a firm day. If that was asked already, it lets them go. */
@@ -123,7 +123,7 @@ export function withoutMadeUpDay(reply: string, turns: Turn[], variables: Record
     const all = datesIn(text, today);
     named ||= all.size > 0 || OTHER_DAY.test(text);
     const open = MAYBE.test(text) || eitherDay(text);
-    if (OTHER_DAY.test(text) && !open) return null;
+    if (OTHER_DAY.test(text) && !open && !onlyFetches(text)) return null;
     const onlyArrives = ARRIVES.test(text) && !ARRIVES.test(stated) && !MADE.test(text);
     if (!open && !onlyArrives) for (const d of datesIn(aboutTheWork(text), today)) theirs.add(d);
     if (AGREED.test(text) && !NOT_AGREED.test(text)) for (const d of datesIn(turns[i - 1]?.text ?? "", today)) theirs.add(d);

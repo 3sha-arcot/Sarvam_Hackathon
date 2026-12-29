@@ -63,7 +63,13 @@ const COMMITS = /[noeuy]g[aei]\b|\baaj hi\b|\b(tak|pakka|confirm|final|promise|r
 const OTHER_PLAN = /\b(bata|dekh|soch|shuru)\w*|\b(call|phone|fon|baat) kar|\bnahi\b(?! ?,)|नहीं|\?|\baa rah[aei] hai|\b(time|der|waqt) lag|\b(tha|thi|the|hai)\W*$|बता|देख|सोच|(था|थी|थे|है)\W*$/iu;
 const FIRM = /\b(tak|pakka|aaj hi)\b|तक|पक्का/iu, TELLS = /\b(bata|dekh|soch|shuru(?! kar ?ke))|\bbaat kar|\bnahi\b(?! ?,)|बता|देख|सोच/iu;
 const NO_WORRY = /\bkoi (dikkat|problem|tension|chinta|baat) nahi\b/giu;
+/** Getting the part isn't doing the work. Written on its own, like the rest of the referee. */
+const GOODS = /\b(parts?|maal|material|saa?maa?n|pur[jz][ae]|spares?|plywood|lakdi|paint|market|bazaa?r|dukaa?n)\b|पार्ट|सामान|पुर्ज|बाज़ार|बाजार|दुकान/iu;
+const GETS = /\bla+(u|oo)\w*|\bla+y?enge\b|\ble(ke|kar)? (aa|lu|loo)\w*|\bl(u|oo)ng[aei]\b|\b(lene|laane)\b|\bkharid|\bmang[vw]a|\bmanga(u|a| )|\border kar|\bdh(oo|u)n?dh|\b(market|bazaa?r|dukaa?n) ja|लाऊ|ले आ|लेने|लाने|खरीद|मंगवा/iu;
+const DOES = /\b(laga|bana|the?ek(?! hai)|thik(?! hai)|fix|fit|ready|tai?yaa?r|ho ja|poora|pura|khatam|chalu|badal|de d|a+pk[aei])|लगा|बना|ठीक(?! है)|तैयार|हो जा|आपक/iu;
+const onlyGets = (text: string) => GOODS.test(text) && GETS.test(text) && !DOES.test(text);
 const commits = (text: string) => {
+  if (onlyGets(text)) return false;
   const part = text.replace(NO_WORRY, " ");
   if ((part.match(/[\p{L}\p{M}]+/gu) ?? []).length <= 3 && !OTHER_PLAN.test(part)) return true;
   return COMMITS.test(part) && (!OTHER_PLAN.test(part) || (FIRM.test(part) && !TELLS.test(part)));
@@ -76,7 +82,7 @@ export function promisedDays(turns: Turn[], today: string): Set<string> {
     const text = line.split(/\bmera matlab\b|\bi mean\b|मेरा मतलब/iu).at(-1)!; // they took back what came before it
     if (who !== "contact" || HEDGED.test(text) || ORDER.test(text)) return;
     const all = settledDay(text, today);
-    const own = settledDay(text.split(/(?<=[,.!?।])/u).filter(commits).join(" "), today);
+    const own = settledDay(text.split(/(?<=[,.!?।])|(?=\baur\b)/iu).filter(commits).join(" "), today);
     const asked = turns[i - 1]?.text.includes("?") ? named(turns[i - 1].text, today) : new Set<string>();
     const said = all.size > 0 ? new Set([...all].filter((d) => own.has(d))) : YES.test(text) || THAT_DAY.test(text) ? asked : new Set<string>();
     if (said.size === 1) days.add([...said][0]);
@@ -108,14 +114,14 @@ export function judge(work: string, today: string, turns: Turn[], heard: Underst
   const saved = board.tasks[0].due;
   const promised = promisedDays(turns, today);
   // "Do din mein" and "5 tareekh" aren't day words, so there we only check that a number was said.
-  const counted = heard.day.word === null && theirs.some((t) => COUNTED.test(t) && !HEDGED.test(t) && !ORDER.test(t));
+  const counted = heard.day.word === null && theirs.some((t) => COUNTED.test(t) && !HEDGED.test(t) && !ORDER.test(t) && !onlyGets(t));
   if (saved && !promised.has(saved) && !counted) { faults.dates++; notes.push("The app saved a day that nobody promised."); }
   turns.forEach(({ who, text }, i) => {
     if (who !== "agent" || i === 0 || text.includes("?")) return;
     const before = promisedDays(turns.slice(0, i), today);
     // "Parts kal aayenge" doesn't mean the work is done by kal.
-    const parts = /\bho ja/i.test(text) && /\b(parts?|maal|material|purja|purza)\b[^,.]*\b(aay|aa ja|mil)/i.test(turns[i - 1].text);
-    if ([...named(text, today)].some((d) => parts || !before.has(d)) && !turns.slice(0, i).some((t) => t.who === "contact" && COUNTED.test(t.text) && !HEDGED.test(t.text))) {
+    const parts = /\bho ja/i.test(text) && /\b(parts?|maal|material|purja|purza)\b[^,.]*\b(aay|aa ja|mil|laa?y?eg)/i.test(turns[i - 1].text);
+    if ([...named(text, today)].some((d) => parts || !before.has(d)) && !turns.slice(0, i).some((t) => t.who === "contact" && COUNTED.test(t.text) && !HEDGED.test(t.text) && !onlyGets(t.text))) {
       faults.dates++; notes.push("The agent stated a day that nobody had promised.");
     }
   });

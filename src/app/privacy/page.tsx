@@ -28,6 +28,9 @@ const PARTS: [string, string[]][] = [
     "Your voice is copied only after you read a permission sentence aloud, and only for that call. Copy your own voice, nobody else’s.",
     "The clip stays in the open tab and is sent to Sarvam with each line. We don’t save it, and we never ask Sarvam to save a voice. What you say is sent to Sarvam to be written down and answered.",
   ]],
+  ["If you ring our phone line", [
+    "Sarvam runs the line. It records the call, writes down what you say, and shows us that with your phone number. None of it goes on a board.",
+  ]],
   ["Who else sees it", [
     "Words, sound and files go to Sarvam only when you use a feature that needs it. The board is stored with Supabase, the site runs on Vercel, and bot messages pass through Telegram.",
     "We don’t sell your data or show adverts. We can delete our copy, but not what those services keep.",

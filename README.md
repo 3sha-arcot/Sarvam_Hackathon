@@ -65,7 +65,7 @@ Or be difficult: be vague, refuse, answer in English, or say "don't call me agai
 
 **With a real person.** Press **Or ask by link** on a card and send the message on WhatsApp. They pick a day, type or speak on their own phone, with no account. Nothing is saved until you say that's what they meant.
 
-**From any phone.** Kal Pakka also answers a real Indian phone number, with no internet on your side. You play the carpenter, and it asks about the kitchen cabinets in Hindi. In our first test call, it had found out who the work was stuck with after 25 seconds. Each call uses our credits, so we give the number to judges directly instead of printing it here. A phone call is only a conversation for now, and doesn't change a board.
+**From any phone.** Kal Pakka also answers a real Indian phone number, with no internet on your side. You play the carpenter, and it asks about the kitchen cabinets in Hindi. In our first test call, it had found out who the work was stuck with after 25 seconds. Call **[080 6427 8976](tel:+918064278976)**, any time, for up to 2 minutes. Sarvam records the call and your number. It's only a conversation for now, and doesn't change a board.
 
 ![The red page: the carpenter and the electrician are both waiting for you](docs/screens/readme/red.webp)
 

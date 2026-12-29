@@ -42,7 +42,7 @@ The agent itself lives in Sarvam's dashboard, in Jashandeep's workspace: **Voice
 The dashboard still lists `call_type`, `today`, `promise_history` and `customer_answer`. Version 3 doesn't use them.
 
 ## The phone line
-Since Dec 29, **Deploy > Inbound calls > Kal Pakka phone line** answers a rented number at any hour. A caller sends no variables, so the agent uses the defaults of version 4. Nothing is saved to a board. Calls stop at 2 minutes and use the same credits as the website, but none of our daily limits apply. To switch it off, pause it there. The number renews every month until it's released under **Phone numbers**. Don't write the number in this public repo.
+Since Dec 29, **Deploy > Inbound calls > Kal Pakka phone line** answers a rented number at any hour. A caller sends no variables, so the agent uses the defaults of version 4. Nothing is saved to a board. Calls stop at 2 minutes and use the same credits as the website, but none of our daily limits apply. To switch it off, pause it there. The number renews every month until it's released under **Phone numbers**. The number is on the home page, in `src/components/PhoneDoor.tsx`. `SARVAM_OFF=phone` and a new deploy hides it.
 
 ## Known limits
 - It repeats dates like "2 tareekh" without a weekday, because it kept naming the wrong one. Our code works out the real date.

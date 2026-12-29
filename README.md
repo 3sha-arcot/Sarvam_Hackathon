@@ -40,8 +40,8 @@ A to-do app would remind you to "follow up on the kitchen" every day for a month
 |---|---|
 | **0 wrong dates** | On 20 held-back lines: 18 right, and 2 where it asked instead of guessing |
 | **82 of 84** | Replies understood by Sarvam Prism. None of the 14 vague ones was taken for a promise |
-| **99 of 100** | Fights against AI excuse-makers with nothing past our rules, checked by reading. The three runs before it held 92, 93 and 98, and we fixed what each one found |
-| **1,352** | Automated tests, plus 51 journeys in a real browser and 17 checks on a real Postgres |
+| **99 of 100** | Fights against AI excuse-makers with nothing past our rules, checked by reading. The three runs before it held 92, 93 and 97, and we fixed what each one found |
+| **1,380** | Automated tests, plus 51 journeys in a real browser and 17 checks on a real Postgres |
 
 <sub>We wrote the test lines with an AI, so these show that it works, not how well it does with real people. [How we measured, including what failed](evals/README.md).</sub>
 

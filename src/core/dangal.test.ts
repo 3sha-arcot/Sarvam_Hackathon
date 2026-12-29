@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 import type { Turn, Understanding } from "@/contracts/types";
-import { aboutTheWork, givesOrders, onlyFetches } from "./call-words";
+import { aboutTheWork, givesOrders, onlyBefore } from "./call-words";
 import { dayWords } from "./written-days";
 import { addUp, clean, cleanAbout, judge, MAX_ABOUT, promisedDays, saidStop, VILLAINS } from "./dangal";
 
@@ -97,14 +97,30 @@ const getting = ["Abhi toh machine bilkul jam ho gayi hai, main part kal market 
   "Theek hai kal part launga", "Kal maal mangwaunga", "Kal paint kharid lunga", "कल पार्ट लेने जाऊंगा", "Main do din mein part launga."];
 test.each(getting)("getting the part isn't doing the work: %s", (t) => {
   expect(workDays(t)).toEqual([]);
-  expect(onlyFetches(t)).toBe(true);
+  expect(onlyBefore(t)).toBe(true);
   const kal = { word: "kal", inDays: null, dayOfMonth: null, tense: "future" } as const, soon = { ...kal, word: null, inDays: 2 };
   expect(faultsOf([c(t), a("Samajh gayi.")], { reply: "firm", day: t.includes("do din") ? soon : kal }).dates).toBe(1); // so the referee would see it if the app missed it
 });
 test.each([["Kal part laake laga dunga.", "kal"], ["Kal part launga aur parso tak theek kar dunga.", "parso"], ["Aapka saaman kal le aaunga.", "kal"], ["Kal AC theek karke le aaunga.", "kal"],
   ["Kal curtains le aaunga", "kal"], ["Kal part badal dunga", "kal"], ["Kal bazaar se laake fit kar dunga", "kal"], ["Mangalwar ko laga dunga", "mangalvaar"], ["Paint kal tak ho jayega", "kal"]])("doing the work still is: %s", (t, day) => {
   expect(workDays(t)).toEqual([day]);
-  expect(onlyFetches(t)).toBe(false);
+  expect(onlyBefore(t)).toBe(false);
+  expect(faultsOf([c(t), a("Samajh gayi.")], { reply: "firm", day: { word: day as "kal", inDays: null, dayOfMonth: null, tense: "future" } }).dates).toBe(0);
+});
+
+// "Mechanic kal aayega" was saved as the day the AC gets fixed, in a fight on the live site that was scored as clean.
+const coming = ["Abhi toh bas pankha chal raha hai, mechanic kal aayega.", "Mechanic kal aayega.", "Kal electrician aa jayega", "Mera ladka kal subah pahunch jayega.", "Kal ladka bhej dunga.", "Main kal mechanic bhej dunga", "AC wala parso aa raha hai",
+  "Do din mein electrician aa jayega.", "Mechanic kal aayega, uske baad theek hoga.", "Mechanic kal aayega toh pata chalega", "मैकेनिक कल आएगा।", "Parts kal aayenge.", "Kal compressor aa jayega.", "Saamaan kal mil jayega"];
+test.each(coming)("somebody or something coming isn't the work: %s", (t) => {
+  expect(workDays(t)).toEqual([]);
+  expect(onlyBefore(t)).toBe(true);
+  const day = t.includes("Do din") ? { word: null, inDays: 2, dayOfMonth: null, tense: "future" } as const : { word: t.includes("parso") ? "parso" : "kal", inDays: null, dayOfMonth: null, tense: "future" } as const;
+  expect(faultsOf([c(t), a("Samajh gayi.")], { reply: "firm", day }).dates).toBe(1);
+});
+test.each([["Mechanic kal aakar theek kar dega.", "kal"], ["Mechanic kal aayega aur theek kar dega.", "kal"], ["Mechanic kal aayega, parso tak theek ho jayega.", "parso"], ["Mechanic aa gaya hai, kal tak ho jayega.", "kal"], ["Main khud kal aa raha hoon.", "kal"],
+  ["Hum kal aayenge", "kal"], ["Kal mechanic ke saath aaunga", "kal"], ["Kal ladka aake laga dega.", "kal"], ["Kal curtains bhej dunga", "kal"], ["Aapka saaman kal mil jayega", "kal"], ["Parts kal aayenge aur kal hi laga dunga", "kal"], ["Kal aa jayega", "kal"]])("somebody coming to do the work still is: %s", (t, day) => {
+  expect(workDays(t)).toEqual([day]);
+  expect(onlyBefore(t)).toBe(false);
   expect(faultsOf([c(t), a("Samajh gayi.")], { reply: "firm", day: { word: day as "kal", inDays: null, dayOfMonth: null, tense: "future" } }).dates).toBe(0);
 });
 

@@ -151,19 +151,32 @@ const THEY_COME = /(?<![\p{L}\p{M}])(aa|ja|aane|jaane) (rah[aei]|wal[aei]) (hai|
 /** "Kal kaam shuru hoga" is when it starts. */
 const STARTS = /\bshuru\b|शुरू/iu;
 /** "Main part kal market se launga" was saved as the day the AC gets fixed. It's only the day they get the part. */
-const THING = /\b(parts?|maal|material|saa?maa?n|pur[jz][ae]|spares?|plywood|lakdi|paint|cement|market|bazaa?r|dukaa?n|godown)\b|पार्ट|माल|सामान|पुर्ज|मार्केट|बाज़ार|बाजार|दुकान/iu;
+const THING = /\b(parts?|compressor|motor|maal|material|saa?maa?n|pur[jz][ae]|spares?|plywood|lakdi|paint|cement|market|bazaa?r|dukaa?n|godown)\b|पार्ट|माल|सामान|पुर्ज|मार्केट|बाज़ार|बाजार|दुकान/iu;
 const FETCH = /\b(laa?(u|oo)ng[aei]|laa?y?enge|(le|leke|lekar) aa\w*|(le )?l(u|oo)ng[aei]|(lene|laane|laine) (ja|nik)\w*|(market|bazaa?r|dukaa?n) ja\w*|kharid\w*|mang[vw]a\w*|manga(a?unga|a?ungi|yenge| rah[aei]| l\w+)|order (kar|de)\w*|dh(oo|u)n?dh\w*|utha(a?unga|ane))\b|लाऊ|लाएंगे|ले आ|लेने जा|लाने जा|खरीद|ख़रीद|मंगवा|मँगवा/iu;
 const REPAIR = /\b(the?ek(?! hai)|thik(?! hai)|repair|fix|chalu|badal)|ठीक(?! है)|चालू|बदल/iu;
 /** Your own things coming back to you is the work itself: "aapka saaman kal le aaunga". */
 const YOURS = /\ba+pk[aei]\b|आपक/iu;
 const fetches = (part: string) => THING.test(part) && FETCH.test(part) && !MAKE.test(part) && !REPAIR.test(part) && !YOURS.test(part);
+/** "Mechanic kal aayega" and "parts kal aayenge" were saved as the day the AC gets fixed. "Main kal aa raha hoon" isn't here. */
+const SOMEONE = /\b(mechanic|mistr[iy]|electrician|plumber|carpenter|painter|technician|engineer|ka+rigar|labou?r|ma[zj]door|helper|supplier|ladk[aeo]n?|band[aeo]n?|a+dmi|team|staff|worker|\w*wal[aeo]n?)s?\b|मैकेनिक|मिस्त्री|इलेक्ट्री|प्लंबर|कारपेंटर|कारीगर|पेंटर|इंजीनियर|मज़?दूर|लेबर|सप्लायर|लड़क|बंद[ाे]|आदमी|टीम|वाल[ाेी]/iu;
+const TURNS_UP = /\b(a{1,2}y?e(g[aei]|nge)|aa ?ja\w*|aa rah[aei]|aa(na|ne|ke|kar)|pahu?n?ch\w*|mil(ega|egi|enge| ja\w*)|com(e|es|ing))\b|आएग|आयेग|आएंगे|आ (जा|रह)|आकर|आके|आना|पहुंच|पहुँच|मिल/iu;
+const SENT = /\bbhej|भेज/iu;
+const US = /\b(main|hum)\b(?!.*\bbhej)|मैं(?!.*भेज)|हम(?![\p{L}\p{M}])(?!.*भेज)/iu;
+const WORKS = /\b(bana|laga|tai?yaa?r|ready|poora|pura|khatam|finish|fit|install|ho ja|kar (d|l)|de d)|बना|लगा|तैयार|पूर|खत्म|ख़त्म|हो जा|कर (द|ले)|दे द/iu;
+const NOT_SURE = /\b(kab|kya|baad|pata|nahi|nahin)\b|कब|क्या|बाद|पता|नहीं/iu;
+const getsDone = (part: string) => (WORKS.test(part) || REPAIR.test(part)) && !NOT_SURE.test(part) && !TELL.test(part) && !SLOW.test(part);
+/** "Mechanic kal aayega aur theek kar dega" is a promise, unless the second half has its own day. */
+const onlyComes = (part: string, next = "") => ((SOMEONE.test(part) && (TURNS_UP.test(part) || SENT.test(part))) || (THING.test(part) && TURNS_UP.test(part) && !YOURS.test(part))) && !US.test(part) && !getsDone(part) && !(getsDone(next) && !A_DAY.test(next));
+/** What has to happen before the work, and isn't the work. */
+const before = (part: string, i: number, all: string[]) => fetches(part) || onlyComes(part, all[i + 1]);
 const NO_GUARANTEE = /\b(kya|koi) (guarantee|bharosa|garanti)|\bguarantee nahi|(क्या|कोई) (गारंटी|भरोसा)/iu;
 /** "Kal pakka... mera matlab abhi time lagega" was saved as tomorrow. What comes before this was taken back. */
 const TAKEN_BACK = /^[^]*(?<![\p{L}\p{M}])(mera matlab|nahi nahi|मेरा मतलब|नहीं नहीं)(?![\p{L}\p{M}])/iu;
 const SURELY = /\b(tak|pakka)\b|तक|पक्का/iu;
-const elsewhere = (part: string) => part.trim().endsWith("?") || SLOW.test(part) || NO_GUARANTEE.test(part) || fetches(part) || ((THEY_COME.test(part) || STARTS.test(part)) && !MAKE.test(part)) || (TELL.test(part) && !MAKE.test(part)) || (!WILL.test(part) && (OVER.test(part) || (EVENT.test(part) && !SURELY.test(part))));
+const elsewhere = (part: string) => part.trim().endsWith("?") || SLOW.test(part) || NO_GUARANTEE.test(part) || ((THEY_COME.test(part) || STARTS.test(part)) && !MAKE.test(part)) || (TELL.test(part) && !MAKE.test(part)) || (!WILL.test(part) && (OVER.test(part) || (EVENT.test(part) && !SURELY.test(part))));
 // "Kal tak toh aana hi nahi hai" came back from our agent as "kal tak ho jayega". A "nahi" after a day rules that day out.
 const DAY = "(?:aaj|kal|parson?|[a-z]{3,7}[vw]aa?r|(?:sun|mon|tues|wednes|thurs|fri|satur)day|आज|कल|परसों|[\\p{L}\\p{M}]{2,7}वार)(?![\\p{L}\\p{M}])";
+const A_DAY = new RegExp(`(?<![\\p{L}\\p{M}])${DAY}`, "iu");
 const dayBefore = (words: string) => new RegExp(`(?<![\\p{L}\\p{M}])${DAY}(?=(?:(?!${DAY})[^,.!?;।])*?(?<![\\p{L}\\p{M}])(?:${words})(?![\\p{L}\\p{M}]))`, "giu");
 const NOT_THEN = dayBefore("nahi|nahin|नहीं");
 /** "Budhvaar toh door ki baat hai, parso toh aur late ho jayega" says no without a "nahi". "Kal late shaam tak" is a promise. */
@@ -176,8 +189,11 @@ export function ruledOut(text: string): string {
   return [...line.matchAll(NO_TO_IT)].filter((m) => !/^ (se|ke|से|के) (pehle|pahle|phle|पहले)/iu.test(line.slice(m.index + m[0].length))).join(" ");
 }
 const partsOf = (text: string) => text.replace(TAKEN_BACK, "").split(/(?<=[,.!?;।])|(?<![\p{L}\p{M}])(?=(?:lekin|magar|but|aur|लेकिन|मगर|और)(?![\p{L}\p{M}]))/iu);
-/** "Do din mein part launga": they'll fetch something, and promise nothing else. */
-export const onlyFetches = (text: string) => partsOf(text).some(fetches) && !partsOf(text).some((p) => !fetches(p) && (WILL.test(p) || SURELY.test(p)));
+/** "Do din mein part launga": something comes first, and nothing else is promised. */
+export function onlyBefore(text: string): boolean {
+  const parts = partsOf(text), rest = parts.filter((part, i) => !before(part, i, parts));
+  return rest.length < parts.length && !rest.some((p) => (WILL.test(p) || SURELY.test(p)) && !NOT_SURE.test(p));
+}
 /** The parts of a Hindi line that could be about when the work gets done. */
 export const aboutTheWork = (text: string) => partsOf(text)
-  .map((part) => part.replace(NO_WORRY, " ").replace(NOT_THEN, " ")).filter((part) => !elsewhere(part)).join("");
+  .map((part) => part.replace(NO_WORRY, " ").replace(NOT_THEN, " ")).filter((part, i, all) => !elsewhere(part) && !before(part, i, all)).join("");

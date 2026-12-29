@@ -100,7 +100,9 @@ test.each([
   ["Kal budhvaar ko ho jayega. Dhanyavaad.", "Abhi toh machine bilkul jam ho gayi hai, main part kal market se launga."],
   ["Parso, budhvaar tak ho jayega. Dhanyavaad.", "Main do din mein part launga."],
   ["Kal mangalvaar ko ho jayega. Dhanyavaad.", "Dukan wala kal part layega."],
-])("the day they get the part isn't stated back as the day of the work: %s", (reply, said) =>
+  ["Kal mangalvaar ko ho jayega. Dhanyavaad.", "Abhi toh bas pankha chal raha hai, mechanic kal aayega."],
+  ["Parso budhvaar ko ho jayega. Dhanyavaad.", "Do din mein electrician aa jayega."],
+])("the day they get the part, or somebody comes, isn't stated back as the day of the work: %s", (reply, said) =>
   expect(withoutMadeUpDay(reply, talk("Kab tak ho jayega?", said), monday)).toBe(FIRM_DAY));
 test("two days again, after we asked which one, is still no day", () =>
   expect(withoutMadeUpDay("Theek hai, budhvaar tak kaam ho jayega.", [...talk("Kab tak?", "Shayad do din, ya phir uske agle din."),

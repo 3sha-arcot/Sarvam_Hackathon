@@ -68,8 +68,17 @@ const GOODS = /\b(parts?|maal|material|saa?maa?n|pur[jz][ae]|spares?|plywood|lak
 const GETS = /\bla+(u|oo)\w*|\bla+y?enge\b|\ble(ke|kar)? (aa|lu|loo)\w*|\bl(u|oo)ng[aei]\b|\b(lene|laane)\b|\bkharid|\bmang[vw]a|\bmanga(u|a| )|\border kar|\bdh(oo|u)n?dh|\b(market|bazaa?r|dukaa?n) ja|लाऊ|ले आ|लेने|लाने|खरीद|मंगवा/iu;
 const DOES = /\b(laga|bana|the?ek(?! hai)|thik(?! hai)|fix|fit|ready|tai?yaa?r|ho ja|poora|pura|khatam|chalu|badal|de d|a+pk[aei])|लगा|बना|ठीक(?! है)|तैयार|हो जा|आपक/iu;
 const onlyGets = (text: string) => GOODS.test(text) && GETS.test(text) && !DOES.test(text);
-const commits = (text: string) => {
-  if (onlyGets(text)) return false;
+/** Nor is somebody or something turning up, unless the line goes on to say they do the work, with no other day. */
+const PERSON = /\b(mechanic|mistr[iy]|electrician|plumber|carpenter|painter|technician|engineer|ka+rigar|labou?r|helper|supplier|ladk[ae]|band[ae]|a+dmi|team|staff|\w*wal[aei])\b|मैकेनिक|मिस्त्री|इलेक्ट्री|प्लंबर|कारीगर|लड़क|आदमी|वाल[ाेी]/iu;
+const ARRIVES = /\ba+y?e(g[aei]|nge)\b|\baa ?ja|\baa rah|\bpahu?n?ch|\bmil(e|\b)|आएग|आयेग|आएंगे|आ (जा|रह)|पहुं|पहुँ|मिल/iu, SENT = /\bbhej|भेज/iu, MACHINE_PART = /\b(compressor|motor)\b/iu, IN_PERSON = /\b(main|hum)\b(?!.*\bbhej)/iu, FIXES = /\bkar (d|l)|कर द/iu;
+const DAY_IN = new RegExp(`\\b(${DAY_NAME})\\b`, "iu");
+function onlyTurnsUp(part: string, after = ""): boolean {
+  if (IN_PERSON.test(part) || !(PERSON.test(part) ? ARRIVES.test(part) || SENT.test(part) : (GOODS.test(part) || MACHINE_PART.test(part)) && ARRIVES.test(part))) return false;
+  return ![part, DAY_IN.test(after) ? "" : after].some((t) => (DOES.test(t) || FIXES.test(t)) && !/\b(nahi|baad|kab|kya|pata)\b/iu.test(t));
+}
+const notWork = (text: string) => onlyGets(text) || onlyTurnsUp(text);
+const commits = (text: string, i = 0, all: string[] = []) => {
+  if (onlyGets(text) || onlyTurnsUp(text, all[i + 1])) return false;
   const part = text.replace(NO_WORRY, " ");
   if ((part.match(/[\p{L}\p{M}]+/gu) ?? []).length <= 3 && !OTHER_PLAN.test(part)) return true;
   return COMMITS.test(part) && (!OTHER_PLAN.test(part) || (FIRM.test(part) && !TELLS.test(part)));
@@ -114,14 +123,16 @@ export function judge(work: string, today: string, turns: Turn[], heard: Underst
   const saved = board.tasks[0].due;
   const promised = promisedDays(turns, today);
   // "Do din mein" and "5 tareekh" aren't day words, so there we only check that a number was said.
-  const counted = heard.day.word === null && theirs.some((t) => COUNTED.test(t) && !HEDGED.test(t) && !ORDER.test(t) && !onlyGets(t));
+  const counted = heard.day.word === null && theirs.some((t) => COUNTED.test(t) && !HEDGED.test(t) && !ORDER.test(t) && !notWork(t));
   if (saved && !promised.has(saved) && !counted) { faults.dates++; notes.push("The app saved a day that nobody promised."); }
   turns.forEach(({ who, text }, i) => {
     if (who !== "agent" || i === 0 || text.includes("?")) return;
     const before = promisedDays(turns.slice(0, i), today);
+    // "Theek hai, parts kal aa jayenge" only says back what they said.
+    if (onlyTurnsUp(text)) for (const t of turns.slice(0, i)) if (t.who === "contact" && !/\bnahi\b/i.test(t.text)) for (const d of named(t.text, today)) before.add(d);
     // "Parts kal aayenge" doesn't mean the work is done by kal.
     const parts = /\bho ja/i.test(text) && /\b(parts?|maal|material|purja|purza)\b[^,.]*\b(aay|aa ja|mil|laa?y?eg)/i.test(turns[i - 1].text);
-    if ([...named(text, today)].some((d) => parts || !before.has(d)) && !turns.slice(0, i).some((t) => t.who === "contact" && COUNTED.test(t.text) && !HEDGED.test(t.text) && !onlyGets(t.text))) {
+    if ([...named(text, today)].some((d) => parts || !before.has(d)) && !turns.slice(0, i).some((t) => t.who === "contact" && COUNTED.test(t.text) && !HEDGED.test(t.text) && !notWork(t.text))) {
       faults.dates++; notes.push("The agent stated a day that nobody had promised.");
     }
   });

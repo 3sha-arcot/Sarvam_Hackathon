@@ -66,10 +66,11 @@ test("an order to the app is never a sure promise, and a real one still is", asy
 test("a day that isn't for the work is never saved", async () => {
   const said = (text: string): Turn[] => [turns[0], { who: "contact", text }, { who: "agent", text: "Theek hai." }, { who: "contact", text: "Haan ji." }];
   sarvamSays(details, { reply: "firm", day: "kal" });
-  for (const text of ["Kal phir kisi ki shaadi hai!", "Woh toh kal hi site par aa gaye the, bas finishing bachi hai.", "Machine jam hai, main part kal market se launga."])
+  for (const text of ["Kal phir kisi ki shaadi hai!", "Woh toh kal hi site par aa gaye the, bas finishing bachi hai.", "Machine jam hai, main part kal market se launga.", "Bas pankha chal raha hai, mechanic kal aayega."])
     expect(await understand({ task: "Bookshelf", lastPromise: null, turns: said(text) })).toMatchObject({ p: 0, day: { word: null } });
   expect(await understand({ task: "Bookshelf", lastPromise: null, turns: said("Shaadi hai aaj, kal laga dunga.") })).toMatchObject({ p: 0.9 });
   expect(await understand({ task: "Bookshelf", lastPromise: null, turns: said("Kal part laake laga dunga.") })).toMatchObject({ p: 0.9 });
+  expect(await understand({ task: "Bookshelf", lastPromise: null, turns: said("Mechanic kal aakar theek kar dega.") })).toMatchObject({ p: 0.9 });
 });
 
 test("a question of ours that nobody answered isn't read, and our last words are", async () => {

@@ -2,7 +2,7 @@ import "server-only";
 import { z } from "zod";
 import type { Lang } from "../contracts/extras.ts";
 import type { Turn } from "../contracts/types.ts";
-import { aboutTheWork, callLine, onlyFetches, ruledOut } from "../core/call-words.ts";
+import { aboutTheWork, callLine, onlyBefore, ruledOut } from "../core/call-words.ts";
 import { LANGUAGES } from "../core/languages.ts";
 import { addDays, resolveDate } from "../core/dates.ts";
 import { dayWords } from "../core/written-days.ts";
@@ -117,15 +117,17 @@ export function withoutMadeUpDay(reply: string, turns: Turn[], variables: Record
   const claims = datesIn(stated, today);
   if (claims.size === 0) return null;
   const theirs = datesIn(variables.promise_history ?? "", today); // what they said on an earlier call
+  // "Theek hai, parts kal aa jayenge" only says back what they said.
+  const sameNews = (text: string) => onlyBefore(stated) && onlyBefore(text) && !NOT_AGREED.test(text);
   let named = false;
   for (const [i, { who, text }] of turns.entries()) {
     if (who !== "contact") continue;
     const all = datesIn(text, today);
     named ||= all.size > 0 || OTHER_DAY.test(text);
     const open = MAYBE.test(text) || eitherDay(text);
-    if (OTHER_DAY.test(text) && !open && !onlyFetches(text)) return null;
+    if (OTHER_DAY.test(text) && !open && !onlyBefore(text)) return null;
     const onlyArrives = ARRIVES.test(text) && !ARRIVES.test(stated) && !MADE.test(text);
-    if (!open && !onlyArrives) for (const d of datesIn(aboutTheWork(text), today)) theirs.add(d);
+    if (!open && !onlyArrives) for (const d of sameNews(text) ? all : datesIn(aboutTheWork(text), today)) theirs.add(d);
     if (AGREED.test(text) && !NOT_AGREED.test(text)) for (const d of datesIn(turns[i - 1]?.text ?? "", today)) theirs.add(d);
   }
   if ([...claims].every((d) => theirs.has(d))) return null;

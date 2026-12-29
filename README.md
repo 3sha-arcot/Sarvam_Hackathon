@@ -56,8 +56,10 @@ A to-do app would remind you to "follow up on the kitchen" every day for a month
 1. Open the [board](https://kal-pakka.vercel.app/board) and press **Jump to** the promised day. The kitchen cabinets are due. Press **No, not yet**.
 2. Press **Call the carpenter**, then **Start call** or **Type instead**. You play the carpenter. Say *"Haan ji, boliye."* and then *"Wiring hi nahi hui, main kaise lagaun?"* and *"Electrician ke paas."*
 3. It works out that the carpenter is stuck, and asks if it may call the electrician. Say yes.
-4. Now play the electrician: *"Haan ji, boliye."* and then *"Customer ne bataya hi nahi ki switch kahan lagane hain, unke bina kaam ruka hua hai."*
+4. Now play the electrician: *"Haan ji, boliye."* and then *"Switch kahan lagane hain, kisi ne bataya hi nahi."* When it asks who that's waiting for, say *"Customer ke paas hi."* If it checks whether that's you, press **Yes, that's me**.
 5. **The page turns red. It was you all along.** Answer the question, and the chain moves again.
+
+Not sure what to say? When you type, the app suggests answers you can tap.
 
 Or be difficult: be vague, refuse, answer in English, or say "don't call me again". When it isn't sure, it asks you.
 

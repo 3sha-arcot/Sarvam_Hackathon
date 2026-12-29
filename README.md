@@ -36,7 +36,7 @@ A to-do app would remind you to "follow up on the kitchen" every day for a month
 
 **The numbers**
 
-| | |
+| Result | What it means |
 |---|---|
 | **0 wrong dates** | On 20 held-back lines: 18 right, and 2 where it asked instead of guessing |
 | **82 of 84** | Replies understood by Sarvam Prism. None of the 14 vague ones was taken for a promise |
@@ -89,7 +89,7 @@ Khud Ko Call also uses Sarvam's voice copying, `/voices/clone`, in [mirror.ts](s
 
 ### How they work together
 
-One sentence from a carpenter goes through four of them, and then through plain code:
+One excuse from a carpenter goes through three of them, and then through plain code:
 
 ```mermaid
 sequenceDiagram
@@ -161,6 +161,8 @@ Reminder apps assume that **you** are the one procrastinating. Kal Pakka starts 
 ### Pakku: a calendar that worries, so you don't have to
 
 [Meet Pakku](https://kal-pakka.vercel.app/pet). It gets nervous as a promise comes due, turns red when it's you, answers questions about your board, and [lives on a Mac's desktop](mac/README.md) too.
+
+![Pakku's seven moods, from plenty of time to "it's you"](docs/screens/readme/pakku.webp)
 
 ---
 
